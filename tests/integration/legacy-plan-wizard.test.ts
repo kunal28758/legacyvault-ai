@@ -75,6 +75,18 @@ beforeEach(async () => {
 });
 
 describe.skipIf(!available)("create will — persistence", () => {
+  it("creates one shared draft when two wizard loads race", async () => {
+    await as(alice);
+    const drafts = await Promise.all([
+      planService.getOrCreateDraft(alice, "concurrent-open-1"),
+      planService.getOrCreateDraft(alice, "concurrent-open-2"),
+    ]);
+
+    expect(drafts[0].id).toBe(drafts[1].id);
+    const overview = await planService.getOverview(alice);
+    expect(overview.plans.filter((plan) => plan.status === "DRAFT")).toHaveLength(1);
+  });
+
   it("auto-saves partial steps, records skips and resumes from a new session", async () => {
     await as(alice);
     const draft = await planService.getOrCreateDraft(alice, "test");

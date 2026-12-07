@@ -204,36 +204,36 @@ export function LegacyPlanView() {
               {Object.values(completeness.sections)
                 .filter((section) => ACTIVE_PLAN_SECTION_KEYS.some((key) => key === section.key))
                 .map((section) => {
-                const step = stepForSection(section.key);
-                return (
-                  <li key={section.key}>
-                    <Link
-                      href={`/legacy-plan/wizard?step=${step}`}
-                      className="group flex items-center gap-3 rounded-xl border border-border p-3 transition-colors outline-none hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      {section.complete ? (
-                        <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden />
-                      ) : (
-                        <CircleDashed className="size-5 shrink-0 text-warning" aria-hidden />
-                      )}
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium">
-                          {step}. {section.title}
+                  const step = stepForSection(section.key);
+                  return (
+                    <li key={section.key}>
+                      <Link
+                        href={`/legacy-plan/wizard?step=${step}`}
+                        className="group flex items-center gap-3 rounded-xl border border-border p-3 transition-colors outline-none hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {section.complete ? (
+                          <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden />
+                        ) : (
+                          <CircleDashed className="size-5 shrink-0 text-warning" aria-hidden />
+                        )}
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-medium">
+                            {step}. {section.title}
+                          </span>
+                          <span className="block truncate text-xs text-muted-foreground">
+                            {section.summary}
+                          </span>
                         </span>
-                        <span className="block truncate text-xs text-muted-foreground">
-                          {section.summary}
+                        <span className="sr-only">
+                          {section.complete ? "complete" : "incomplete"}
                         </span>
-                      </span>
-                      <span className="sr-only">
-                        {section.complete ? "complete" : "incomplete"}
-                      </span>
-                      <ArrowRight
-                        className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
-                        aria-hidden
-                      />
-                    </Link>
-                  </li>
-                );
+                        <ArrowRight
+                          className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                          aria-hidden
+                        />
+                      </Link>
+                    </li>
+                  );
                 })}
             </ul>
           </CardContent>

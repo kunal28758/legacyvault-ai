@@ -42,6 +42,9 @@ cd "$repo"
 
 # Test hook: stands in for the Supabase CLI in rehearsals only.
 supabase_bin="${LV_BACKUP_SUPABASE_BIN:-}"
+if [ -n "$supabase_bin" ] && command -v cygpath >/dev/null 2>&1; then
+  supabase_bin="$(cygpath -u -- "$supabase_bin")"
+fi
 if [ "$mode" = "--production" ]; then
   [ -z "$supabase_bin" ] || { echo "refusing: LV_BACKUP_SUPABASE_BIN is for rehearsals only" >&2; exit 1; }
   [ "$(cat supabase/.temp/project-ref)" = "zlgmthrdoxyfkldeaxyl" ] \

@@ -17,14 +17,8 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
       />
 
       <aside className="relative z-10 flex flex-col justify-between gap-10 px-6 py-8 lg:w-[44%] lg:px-14 lg:py-12">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center">
           <BrandLogo />
-          <Link
-            href="/"
-            className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground lg:hidden"
-          >
-            <ArrowLeft className="size-4" aria-hidden /> Home
-          </Link>
         </div>
         <div className="hidden space-y-8 lg:block">
           <div className="space-y-4">
@@ -67,7 +61,7 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
       </aside>
 
       <main className="relative z-10 flex flex-1 items-center justify-center px-4 pb-12 lg:px-10">
-        <div className="w-full max-w-md">{children}</div>
+        <div className="clerk-auth-card w-full max-w-md">{children}</div>
       </main>
     </div>
   );

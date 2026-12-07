@@ -27,20 +27,19 @@ access token (Dead Man Switch release or emergency access) — never a draft
 
 ## 2. Structure
 
-A plan is a multi-step wizard with **eleven steps** (FR-C001). Nine steps
-store data under section keys; two are UI steps:
+A plan is a multi-step wizard with **seven steps** (FR-C001). Five steps
+store active data under section keys; two are UI steps. Asset Vault records
+and historical witness data remain outside the active wizard:
 
 | # | Step | Section key | Stores |
 |---|---|---|---|
 | 1 | Personal Details | `personal-details` | legal name for the plan (distinct from the Clerk display name), DOB, address, identification |
 | 2 | Family Information | `family-information` | spouse, children, parents, dependents |
 | 3 | Beneficiaries | `beneficiaries` | references to the user's beneficiary records (embedded beneficiary module) |
-| 4–6 | Financial / Physical / Digital Assets | `financial-assets`, `physical-assets`, `digital-assets` | references to asset records, or an explicit "none" |
-| 7 | Witness Details | `witness-details` | witness rows |
-| 8 | Special Wishes | `special-wishes` | wishes and instructions |
-| 9 | Document Attachments | `document-attachments` | documents attached to the plan (`document_attachments`, resource type LEGACY_PLAN) |
-| 10 | Review | — | completeness summary, finalize action |
-| 11 | Confirmation | — | post-finalization confirmation |
+| 4 | Special Wishes | `special-wishes` | wishes and instructions |
+| 5 | Document Attachments | `document-attachments` | documents attached to the plan (`document_attachments`, resource type LEGACY_PLAN) |
+| 6 | Review | — | completeness summary, finalize action |
+| 7 | Confirmation | — | post-finalization confirmation |
 
 Section keys are also the vocabulary for plan-section release scope.
 
@@ -63,8 +62,9 @@ returns 409. The plan starts at step 1 with `lockVersion = 0`.
   reload — no silent data loss (edge case *Concurrent edits*).
 - Users navigate freely between completed steps; progress survives leaving
   the wizard (edge case *Partial workflow completion*).
-- Steps 3–7 and 9 embed the beneficiary, asset and document modules; the plan
-  stores **references** to those records.
+- Step 3 and 5 embed the beneficiary and document modules; the plan stores
+  **references** to those records. Financial, physical and digital assets stay
+  fully functional in Asset Vault.
 
 ## 5. Review (US20, FR-C005, C006)
 
@@ -91,7 +91,7 @@ acknowledgeIncomplete? }` → `finalize_legacy_plan()`:
    resolved **by value** (beneficiaries, assets, attachments), `completeness`,
    `acknowledgedIncomplete`, `incompleteSections`; an audit row; a
    notification job.
-5. Step 11 (Confirmation) shows the version number, timestamp, acknowledged
+5. Step 7 (Confirmation) shows the version number, timestamp, acknowledged
    sections (if any) and next actions.
 
 Finalization is never automatic and never triggered by AI (FR-C007,

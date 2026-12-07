@@ -47,6 +47,9 @@ export default defineConfig({
           name: "unit",
           environment: "jsdom",
           include: ["tests/unit/**/*.test.{ts,tsx}"],
+          // React/jsdom suites share timer-heavy async work; parallel files make
+          // the existing 5-second assertions flaky on constrained runners.
+          maxWorkers: 1,
         },
       },
       {
@@ -74,6 +77,7 @@ export default defineConfig({
           ],
           testTimeout: 30_000,
           hookTimeout: 60_000,
+          maxWorkers: 1,
         },
       },
     ],

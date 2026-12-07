@@ -127,7 +127,12 @@ export function computeCompleteness(context: CompletenessContext): PlanCompleten
           : "No documents attached",
   };
 
-  for (const key of ["financial-assets", "physical-assets", "digital-assets", "witness-details"] as const) {
+  for (const key of [
+    "financial-assets",
+    "physical-assets",
+    "digital-assets",
+    "witness-details",
+  ] as const) {
     sections[key] = {
       key,
       title: PLAN_SECTION_TITLES[key],
@@ -147,7 +152,9 @@ export function computeCompleteness(context: CompletenessContext): PlanCompleten
 
   const incompleteSections = ACTIVE_PLAN_SECTION_KEYS.filter((key) => !sections[key].complete);
   const percent = Math.round(
-    ((ACTIVE_PLAN_SECTION_KEYS.length - incompleteSections.length) / ACTIVE_PLAN_SECTION_KEYS.length) * 100,
+    ((ACTIVE_PLAN_SECTION_KEYS.length - incompleteSections.length) /
+      ACTIVE_PLAN_SECTION_KEYS.length) *
+      100,
   );
   return { sections, incompleteSections, percent };
 }

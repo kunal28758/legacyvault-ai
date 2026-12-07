@@ -89,18 +89,10 @@ export interface AIUsage {
 }
 
 export type StructuredOutputClassification =
-  | "empty"
-  | "non_json"
-  | "malformed_json"
-  | "schema_invalid_json"
-  | "valid_json";
+  "empty" | "non_json" | "malformed_json" | "schema_invalid_json" | "valid_json";
 
 export type StructuredOutputFinishReason =
-  | "stop"
-  | "length"
-  | "content_filter"
-  | "tool_calls"
-  | "function_call";
+  "stop" | "length" | "content_filter" | "tool_calls" | "function_call";
 
 export interface StructuredOutputDiagnostic {
   classification: StructuredOutputClassification;

@@ -9,6 +9,20 @@ allowBuilds:
   "@google/genai": false
   protobufjs: false
 
+minimumReleaseAgeExclude:
+  - '@next/env@16.4.4 || 16.5.1'
+  - '@next/eslint-plugin-next@16.4.4 || 16.5.1'
+  - '@next/swc-darwin-arm64@16.4.4 || 16.5.1'
+  - '@next/swc-darwin-x64@16.4.4 || 16.5.1'
+  - '@next/swc-linux-arm64-gnu@16.4.4 || 16.5.1'
+  - '@next/swc-linux-arm64-musl@16.4.4 || 16.5.1'
+  - '@next/swc-linux-x64-gnu@16.4.4 || 16.5.1'
+  - '@next/swc-linux-x64-musl@16.4.4 || 16.5.1'
+  - '@next/swc-win32-arm64-msvc@16.4.4 || 16.5.1'
+  - '@next/swc-win32-x64-msvc@16.4.4 || 16.5.1'
+  - eslint-config-next@16.4.4 || 16.5.1
+  - next@16.4.4 || 16.5.1
+
 overrides:
   # GHSA-6qxp-vccf-f47h (high, MCP SDK OAuth client): lift the vulnerable
   # versions pulled in by @google/genai (types only at runtime) and the shadcn
@@ -17,3 +31,11 @@ overrides:
   # GHSA-68fv-2mgg-jv7q (high): source-map-js used at build and test time by
   # Tailwind's PostCSS and jsdom. Every dependent already accepts ^1.2.1.
   "source-map-js@<1.2.2": ^1.2.2
+  # GHSA-xjj6-f33q-929c / GHSA-4w7w-5xrc-9h26 / GHSA-2m5v-pch6-74hx /
+  # GHSA-qrxm-fqhp-jwvm (high): undici pulled by the openai SDK. Patched line
+  # is same major (8.x); every dependent already accepts ^8.12.2.
+  "undici@<8.12.2": ^8.12.2
+  # GHSA-27r3-jxmh-p828 (high): body-parser pulled transitively through
+  # @google/genai -> @modelcontextprotocol/sdk -> express. Patched line is
+  # same major (2.x); express 5 already accepts ^2.4.0.
+  "body-parser@<2.4.0": ^2.4.0

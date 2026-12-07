@@ -64,7 +64,7 @@ const capabilities = [
     icon: ScrollText,
     title: "Digital Will & Legacy Plan",
     description:
-      "An eleven-step guided plan that auto-saves, stays a draft until you confirm it, and keeps every finalized version.",
+      "A seven-step guided plan that auto-saves, stays a draft until you confirm it, and keeps every finalized version.",
   },
   {
     icon: Users,
@@ -168,7 +168,7 @@ const steps = [
     icon: ScrollText,
     title: "Organize your legacy",
     description:
-      "Walk through the eleven-step plan with auto-save. Review completeness and finalize on your terms.",
+      "Walk through the seven-step plan with auto-save. Review completeness and finalize on your terms.",
   },
   {
     icon: Users,

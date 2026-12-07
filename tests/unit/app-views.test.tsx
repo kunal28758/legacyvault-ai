@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AppShell } from "@/components/layout/app-shell";
@@ -203,6 +204,21 @@ describe("authenticated views", () => {
     window.scrollTo = vi.fn();
     // Every view is API-backed now, so each test stubs the endpoints it needs.
     stubPlanApi();
+  });
+
+  it("renders a stable account placeholder for Clerk before client mount", () => {
+    expect(() =>
+      renderToString(
+        <Providers>
+          <AppShell
+            user={{ name: "Aarav Mehta", email: "aarav@example.com", imageUrl: null }}
+            clerkEnabled
+          >
+            <div>content</div>
+          </AppShell>
+        </Providers>,
+      ),
+    ).not.toThrow();
   });
 
   it("renders the dashboard with readiness, protection and quick actions", async () => {

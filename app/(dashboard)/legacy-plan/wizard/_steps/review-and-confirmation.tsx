@@ -287,10 +287,7 @@ export function ReviewStep() {
 
 function FinalizedSnapshot() {
   const { snapshot, plan } = useWizard();
-  const stepsData = (snapshot?.snapshotData.stepsData ?? plan.stepsData) as Record<
-    string,
-    unknown
-  >;
+  const stepsData = (snapshot?.snapshotData.stepsData ?? plan.stepsData) as Record<string, unknown>;
   const resolved = snapshot?.snapshotData ?? {};
   const sections = PLAN_STEPS.filter(
     (step) => step.key !== "review" && step.key !== "confirmation",
@@ -304,7 +301,7 @@ function FinalizedSnapshot() {
           sections.map((step) => (
             <div key={step.key} className="rounded-xl border border-border p-3">
               <p className="text-sm font-medium">{step.title}</p>
-              <pre className="mt-2 overflow-x-auto whitespace-pre-wrap text-xs text-muted-foreground">
+              <pre className="mt-2 overflow-x-auto text-xs whitespace-pre-wrap text-muted-foreground">
                 {JSON.stringify(
                   step.key === "beneficiaries"
                     ? (resolved.beneficiaries ?? stepsData[step.key] ?? {})

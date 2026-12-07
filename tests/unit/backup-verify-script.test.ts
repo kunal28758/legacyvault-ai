@@ -20,6 +20,17 @@ const script = path.join(repo, "scripts/backup/backup-verify.sh");
 const scratch = mkdtempSync(path.join(tmpdir(), "lv-backup-test-"));
 afterAll(() => rmSync(scratch, { recursive: true, force: true }));
 
+const shell = process.platform === "win32" ? "C:\\Program Files\\Git\\bin\\bash.exe" : "bash";
+const cygpath = process.platform === "win32" ? "C:\\Program Files\\Git\\usr\\bin\\cygpath.exe" : "cygpath";
+
+function toShellPath(value: string): string {
+  if (process.platform !== "win32" || !path.isAbsolute(value)) return value;
+  const converted = spawnSync(cygpath, ["-u", value], { encoding: "utf8" });
+  return converted.status === 0
+    ? converted.stdout.trim()
+    : `/${value[0]!.toLowerCase()}${value.slice(2).replaceAll("\\", "/")}`;
+}
+
 let counter = 0;
 function fakeSupabase(body: string): string {
   const file = path.join(scratch, `fake-supabase-${++counter}.sh`);
@@ -28,11 +39,15 @@ function fakeSupabase(body: string): string {
 }
 
 function run(args: string[], env: Record<string, string> = {}) {
-  const result = spawnSync("bash", [script, ...args], {
+  const shellEnv = { ...process.env, ...env };
+  if (shellEnv.LV_BACKUP_SUPABASE_BIN) {
+    shellEnv.LV_BACKUP_SUPABASE_BIN = toShellPath(shellEnv.LV_BACKUP_SUPABASE_BIN);
+  }
+  const result = spawnSync(shell, [toShellPath(script), ...args.map(toShellPath)], {
     cwd: repo,
     encoding: "utf8",
     input: "",
-    env: { ...process.env, ...env },
+    env: shellEnv,
     timeout: 60_000,
   });
   return { status: result.status, out: `${result.stdout}${result.stderr}` };

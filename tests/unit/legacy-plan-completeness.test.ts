@@ -82,8 +82,12 @@ describe("section completeness", () => {
   it("retains historical asset data without making it an active wizard requirement", () => {
     const stepsData = { "financial-assets": { assetIds: ["a1"] } };
 
-    expect(computeCompleteness({ ...emptyContext, stepsData }).sections["financial-assets"].complete).toBe(true);
-    expect(computeCompleteness({ ...emptyContext, stepsData }).incompleteSections).not.toContain("financial-assets");
+    expect(
+      computeCompleteness({ ...emptyContext, stepsData }).sections["financial-assets"].complete,
+    ).toBe(true);
+    expect(computeCompleteness({ ...emptyContext, stepsData }).incompleteSections).not.toContain(
+      "financial-assets",
+    );
   });
 
   it("accepts an explicit 'none' for the optional collection sections", () => {

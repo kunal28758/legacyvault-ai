@@ -297,3 +297,14 @@
     scrollbar-color: color-mix(in oklch, var(--muted-foreground) 35%, transparent) transparent;
   }
 }
+
+/* Clerk's sign-in/sign-up card is a fixed 400px wide, so on narrow phones
+   (≤ ~432px) it spills past the viewport and is simply cut off by the auth
+   shell's `overflow-x-clip`. Constrain it to its natural width but let it
+   shrink to fit: 400px on roomy screens, 100% of the column below that. */
+.clerk-auth-card .cl-rootBox,
+.clerk-auth-card .cl-cardBox,
+.clerk-auth-card .cl-card {
+  width: min(400px, 100%) !important;
+  max-width: 100% !important;
+}

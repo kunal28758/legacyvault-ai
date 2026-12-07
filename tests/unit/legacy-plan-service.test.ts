@@ -17,7 +17,11 @@ vi.mock("@/lib/repositories/legacy-plan.repository", () => ({
 
 import { createUserClient } from "@/lib/db/server";
 import * as planRepository from "@/lib/repositories/legacy-plan.repository";
-import { finalizePlan, savePlanStep } from "@/lib/services/legacy-plan.service";
+import {
+  finalizePlan,
+  getOrCreateDraft,
+  savePlanStep,
+} from "@/lib/services/legacy-plan.service";
 import type { AppUser } from "@/lib/auth/ensure-app-user";
 import type { LegacyPlan } from "@/lib/types/legacy-plan";
 
@@ -91,6 +95,27 @@ describe("finalizePlan", () => {
       finalizePlan(user, PLAN_ID, { confirmed: true, lockVersion: 0 }, "corr"),
     ).rejects.toMatchObject({ status: 404 });
     expect(rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe("getOrCreateDraft", () => {
+  it("returns the existing draft without creating another one", async () => {
+    const existing = plan();
+    vi.mocked(planRepository.findDraft).mockResolvedValue(existing);
+
+    await expect(getOrCreateDraft(user, "corr")).resolves.toBe(existing);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("re-reads after a concurrent create wins the race", async () => {
+    const conflict = plan({ lockVersion: 1 });
+    vi.mocked(planRepository.findDraft)
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(conflict);
+    rpc.mockRejectedValueOnce(new Error("DRAFT_EXISTS"));
+
+    await expect(getOrCreateDraft(user, "corr")).resolves.toBe(conflict);
+    expect(rpc).toHaveBeenCalledWith("create_legacy_plan", { p_corr: "corr" });
   });
 });
 

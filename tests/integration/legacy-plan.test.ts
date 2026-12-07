@@ -273,6 +273,14 @@ describe.skipIf(!available)("legacy plan — finalization", () => {
       p_acknowledge_incomplete: true,
     });
 
+    const { error: repeatedFinalizeError } = await alice.rpc("finalize_legacy_plan", {
+      p_plan_id: planId,
+      p_expected_lock_version: 2,
+      p_acknowledge_incomplete: true,
+    });
+    expect(repeatedFinalizeError?.code).toBe("LV409");
+    expect(repeatedFinalizeError?.message).toContain("PLAN_NOT_DRAFT");
+
     const { error: stepError } = await alice.rpc("save_plan_step", {
       p_plan_id: planId,
       p_step: "special-wishes",
@@ -293,6 +301,97 @@ describe.skipIf(!available)("legacy plan — finalization", () => {
       .update({ snapshot_data: { hacked: true } })
       .eq("legacy_plan_id", planId);
     expect(versionError).not.toBeNull();
+  });
+
+  it("preserves historical snapshots across later versions", async () => {
+    const firstPlanId = await createDraft(alice);
+    await alice.rpc("save_plan_step", {
+      p_plan_id: firstPlanId,
+      p_step: "personal-details",
+      p_data: COMPLETE_PERSONAL,
+      p_expected_lock_version: 0,
+    });
+    const { data: firstVersionId, error: firstFinalizeError } = await alice.rpc(
+      "finalize_legacy_plan",
+      {
+        p_plan_id: firstPlanId,
+        p_expected_lock_version: 1,
+        p_acknowledge_incomplete: true,
+      },
+    );
+    expect(firstFinalizeError).toBeNull();
+
+    const firstSnapshot = await planRepository.findVersion(
+      alice,
+      aliceId,
+      firstPlanId,
+      firstVersionId as string,
+    );
+    expect(firstSnapshot?.versionNumber).toBe(1);
+    expect(firstSnapshot?.snapshotData.stepsData).toMatchObject({
+      "personal-details": { legalName: "Priya Sharma" },
+    });
+
+    const { data: secondPlanId, error: secondDraftError } = await alice.rpc("create_plan_draft", {
+      p_from_plan_id: firstPlanId,
+    });
+    expect(secondDraftError).toBeNull();
+    if (!secondPlanId) throw new Error("second draft was not created");
+    await alice.rpc("save_plan_step", {
+      p_plan_id: secondPlanId,
+      p_step: "special-wishes",
+      p_data: { instructions: "Synthetic second version", isComplete: true },
+      p_expected_lock_version: 0,
+    });
+    const { data: secondVersionId, error: secondFinalizeError } = await alice.rpc(
+      "finalize_legacy_plan",
+      {
+        p_plan_id: secondPlanId,
+        p_expected_lock_version: 1,
+        p_acknowledge_incomplete: true,
+      },
+    );
+    expect(secondFinalizeError).toBeNull();
+
+    const history = await planRepository.listVersions(alice, aliceId);
+    expect(history.map((version) => version.versionNumber)).toEqual([2, 1]);
+    const unchanged = await planRepository.findVersion(
+      alice,
+      aliceId,
+      firstPlanId,
+      firstVersionId as string,
+    );
+    expect(unchanged?.snapshotData.stepsData).not.toHaveProperty("special-wishes");
+    expect(secondVersionId).not.toBe(firstVersionId);
+  });
+
+  it("blocks cross-owner snapshot reads and finalization attempts", async () => {
+    const bobPlanId = await createDraft(bob);
+    await bob.rpc("save_plan_step", {
+      p_plan_id: bobPlanId,
+      p_step: "personal-details",
+      p_data: COMPLETE_PERSONAL,
+      p_expected_lock_version: 0,
+    });
+    const { data: bobVersionId, error: bobFinalizeError } = await bob.rpc(
+      "finalize_legacy_plan",
+      {
+        p_plan_id: bobPlanId,
+        p_expected_lock_version: 1,
+        p_acknowledge_incomplete: true,
+      },
+    );
+    expect(bobFinalizeError).toBeNull();
+
+    expect(await planRepository.listVersions(alice, aliceId, bobPlanId)).toHaveLength(0);
+    expect(await planRepository.findVersion(alice, aliceId, bobPlanId, bobVersionId as string)).toBeNull();
+
+    const { error: finalizeError } = await alice.rpc("finalize_legacy_plan", {
+      p_plan_id: bobPlanId,
+      p_expected_lock_version: 2,
+      p_acknowledge_incomplete: true,
+    });
+    expect(finalizeError?.code).toBe("42501");
   });
 
   it("opens the next draft only from a finalized plan", async () => {

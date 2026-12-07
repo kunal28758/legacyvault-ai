@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { UserButton, useClerk } from "@clerk/nextjs";
@@ -77,6 +77,11 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
   const profile = useProfile();
   const updatePreferences = useUpdatePreferences();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const clerkMounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   // Honours the idle sign-out the person chose in Settings (FR-A008).
   useIdleTimeout();
 
@@ -221,7 +226,7 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
               <TooltipContent side="bottom">Notifications</TooltipContent>
             </Tooltip>
 
-            {clerkEnabled ? (
+            {clerkEnabled && clerkMounted ? (
               <span className="ml-1 flex size-9 items-center justify-center">
                 <UserButton
                   appearance={{

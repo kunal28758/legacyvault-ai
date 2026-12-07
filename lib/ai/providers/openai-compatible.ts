@@ -166,10 +166,10 @@ function toMessages(
     ...request.messages.map((message): ChatCompletionMessageParam =>
       message.role === "assistant"
         ? {
-          role: "assistant",
-          content:
-            typeof message.content === "string" ? message.content : textOnly(message.content),
-        }
+            role: "assistant",
+            content:
+              typeof message.content === "string" ? message.content : textOnly(message.content),
+          }
         : { role: "user", content: toParts(message.content) },
     ),
   ];
@@ -290,8 +290,7 @@ export function mapCompatibleError(
     const retryAfterSeconds = retryAfterSecondsOf(cause);
     const code = safeUpstreamCode(cause.code) ?? safeUpstreamCode(cause.type);
     const isRateLimitError =
-      cause.status === 429 ||
-      /^(rate_limit_exceeded|rate_limit_error)$/i.test(code ?? "");
+      cause.status === 429 || /^(rate_limit_exceeded|rate_limit_error)$/i.test(code ?? "");
 
     const upstream: AIUpstreamFailure = {
       status: cause.status,
@@ -306,13 +305,13 @@ export function mapCompatibleError(
 
     const known = isRateLimitError
       ? {
-        kind: "RATE_LIMITED" as const,
-        message: "The AI provider is rate limiting.",
-      }
-      : STATUS_KINDS[cause.status] ?? {
-        kind: "UNAVAILABLE" as const,
-        message: "The AI provider is unavailable.",
-      };
+          kind: "RATE_LIMITED" as const,
+          message: "The AI provider is rate limiting.",
+        }
+      : (STATUS_KINDS[cause.status] ?? {
+          kind: "UNAVAILABLE" as const,
+          message: "The AI provider is unavailable.",
+        });
     return new AIProviderError(known.kind, provider, known.message, { upstream });
   }
   if (cause instanceof SyntaxError) {
@@ -348,7 +347,8 @@ const STRUCTURED_FINISH_REASONS = new Set<StructuredOutputFinishReason>([
 ]);
 
 function finishReasonOf(value: unknown): StructuredOutputFinishReason | null {
-  return typeof value === "string" && STRUCTURED_FINISH_REASONS.has(value as StructuredOutputFinishReason)
+  return typeof value === "string" &&
+    STRUCTURED_FINISH_REASONS.has(value as StructuredOutputFinishReason)
     ? (value as StructuredOutputFinishReason)
     : null;
 }
@@ -462,8 +462,7 @@ export function createCompatibleProvider(options: CompatibleProviderOptions): AI
             model,
             messages: toMessages(request, name),
             ...limit(request),
-            ...(name === "openrouter" &&
-              model === "nvidia/nemotron-3.5-super-vl:free"
+            ...(name === "openrouter" && model === "nvidia/nemotron-3.5-super-vl:free"
               ? { reasoning: { effort: "low" } }
               : {}),
             response_format: {

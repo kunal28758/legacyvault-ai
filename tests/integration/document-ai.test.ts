@@ -198,7 +198,12 @@ beforeAll(async () => {
     headers: { "content-type": "text/plain" },
     body: secondBytes,
   });
-  const secondOutcome = await uploadService.completeUpload(owner, secondTicket.uploadId, {}, "test");
+  const secondOutcome = await uploadService.completeUpload(
+    owner,
+    secondTicket.uploadId,
+    {},
+    "test",
+  );
   if (!secondOutcome.documentId) throw new Error(`upload failed: ${secondOutcome.rejectionReason}`);
   secondDocumentId = secondOutcome.documentId;
 }, 60_000);
@@ -243,11 +248,7 @@ describe.skipIf(!available)("document AI", () => {
 
   it("compares two owned documents with stable A/B labels within the comparison budget", async () => {
     prompts.length = 0;
-    const result = await documentAi.compareDocuments(
-      owner,
-      [documentId, secondDocumentId],
-      "test",
-    );
+    const result = await documentAi.compareDocuments(owner, [documentId, secondDocumentId], "test");
 
     expect(result.documents).toEqual([
       { id: documentId, name: "will.txt" },
