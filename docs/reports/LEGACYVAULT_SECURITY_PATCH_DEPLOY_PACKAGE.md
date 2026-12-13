@@ -4,6 +4,13 @@
 **Date:** 2026-12-13 · **Branch:** `fix/ai-stream-timeout-preview` · **HEAD:** `648d41d` · **Workspace:** `D:\legacyvault-ai`.
 **Update 2026-12-13:** Vercel production branch **confirmed = `master`** (project `legacyvault-ai-uh7s`, Settings → Environments). See § 6.
 
+> **STATUS (2026-12-14) — this package is now HISTORICAL:**
+> 1. **Deployed.** Commit `4aaf6d6` was fast-forwarded onto `master` and pushed; Vercel built it and it is
+>    tagged *Production / Current / Ready*.
+> 2. **Security follow-up DONE.** The § 4 override pass has landed — `pnpm audit --prod` now reports
+>    **0 critical / 0 high / 0 moderate / 0 low**. Full gate re-passed (typecheck, lint, build, 701/701 tests).
+> Statements below describing "1 critical + 3 high remain" are superseded by this block (§ 4 / § 5).
+
 Companion artifacts:
 [`LEGACYVAULT_PRE_DEPLOYMENT_REVIEW.md`](./LEGACYVAULT_PRE_DEPLOYMENT_REVIEW.md) ·
 [`LEGACYVAULT_TASK_TRACKER.md`](./LEGACYVAULT_TASK_TRACKER.md)
@@ -87,13 +94,19 @@ deps, not introduced by this change.
 **Recommended follow-up (separate change, after this deploy):** a scoped `pnpm overrides` pass to lift
 `cross-spawn` and `ws` (same-major), mirroring the file's existing convention. Track separately.
 
+**Follow-up completed (2026-12-14).** The scoped override pass landed in `pnpm-workspace.yaml`:
+same-major lifts (`cross-spawn`→7.1.2, `ws`→8.23.2, `hono`→4.13.26, `@hono/node-server`→2.1.6,
+`fast-uri`→3.1.9, `ip-address`→10.7.7, `terser`→5.51.4) plus parent-scoped `glob`→14.0.9 and
+`minimatch`→11.0.10 (ESLint's `minimatch@3` intentionally untouched). `pnpm audit --prod` now reports
+**0 vulnerabilities** (0/0/0/0).
+
 ---
 
 ## 5. Residual risks
 
 | Risk | Severity | Assessment |
 |---|---|---|
-| 1 critical + 3 high production advisories (newly disclosed) | Medium | Mostly Windows-only or AI-SDK-transitive; **not** closed by this deploy. Follow-up override pass recommended. |
+| Production advisories (was 1 critical + 3 high) | **Closed** | Override pass 2026-12-14 lifted all of them; `pnpm audit --prod` = **0/0/0/0** (§ 4). |
 | Deployed Next.js version not externally verifiable | Info | Production exposes no version headers; the live version cannot be confirmed from outside. |
 | Live re-verification of the new build | Info | Requires the approved deploy itself. |
 | `LEGACY_PLAN_MAINTENANCE_MODE` unset in production | Low | Defaults to `disabled`; behaviour unchanged unless the owner sets `enabled`. |
@@ -182,9 +195,9 @@ and/or `git revert 648d41d` (clean, self-contained).
 > **production** deployment.
 >
 > **The owner must explicitly acknowledge:**
-> 1. Production retains **1 critical (Windows-only) + 3 high + 17 moderate + 3 low** advisories; the
->    2026-11-09 "0 critical / 0 high" statement is **no longer true** (§ 4). This deploy **reduces** the top
->    risk (2 remotely exploitable CRITICAL Next.js RCEs) but does not reach zero.
+> 1. ~~Production retains **1 critical (Windows-only) + 3 high + 17 moderate + 3 low** advisories; the
+>    2026-11-09 "0 critical / 0 high" statement is no longer true.~~ **Superseded 2026-12-14:** the
+>    follow-up override pass cleared every advisory — `pnpm audit --prod` is now **0/0/0/0** (§ 4).
 > 2. The production deploy source is **`master`** (confirmed, § 6) — deployment requires landing the change
 >    on `master` (merge, or an approved `vercel --prod`).
 > 3. The **authenticated E2E / integration suites were not re-run** in this session (§ 3, § 8).

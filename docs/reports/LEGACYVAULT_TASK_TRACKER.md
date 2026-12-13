@@ -5,9 +5,10 @@ Updated 2026-11-03 · HEAD reference synced 2026-12-13. Progress survives sessio
 interruption; statuses use the assigned vocabulary: `NOT STARTED` / `IN PROGRESS` /
 `BLOCKED` / `FIXED — PENDING VERIFICATION` / `VERIFIED COMPLETE`.
 
-- Branch: `fix/ai-stream-timeout-preview` · HEAD `648d41d`
+- Branch: `fix/ai-stream-timeout-preview` · HEAD `4aaf6d6` (deployed to production 2026-12-13)
 - Synthetic draft ID preserved (unchanged): `00d27f19-5a23-4ee7-ad27-eca5f13e655d`
-- Deployment `dpl_GWUCEz9csffSxszv4kg426YSCcrL` untouched · no deploy / push / commit performed
+- Deployment `dpl_GWUCEz9csffSxszv4kg426YSCcrL` superseded: `4aaf6d6` fast-forwarded
+  onto `master` and deployed (Vercel *Production / Current*) 2026-12-13
 - Pre-existing user modifications (23 files) preserved; this pass touched only
   `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `components/layout/auth-layout.tsx`,
   `app/globals.css`.
@@ -30,7 +31,7 @@ was executed against `next dev` on `localhost:3000`.
 | T-004 | Dead-UI scan (`href="#"`, empty onClick, disabled, "coming soon") | P2 | VERIFIED COMPLETE | No dead interactive elements found |
 | T-005 | Authenticated E2E: login, dashboard, session, logout, protected routes, CRUD, uploads | P0 | VERIFIED COMPLETE | Playwright non-AI suite: **26 passed / 2 skipped / 0 failed** (workers=2). Session persists across reload + ends on sign-out; anon `/dashboard`→`/sign-in`; beneficiary CRUD; dashboard+mobile nav |
 | T-006 | `create-will-journey` single failure under 3 parallel workers | P1 | VERIFIED COMPLETE | Root cause = local-stack contention (loading skeleton exceeded 60s budget). Passes **in isolation** (1 passed) and in the workers=2 full re-run (0 failed). Not a product defect |
-| T-007 | Dependency vulnerabilities (2 CRITICAL Next RCE + highs) | P0 | VERIFIED COMPLETE | Bumped `next`/`eslint-config-next`/`@next/env` 16.3.8→16.4.4; `zod`→4.6.7; overrides for `undici`≥8.12.2 & `body-parser`≥2.4.0. `pnpm audit --prod`: **0 critical / 0 high** (8 moderate, 3 low remain). Full gate re-passed |
+| T-007 | Dependency vulnerabilities (Next RCE + all transitive) | P0 | VERIFIED COMPLETE | `next`/`eslint-config-next`/`@next/env` 16.3.8→16.5.1; `zod`→4.6.7; overrides for `undici`/`body-parser` and (2026-12-14) `cross-spawn`, `ws`, `hono`, `@hono/node-server`, `fast-uri`, `ip-address`, `terser`, parent-scoped `glob`/`minimatch`. `pnpm audit --prod`: **0 critical / 0 high / 0 moderate / 0 low**. Full gate re-passed (701/701) |
 | T-008 | Secrets exposure review (source, git, client bundle) | P0 | VERIFIED COMPLETE | No real secrets in git-tracked source (only test placeholders). Only public values are `NEXT_PUBLIC_*` (Clerk pk, Supabase URL/anon under RLS, Sentry DSN); no client component reads a server secret |
 | T-009 | Security headers / CSP | P1 | VERIFIED COMPLETE | E2E asserts CSP `nonce-` on landing; `X-Frame-Options: DENY` + `frame-ancestors 'none'` observed; `Cache-Control: private, no-store` via `with-api` |
 | T-010 | Prior issue #1 — mobile homepage header cramped | P1 | VERIFIED COMPLETE | Real browser @390/360: no overlap/clip/edge-touch; hamburger sheet works; status pill collapses to dot below 640px |
@@ -46,10 +47,9 @@ was executed against `next dev` on `localhost:3000`.
 
 ## Remaining accepted risk (documented, not fixed)
 
-- 8 moderate + 3 low transitive advisories (hono, ip-address, fast-uri, qs,
-  minimatch, glob, @hono/node-server and related). Mostly build/test-time or deep
-  transitive behind the AI SDKs; no critical/high outstanding. Owner may lift these
-  with additional overrides if a stricter bar is desired.
+- **None outstanding (2026-12-14).** The 2026-12-14 override pass cleared every
+  previously-accepted advisory (hono, ip-address, fast-uri, minimatch, glob,
+  @hono/node-server, terser, cross-spawn, ws): `pnpm audit --prod` = 0/0/0/0.
 
 ## Verdict
 
