@@ -1,11 +1,11 @@
 # LegacyVault AI — Verified QA Task Tracker
 
 Persistent tracker produced by the **Final Master Completion & Verified QA** assignment.
-Updated 2026-11-03 · HEAD reference synced 2026-12-13. Progress survives session
+Updated 2026-11-03 · HEAD/verification synced 2026-12-14. Progress survives session
 interruption; statuses use the assigned vocabulary: `NOT STARTED` / `IN PROGRESS` /
 `BLOCKED` / `FIXED — PENDING VERIFICATION` / `VERIFIED COMPLETE`.
 
-- Branch: `fix/ai-stream-timeout-preview` · HEAD `4aaf6d6` (deployed to production 2026-12-13)
+- Branch: `master` (production) · HEAD `6cb753b` (deployed to production 2026-12-14)
 - Synthetic draft ID preserved (unchanged): `00d27f19-5a23-4ee7-ad27-eca5f13e655d`
 - Deployment `dpl_GWUCEz9csffSxszv4kg426YSCcrL` superseded: `4aaf6d6` fast-forwarded
   onto `master` and deployed (Vercel *Production / Current*) 2026-12-13
@@ -42,7 +42,7 @@ was executed against `next dev` on `localhost:3000`.
 | T-015 | Deployment readiness inspection (no deploy) | P1 | VERIFIED COMPLETE | Build config, env separation, middleware (`proxy.ts` fail-closed), Vercel config inspected; Clerk Development instance is intentional for current deployment |
 | T-016 | Real-world signup email verification / OTP on production | P0 | BLOCKED | Requires an external email inbox / OTP the agent cannot access. E2E used Clerk's `+clerk_test` email-code dev strategy instead. Owner action: confirm production Clerk email/SMS providers + a real end-to-end signup on the live domain |
 | T-017 | Screenshot evidence capture | P3 | BLOCKED | Embedded browser panel hidden (`NATIVE_BROWSER_VIEWPORT_UNAVAILABLE`); 0 screenshots. Compensated with headless Playwright DOM/geometry measurements (T-010/011/012) |
-| T-018 | Live production re-verification reflecting current tree | P2 | BLOCKED | No deploy performed (approval required). The live URL runs the prior 16.3.8 build and would not reflect this session's changes |
+| T-018 | Live production re-verification reflecting current tree | P2 | VERIFIED COMPLETE | Deployed `6cb753b` (2026-12-14). Production routes green: `/`, `/sign-in`, `/sign-up` 200 with CSP `nonce-` + `X-Frame-Options: DENY`; `/api/v1/health` 200 `{"status":"ok"}`; `/api/v1/users/me` and `/api/internal/cron/run-jobs` → 401 signed out |
 | T-019 | Live AI generation end-to-end (paid provider) | P2 | BLOCKED (by policy) | Deliberately not run to avoid credit spend; needs owner approval to exercise a real provider call |
 
 ## Remaining accepted risk (documented, not fixed)
@@ -51,9 +51,26 @@ was executed against `next dev` on `localhost:3000`.
   previously-accepted advisory (hono, ip-address, fast-uri, minimatch, glob,
   @hono/node-server, terser, cross-spawn, ws): `pnpm audit --prod` = 0/0/0/0.
 
+## Full-gate verification (2026-12-14)
+
+All locally-runnable gates re-run on the current tree:
+
+| Gate | Result |
+|---|---|
+| `pnpm typecheck` | clean (exit 0) |
+| `pnpm lint` | clean (exit 0) |
+| `pnpm build` | green — Next.js 16.5.1 |
+| `pnpm test` (unit + security) | 701 passed / 70 files |
+| `pnpm test:integration` | 243 passed / 1 skipped / 22 files |
+| `pnpm test:e2e:app` | 26 passed / 2 skipped / 0 failed |
+| `pnpm audit --prod` | 0 vulnerabilities |
+
+Production deployed (`6cb753b` on `master`) and route-verified (T-018).
+
 ## Verdict
 
 Core product, authentication, security, responsive and accessibility work is
-**VERIFIED COMPLETE**. Remaining items are **BLOCKED** strictly by external access
-(real inbox/OTP), the no-deploy policy, screenshot tooling limits, and intentional
-credit preservation — none are unresolved critical/high defects.
+**VERIFIED COMPLETE**, and the production deploy has been performed and
+route-verified. Remaining items are **BLOCKED** strictly by external access
+(real inbox/OTP), screenshot tooling limits, and intentional credit preservation —
+none are unresolved critical/high defects.
