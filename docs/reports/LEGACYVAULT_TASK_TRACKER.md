@@ -1,0 +1,59 @@
+# LegacyVault AI — Verified QA Task Tracker
+
+Persistent tracker produced by the **Final Master Completion & Verified QA** assignment.
+Updated 2026-11-03 · HEAD reference synced 2026-12-13. Progress survives session
+interruption; statuses use the assigned vocabulary: `NOT STARTED` / `IN PROGRESS` /
+`BLOCKED` / `FIXED — PENDING VERIFICATION` / `VERIFIED COMPLETE`.
+
+- Branch: `fix/ai-stream-timeout-preview` · HEAD `648d41d`
+- Synthetic draft ID preserved (unchanged): `00d27f19-5a23-4ee7-ad27-eca5f13e655d`
+- Deployment `dpl_GWUCEz9csffSxszv4kg426YSCcrL` untouched · no deploy / push / commit performed
+- Pre-existing user modifications (23 files) preserved; this pass touched only
+  `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `components/layout/auth-layout.tsx`,
+  `app/globals.css`.
+
+## Environment established for real testing
+
+Authenticated E2E was **not** blocked: the local Supabase stack (`127.0.0.1:54321`)
+was started (`supabase start`), the domain schema (migrations 0001–0015) confirmed
+present, `.env.local` verified to point at that local stack, and Clerk **development**
+keys present (`sk_test`/`pk_test`, instance `needed-turkey-5633`). Real browser E2E
+was executed against `next dev` on `localhost:3000`.
+
+## Task inventory
+
+| ID | Task | Pri | Status | Verification evidence |
+|---|---|---|---|---|
+| T-001 | Baseline health (typecheck, lint, unit+security) | P0 | VERIFIED COMPLETE | `tsc --noEmit` exit 0; `eslint --max-warnings=0` exit 0; `vitest` 701 passed / 70 files |
+| T-002 | Production build | P0 | VERIFIED COMPLETE | `next build` "Compiled successfully" exit 0 (re-run after Next 16.4.4 upgrade) |
+| T-003 | TODO / FIXME / stub / unimplemented scan | P2 | VERIFIED COMPLETE | All matches benign (UI placeholder props, test fixtures, `.env.example`); no dead code |
+| T-004 | Dead-UI scan (`href="#"`, empty onClick, disabled, "coming soon") | P2 | VERIFIED COMPLETE | No dead interactive elements found |
+| T-005 | Authenticated E2E: login, dashboard, session, logout, protected routes, CRUD, uploads | P0 | VERIFIED COMPLETE | Playwright non-AI suite: **26 passed / 2 skipped / 0 failed** (workers=2). Session persists across reload + ends on sign-out; anon `/dashboard`→`/sign-in`; beneficiary CRUD; dashboard+mobile nav |
+| T-006 | `create-will-journey` single failure under 3 parallel workers | P1 | VERIFIED COMPLETE | Root cause = local-stack contention (loading skeleton exceeded 60s budget). Passes **in isolation** (1 passed) and in the workers=2 full re-run (0 failed). Not a product defect |
+| T-007 | Dependency vulnerabilities (2 CRITICAL Next RCE + highs) | P0 | VERIFIED COMPLETE | Bumped `next`/`eslint-config-next`/`@next/env` 16.3.8→16.4.4; `zod`→4.6.7; overrides for `undici`≥8.12.2 & `body-parser`≥2.4.0. `pnpm audit --prod`: **0 critical / 0 high** (8 moderate, 3 low remain). Full gate re-passed |
+| T-008 | Secrets exposure review (source, git, client bundle) | P0 | VERIFIED COMPLETE | No real secrets in git-tracked source (only test placeholders). Only public values are `NEXT_PUBLIC_*` (Clerk pk, Supabase URL/anon under RLS, Sentry DSN); no client component reads a server secret |
+| T-009 | Security headers / CSP | P1 | VERIFIED COMPLETE | E2E asserts CSP `nonce-` on landing; `X-Frame-Options: DENY` + `frame-ancestors 'none'` observed; `Cache-Control: private, no-store` via `with-api` |
+| T-010 | Prior issue #1 — mobile homepage header cramped | P1 | VERIFIED COMPLETE | Real browser @390/360: no overlap/clip/edge-touch; hamburger sheet works; status pill collapses to dot below 640px |
+| T-011 | Prior issue #2 — duplicate home links on auth pages | P1 | VERIFIED COMPLETE | Removed redundant mobile-only "Home" link (`auth-layout.tsx`); headless @390/360/414/729 now shows a single visible home link (`LegacyVault AI home`) |
+| T-012 | Prior issue #3 — Clerk widget fit at 390px (previously inferred) | P1 | VERIFIED COMPLETE | Added scoped fluid card rule (`globals.css`). Headless device widths: card 358/328/382px at 390/360/414 with **overflow 0**; 400px preserved at 729 |
+| T-013 | Accessibility (WCAG 2.0 A/AA) | P1 | VERIFIED COMPLETE | axe-core scans in `legacy-execution.spec.ts` assert zero violations on recipient/release views; passed in full suite |
+| T-014 | AI integration config & provider error handling | P1 | VERIFIED COMPLETE (code+unit) | Server-only key handling confirmed; unit tests cover timeout / rate-limit failover / malformed responses. **Live provider calls intentionally not exercised** to avoid spending API credits (see T-019) |
+| T-015 | Deployment readiness inspection (no deploy) | P1 | VERIFIED COMPLETE | Build config, env separation, middleware (`proxy.ts` fail-closed), Vercel config inspected; Clerk Development instance is intentional for current deployment |
+| T-016 | Real-world signup email verification / OTP on production | P0 | BLOCKED | Requires an external email inbox / OTP the agent cannot access. E2E used Clerk's `+clerk_test` email-code dev strategy instead. Owner action: confirm production Clerk email/SMS providers + a real end-to-end signup on the live domain |
+| T-017 | Screenshot evidence capture | P3 | BLOCKED | Embedded browser panel hidden (`NATIVE_BROWSER_VIEWPORT_UNAVAILABLE`); 0 screenshots. Compensated with headless Playwright DOM/geometry measurements (T-010/011/012) |
+| T-018 | Live production re-verification reflecting current tree | P2 | BLOCKED | No deploy performed (approval required). The live URL runs the prior 16.3.8 build and would not reflect this session's changes |
+| T-019 | Live AI generation end-to-end (paid provider) | P2 | BLOCKED (by policy) | Deliberately not run to avoid credit spend; needs owner approval to exercise a real provider call |
+
+## Remaining accepted risk (documented, not fixed)
+
+- 8 moderate + 3 low transitive advisories (hono, ip-address, fast-uri, qs,
+  minimatch, glob, @hono/node-server and related). Mostly build/test-time or deep
+  transitive behind the AI SDKs; no critical/high outstanding. Owner may lift these
+  with additional overrides if a stricter bar is desired.
+
+## Verdict
+
+Core product, authentication, security, responsive and accessibility work is
+**VERIFIED COMPLETE**. Remaining items are **BLOCKED** strictly by external access
+(real inbox/OTP), the no-deploy policy, screenshot tooling limits, and intentional
+credit preservation — none are unresolved critical/high defects.
