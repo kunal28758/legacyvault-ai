@@ -2,6 +2,7 @@
 
 **Assignment:** Deploy-prep only — no deploy, push, commit, merge, or config change.
 **Date:** 2026-12-13 · **Branch:** `fix/ai-stream-timeout-preview` · **HEAD:** `648d41d` · **Workspace:** `D:\legacyvault-ai`.
+**Update 2026-12-13:** Vercel production branch **confirmed = `master`** (project `legacyvault-ai-uh7s`, Settings → Environments). See § 6.
 
 Companion artifacts:
 [`LEGACYVAULT_PRE_DEPLOYMENT_REVIEW.md`](./LEGACYVAULT_PRE_DEPLOYMENT_REVIEW.md) ·
@@ -19,6 +20,7 @@ All verification below was re-run in this session. Anything not verifiable is ma
 | Target commit | `648d41d` — "fix: stabilize legacy plan and update dependencies" (2026-12-07) |
 | Deploy delta | **1 commit**, 33 files, **+1182 / −769** (`git diff 37a9ffa..648d41d`) |
 | Branch state | pushed, in sync with `origin/fix/ai-stream-timeout-preview` |
+| Vercel production branch (confirmed) | **`master`** — project `legacyvault-ai-uh7s`; Preview tracks *all unassigned* branches |
 | DB migration in delta | **None** (migration `0015_seven_step_legacy_plan.sql` is in the older `37a9ffa`, already applied) |
 | New env var | `LEGACY_PLAN_MAINTENANCE_MODE` (`enum enabled\|disabled`, **default `disabled`**) |
 | `vercel.json` | unchanged (`{"$schema": …}` only) |
@@ -99,12 +101,26 @@ deps, not introduced by this change.
 
 ---
 
-## 6. Production deploy-source question (owner must confirm)
+## 6. Production deploy source — CONFIRMED: `master`
 
-Production was previously deployed from the branch (`37a9ffa`), not from `master`
-(`master` is still at `d00c8ce`, the 2026-10-16 release). **Owner must confirm how Vercel picks up the new
-commit** — deploy the branch HEAD directly, or merge to a deploy branch first. This package does not assume
-either path.
+Confirmed 2026-12-13 from the Vercel dashboard (Project `legacyvault-ai-uh7s` → Settings → **Environments**):
+
+| Environment | Branch tracking |
+|---|---|
+| **Production** | **`master`** |
+| Preview | All unassigned git branches |
+| Development | Accessible via CLI |
+
+**Consequence — how the patch reaches production:**
+- `fix/ai-stream-timeout-preview` is an **unassigned** branch, so pushes to it produce only **Preview**
+  deployments — never production. (This is why this session's pushes did not touch production.)
+- To deploy `648d41d` to production, the change must land on **`master`** — either by merging
+  `fix/ai-stream-timeout-preview` into `master` and pushing `master`, or by an approved manual `vercel --prod`.
+
+**Open discrepancy (owner to confirm):** `master` is still at `d00c8ce` (2026-10-16 release), yet production is
+reported to run `37a9ffa` (a branch commit). That implies the current production build came from a **manual CLI
+promotion**, not an auto-deploy from `master`. Confirm the deployment currently tagged *Production* on the
+Vercel **Deployments** page before choosing the path in § 7.
 
 ---
 
@@ -112,9 +128,9 @@ either path.
 
 Nothing here has been executed.
 
-1. **Review & approve** this package (§ 10).
+1. **Review & approve** this package (§ 11).
 2. Run the pre-deploy gate (§ 8) and record exit codes.
-3. Deploy commit `648d41d` via the normal Vercel **production** flow (per the source confirmed in § 6).
+3. Land the change on **`master`** — merge `fix/ai-stream-timeout-preview` into `master` and push, **or** run an approved `vercel --prod`; Vercel then builds production (§ 6).
 4. Verify the new build is live (§ 9).
 5. Keep the previous production deployment available for instant rollback (§ 10).
 
@@ -169,7 +185,8 @@ and/or `git revert 648d41d` (clean, self-contained).
 > 1. Production retains **1 critical (Windows-only) + 3 high + 17 moderate + 3 low** advisories; the
 >    2026-11-09 "0 critical / 0 high" statement is **no longer true** (§ 4). This deploy **reduces** the top
 >    risk (2 remotely exploitable CRITICAL Next.js RCEs) but does not reach zero.
-> 2. The production **deploy source** (branch vs a deploy branch) must be confirmed (§ 6).
+> 2. The production deploy source is **`master`** (confirmed, § 6) — deployment requires landing the change
+>    on `master` (merge, or an approved `vercel --prod`).
 > 3. The **authenticated E2E / integration suites were not re-run** in this session (§ 3, § 8).
 > 4. One E2E spec (`create-will-journey`) is **intermittently flaky** under `next dev` (§ 8).
 
