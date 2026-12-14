@@ -203,3 +203,85 @@ export const documentComparisonSchema = z.object({
   confidence: confidenceSchema,
 });
 export type DocumentComparison = z.infer<typeof documentComparisonSchema>;
+
+/* ── Copilot voice / command actions (Phase 1) ───────────────────────────── */
+
+export const COPILOT_COMMAND_KINDS = [
+  "answer",
+  "navigate",
+  "generate_will_draft",
+  "create_beneficiary",
+  "create_asset",
+  "dms_check_in",
+] as const;
+export type CopilotCommandKind = (typeof COPILOT_COMMAND_KINDS)[number];
+
+export const COPILOT_COMMAND_ROUTES = [
+  "/dashboard",
+  "/ai/will-generator",
+  "/beneficiaries",
+  "/assets",
+  "/assets/financial",
+  "/assets/physical",
+  "/assets/digital",
+  "/dead-man-switch",
+  "/documents",
+  "/emergency-access",
+  "/legacy-plan",
+  "/legacy-plan/wizard",
+  "/intelligence",
+  "/actions",
+  "/video-legacy",
+  "/settings",
+] as const;
+export type CopilotCommandRoute = (typeof COPILOT_COMMAND_ROUTES)[number];
+
+export const copilotCommandBodySchema = z.object({
+  message: z
+    .string()
+    .trim()
+    .min(1, "Type or speak a command first.")
+    .max(MAX_CHAT_MESSAGE_CHARS, `Keep commands under ${MAX_CHAT_MESSAGE_CHARS} characters.`),
+  history: z.array(chatTurnSchema).max(MAX_CHAT_HISTORY_TURNS).default([]),
+});
+export type CopilotCommandBody = z.infer<typeof copilotCommandBodySchema>;
+
+export const copilotWillDraftDraftParamsSchema = z.object({
+  input: z.string().trim().max(5_000).default(""),
+  instructions: z.string().trim().max(1_500).default(""),
+  jurisdiction: z.string().trim().max(120).default(""),
+});
+
+export const copilotBeneficiaryDraftParamsSchema = z.object({
+  name: z.string().trim().max(100).default(""),
+  relationship: z.string().trim().max(60).default("Other"),
+  email: z.string().trim().max(254).default(""),
+  phone: z.string().trim().max(30).default(""),
+  notes: z.string().trim().max(500).default(""),
+});
+
+export const copilotAssetDraftParamsSchema = z.object({
+  assetType: z.enum(["financial", "physical", "digital"]),
+  name: z.string().trim().max(120).default(""),
+  category: z.string().trim().max(60).default("OTHER"),
+  estimatedValue: z.number().nonnegative().max(1e15).nullable().default(null),
+  currency: z.string().trim().max(10).default("INR"),
+  institution: z.string().trim().max(120).default(""),
+  location: z.string().trim().max(160).default(""),
+  platform: z.string().trim().max(120).default(""),
+  notes: z.string().trim().max(500).default(""),
+});
+
+export const copilotCommandPlanSchema = z.object({
+  kind: z.enum(COPILOT_COMMAND_KINDS),
+  reply: z.string().trim().min(1).max(3_000),
+  actionSummary: z.string().trim().max(240).default(""),
+  navigateRoute: z.enum(COPILOT_COMMAND_ROUTES).nullable().default(null),
+  navigateLabel: z.string().trim().max(80).default(""),
+  willDraft: copilotWillDraftDraftParamsSchema.nullable().default(null),
+  beneficiary: copilotBeneficiaryDraftParamsSchema.nullable().default(null),
+  asset: copilotAssetDraftParamsSchema.nullable().default(null),
+  missingFields: z.array(z.string().trim().min(1).max(160)).max(6).default([]),
+  quickChips: z.array(z.string().trim().min(1).max(120)).max(4).default([]),
+});
+export type CopilotCommandPlan = z.infer<typeof copilotCommandPlanSchema>;

@@ -22,13 +22,18 @@ import {
   type SentAttachment,
 } from "@/components/ai/chat-attachments";
 import { AiGeneratedLabel } from "@/components/ai/ai-disclaimer";
+import { CopilotActionCard } from "@/components/ai/copilot-action-card";
 import { MarkdownText } from "@/components/ai/markdown-text";
-import { VoiceInputButton } from "@/components/ai/voice-input-button";
+import {
+  VoiceInputButton,
+  useSpeechRecognitionSupported,
+} from "@/components/ai/voice-input-button";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { streamAI } from "@/hooks/use-ai";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { ApiError } from "@/lib/client/api-client";
+import { ApiError, apiClient } from "@/lib/client/api-client";
+import type { CopilotCommandKind, CopilotCommandResult } from "@/lib/types/ai";
 import { MAX_DOCUMENT_BYTES } from "@/lib/uploads/file-types";
 import {
   AI_ATTACHMENT_ACCEPT,
@@ -51,6 +56,8 @@ interface ChatMessage {
   attachments?: SentAttachment[];
   /** Every file sent with this message, including ones carried from earlier. */
   attachmentIds?: string[];
+  /** Structured action proposal returned by Copilot's command planner. */
+  commandPlan?: CopilotCommandResult;
 }
 
 interface AIChatProps {
@@ -58,6 +65,14 @@ interface AIChatProps {
   endpoint: string;
   /** Shapes the request body from the new message, the prior turns and any attached files. */
   buildBody: (message: string, history: ChatTurn[], attachmentIds: string[]) => unknown;
+  /** Optional structured command planner endpoint (e.g. `/ai/assistant/command`). */
+  commandEndpoint?: string;
+  /** When true (and no files are attached), messages route through `commandEndpoint`. */
+  actionMode?: boolean;
+  onActionModeChange?: (enabled: boolean) => void;
+  onNavigate?: (route: string) => void;
+  onActionExecuted?: (kind: CopilotCommandKind) => void;
+  enableVoiceLanguageSwitch?: boolean;
   suggestions: string[];
   placeholder: string;
   emptyTitle: string;
@@ -116,6 +131,12 @@ function defaultQuestion(count: number): string {
 export function AIChat({
   endpoint,
   buildBody,
+  commandEndpoint,
+  actionMode = false,
+  onActionModeChange,
+  onNavigate,
+  onActionExecuted,
+  enableVoiceLanguageSwitch = false,
   suggestions,
   placeholder,
   emptyTitle,
@@ -126,16 +147,29 @@ export function AIChat({
   allowAttachments = false,
 }: AIChatProps) {
   const reduced = useReducedMotion();
+  const voiceSupported = useSpeechRecognitionSupported();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
+  const [interimVoice, setInterimVoice] = useState("");
+  const [autoSendVoice, setAutoSendVoice] = useState(false);
   const [dropped, setDropped] = useState<ReadonlySet<string>>(new Set());
   const controller = useRef<AbortController | null>(null);
   const sending = useRef(false);
+  const draftRef = useRef(draft);
+  const messagesRef = useRef(messages);
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const files = useChatAttachments(MAX_CHAT_ATTACHMENTS);
   const streaming = messages.some((message) => message.status === "streaming");
   const disabled = Boolean(unavailableReason);
+
+  useEffect(() => {
+    draftRef.current = draft;
+  }, [draft]);
+
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
 
   const ready: SentAttachment[] = files.pending.flatMap((a) =>
     a.state === "ready" && a.documentId
@@ -214,15 +248,29 @@ export function AIChat({
 
     const abort = new AbortController();
     controller.current = abort;
+    const useCommand = Boolean(commandEndpoint && actionMode && attachmentIds.length === 0);
     try {
-      const done = await streamAI(endpoint, buildBody(message, history, attachmentIds), {
-        signal: abort.signal,
-        onDelta: (delta) =>
-          setMessages((current) =>
-            current.map((m) => (m.id === reply.id ? { ...m, content: m.content + delta } : m)),
-          ),
-      });
-      patch(reply.id, { status: "done", truncated: done.truncated });
+      if (useCommand && commandEndpoint) {
+        const { data: plan } = await apiClient.post<CopilotCommandResult>(
+          commandEndpoint,
+          { message, history },
+          { signal: abort.signal },
+        );
+        patch(reply.id, {
+          status: "done",
+          content: plan.reply,
+          commandPlan: plan,
+        });
+      } else {
+        const done = await streamAI(endpoint, buildBody(message, history, attachmentIds), {
+          signal: abort.signal,
+          onDelta: (delta) =>
+            setMessages((current) =>
+              current.map((m) => (m.id === reply.id ? { ...m, content: m.content + delta } : m)),
+            ),
+        });
+        patch(reply.id, { status: "done", truncated: done.truncated });
+      }
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") {
         patch(reply.id, { status: "stopped" });
@@ -372,6 +420,15 @@ export function AIChat({
                     <TypingDots reading={(messages[index - 1]?.attachmentIds?.length ?? 0) > 0} />
                   ) : null}
 
+                  {message.role === "assistant" && message.commandPlan && (
+                    <CopilotActionCard
+                      plan={message.commandPlan}
+                      onNavigate={onNavigate}
+                      onExecuted={onActionExecuted}
+                      onSelectChip={(chip) => void send(chip, messages)}
+                    />
+                  )}
+
                   {message.role === "assistant" && message.status === "error" && (
                     <p
                       role="alert"
@@ -456,6 +513,51 @@ export function AIChat({
           </div>
         )}
 
+        {commandEndpoint && (
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {onActionModeChange && (
+                <button
+                  type="button"
+                  disabled={disabled || streaming}
+                  onClick={() => onActionModeChange(!actionMode)}
+                  aria-pressed={actionMode}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
+                    actionMode
+                      ? "border-brand-purple/45 bg-brand-purple/15 text-foreground"
+                      : "border-border bg-muted/40 text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <Sparkles className="size-3 text-brand-purple" aria-hidden />
+                  Voice &amp; Actions: {actionMode ? "On" : "Off"}
+                </button>
+              )}
+              {voiceSupported && (
+                <button
+                  type="button"
+                  disabled={disabled || streaming}
+                  onClick={() => setAutoSendVoice((prev) => !prev)}
+                  aria-pressed={autoSendVoice}
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
+                    autoSendVoice
+                      ? "border-primary/45 bg-primary/15 text-foreground"
+                      : "border-border bg-muted/40 text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  Hands-free voice: {autoSendVoice ? "On" : "Off"}
+                </button>
+              )}
+            </div>
+            {interimVoice && (
+              <span aria-live="polite" className="truncate text-brand-purple">
+                Listening: &ldquo;{interimVoice}&rdquo;
+              </span>
+            )}
+          </div>
+        )}
+
         <div className="relative">
           {allowAttachments && (
             <>
@@ -500,14 +602,38 @@ export function AIChat({
             rows={2}
             maxLength={4000}
             disabled={disabled}
-            className={cn("min-h-[3.25rem] resize-none pr-22", allowAttachments && "pl-12")}
+            className={cn(
+              "min-h-[3.25rem] resize-none",
+              enableVoiceLanguageSwitch ? "pr-30" : "pr-22",
+              allowAttachments && "pl-12",
+            )}
           />
           <VoiceInputButton
             disabled={disabled || streaming}
+            allowLanguageSwitch={enableVoiceLanguageSwitch}
             className="absolute right-11 bottom-2"
-            onTranscript={(spoken) =>
-              setDraft((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken))
-            }
+            onInterim={setInterimVoice}
+            onRecordingStart={() => {
+              if (commandEndpoint && onActionModeChange && !actionMode && ready.length === 0) {
+                onActionModeChange(true);
+              }
+            }}
+            onTranscript={(spoken) => {
+              const next = draftRef.current.trim()
+                ? `${draftRef.current.trim()} ${spoken}`
+                : spoken;
+              draftRef.current = next;
+              setDraft(next);
+            }}
+            onRecordingEnd={(hadSpeech) => {
+              if (!autoSendVoice || !hadSpeech) return;
+              window.setTimeout(() => {
+                const spokenDraft = draftRef.current.trim();
+                if (spokenDraft && !sending.current) {
+                  void send(spokenDraft, messagesRef.current);
+                }
+              }, 80);
+            }}
           />
           {streaming ? (
             <Button

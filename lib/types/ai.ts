@@ -1,4 +1,6 @@
 import type {
+  CopilotCommandKind,
+  CopilotCommandPlan,
   DocumentAnalysisAction,
   DocumentComparison,
   DocumentExtraction,
@@ -95,4 +97,9 @@ export type ChatStreamEvent =
   | { type: "done"; truncated: boolean; provider: AIProviderName; model: string }
   | { type: "error"; code: string; message: string };
 
-export type { DocumentAnalysisAction };
+export type CopilotCommandResult = CopilotCommandPlan & {
+  provider: AIProviderName;
+  model: string;
+};
+
+export type { CopilotCommandKind, CopilotCommandPlan, DocumentAnalysisAction };

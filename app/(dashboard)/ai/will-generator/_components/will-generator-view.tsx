@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -79,10 +80,12 @@ function buildEditableState(detail: WillDraftDetail): EditableDraftState | null 
 }
 
 export function WillGeneratorView() {
+  const searchParams = useSearchParams();
+  const requestedDraftId = searchParams.get("draftId");
   const availability = useAIAvailability();
   const draftsQuery = useWillDrafts();
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const activeId = selectedId ?? draftsQuery.data?.items[0]?.id ?? null;
+  const activeId = selectedId ?? requestedDraftId ?? draftsQuery.data?.items[0]?.id ?? null;
   const detailQuery = useWillDraft(activeId);
 
   const [nlInput, setNlInput] = useState("");
@@ -273,6 +276,7 @@ export function WillGeneratorView() {
                     <Label htmlFor="will-nl-input">Your wishes in plain language</Label>
                     <VoiceInputButton
                       disabled={!configured || generateDraft.isPending}
+                      allowLanguageSwitch
                       label="Dictate your wishes"
                       onTranscript={(spoken) =>
                         setNlInput((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken))

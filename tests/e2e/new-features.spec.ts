@@ -285,6 +285,91 @@ test.describe("new features — authenticated journeys", () => {
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
   });
+
+  test("copilot voice and actions confirms, edits, and saves a beneficiary cleanly", async ({
+    page,
+  }) => {
+    const voiceHeirName = `Voice Heir ${unique}`;
+    const voiceHeirEmail = `voice-heir-${unique}@example.com`;
+
+    await page.route("**/api/v1/ai/status", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          data: { configured: true, provider: "gemini", fallback: null, fallbacks: [] },
+        }),
+      });
+    });
+
+    await page.route("**/api/v1/ai/assistant/command", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          data: {
+            kind: "create_beneficiary",
+            reply: "Confirm the beneficiary details below before saving.",
+            actionSummary: `Add beneficiary ${voiceHeirName}`,
+            navigateRoute: null,
+            navigateLabel: "",
+            willDraft: null,
+            beneficiary: {
+              name: voiceHeirName,
+              relationship: "Spouse",
+              email: "",
+              phone: "",
+              notes: "Added via copilot command",
+            },
+            asset: null,
+            missingFields: ["Email address"],
+            quickChips: [],
+            provider: "gemini",
+            model: "gemini-2.5-flash",
+          },
+        }),
+      });
+    });
+
+    await page.goto("/ai?mode=actions");
+    await expect(page.getByRole("tab", { name: "Voice & Actions" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+      { timeout: 30_000 },
+    );
+
+    const box = page.getByRole("textbox", { name: "Message" });
+    await box.fill(`Add my spouse ${voiceHeirName} as beneficiary`);
+    await page.getByRole("button", { name: "Send", exact: true }).click();
+
+    await expect(page.getByText(`Add beneficiary ${voiceHeirName}`)).toBeVisible({
+      timeout: 20_000,
+    });
+
+    await page.getByPlaceholder("name@example.com").fill(voiceHeirEmail);
+    await page.getByRole("button", { name: "Confirm & Add Beneficiary" }).click();
+
+    await expect(page.getByText(`Beneficiary added: ${voiceHeirName}`)).toBeVisible({
+      timeout: 30_000,
+    });
+    await dismissToasts(page);
+
+    await page.getByRole("button", { name: /Open Beneficiaries/ }).click();
+    await expect(page).toHaveURL(/\/beneficiaries/);
+    await expect(page.getByRole("table").locator("tr", { hasText: voiceHeirName })).toBeVisible({
+      timeout: 30_000,
+    });
+
+    // Clean up test beneficiary
+    await page.getByRole("button", { name: `Actions for ${voiceHeirName}` }).click();
+    await page.getByRole("menuitem", { name: "Remove" }).click();
+    const confirmDialog = page.getByRole("dialog");
+    await confirmDialog.getByRole("checkbox").check();
+    await confirmDialog.getByRole("button", { name: "Remove beneficiary" }).click();
+    await expect(confirmDialog).toBeHidden({ timeout: 30_000 });
+  });
 });
 
 test.describe("AI Will Studio live @ai-provider", () => {

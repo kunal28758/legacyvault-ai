@@ -1,8 +1,14 @@
 import "server-only";
 
 import { getAIProvider } from "@/lib/ai";
-import { ASSISTANT_ATTACHMENT_RULES, ASSISTANT_SYSTEM, PROMPT_VERSIONS } from "@/lib/ai/prompts";
+import {
+  ASSISTANT_ATTACHMENT_RULES,
+  ASSISTANT_SYSTEM,
+  COPILOT_COMMAND_SYSTEM,
+  PROMPT_VERSIONS,
+} from "@/lib/ai/prompts";
 import type { AIContentPart, AIStream, AIUsage } from "@/lib/ai/provider";
+import { DIGITAL_CATEGORIES, FINANCIAL_CATEGORIES, PHYSICAL_CATEGORIES } from "@/lib/assets/meta";
 import { audit } from "@/lib/audit/audit.service";
 import type { AppUser } from "@/lib/auth/ensure-app-user";
 import { assertAccountActive } from "@/lib/auth/require-user";
@@ -16,8 +22,15 @@ import * as dmsRepository from "@/lib/repositories/dms.repository";
 import * as planRepository from "@/lib/repositories/legacy-plan.repository";
 import { enforceRateLimit } from "@/lib/security/rate-limit";
 import { describeForAssistant, loadLegacyIntelligence } from "@/lib/services/intelligence.service";
-import type { AIInteractionSummary } from "@/lib/types/ai";
-import type { AssistantMessageBody } from "@/lib/validators/ai.validators";
+import type { AIInteractionSummary, CopilotCommandResult } from "@/lib/types/ai";
+import { CURRENCIES } from "@/lib/validators/asset.validators";
+import { RELATIONSHIPS } from "@/lib/validators/beneficiary.validators";
+import {
+  copilotCommandPlanSchema,
+  type AssistantMessageBody,
+  type CopilotCommandBody,
+  type CopilotCommandPlan,
+} from "@/lib/validators/ai.validators";
 
 import { loadAssistantAttachments } from "./document-ai.service";
 import { toAIApiError } from "./errors";
@@ -276,4 +289,280 @@ export async function listInteractions(
       createdAt: row.created_at,
     })),
   };
+}
+
+const RELATIONSHIP_SYNONYMS: Record<string, (typeof RELATIONSHIPS)[number]> = {
+  wife: "Spouse",
+  husband: "Spouse",
+  patni: "Spouse",
+  pati: "Spouse",
+  spouse: "Spouse",
+  partner: "Partner",
+  son: "Son",
+  beta: "Son",
+  daughter: "Daughter",
+  beti: "Daughter",
+  mother: "Parent",
+  father: "Parent",
+  mom: "Parent",
+  dad: "Parent",
+  maa: "Parent",
+  papa: "Parent",
+  parent: "Parent",
+  brother: "Sibling",
+  sister: "Sibling",
+  bhai: "Sibling",
+  behen: "Sibling",
+  sibling: "Sibling",
+  grandchild: "Grandchild",
+  friend: "Friend",
+  dost: "Friend",
+  advisor: "Family advisor",
+  "family advisor": "Family advisor",
+  lawyer: "Legal representative",
+  advocate: "Legal representative",
+  "legal representative": "Legal representative",
+};
+
+function normalizeRelationship(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "Other";
+  const matched = RELATIONSHIPS.find((r) => r.toLowerCase() === trimmed.toLowerCase());
+  if (matched) return matched;
+  return RELATIONSHIP_SYNONYMS[trimmed.toLowerCase()] ?? trimmed.slice(0, 60);
+}
+
+const CATEGORY_MAP = {
+  financial: FINANCIAL_CATEGORIES.map((c) => c.value as string),
+  physical: PHYSICAL_CATEGORIES.map((c) => c.value as string),
+  digital: DIGITAL_CATEGORIES.map((c) => c.value as string),
+} as const;
+
+function normalizeAssetCategory(
+  assetType: "financial" | "physical" | "digital",
+  raw: string,
+): string {
+  const allowed = CATEGORY_MAP[assetType];
+  const candidate = raw
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, "_");
+  if (allowed.includes(candidate)) return candidate;
+  const fuzzy = allowed.find((item) => item.includes(candidate) || candidate.includes(item));
+  return fuzzy ?? "OTHER";
+}
+
+function normalizeCurrency(raw: string): string {
+  const code = raw.trim().toUpperCase();
+  return (CURRENCIES as readonly string[]).includes(code) ? code : "INR";
+}
+
+const DEFAULT_ROUTE_LABELS: Record<string, string> = {
+  "/dashboard": "Open Dashboard",
+  "/ai/will-generator": "Open AI Will Studio",
+  "/beneficiaries": "Open Beneficiaries",
+  "/assets": "Open Asset Vault",
+  "/assets/financial": "Open Financial Assets",
+  "/assets/physical": "Open Physical Assets",
+  "/assets/digital": "Open Digital Assets",
+  "/dead-man-switch": "Open Dead Man's Switch",
+  "/documents": "Open Document Vault",
+  "/emergency-access": "Open Emergency Access",
+  "/legacy-plan": "Open Legacy Plan",
+  "/legacy-plan/wizard": "Open Will Wizard",
+  "/intelligence": "Open Legacy Intelligence",
+  "/actions": "Open Action Centre",
+  "/video-legacy": "Open Video Legacy",
+  "/settings": "Open Settings",
+};
+
+function sanitizeCommandPlan(
+  plan: CopilotCommandPlan,
+  originalMessage: string,
+): CopilotCommandPlan {
+  if (plan.kind === "navigate") {
+    const route = plan.navigateRoute ?? "/dashboard";
+    return {
+      ...plan,
+      navigateRoute: route,
+      navigateLabel: plan.navigateLabel.trim() || DEFAULT_ROUTE_LABELS[route] || "Open page",
+      willDraft: null,
+      beneficiary: null,
+      asset: null,
+    };
+  }
+
+  if (plan.kind === "generate_will_draft") {
+    const baseWill = plan.willDraft ?? {
+      input: originalMessage,
+      instructions: "",
+      jurisdiction: "",
+    };
+    return {
+      ...plan,
+      actionSummary: plan.actionSummary.trim() || "Generate AI will draft",
+      willDraft: {
+        input: baseWill.input.trim() || originalMessage,
+        instructions: baseWill.instructions.trim(),
+        jurisdiction: baseWill.jurisdiction.trim(),
+      },
+      beneficiary: null,
+      asset: null,
+    };
+  }
+
+  if (plan.kind === "create_beneficiary") {
+    const rawBen = plan.beneficiary ?? {
+      name: "",
+      relationship: "Other",
+      email: "",
+      phone: "",
+      notes: "",
+    };
+    return {
+      ...plan,
+      actionSummary:
+        plan.actionSummary.trim() ||
+        (rawBen.name ? `Add beneficiary ${rawBen.name}` : "Add beneficiary"),
+      beneficiary: {
+        ...rawBen,
+        relationship: normalizeRelationship(rawBen.relationship),
+        email: rawBen.email.trim().toLowerCase(),
+      },
+      willDraft: null,
+      asset: null,
+    };
+  }
+
+  if (plan.kind === "create_asset") {
+    const rawAsset = plan.asset ?? {
+      assetType: "financial" as const,
+      name: "",
+      category: "OTHER",
+      estimatedValue: null,
+      currency: "INR",
+      institution: "",
+      location: "",
+      platform: "",
+      notes: "",
+    };
+    return {
+      ...plan,
+      actionSummary:
+        plan.actionSummary.trim() ||
+        (rawAsset.name ? `Add ${rawAsset.assetType} asset ${rawAsset.name}` : "Add vault asset"),
+      asset: {
+        ...rawAsset,
+        category: normalizeAssetCategory(rawAsset.assetType, rawAsset.category),
+        currency: normalizeCurrency(rawAsset.currency),
+      },
+      willDraft: null,
+      beneficiary: null,
+    };
+  }
+
+  if (plan.kind === "dms_check_in") {
+    return {
+      ...plan,
+      actionSummary: plan.actionSummary.trim() || "Record Dead Man's Switch check-in",
+      willDraft: null,
+      beneficiary: null,
+      asset: null,
+    };
+  }
+
+  return {
+    ...plan,
+    willDraft: null,
+    beneficiary: null,
+    asset: null,
+  };
+}
+
+/**
+ * Copilot structured command planner (Phase 1 voice & action copilot).
+ *
+ * Proposes validated client-executable actions (`generate_will_draft`,
+ * `create_beneficiary`, `create_asset`, `dms_check_in`, `navigate`) or a
+ * plain conversational `answer`. Nothing mutates the database here — every
+ * write is explicitly reviewed, editable, and confirmed by the user on the client.
+ */
+export async function planAssistantCommand(
+  user: AppUser,
+  body: CopilotCommandBody,
+  correlationId: string,
+  signal?: AbortSignal,
+): Promise<CopilotCommandResult> {
+  assertAccountActive(user);
+  try {
+    const db = await createUserClient();
+    const [accountOverview, findings] = await Promise.all([
+      buildAccountOverview(db, user).catch((cause: unknown) => {
+        logger.warn({ err: cause }, "copilot command account overview unavailable");
+        return "Account overview: unavailable right now.";
+      }),
+      loadLegacyIntelligence(user)
+        .then(describeForAssistant)
+        .catch((cause: unknown) => {
+          logger.warn({ err: cause }, "copilot command legacy intelligence unavailable");
+          return "System-detected findings: unavailable right now.";
+        }),
+    ]);
+
+    const overview = `${accountOverview}\n\n${findings}`;
+    const provider = getAIProvider();
+    const result = await provider.generateStructured({
+      system: `${COPILOT_COMMAND_SYSTEM}\n\n${overview}`,
+      messages: [
+        ...body.history.map((turn) => ({ role: turn.role, content: turn.content })),
+        { role: "user", content: body.message },
+      ],
+      schema: copilotCommandPlanSchema,
+      schemaName: "copilot_command_plan",
+      maxOutputTokens: 1_500,
+      signal,
+    });
+
+    const sanitized = sanitizeCommandPlan(result.data, body.message);
+
+    await audit.log({
+      actorId: user.id,
+      actorRole: user.role,
+      action: "ai.assistant_command_planned",
+      resourceType: "ai",
+      outcome: "SUCCESS",
+      metadata: {
+        provider: result.provider,
+        kind: sanitized.kind,
+      },
+      correlationId,
+    });
+
+    try {
+      const tokenCount =
+        result.usage.inputTokens === null && result.usage.outputTokens === null
+          ? null
+          : (result.usage.inputTokens ?? 0) + (result.usage.outputTokens ?? 0);
+      await aiRepository.insertInteraction(createServiceClient(), {
+        userId: user.id,
+        sessionType: "ASSISTANT",
+        provider: result.provider,
+        model: result.model,
+        promptVersion: PROMPT_VERSIONS.assistantCommand,
+        inputSummary: `command · ${body.history.length} prior turns`,
+        outputSummary: `planned:${sanitized.kind}`,
+        tokenCount,
+      });
+    } catch (cause) {
+      logger.error({ err: cause }, "failed to record AI copilot command interaction");
+    }
+
+    return {
+      ...sanitized,
+      provider: result.provider,
+      model: result.model,
+    };
+  } catch (error) {
+    throw toAIApiError(error);
+  }
 }

@@ -3,7 +3,8 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight,
   BadgeCheck,
@@ -30,8 +31,9 @@ import { useAIAvailability, useAIInteractions } from "@/hooks/use-ai";
 import { useDocumentAccess, useDocuments } from "@/hooks/use-documents";
 import { useNow } from "@/hooks/use-now";
 import { ApiError } from "@/lib/client/api-client";
+import { queryKeys } from "@/lib/client/query-keys";
 import { formatRelative } from "@/lib/format";
-import { AI_PROVIDER_LABELS } from "@/lib/types/ai";
+import { AI_PROVIDER_LABELS, type CopilotCommandKind } from "@/lib/types/ai";
 import type { DocumentSummary } from "@/lib/types/document";
 import { toast } from "sonner";
 
@@ -39,14 +41,25 @@ const DocumentAIViewer = dynamic(() =>
   import("@/components/ai/document-ai-viewer").then((m) => m.DocumentAIViewer),
 );
 
-type Mode = "understand" | "analyze" | "plan";
+type Mode = "understand" | "analyze" | "plan" | "actions";
 
 /**
- * Copilot modes only change the suggested prompts and framing. The assistant
- * reads the same account overview (counts and gaps — never names, values or
- * documents) in every mode, and it cannot change anything in the vault.
+ * Copilot modes shape suggested prompts, and "Voice & Actions" routes voice
+ * or typed commands through the confirm-before-execute action planner while
+ * keeping vault data private unless the user explicitly triggers a proposal.
  */
 const MODES: Record<Mode, { label: string; blurb: string; suggestions: string[] }> = {
+  actions: {
+    label: "Voice & Actions",
+    blurb:
+      "Speak or type commands to draft a will, add beneficiaries or assets, check in, or jump to any tool — always with a confirm card first.",
+    suggestions: [
+      "Generate a will draft using my saved beneficiaries and equal split",
+      "Add a beneficiary Priya Sharma as my spouse (priya@example.com)",
+      "Add a financial bank account asset HDFC Savings worth 500000 INR",
+      "Record a Dead Man's Switch check-in",
+    ],
+  },
   understand: {
     label: "Understand",
     blurb: "Plain-language explanations of documents and how LegacyVault works.",
@@ -95,6 +108,8 @@ const SESSION_LABEL: Record<string, string> = {
  * overview of counts and gaps — never names, values or documents.
  */
 export function AssistantView() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const availability = useAIAvailability();
   const interactions = useAIInteractions(8);
   const documentsQuery = useDocuments({ limit: 100 });
@@ -104,9 +119,27 @@ export function AssistantView() {
   const searchParams = useSearchParams();
   const requested = searchParams.get("mode");
   const [mode, setMode] = useState<Mode>(
-    requested === "understand" || requested === "plan" ? requested : "analyze",
+    requested === "understand" || requested === "plan" || requested === "actions"
+      ? requested
+      : "analyze",
   );
   const legacy = useLegacyState();
+
+  const handleActionExecuted = (kind: CopilotCommandKind) => {
+    void queryClient.invalidateQueries({ queryKey: queryKeys.ai.interactions() });
+    if (kind === "generate_will_draft") {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.ai.willDrafts() });
+    } else if (kind === "create_beneficiary") {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.beneficiaries.all() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() });
+    } else if (kind === "create_asset") {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.assets.all() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() });
+    } else if (kind === "dms_check_in") {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.deadManSwitch.all() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all() });
+    }
+  };
 
   const documents = documentsQuery.data?.items ?? [];
   const configured = availability.data?.configured ?? false;
@@ -187,6 +220,12 @@ export function AssistantView() {
             <AIChat
               className="min-h-0 flex-1"
               endpoint="/ai/assistant/message"
+              commandEndpoint="/ai/assistant/command"
+              actionMode={mode === "actions"}
+              onActionModeChange={(enabled) => setMode(enabled ? "actions" : "analyze")}
+              onNavigate={(route) => router.push(route)}
+              onActionExecuted={handleActionExecuted}
+              enableVoiceLanguageSwitch
               buildBody={(message, history, attachmentIds) => ({
                 message,
                 history,
@@ -194,9 +233,13 @@ export function AssistantView() {
               })}
               allowAttachments
               suggestions={MODES[mode].suggestions}
-              placeholder="Ask anything about your legacy, LegacyVault or digital estates…"
+              placeholder={
+                mode === "actions"
+                  ? "Speak or type a command (e.g. 'Meri will banao' or 'Add a beneficiary')…"
+                  : "Ask anything about your legacy, LegacyVault or digital estates…"
+              }
               emptyTitle="How can I help?"
-              emptyDescription="Answers are tailored with an overview of your account (counts and gaps only). Attach a document or photo to summarize it or ask about it. Legal and financial questions get careful, jurisdiction-aware answers — never a guarantee."
+              emptyDescription="Use Voice & Actions to draft your will or add vault records with a confirm card first, or ask questions grounded in your account overview. Attach a document or photo anytime to summarize or inspect it."
               unavailableReason={unavailableReason}
             />
           </CardContent>
