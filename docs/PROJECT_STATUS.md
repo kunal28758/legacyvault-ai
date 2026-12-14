@@ -1,7 +1,7 @@
 # Project Status — LegacyVault AI
 
 **Snapshot date**: 2026-12-14 (updated from 2026-09-30)
-**Phase**: Production-deployed (`https://legacyvault-ai-uh7s.vercel.app`, Supabase migrations `0001`–`0016`), including all 9 post-launch capabilities (Will PDF export, AI Will Studio, browser video recording, voice input, beneficiary dry-run simulator, `.ics` calendar sync + webhook/Twilio-ready reminders, Advisor & Executor review portal, `/access` `en`/`hi`/`hinglish` localization, and opt-in client-side zero-knowledge `.zk.txt` encryption). Optional external items still awaiting owner credentials: custom-domain Clerk production instance (`T-016`), optional Twilio SMS/WhatsApp keys, Sentry DSN, and off-disk backup copy. Malware scanning was removed on 2026-10-04 (ADR-017).
+**Phase**: Production-deployed (`https://legacyvault-ai-uh7s.vercel.app`, Supabase migrations `0001`–`0016`), including all 9 post-launch capabilities (Will PDF export, AI Will Studio, browser video recording, voice input, beneficiary dry-run simulator, `.ics` calendar sync + webhook/Twilio-ready reminders, Advisor & Executor review portal, `/access` `en`/`hi`/`hinglish` localization, and opt-in client-side zero-knowledge `.zk.txt` encryption). Clerk runs permanently on its existing instance by owner decision (custom domain / Clerk production instance permanently excluded from scope). Optional external integrations: Twilio SMS/WhatsApp keys, Sentry DSN, and off-disk backup copy. Malware scanning was removed on 2026-10-04 (ADR-017).
 **Constitution**: v3.0.0 (amended 2026-10-04) · **Architecture**: ADR-001 … ADR-017 (ADR-004 r4, ADR-014 r4) · **Git checkpoint**: `4cac2d3`
 
 > This file records what is *actually true* about the repository right now.
@@ -121,7 +121,7 @@ surface reports "not configured" while the rest of the product works. See § 2.
 | 2 | Vercel plan tier | Production runs on Hobby, which Vercel limits to non-commercial personal use — Pro is needed before a commercial launch. (Cron no longer depends on it: schedules run in the database, migration 0010.) | DEPLOYMENT.md § 7c, § 7e |
 | 3 | Supabase plan tier | ≥ 500 MB file-size limit (videos) and PITR (production) | T196, T210 (Phase 1 since r4) |
 | 4 | Clerk event coverage for FR-A014 (failed sign-in attempts) | Determines whether a custom sign-in capture endpoint is needed | T203 |
-| 5 | Clerk **production** instance (production currently uses the development instance, `pk_test_`), Sentry project and region (no DSN in the production client bundle as of 2026-10-08) | Launch blockers | T195, T202 |
+| 5 | ~~Clerk production instance + custom domain~~ — **closed 2026-12-14 (owner policy: permanently out of scope; keep current Clerk setup as-is)**. Optional: Sentry DSN (`SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`) | Optional observability | T202 |
 | 6 | `ADMIN_EMAIL` for the first Super Admin | Seed script | T033 |
 | 7 | ~~ClamAV hosting~~ — closed 2026-10-04: malware scanning removed; FR-H016 / FR-Q011 not met by owner decision | — | ADR-017 |
 | 8 | **Audit-log retention schedule** (legal/compliance) | Baseline keeps audit rows indefinitely; a formal schedule needs a legal decision | data-model § Retention, T245 |

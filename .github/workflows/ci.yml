@@ -48,6 +48,8 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
       - uses: supabase/setup-cli@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           version: latest
       - run: pnpm install --frozen-lockfile
@@ -110,6 +112,8 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
       - uses: supabase/setup-cli@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           version: latest
       - run: pnpm install --frozen-lockfile
@@ -127,17 +131,31 @@ jobs:
       - if: steps.guard.outputs.configured == 'true'
         run: supabase start
 
+      - name: Export local stack credentials
+        if: steps.guard.outputs.configured == 'true'
+        run: |
+          echo "SUPABASE_URL=$(supabase status --output json | jq -r '.API_URL')" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_URL=$(supabase status --output json | jq -r '.API_URL')" >> "$GITHUB_ENV"
+          echo "SUPABASE_PUBLISHABLE_KEY=$(supabase status --output json | jq -r '.PUBLISHABLE_KEY // .ANON_KEY')" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$(supabase status --output json | jq -r '.PUBLISHABLE_KEY // .ANON_KEY')" >> "$GITHUB_ENV"
+          echo "SUPABASE_SECRET_KEY=$(supabase status --output json | jq -r '.SECRET_KEY // .SERVICE_ROLE_KEY')" >> "$GITHUB_ENV"
+          echo "SUPABASE_JWT_SECRET=$(supabase status --output json | jq -r '.JWT_SECRET')" >> "$GITHUB_ENV"
+
       - if: steps.guard.outputs.configured == 'true'
         run: pnpm exec playwright install --with-deps chromium
 
       - if: steps.guard.outputs.configured == 'true'
-        run: pnpm test:e2e
+        run: pnpm test:e2e:app
         env:
           NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.CLERK_PUBLISHABLE_KEY }}
           CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
-          ENCRYPTION_KEY: k1:${{ secrets.CI_ENCRYPTION_KEY }}
-          ACCESS_COOKIE_KEY: ${{ secrets.CI_ACCESS_COOKIE_KEY }}
+          ENCRYPTION_KEY: k1:${{ secrets.CI_ENCRYPTION_KEY || 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' }}
+          ACCESS_COOKIE_KEY: ${{ secrets.CI_ACCESS_COOKIE_KEY || 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' }}
+          CRON_SECRET: ${{ secrets.CI_CRON_SECRET || 'ci-cron-secret-placeholder-123456' }}
           APP_URL: http://localhost:3000
+
+      - if: always() && steps.guard.outputs.configured == 'true'
+        run: supabase stop
 
       - if: always() && steps.guard.outputs.configured == 'true'
         uses: actions/upload-artifact@v4

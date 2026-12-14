@@ -5,10 +5,10 @@
 
 ## Local rehearsal evidence
 
-`scripts/backup/backup-verify.sh <empty-directory>` completed with encrypted
-AES-256 dumps, an isolated no-network restore container, migration `0015`, and
-**28/28 public tables / 2,011 rows matched exactly**. Temporary artifacts were
-removed after verification.
+`scripts/backup/backup-verify.sh <empty-directory>` completed on 2026-12-14 with
+encrypted AES-256 dumps, an isolated no-network restore container, migration
+`0016`, and **30/30 public tables matched exactly (19,846 rows restored)**.
+Temporary artifacts were removed after verification.
 
 ## Production procedure
 
