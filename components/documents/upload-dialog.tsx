@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { UploadCloud } from "lucide-react";
+import { LockKeyhole, UploadCloud } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -23,6 +23,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -30,6 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import {
   UploadCancelledError,
   useFolders,
@@ -38,6 +40,7 @@ import {
   type UploadCompletion,
 } from "@/hooks/use-documents";
 import { ApiError } from "@/lib/client/api-client";
+import { encryptFileZeroKnowledge, MAX_ZK_SOURCE_BYTES } from "@/lib/client/zk-crypto";
 import type { UploadOutcome } from "@/lib/types/document";
 import type { DeliveryCondition } from "@/lib/types/video";
 import { precheckUpload } from "@/lib/uploads/file-types";
@@ -128,6 +131,9 @@ function UploadForm({
   const [folderId, setFolderId] = useState<string | null>(defaultFolderId);
   const [videoTitle, setVideoTitle] = useState("");
   const [delivery, setDelivery] = useState<DeliveryCondition>("IMMEDIATE");
+  const [zkEnabled, setZkEnabled] = useState(false);
+  const [zkPassphrase, setZkPassphrase] = useState("");
+  const [zkConfirm, setZkConfirm] = useState("");
   const controllers = useRef(new Map<string, AbortController>());
 
   const folders = foldersQuery.data?.items ?? [];
@@ -188,9 +194,13 @@ function UploadForm({
     patch(item.id, { stage: "validating", error: null, failedAt: null, progress: 0 });
     const track: { reached: "validate" | "upload" | "check" } = { reached: "validate" };
     try {
+      const fileToUpload =
+        kind === "document" && zkEnabled
+          ? await encryptFileZeroKnowledge(item.file, zkPassphrase)
+          : item.file;
       const outcome = await upload.mutateAsync({
         kind: kind === "video" ? "VIDEO" : "DOCUMENT",
-        file: item.file,
+        file: fileToUpload,
         folderId: kind === "document" ? folderId : undefined,
         ...completion(),
         signal: controller.signal,
@@ -281,6 +291,12 @@ function UploadForm({
   const ready = items.filter((item) => item.stage === "ready");
   const allSettled = items.length > 0 && !running && ready.length === 0;
   const anyDone = items.some((item) => item.stage === "done");
+  const zkInvalid =
+    kind === "document" &&
+    zkEnabled &&
+    (zkPassphrase.length < 8 ||
+      zkPassphrase !== zkConfirm ||
+      ready.some((item) => item.file.size > MAX_ZK_SOURCE_BYTES));
 
   return (
     <>
@@ -320,30 +336,89 @@ function UploadForm({
         )}
 
         {kind === "document" && ready.length > 0 && (
-          <FormField label="Folder">
-            {(fieldProps) => (
-              <Select
-                value={folderId ?? "root"}
-                onValueChange={(value) => setFolderId(value === "root" ? null : String(value))}
-                items={[
-                  { value: "root", label: "Root" },
-                  ...folders.map((folder) => ({ value: folder.id, label: folder.name })),
-                ]}
-              >
-                <SelectTrigger id={fieldProps.id} className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="root">Root</SelectItem>
-                  {folders.map((folder) => (
-                    <SelectItem key={folder.id} value={folder.id}>
-                      {folder.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          </FormField>
+          <>
+            <FormField label="Folder">
+              {(fieldProps) => (
+                <Select
+                  value={folderId ?? "root"}
+                  onValueChange={(value) => setFolderId(value === "root" ? null : String(value))}
+                  items={[
+                    { value: "root", label: "Root" },
+                    ...folders.map((folder) => ({ value: folder.id, label: folder.name })),
+                  ]}
+                >
+                  <SelectTrigger id={fieldProps.id} className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="root">Root</SelectItem>
+                    {folders.map((folder) => (
+                      <SelectItem key={folder.id} value={folder.id}>
+                        {folder.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </FormField>
+
+            <div className="space-y-3 rounded-xl border border-border p-3">
+              <Label className="flex items-center justify-between gap-3 font-normal">
+                <span className="flex items-start gap-2">
+                  <LockKeyhole className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                  <span>
+                    <span className="block text-sm font-medium">
+                      Zero-knowledge client encryption
+                    </span>
+                    <span className="block text-xs text-muted-foreground">
+                      Encrypts with AES-256-GCM in your browser before upload. The server and
+                      Document AI never see your passphrase or plaintext (max 35 MB).
+                    </span>
+                  </span>
+                </span>
+                <Switch
+                  checked={zkEnabled}
+                  disabled={running}
+                  onCheckedChange={(v) => setZkEnabled(Boolean(v))}
+                />
+              </Label>
+              {zkEnabled && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <FormField label="Encryption passphrase (min 8 chars)">
+                    {(fieldProps) => (
+                      <Input
+                        {...fieldProps}
+                        type="password"
+                        autoComplete="new-password"
+                        value={zkPassphrase}
+                        onChange={(e) => setZkPassphrase(e.target.value)}
+                        disabled={running}
+                      />
+                    )}
+                  </FormField>
+                  <FormField
+                    label="Confirm passphrase"
+                    error={
+                      zkConfirm && zkPassphrase !== zkConfirm
+                        ? "Passphrases do not match."
+                        : undefined
+                    }
+                  >
+                    {(fieldProps) => (
+                      <Input
+                        {...fieldProps}
+                        type="password"
+                        autoComplete="new-password"
+                        value={zkConfirm}
+                        onChange={(e) => setZkConfirm(e.target.value)}
+                        disabled={running}
+                      />
+                    )}
+                  </FormField>
+                </div>
+              )}
+            </div>
+          </>
         )}
 
         {kind === "video" && ready.length > 0 && (
@@ -391,7 +466,7 @@ function UploadForm({
         {ready.length > 0 && (
           <Button
             onClick={() => void startAll()}
-            disabled={running || (kind === "video" && !videoTitle.trim())}
+            disabled={running || (kind === "video" && !videoTitle.trim()) || zkInvalid}
           >
             <UploadCloud data-icon="inline-start" />
             {ready.length > 1 ? `Upload ${ready.length} files` : "Upload"}

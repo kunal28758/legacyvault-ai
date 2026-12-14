@@ -1,10 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   Download,
   FileText,
   Gem,
+  Languages,
+  Lock,
   MailCheck,
   Play,
   ScrollText,
@@ -12,12 +14,20 @@ import {
   Video,
 } from "lucide-react";
 
+import { ZkDecryptDialog } from "@/components/documents/zk-decrypt-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError, apiClient } from "@/lib/client/api-client";
+import {
+  PORTAL_LOCALE_LABELS,
+  PORTAL_LOCALE_STORAGE_KEY,
+  PORTAL_TRANSLATIONS,
+  type PortalLocale,
+} from "@/lib/client/portal-i18n";
+import { isZeroKnowledgeFileName } from "@/lib/client/zk-crypto";
 import { formatBytes, formatDateTime } from "@/lib/format";
 import { PLAN_SECTION_TITLES } from "@/lib/legacy-plan/completeness";
 import type { PlanSectionKey } from "@/lib/types/legacy-plan";
@@ -29,9 +39,6 @@ import type { PlanSectionKey } from "@/lib/types/legacy-plan";
  * Everything after that runs on the access cookie, which the browser sends only
  * to `/api/v1/access`. Nothing here can change anything: there is no write on
  * this surface at all.
- *
- * A release link first asks for a one-time code emailed to the contact. The
- * token is kept in memory only (never in the URL or storage) until then.
  */
 interface Summary {
   ownerName: string;
@@ -64,21 +71,6 @@ interface SignedAccess {
   mimeType: string;
 }
 
-const GRANT_LABEL: Record<Summary["grantType"], string> = {
-  DIRECT_SHARE: "shared these with you directly",
-  DMS_RELEASE: "arranged for these to reach you",
-  EMERGENCY_ACCESS: "granted you emergency access to these",
-};
-
-/**
- * Takes the link's secret out of the address bar, before any request is made.
- *
- * Links carry it in the fragment (`/access#t=…`), which a browser never sends
- * to a server, so it reaches no request log and no Referer. A legacy `?t=` link
- * is turned into that form by the proxy before this page renders; reading the
- * query here is only a fallback. Either way the address and the history entry
- * are reset to the bare path first.
- */
 function takeLinkSecret(): string | null {
   const secret =
     new URLSearchParams(window.location.hash.slice(1)).get("t") ??
@@ -89,7 +81,33 @@ function takeLinkSecret(): string | null {
   return secret;
 }
 
+function readStoredLocale(): PortalLocale {
+  if (typeof window === "undefined") return "en";
+  try {
+    const saved = window.localStorage.getItem(PORTAL_LOCALE_STORAGE_KEY);
+    if (saved === "en" || saved === "hi" || saved === "hinglish") return saved;
+  } catch {
+    // Ignore storage access errors in private browsing.
+  }
+  return "en";
+}
+
+const LOCALE_EVENT = "legacyvault-portal-locale";
+
+function subscribeLocale(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("storage", callback);
+  window.addEventListener(LOCALE_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(LOCALE_EVENT, callback);
+  };
+}
+
 export function AccessPortal() {
+  const locale = useSyncExternalStore<PortalLocale>(subscribeLocale, readStoredLocale, () => "en");
+  const t = PORTAL_TRANSLATIONS[locale];
+
   const [state, setState] = useState<"opening" | "verify" | "ready" | "refused">("opening");
   const [message, setMessage] = useState<string | null>(null);
   const [challenge, setChallenge] = useState<Challenge | null>(null);
@@ -101,7 +119,17 @@ export function AccessPortal() {
     null,
   );
   const [playing, setPlaying] = useState<SignedAccess | null>(null);
+  const [zkDoc, setZkDoc] = useState<{ id: string; name: string } | null>(null);
   const exchanged = useRef(false);
+
+  const chooseLocale = (next: PortalLocale) => {
+    try {
+      window.localStorage.setItem(PORTAL_LOCALE_STORAGE_KEY, next);
+      window.dispatchEvent(new Event(LOCALE_EVENT));
+    } catch {
+      // Ignore storage access errors.
+    }
+  };
 
   const load = useCallback(async () => {
     const { data } = await apiClient.get<Resources>("/access/resources");
@@ -173,9 +201,13 @@ export function AccessPortal() {
     }
   };
 
-  const openDocument = async (id: string) => {
+  const openDocument = async (doc: { id: string; name: string }) => {
+    if (isZeroKnowledgeFileName(doc.name)) {
+      setZkDoc(doc);
+      return;
+    }
     try {
-      const { data } = await apiClient.get<SignedAccess>(`/access/documents/${id}/download`);
+      const { data } = await apiClient.get<SignedAccess>(`/access/documents/${doc.id}/download`);
       window.open(data.url, "_blank", "noopener,noreferrer");
     } catch (error) {
       setMessage(error instanceof ApiError ? error.message : "That file could not be opened.");
@@ -206,12 +238,30 @@ export function AccessPortal() {
     await apiClient.post("/access/logout", {});
     setResources(null);
     setState("refused");
-    setMessage("You have been signed out. Open your link again to come back.");
+    setMessage(t.signedOutMessage);
   };
+
+  const languageBar = (
+    <div className="flex flex-wrap items-center justify-end gap-1.5" aria-label={t.languageLabel}>
+      <Languages className="size-3.5 text-muted-foreground" aria-hidden />
+      {(["en", "hi", "hinglish"] as const).map((codeKey) => (
+        <Button
+          key={codeKey}
+          type="button"
+          size="xs"
+          variant={locale === codeKey ? "default" : "outline"}
+          onClick={() => chooseLocale(codeKey)}
+        >
+          {PORTAL_LOCALE_LABELS[codeKey]}
+        </Button>
+      ))}
+    </div>
+  );
 
   if (state === "opening") {
     return (
       <div className="space-y-4">
+        {languageBar}
         <Skeleton className="h-10 w-2/3" />
         <Skeleton className="h-32 w-full" />
         <Skeleton className="h-32 w-full" />
@@ -221,96 +271,97 @@ export function AccessPortal() {
 
   if (state === "verify" && challenge) {
     return (
-      <Card className="glass">
-        <CardHeader>
-          <h1 className="flex items-center gap-2 font-heading text-xl font-semibold">
-            <MailCheck className="size-5 text-primary" aria-hidden />
-            Confirm it is you
-          </h1>
-        </CardHeader>
-        <CardContent className="space-y-4 text-sm">
-          <p className="text-muted-foreground">
-            This link was shared under an emergency release. Before anything opens, enter the
-            6-digit code we just sent to <span className="text-foreground">{challenge.sentTo}</span>
-            . It expires at {formatDateTime(challenge.codeExpiresAt)}.
-          </p>
-          <form
-            className="space-y-3"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void submitCode();
-            }}
-          >
-            <div className="space-y-1.5">
-              <Label htmlFor="release-code">Verification code</Label>
-              <Input
-                id="release-code"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]{6}"
-                maxLength={6}
-                value={code}
-                onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-                aria-describedby={message ? "release-code-error" : undefined}
-                aria-invalid={message ? true : undefined}
-                className="max-w-40 text-lg tracking-[0.3em]"
-              />
-              {message && (
-                <p id="release-code-error" role="alert" className="text-xs text-destructive">
-                  {message}
-                </p>
-              )}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button type="submit" disabled={verifying || code.length !== 6}>
-                Confirm and open
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={verifying}
-                onClick={() => void sendNewCode()}
-              >
-                Send a new code
-              </Button>
-            </div>
-          </form>
-          <p className="text-xs text-muted-foreground">
-            Three wrong attempts end a code. If you did not expect this, close the page — nothing
-            opens without the code.
-          </p>
-        </CardContent>
-      </Card>
+      <div className="space-y-4">
+        {languageBar}
+        <Card className="glass">
+          <CardHeader>
+            <h1 className="flex items-center gap-2 font-heading text-xl font-semibold">
+              <MailCheck className="size-5 text-primary" aria-hidden />
+              {t.verifyTitle}
+            </h1>
+          </CardHeader>
+          <CardContent className="space-y-4 text-sm">
+            <p className="text-muted-foreground">
+              {t.verifyBody(challenge.sentTo, formatDateTime(challenge.codeExpiresAt))}
+            </p>
+            <form
+              className="space-y-3"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void submitCode();
+              }}
+            >
+              <div className="space-y-1.5">
+                <Label htmlFor="release-code">{t.verifyCodeLabel}</Label>
+                <Input
+                  id="release-code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  value={code}
+                  onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
+                  aria-describedby={message ? "release-code-error" : undefined}
+                  aria-invalid={message ? true : undefined}
+                  className="max-w-40 text-lg tracking-[0.3em]"
+                />
+                {message && (
+                  <p id="release-code-error" role="alert" className="text-xs text-destructive">
+                    {message}
+                  </p>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button type="submit" disabled={verifying || code.length !== 6}>
+                  {t.verifySubmit}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={verifying}
+                  onClick={() => void sendNewCode()}
+                >
+                  {t.verifyResend}
+                </Button>
+              </div>
+            </form>
+            <p className="text-xs text-muted-foreground">{t.verifyHint}</p>
+          </CardContent>
+        </Card>
+      </div>
     );
   }
 
   if (state === "refused" || !resources) {
     return (
-      <Card className="glass">
-        <CardHeader>
-          <CardTitle>This link cannot be opened</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2 text-sm text-muted-foreground">
-          <p>{message ?? "The link may have expired, or it may have been revoked."}</p>
-          <p>Links expire, and the person who sent it can always send a new one.</p>
-        </CardContent>
-      </Card>
+      <div className="space-y-4">
+        {languageBar}
+        <Card className="glass">
+          <CardHeader>
+            <CardTitle>{t.refusedTitle}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm text-muted-foreground">
+            <p>{message ?? t.refusedFallback}</p>
+            <p>{t.refusedHint}</p>
+          </CardContent>
+        </Card>
+      </div>
     );
   }
 
   const { grant } = resources;
 
   return (
-    // Names can be one long word (an address, a long surname): wrap rather than overflow.
     <div className="space-y-6 break-words">
+      {languageBar}
       <header className="space-y-2">
-        <p className="text-sm text-muted-foreground">Hello {grant.beneficiaryName},</p>
+        <p className="text-sm text-muted-foreground">{t.hello(grant.beneficiaryName)}</p>
         <h1 className="text-2xl font-semibold sm:text-3xl">
-          {grant.ownerName} {GRANT_LABEL[grant.grantType]}.
+          {grant.ownerName} {t.grantLabel[grant.grantType]}.
         </h1>
         <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <ShieldCheck className="size-4 text-success" aria-hidden />
-          Read-only access, open until {formatDateTime(grant.expiresAt)}.
+          {t.readOnlyUntil(formatDateTime(grant.expiresAt))}
         </p>
       </header>
 
@@ -318,34 +369,27 @@ export function AccessPortal() {
         <Card className="glass" aria-labelledby="release-context">
           <CardHeader>
             <CardTitle id="release-context" className="text-base">
-              Why you can see this
+              {t.whyTitle}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
-            <p className="text-muted-foreground">
-              {grant.ownerName} chose, in advance, to share these items with you if their check-ins
-              stopped. Their emergency release workflow completed after a period with no recent
-              activity on their account. That is all LegacyVault knows — it is not a statement about{" "}
-              {grant.ownerName}.
-            </p>
+            <p className="text-muted-foreground">{t.whyBody(grant.ownerName)}</p>
             <dl className="grid gap-3 sm:grid-cols-3">
               <div>
-                <dt className="text-xs text-muted-foreground">Authorized by</dt>
-                <dd className="font-medium">{grant.ownerName}, in advance</dd>
+                <dt className="text-xs text-muted-foreground">{t.authorizedBy}</dt>
+                <dd className="font-medium">{t.authorizedValue(grant.ownerName)}</dd>
               </div>
               <div>
-                <dt className="text-xs text-muted-foreground">Released</dt>
+                <dt className="text-xs text-muted-foreground">{t.releasedLabel}</dt>
                 <dd className="font-medium">{formatDateTime(grant.issuedAt)}</dd>
               </div>
               <div>
-                <dt className="text-xs text-muted-foreground">Access until</dt>
+                <dt className="text-xs text-muted-foreground">{t.accessUntilLabel}</dt>
                 <dd className="font-medium">{formatDateTime(grant.expiresAt)}</dd>
               </div>
             </dl>
             <p className="text-xs text-muted-foreground">
-              Status: released{grant.verifiedAt ? ", identity confirmed by code" : ""}. Only the
-              items below were included; nothing else in {grant.ownerName}&apos;s vault is visible
-              to you.
+              {t.whyFooter(grant.ownerName, Boolean(grant.verifiedAt))}
             </p>
           </CardContent>
         </Card>
@@ -358,34 +402,37 @@ export function AccessPortal() {
       )}
 
       {resources.documents.length > 0 && (
-        <Section icon={FileText} title="Documents">
-          {resources.documents.map((document) => (
-            <Row
-              key={document.id}
-              title={document.name}
-              subtitle={`${document.mimeType} · ${formatBytes(document.sizeBytes)}`}
-              action={
-                <Button variant="outline" size="sm" onClick={() => void openDocument(document.id)}>
-                  <Download data-icon="inline-start" />
-                  Open
-                </Button>
-              }
-            />
-          ))}
+        <Section icon={FileText} title={t.documentsTitle}>
+          {resources.documents.map((document) => {
+            const zk = isZeroKnowledgeFileName(document.name);
+            return (
+              <Row
+                key={document.id}
+                title={document.name}
+                subtitle={`${document.mimeType} · ${formatBytes(document.sizeBytes)}`}
+                action={
+                  <Button variant="outline" size="sm" onClick={() => void openDocument(document)}>
+                    {zk ? <Lock data-icon="inline-start" /> : <Download data-icon="inline-start" />}
+                    {zk ? t.decryptBtn : t.openBtn}
+                  </Button>
+                }
+              />
+            );
+          })}
         </Section>
       )}
 
       {resources.videos.length > 0 && (
-        <Section icon={Video} title="Video messages">
+        <Section icon={Video} title={t.videosTitle}>
           {resources.videos.map((video) => (
             <Row
               key={video.id}
               title={video.title}
-              subtitle={video.description ?? "A message recorded for you"}
+              subtitle={video.description ?? t.videoFallbackSubtitle}
               action={
                 <Button variant="outline" size="sm" onClick={() => void playVideo(video.id)}>
                   <Play data-icon="inline-start" />
-                  Play
+                  {t.playBtn}
                 </Button>
               }
             />
@@ -399,14 +446,13 @@ export function AccessPortal() {
             <CardTitle className="text-base">{playing.name}</CardTitle>
           </CardHeader>
           <CardContent>
-            {/* A personal recording; there is no caption track to offer. */}
             <video src={playing.url} controls className="w-full rounded-lg" />
           </CardContent>
         </Card>
       )}
 
       {resources.assets.length > 0 && (
-        <Section icon={Gem} title="Assets">
+        <Section icon={Gem} title={t.assetsTitle}>
           {resources.assets.map((asset) => (
             <Row
               key={asset.id}
@@ -414,23 +460,21 @@ export function AccessPortal() {
               subtitle={asset.category.replace(/_/g, " ").toLowerCase()}
             />
           ))}
-          <p className="px-1 pt-1 text-xs text-muted-foreground">
-            Account numbers, credentials and recovery details are never shown here.
-          </p>
+          <p className="px-1 pt-1 text-xs text-muted-foreground">{t.assetsNote}</p>
         </Section>
       )}
 
       {resources.planSections.length > 0 && (
-        <Section icon={ScrollText} title="Plan sections">
+        <Section icon={ScrollText} title={t.planSectionsTitle}>
           {resources.planSections.map((entry) => (
             <Row
               key={entry.key}
               title={PLAN_SECTION_TITLES[entry.key as PlanSectionKey] ?? entry.key}
-              subtitle={entry.available ? "From the finalized plan" : "Not completed"}
+              subtitle={entry.available ? t.planAvailable : t.planIncomplete}
               action={
                 entry.available ? (
                   <Button variant="outline" size="sm" onClick={() => void openSection(entry.key)}>
-                    Read
+                    {t.readBtn}
                   </Button>
                 ) : undefined
               }
@@ -461,9 +505,24 @@ export function AccessPortal() {
 
       <div className="flex justify-end pt-2">
         <Button variant="ghost" size="sm" onClick={() => void signOut()}>
-          Sign out of this link
+          {t.signOutBtn}
         </Button>
       </div>
+
+      <ZkDecryptDialog
+        open={Boolean(zkDoc)}
+        onOpenChange={(open) => !open && setZkDoc(null)}
+        documentName={zkDoc?.name ?? ""}
+        fetchEncryptedText={async () => {
+          if (!zkDoc) throw new Error("No document selected.");
+          const { data } = await apiClient.get<SignedAccess>(
+            `/access/documents/${zkDoc.id}/download`,
+          );
+          const response = await fetch(data.url);
+          if (!response.ok) throw new Error("Could not download encrypted file.");
+          return response.text();
+        }}
+      />
     </div>
   );
 }

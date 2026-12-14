@@ -1,8 +1,10 @@
 "use client";
 
+import { useCallback } from "react";
 import { useMutation, useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 
 import { apiClient } from "@/lib/client/api-client";
+import { downloadFile } from "@/lib/client/download";
 import { queryKeys } from "@/lib/client/query-keys";
 import type {
   LegacyPlan,
@@ -176,4 +178,13 @@ export function useCreateNewDraft() {
       await queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() });
     },
   });
+}
+
+export function useDownloadPlanPdf() {
+  return useCallback(async (planId: string, versionId?: string) => {
+    const { data } = await apiClient.download(`/legacy-plans/${planId}/pdf`, {
+      query: versionId ? { versionId } : undefined,
+    });
+    downloadFile(data.blob, data.filename ?? "legacyvault-will.pdf");
+  }, []);
 }

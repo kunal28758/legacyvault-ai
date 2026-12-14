@@ -3,6 +3,7 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import {
+  CircleDot,
   Clock,
   MoreHorizontal,
   Play,
@@ -63,6 +64,9 @@ import { formatBytes, formatDate } from "@/lib/format";
 const UploadDialog = dynamic(() =>
   import("@/components/documents/upload-dialog").then((m) => m.UploadDialog),
 );
+const RecordVideoDialog = dynamic(() =>
+  import("@/components/video-legacy/record-video-dialog").then((m) => m.RecordVideoDialog),
+);
 
 const DELIVERY_META: Record<
   DeliveryCondition,
@@ -106,6 +110,7 @@ export function VideoLegacyView() {
   const videos = videosQuery.data?.items ?? [];
   const ready = !videosQuery.isPending;
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [recordOpen, setRecordOpen] = useState(false);
   const [preview, setPreview] = useState<VideoMessage | null>(null);
   const [shareFor, setShareFor] = useState<string | null>(null);
   const [removeTarget, setRemoveTarget] = useState<VideoMessage | null>(null);
@@ -131,12 +136,18 @@ export function VideoLegacyView() {
       <PageHeader
         eyebrow="Vault"
         title="Video legacy"
-        description="Personal messages for the people you love, delivered exactly when you decide. Recording in the browser arrives later — upload is available today."
+        description="Personal messages for the people you love, delivered exactly when you decide. Record directly in your browser or upload an existing file."
         actions={
-          <Button onClick={() => setUploadOpen(true)}>
-            <Upload data-icon="inline-start" />
-            Upload video
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => setRecordOpen(true)}>
+              <CircleDot data-icon="inline-start" />
+              Record video
+            </Button>
+            <Button onClick={() => setUploadOpen(true)}>
+              <Upload data-icon="inline-start" />
+              Upload video
+            </Button>
+          </div>
         }
       />
 
@@ -169,10 +180,16 @@ export function VideoLegacyView() {
           title="No video messages yet"
           description="Upload a message and choose who receives it and when — immediately, on switch release, or through emergency access."
           action={
-            <Button onClick={() => setUploadOpen(true)}>
-              <Upload data-icon="inline-start" />
-              Upload your first message
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" onClick={() => setRecordOpen(true)}>
+                <CircleDot data-icon="inline-start" />
+                Record message
+              </Button>
+              <Button onClick={() => setUploadOpen(true)}>
+                <Upload data-icon="inline-start" />
+                Upload your first message
+              </Button>
+            </div>
           }
         />
       ) : (
@@ -274,6 +291,7 @@ export function VideoLegacyView() {
       )}
 
       {uploadOpen && <UploadDialog kind="video" open={uploadOpen} onOpenChange={setUploadOpen} />}
+      {recordOpen && <RecordVideoDialog open={recordOpen} onOpenChange={setRecordOpen} />}
       <AssignVideoDialog
         open={Boolean(shareFor)}
         onOpenChange={(open) => !open && setShareFor(null)}

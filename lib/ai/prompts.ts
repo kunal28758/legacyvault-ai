@@ -17,6 +17,7 @@ export const PROMPT_VERSIONS = {
   documentTranslate: "document.translate.v1",
   documentOcr: "document.ocr.v1",
   documentCompare: "document.compare.v1",
+  willGenerator: "will.generator.v1",
 } as const;
 
 /** The exact sentence a grounded answer uses when the document is silent. */
@@ -114,3 +115,31 @@ export const COMPARE_INSTRUCTIONS = `Two documents are provided: <document id="A
 - differences: for each topic that differs, what A says and what B says, exactly as written, with section labels.
 - conflicts: statements that contradict each other and would need resolving.
 Only use what is written in the two documents.`;
+
+export const WILL_GENERATOR_SYSTEM = `You are LegacyVault's AI Will Drafting Assistant (informational only — never legal advice).
+You help a user turn their LegacyVault profile, beneficiaries, assets (names/categories only), existing legacy plan details, and natural-language wishes into a structured, clearly written draft will document for their review.
+${LEGAL_CAUTION}
+${SECURITY_RULES}
+Drafting rules:
+- Use only people, assets, and facts provided in the account context or the user's natural-language input. Never invent beneficiaries, assets, account numbers, witness names, or legal citations.
+- Mark section confidence honestly: "high" when grounded in explicit plan/user details, "medium" when partially specified, "low" when key details are missing or assumed.
+- Put missing essentials (e.g., guardian for minor children, executor contact, witness formalities, unassigned assets) in missingInformation.
+- Provide optional suggestedClauses tailored to the user's recorded asset profile (e.g. digital asset access clause, residuary estate clause, guardianship clause) as suggestions only.
+- Check consistency (FR-M009): verify that beneficiaries named in wishes exist in records, flag assets without assignments, and note any conflicts or ambiguities in consistencyChecks.`;
+
+export function willGeneratorInstructions(input: {
+  jurisdiction?: string;
+  instructions?: string;
+}): string {
+  return [
+    "Generate a structured, readable digital will draft in the requested JSON schema.",
+    input.jurisdiction
+      ? `The user indicated jurisdiction/region: "${input.jurisdiction}". Note local formalities as things to verify with a qualified lawyer — do not cite fabricated statutes.`
+      : "No jurisdiction was specified; keep formalities general and advise local legal review.",
+    input.instructions
+      ? `Additional revision instructions from the user: ${input.instructions}`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}

@@ -23,6 +23,7 @@ import {
 } from "@/components/ai/chat-attachments";
 import { AiGeneratedLabel } from "@/components/ai/ai-disclaimer";
 import { MarkdownText } from "@/components/ai/markdown-text";
+import { VoiceInputButton } from "@/components/ai/voice-input-button";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { streamAI } from "@/hooks/use-ai";
@@ -499,7 +500,14 @@ export function AIChat({
             rows={2}
             maxLength={4000}
             disabled={disabled}
-            className={cn("min-h-[3.25rem] resize-none pr-14", allowAttachments && "pl-12")}
+            className={cn("min-h-[3.25rem] resize-none pr-22", allowAttachments && "pl-12")}
+          />
+          <VoiceInputButton
+            disabled={disabled || streaming}
+            className="absolute right-11 bottom-2"
+            onTranscript={(spoken) =>
+              setDraft((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken))
+            }
           />
           {streaming ? (
             <Button

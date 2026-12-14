@@ -25,6 +25,7 @@ const isPublicRoute = createRouteMatcher([
   "/sign-in(.*)",
   "/sign-up(.*)",
   "/access(.*)",
+  "/advisor(.*)",
   "/emergency-access/(.*)",
   "/api/webhooks/(.*)",
   "/api/internal/cron/(.*)",
@@ -32,6 +33,8 @@ const isPublicRoute = createRouteMatcher([
   // Overall state only for anonymous callers; the breakdown needs a session.
   "/api/v1/system-status",
   "/api/v1/access/(.*)",
+  "/api/v1/advisor/portal",
+  "/api/v1/advisor/portal/(.*)",
   "/api/v1/emergency-access/(request|verify|requests/[^/]+/status)",
 ]);
 
@@ -140,22 +143,22 @@ function unconfiguredProxy(request: NextRequest): NextResponse {
     const isApi = request.nextUrl.pathname.startsWith("/api/");
     const response = isApi
       ? NextResponse.json(
-        {
-          success: false,
-          error: {
-            code: "AUTH_NOT_CONFIGURED",
-            message: "Authentication provider is not configured on this deployment.",
+          {
+            success: false,
+            error: {
+              code: "AUTH_NOT_CONFIGURED",
+              message: "Authentication provider is not configured on this deployment.",
+            },
           },
-        },
-        { status: 503 },
-      )
+          { status: 503 },
+        )
       : new NextResponse(
-        "Authentication provider is not configured. See docs/DEPLOYMENT.md § Clerk.",
-        {
-          status: 503,
-          headers: { "Content-Type": "text/plain; charset=utf-8" },
-        },
-      );
+          "Authentication provider is not configured. See docs/DEPLOYMENT.md § Clerk.",
+          {
+            status: 503,
+            headers: { "Content-Type": "text/plain; charset=utf-8" },
+          },
+        );
     response.headers.set("Content-Security-Policy", csp);
     response.headers.set("Cache-Control", "private, no-store");
     return response;

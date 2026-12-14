@@ -15,6 +15,7 @@ export const queryKeys = {
     list: (filters: Record<string, unknown>) => ["beneficiaries", "list", filters] as const,
     details: () => ["beneficiaries", "detail"] as const,
     detail: (id: string) => ["beneficiaries", "detail", id] as const,
+    preview: (id: string, mode: string) => ["beneficiaries", "preview", id, mode] as const,
   },
   assets: {
     all: () => ["assets"] as const,
@@ -71,5 +72,10 @@ export const queryKeys = {
     availability: () => ["ai", "availability"] as const,
     interactions: () => ["ai", "interactions"] as const,
     analyses: (documentId: string) => ["ai", "analyses", documentId] as const,
+    willDrafts: () => ["ai", "will-drafts"] as const,
+    willDraft: (draftId: string) => ["ai", "will-drafts", draftId] as const,
+  },
+  advisor: {
+    reviews: () => ["advisor", "reviews"] as const,
   },
 } as const;

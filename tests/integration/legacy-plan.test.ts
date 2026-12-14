@@ -373,18 +373,17 @@ describe.skipIf(!available)("legacy plan — finalization", () => {
       p_data: COMPLETE_PERSONAL,
       p_expected_lock_version: 0,
     });
-    const { data: bobVersionId, error: bobFinalizeError } = await bob.rpc(
-      "finalize_legacy_plan",
-      {
-        p_plan_id: bobPlanId,
-        p_expected_lock_version: 1,
-        p_acknowledge_incomplete: true,
-      },
-    );
+    const { data: bobVersionId, error: bobFinalizeError } = await bob.rpc("finalize_legacy_plan", {
+      p_plan_id: bobPlanId,
+      p_expected_lock_version: 1,
+      p_acknowledge_incomplete: true,
+    });
     expect(bobFinalizeError).toBeNull();
 
     expect(await planRepository.listVersions(alice, aliceId, bobPlanId)).toHaveLength(0);
-    expect(await planRepository.findVersion(alice, aliceId, bobPlanId, bobVersionId as string)).toBeNull();
+    expect(
+      await planRepository.findVersion(alice, aliceId, bobPlanId, bobVersionId as string),
+    ).toBeNull();
 
     const { error: finalizeError } = await alice.rpc("finalize_legacy_plan", {
       p_plan_id: bobPlanId,

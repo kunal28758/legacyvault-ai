@@ -23,7 +23,8 @@ import { WizardNavigation, WizardStep } from "@/components/will/wizard-step";
 import { useWizard } from "@/components/will/wizard-provider";
 import { useDeadManSwitch } from "@/hooks/use-dead-man-switch";
 import { useEmergencyAccess } from "@/hooks/use-emergency-access";
-import { usePlanReview } from "@/hooks/use-legacy-plan";
+import { useDownloadPlanPdf, usePlanReview } from "@/hooks/use-legacy-plan";
+import { ApiError } from "@/lib/client/api-client";
 import { dmsView } from "@/lib/client/dms-presentation";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -325,6 +326,8 @@ function FinalizedSnapshot() {
 /* Step 7 — confirmation (T224) */
 export function ConfirmationStep() {
   const { plan, versions, createNewDraft, goTo, busy } = useWizard();
+  const downloadPdf = useDownloadPlanPdf();
+  const [exporting, setExporting] = useState(false);
   const latest = versions[0];
   const finalized = plan.status === "FINALIZED";
 
@@ -406,11 +409,32 @@ export function ConfirmationStep() {
           <Button
             variant="outline"
             className="w-full justify-start"
+            disabled={exporting}
+            onClick={async () => {
+              setExporting(true);
+              try {
+                await downloadPdf(plan.id, latest?.id);
+                toast.success("Will PDF downloaded");
+              } catch (error) {
+                toast.error(
+                  error instanceof ApiError ? error.message : "Could not export Will PDF.",
+                );
+              } finally {
+                setExporting(false);
+              }
+            }}
+          >
+            <Download data-icon="inline-start" />
+            {exporting ? "Preparing PDF…" : "Download formatted Will PDF"}
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full justify-start"
             nativeButton={false}
             render={<Link href="/legacy-plan" />}
           >
-            <Download data-icon="inline-start" />
-            View version history & export
+            <FileCheck2 data-icon="inline-start" />
+            View version history
           </Button>
           <Button
             variant="outline"

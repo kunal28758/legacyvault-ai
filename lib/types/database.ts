@@ -151,6 +151,114 @@ export type Database = {
           },
         ]
       }
+      advisor_comments: {
+        Row: {
+          author_name: string
+          body: string
+          created_at: string
+          id: string
+          resolved: boolean
+          review_id: string
+          section_key: string
+          user_id: string
+        }
+        Insert: {
+          author_name: string
+          body: string
+          created_at?: string
+          id?: string
+          resolved?: boolean
+          review_id: string
+          section_key: string
+          user_id: string
+        }
+        Update: {
+          author_name?: string
+          body?: string
+          created_at?: string
+          id?: string
+          resolved?: boolean
+          review_id?: string
+          section_key?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "advisor_comments_review_id_fkey"
+            columns: ["review_id"]
+            isOneToOne: false
+            referencedRelation: "advisor_reviews"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "advisor_comments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      advisor_reviews: {
+        Row: {
+          advisor_email: string
+          advisor_name: string
+          advisor_role: string
+          created_at: string
+          expires_at: string
+          id: string
+          last_viewed_at: string | null
+          legacy_plan_id: string | null
+          revoked_at: string | null
+          token_hash: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          advisor_email: string
+          advisor_name: string
+          advisor_role?: string
+          created_at?: string
+          expires_at: string
+          id?: string
+          last_viewed_at?: string | null
+          legacy_plan_id?: string | null
+          revoked_at?: string | null
+          token_hash: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          advisor_email?: string
+          advisor_name?: string
+          advisor_role?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          last_viewed_at?: string | null
+          legacy_plan_id?: string | null
+          revoked_at?: string | null
+          token_hash?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "advisor_reviews_legacy_plan_id_fkey"
+            columns: ["legacy_plan_id"]
+            isOneToOne: false
+            referencedRelation: "legacy_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "advisor_reviews_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_draft_versions: {
         Row: {
           content: Json

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { sendNotificationEmail } from "@/lib/email/send";
+import { dispatchSecondaryReminders } from "@/lib/notifications/channels";
 import {
   ALWAYS_SENT,
   asNotificationPreferences,
@@ -38,7 +39,7 @@ export const notificationDeliverHandler: JobHandler = async (job, db) => {
 
   const { data: user, error } = await db
     .from("users")
-    .select("email, notification_preferences, deleted_at")
+    .select("email, notification_preferences, preferences, deleted_at")
     .eq("id", notification.user_id)
     .maybeSingle();
   if (error) throw error;
@@ -92,6 +93,13 @@ export const notificationDeliverHandler: JobHandler = async (job, db) => {
       new Date(Date.now() + CONFIRM_AFTER_MS).toISOString(),
     );
   }
+
+  await dispatchSecondaryReminders({
+    type: notification.type,
+    title: notification.title,
+    content: notification.content,
+    preferences: user.preferences,
+  });
 };
 
 /** Providers usually report delivery within seconds; give them a little longer. */

@@ -21,7 +21,8 @@ const scratch = mkdtempSync(path.join(tmpdir(), "lv-backup-test-"));
 afterAll(() => rmSync(scratch, { recursive: true, force: true }));
 
 const shell = process.platform === "win32" ? "C:\\Program Files\\Git\\bin\\bash.exe" : "bash";
-const cygpath = process.platform === "win32" ? "C:\\Program Files\\Git\\usr\\bin\\cygpath.exe" : "cygpath";
+const cygpath =
+  process.platform === "win32" ? "C:\\Program Files\\Git\\usr\\bin\\cygpath.exe" : "cygpath";
 
 function toShellPath(value: string): string {
   if (process.platform !== "win32" || !path.isAbsolute(value)) return value;

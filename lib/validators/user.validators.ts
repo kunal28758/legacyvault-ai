@@ -63,6 +63,47 @@ export const notificationPreferencesSchema = z
   })
   .strict();
 
+export const reminderChannelsSchema = z
+  .object({
+    webhookUrl: z
+      .union([
+        z
+          .url("Enter a valid HTTPS webhook URL.")
+          .refine((url) => url.startsWith("https://"), "Webhook URL must use HTTPS.")
+          .refine((url) => {
+            try {
+              const host = new URL(url).hostname.toLowerCase();
+              return (
+                host !== "localhost" &&
+                host !== "127.0.0.1" &&
+                host !== "::1" &&
+                !host.startsWith("10.") &&
+                !host.startsWith("192.168.") &&
+                !host.startsWith("169.254.")
+              );
+            } catch {
+              return false;
+            }
+          }, "Webhook URL must target a public HTTPS host."),
+        z.literal(""),
+        z.null(),
+      ])
+      .optional(),
+    smsEnabled: z.boolean().optional(),
+    whatsappEnabled: z.boolean().optional(),
+    phone: z
+      .union([
+        z
+          .string()
+          .trim()
+          .regex(/^\+[1-9]\d{6,14}$/, "Use international E.164 format, e.g. +919876543210"),
+        z.literal(""),
+        z.null(),
+      ])
+      .optional(),
+  })
+  .strict();
+
 export const preferencesSchema = z
   .object({
     currency: z.string().trim().length(3).optional(),
@@ -76,6 +117,8 @@ export const preferencesSchema = z
       .array(z.string().regex(/^[A-Z][A-Z0-9-]{2,23}:[a-z0-9,-]{1,400}$/))
       .max(200)
       .optional(),
+    /** Secondary backup reminder channels for DMS & critical security alerts. */
+    reminderChannels: reminderChannelsSchema.optional(),
   })
   .strict();
 

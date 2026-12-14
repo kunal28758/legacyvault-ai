@@ -16,6 +16,7 @@ import {
   Fingerprint,
   KeyRound,
   LockKeyhole,
+  MessageSquare,
   Monitor,
   Moon,
   Palette,
@@ -23,6 +24,7 @@ import {
   Sun,
   Trash2,
   UserRound,
+  Webhook,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -60,6 +62,7 @@ import {
 } from "@/hooks/use-profile";
 import { isReverificationCancelled, useReverifiedAction } from "@/hooks/use-reverified-action";
 import { ApiError } from "@/lib/client/api-client";
+import { downloadFile } from "@/lib/client/download";
 import { ACCOUNT_DELETION_GRACE_DAYS, DELETE_NOW_PHRASE } from "@/lib/validators/user.validators";
 
 /**
@@ -133,6 +136,8 @@ export function SettingsView({
     : null;
   const reverified = useReverifiedAction();
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
+  const [webhookDraft, setWebhookDraft] = useState<string | null>(null);
+  const [phoneDraft, setPhoneDraft] = useState<string | null>(null);
 
   async function runExport(format: ExportFormat, title: string) {
     setExporting(format);
@@ -189,6 +194,12 @@ export function SettingsView({
     currency: string;
     dateFormat: string;
     compactSidebar: boolean;
+    reminderChannels?: {
+      webhookUrl?: string | null;
+      smsEnabled?: boolean;
+      whatsappEnabled?: boolean;
+      phone?: string | null;
+    };
     notificationPreferences: Record<string, boolean>;
     securityPreferences: {
       idleTimeoutMinutes: number | null;
@@ -423,7 +434,7 @@ export function SettingsView({
         </TabsContent>
 
         {/* Notifications */}
-        <TabsContent value="notifications">
+        <TabsContent value="notifications" className="space-y-4">
           <Card className="glass">
             <CardHeader>
               <CardTitle className="text-base">Notification channels</CardTitle>
@@ -482,6 +493,111 @@ export function SettingsView({
                   />
                 </Label>
               ))}
+            </CardContent>
+          </Card>
+
+          <Card className="glass">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <MessageSquare className="size-4 text-primary" aria-hidden />
+                Backup reminder channels (DMS &amp; Emergency)
+              </CardTitle>
+              <CardDescription>
+                Add a backup HTTPS webhook or phone number for Dead Man’s Switch and Emergency
+                Access alerts. SMS/WhatsApp dispatches automatically when Twilio credentials are set
+                on the server; backup webhooks fire immediately.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField label="Backup HTTPS webhook URL">
+                  {(fieldProps) => (
+                    <Input
+                      {...fieldProps}
+                      type="url"
+                      placeholder="https://hooks.example.com/legacyvault"
+                      value={webhookDraft ?? prefs.reminderChannels?.webhookUrl ?? ""}
+                      onChange={(e) => setWebhookDraft(e.target.value)}
+                    />
+                  )}
+                </FormField>
+                <FormField label="Phone (E.164 for SMS / WhatsApp)">
+                  {(fieldProps) => (
+                    <Input
+                      {...fieldProps}
+                      type="tel"
+                      placeholder="+919876543210"
+                      value={phoneDraft ?? prefs.reminderChannels?.phone ?? ""}
+                      onChange={(e) => setPhoneDraft(e.target.value)}
+                    />
+                  )}
+                </FormField>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Label className="flex items-center justify-between gap-3 rounded-lg border border-border p-3 font-normal">
+                  <span>
+                    <span className="block text-sm font-medium">SMS backup reminders</span>
+                    <span className="block text-xs text-muted-foreground">
+                      Requires Twilio SMS config on server
+                    </span>
+                  </span>
+                  <Switch
+                    checked={prefs.reminderChannels?.smsEnabled ?? false}
+                    onCheckedChange={(v) =>
+                      updatePreferences({
+                        reminderChannels: {
+                          ...(prefs.reminderChannels ?? {}),
+                          smsEnabled: Boolean(v),
+                        },
+                      })
+                    }
+                  />
+                </Label>
+                <Label className="flex items-center justify-between gap-3 rounded-lg border border-border p-3 font-normal">
+                  <span>
+                    <span className="block text-sm font-medium">WhatsApp backup reminders</span>
+                    <span className="block text-xs text-muted-foreground">
+                      Requires Twilio WhatsApp config on server
+                    </span>
+                  </span>
+                  <Switch
+                    checked={prefs.reminderChannels?.whatsappEnabled ?? false}
+                    onCheckedChange={(v) =>
+                      updatePreferences({
+                        reminderChannels: {
+                          ...(prefs.reminderChannels ?? {}),
+                          whatsappEnabled: Boolean(v),
+                        },
+                      })
+                    }
+                  />
+                </Label>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={updatePreferencesMutation.isPending}
+                onClick={() => {
+                  const nextWebhook = (
+                    webhookDraft ??
+                    prefs.reminderChannels?.webhookUrl ??
+                    ""
+                  ).trim();
+                  const nextPhone = (phoneDraft ?? prefs.reminderChannels?.phone ?? "").trim();
+                  updatePreferences({
+                    reminderChannels: {
+                      ...(prefs.reminderChannels ?? {}),
+                      webhookUrl: nextWebhook || null,
+                      phone: nextPhone || null,
+                    },
+                  });
+                  toast.success("Backup reminder channels updated");
+                }}
+              >
+                <Webhook data-icon="inline-start" />
+                Save reminder channels
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -1037,18 +1153,3 @@ const EXPORT_OPTIONS: {
     icon: FileJson,
   },
 ];
-
-/**
- * Hands a file to the browser as a download.
- *
- * The object URL is revoked immediately afterwards so the export — which holds
- * decrypted values — does not stay reachable from the page.
- */
-function downloadFile(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  URL.revokeObjectURL(url);
-}

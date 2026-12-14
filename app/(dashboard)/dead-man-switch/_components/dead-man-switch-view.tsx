@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   AlertTriangle,
+  CalendarPlus,
   CheckCircle2,
   Circle,
   Clock,
@@ -65,6 +66,8 @@ import { useBeneficiaries } from "@/hooks/use-beneficiaries";
 import { useNow } from "@/hooks/use-now";
 import { isReverificationCancelled, useReverifiedAction } from "@/hooks/use-reverified-action";
 import { ApiError } from "@/lib/client/api-client";
+import { buildDmsScheduleIcs } from "@/lib/client/calendar";
+import { downloadFile } from "@/lib/client/download";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import {
   CHECK_IN_STATES,
@@ -221,6 +224,26 @@ export function DeadManSwitchView() {
         description="Your emergency release workflow. If check-ins stop, LegacyVault warns you, waits through a grace period, tells your trusted contacts, and only then releases the resources you chose. No recent activity is never treated as proof of anything — a check-in stops it at any point before release."
         actions={
           <>
+            {dms.status !== "INACTIVE" && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  const ics = buildDmsScheduleIcs(dms, now);
+                  if (!ics) {
+                    toast.error("No upcoming check-in date is scheduled yet.");
+                    return;
+                  }
+                  downloadFile(
+                    new Blob([ics], { type: "text/calendar;charset=utf-8" }),
+                    "legacyvault-dms-schedule.ics",
+                  );
+                  toast.success("Calendar schedule (.ics) downloaded");
+                }}
+              >
+                <CalendarPlus data-icon="inline-start" />
+                Sync calendar (.ics)
+              </Button>
+            )}
             <Button variant="outline" onClick={() => setConfigOpen(true)}>
               <Settings2 data-icon="inline-start" />
               {dms.status === "INACTIVE" ? "Enable" : "Configure"}

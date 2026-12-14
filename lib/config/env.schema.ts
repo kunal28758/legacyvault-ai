@@ -162,6 +162,13 @@ export const serverEnvGroups = {
     BREVO_API_KEY: optionalSecret,
     BREVO_EMAIL_FROM: blankAsUnset(z.string().min(3).optional()),
   },
+  // Optional Twilio SMS / WhatsApp adapter for secondary DMS reminders.
+  sms: {
+    TWILIO_ACCOUNT_SID: optionalSecret,
+    TWILIO_AUTH_TOKEN: optionalSecret,
+    TWILIO_FROM_NUMBER: blankAsUnset(z.string().min(5).optional()),
+    TWILIO_WHATSAPP_FROM: blankAsUnset(z.string().min(5).optional()),
+  },
   // Observability (ADR-010) — optional locally, required in production below
   observability: {
     SENTRY_DSN: z.url().optional(),
@@ -197,6 +204,7 @@ export const serverEnvShape = {
   ...serverEnvGroups.email,
   ...serverEnvGroups.emailWebhook,
   ...serverEnvGroups.brevo,
+  ...serverEnvGroups.sms,
   ...serverEnvGroups.observability,
   ...serverEnvGroups.cron,
   ...serverEnvGroups.operations,

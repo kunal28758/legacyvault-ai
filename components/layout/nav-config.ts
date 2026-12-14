@@ -78,6 +78,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: "Legacy Intelligence", href: "/intelligence", icon: ScanSearch },
       { label: "AI Copilot", href: "/ai", icon: Sparkles, ai: true },
+      { label: "AI Will Studio", href: "/ai/will-generator", icon: ScrollText, ai: true },
     ],
   },
   {
@@ -126,6 +127,7 @@ export const PAGE_TITLES: Record<string, string> = {
   "/security-center": "Security Centre",
   "/intelligence": "Legacy Intelligence",
   "/ai": "AI Copilot",
+  "/ai/will-generator": "AI Will Studio",
   "/activity": "Audit Centre",
   "/notifications": "Notifications",
   "/settings": "Settings",

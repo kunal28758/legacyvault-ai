@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { ZkDecryptDialog } from "@/components/documents/zk-decrypt-dialog";
 import { DocumentProfileEditor } from "@/components/documents/document-profile-editor";
 import {
   DocumentIcon,
@@ -92,6 +93,7 @@ import {
 } from "@/hooks/use-documents";
 import { useNow } from "@/hooks/use-now";
 import { ApiError } from "@/lib/client/api-client";
+import { isZeroKnowledgeFileName } from "@/lib/client/zk-crypto";
 import type { DocumentSummary } from "@/lib/types/document";
 import { formatBytes, formatDateTime, formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -157,6 +159,7 @@ export function DocumentsView() {
   const [renameValue, setRenameValue] = useState("");
   const [removeTarget, setRemoveTarget] = useState<DocumentSummary | null>(null);
   const [aiFor, setAiFor] = useState<DocumentSummary | null>(null);
+  const [zkTarget, setZkTarget] = useState<DocumentSummary | null>(null);
   const [moveTarget, setMoveTarget] = useState<DocumentSummary | null>(null);
   const [moveFolder, setMoveFolder] = useState<string>("root");
 
@@ -223,9 +226,15 @@ export function DocumentsView() {
         <MoreHorizontal />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
-        <DropdownMenuItem onClick={() => setAiFor(doc)}>
-          <Sparkles /> Open in AI viewer
-        </DropdownMenuItem>
+        {isZeroKnowledgeFileName(doc.name) ? (
+          <DropdownMenuItem onClick={() => setZkTarget(doc)}>
+            <Lock /> Decrypt &amp; download
+          </DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem onClick={() => setAiFor(doc)}>
+            <Sparkles /> Open in AI viewer
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onClick={() => setDetailId(doc.id)}>
           <Eye /> Details & versions
         </DropdownMenuItem>
@@ -925,6 +934,19 @@ export function DocumentsView() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <ZkDecryptDialog
+        open={Boolean(zkTarget)}
+        onOpenChange={(open) => !open && setZkTarget(null)}
+        documentName={zkTarget?.name ?? ""}
+        fetchEncryptedText={async () => {
+          if (!zkTarget) throw new Error("No document selected.");
+          const access = await accessDocument(zkTarget.id, "download");
+          const response = await fetch(access.url);
+          if (!response.ok) throw new Error("Could not download encrypted file.");
+          return response.text();
+        }}
+      />
     </div>
   );
 }

@@ -1,18 +1,22 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   CheckCircle2,
   CircleDashed,
+  Download,
   FileCheck2,
   History,
   Pencil,
   ScrollText,
+  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 
 import { EmptyState } from "@/components/shared/empty-state";
+import { AdvisorReviewPanel } from "@/components/will/advisor-review-panel";
 import { ErrorState } from "@/components/shared/error-state";
 import { PageHeader, SectionHeading } from "@/components/shared/page-header";
 import { PageSkeleton } from "@/components/shared/loading-skeleton";
@@ -23,7 +27,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAssets } from "@/hooks/use-assets";
 import { useBeneficiaries } from "@/hooks/use-beneficiaries";
 import { useDocuments } from "@/hooks/use-documents";
-import { useCreateNewDraft, useLegacyPlanOverview } from "@/hooks/use-legacy-plan";
+import {
+  useCreateNewDraft,
+  useDownloadPlanPdf,
+  useLegacyPlanOverview,
+} from "@/hooks/use-legacy-plan";
 import { useNow } from "@/hooks/use-now";
 import { ApiError } from "@/lib/client/api-client";
 import { PLAN_SECTION_TITLES, computeCompleteness } from "@/lib/legacy-plan/completeness";
@@ -47,7 +55,22 @@ export function LegacyPlanView() {
   const digital = useAssets("DIGITAL_ASSET");
   const documents = useDocuments({ limit: 100 });
   const newDraft = useCreateNewDraft();
+  const downloadPdf = useDownloadPlanPdf();
+  const [exportingKey, setExportingKey] = useState<string | null>(null);
   const now = useNow();
+
+  async function handleExportPdf(planId: string, versionId?: string) {
+    const key = versionId ?? planId;
+    setExportingKey(key);
+    try {
+      await downloadPdf(planId, versionId);
+      toast.success("Will PDF downloaded");
+    } catch (error) {
+      toast.error(error instanceof ApiError ? error.message : "Could not export Will PDF.");
+    } finally {
+      setExportingKey(null);
+    }
+  }
 
   if (overview.isError) {
     return (
@@ -120,32 +143,50 @@ export function LegacyPlanView() {
             : "Your draft auto-saves as you go. Finalize when the review step shows what you expect."
         }
         actions={
-          finalized ? (
+          <div className="flex flex-wrap items-center gap-2">
             <Button
-              disabled={newDraft.isPending}
-              onClick={async () => {
-                try {
-                  await newDraft.mutateAsync(plan.id);
-                  toast.success(`Draft v${plan.version + 1} created`);
-                } catch (error) {
-                  toast.error(
-                    error instanceof ApiError ? error.message : "Could not start a new draft.",
-                  );
-                }
-              }}
+              variant="outline"
+              disabled={exportingKey === plan.id}
+              onClick={() => void handleExportPdf(plan.id)}
             >
-              <Pencil data-icon="inline-start" />
-              Create new draft
+              <Download data-icon="inline-start" />
+              {exportingKey === plan.id ? "Exporting…" : "Export PDF"}
             </Button>
-          ) : (
             <Button
+              variant="outline"
               nativeButton={false}
-              render={<Link href={`/legacy-plan/wizard?step=${plan.currentStep}`} />}
+              render={<Link href="/ai/will-generator" />}
             >
-              Continue will
-              <ArrowRight data-icon="inline-end" />
+              <Sparkles data-icon="inline-start" className="text-brand-purple" />
+              AI Will Studio
             </Button>
-          )
+            {finalized ? (
+              <Button
+                disabled={newDraft.isPending}
+                onClick={async () => {
+                  try {
+                    await newDraft.mutateAsync(plan.id);
+                    toast.success(`Draft v${plan.version + 1} created`);
+                  } catch (error) {
+                    toast.error(
+                      error instanceof ApiError ? error.message : "Could not start a new draft.",
+                    );
+                  }
+                }}
+              >
+                <Pencil data-icon="inline-start" />
+                Create new draft
+              </Button>
+            ) : (
+              <Button
+                nativeButton={false}
+                render={<Link href={`/legacy-plan/wizard?step=${plan.currentStep}`} />}
+              >
+                Continue will
+                <ArrowRight data-icon="inline-end" />
+              </Button>
+            )}
+          </div>
         }
       />
 
@@ -284,18 +325,29 @@ export function LegacyPlanView() {
                           .join(", ")}
                       </p>
                     )}
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      nativeButton={false}
-                      render={
-                        <Link
-                          href={`/legacy-plan/wizard?step=7&planId=${version.planId}&versionId=${version.id}`}
-                        />
-                      }
-                    >
-                      View snapshot
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        nativeButton={false}
+                        render={
+                          <Link
+                            href={`/legacy-plan/wizard?step=7&planId=${version.planId}&versionId=${version.id}`}
+                          />
+                        }
+                      >
+                        View snapshot
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={exportingKey === version.id}
+                        onClick={() => void handleExportPdf(version.planId, version.id)}
+                      >
+                        <Download data-icon="inline-start" />
+                        {exportingKey === version.id ? "Exporting…" : "PDF"}
+                      </Button>
+                    </div>
                   </CardContent>
                 </Card>
               </li>
@@ -303,6 +355,8 @@ export function LegacyPlanView() {
           </ul>
         )}
       </div>
+
+      <AdvisorReviewPanel planId={plan.id} />
     </div>
   );
 }

@@ -58,3 +58,24 @@ export interface BeneficiaryListResult {
   page: number;
   limit: number;
 }
+
+export type BeneficiaryPreviewMode = "DIRECT_SHARE" | "DMS_RELEASE" | "EMERGENCY_ACCESS";
+
+export interface BeneficiaryPreview {
+  beneficiaryId: string;
+  beneficiaryName: string;
+  beneficiaryStatus: BeneficiaryStatus;
+  mode: BeneficiaryPreviewMode;
+  eligible: boolean;
+  reasons: string[];
+  documents: { id: string; name: string; mimeType: string; sizeBytes: number }[];
+  assets: { id: string; type: string; name: string; category: string }[];
+  videos: {
+    id: string;
+    title: string;
+    deliveryCondition: string;
+    mimeType: string;
+  }[];
+  filteredVideoCount: number;
+  planSections: { key: string; available: boolean }[];
+}

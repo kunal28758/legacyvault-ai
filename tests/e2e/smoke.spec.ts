@@ -41,4 +41,44 @@ test.describe("public landing page", () => {
     await expect(page).toHaveURL(/\/sign-in/);
     await expect(page.getByRole("heading", { name: /sign in/i }).first()).toBeVisible();
   });
+
+  test("an anonymous visitor cannot reach the AI Will Studio", async ({ page }) => {
+    const response = await page.goto("/ai/will-generator");
+    const status = response?.status();
+    if (status === 503) {
+      expect(await page.content()).toContain("not configured");
+      return;
+    }
+    expect(status).toBe(200);
+    await expect(page).toHaveURL(/\/sign-in/);
+  });
+
+  test("advisor portal renders cleanly and fails closed without a token", async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    const response = await page.goto("/advisor");
+    expect(response?.ok()).toBeTruthy();
+    await expect(page.getByText("Advisor review link unavailable")).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+
+    const apiResponse = await request.get("/api/v1/advisor/portal");
+    expect(apiResponse.status()).toBe(401);
+  });
+
+  test("beneficiary access portal supports switching English, Hindi, and Hinglish", async ({
+    page,
+  }) => {
+    const response = await page.goto("/access");
+    expect(response?.ok()).toBeTruthy();
+    await expect(page.getByRole("button", { name: "Hinglish" })).toBeVisible();
+    await page.getByRole("button", { name: "Hinglish" }).click();
+    await expect(page.getByText("Ye link open nahi ho sakta")).toBeVisible();
+    await page.getByRole("button", { name: "हिन्दी" }).click();
+    await expect(page.getByText("यह लिंक खोला नहीं जा सकता")).toBeVisible();
+  });
 });

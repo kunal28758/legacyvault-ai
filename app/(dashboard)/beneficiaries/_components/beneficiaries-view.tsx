@@ -3,6 +3,7 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  Eye,
   KeyRound,
   Mail,
   MoreHorizontal,
@@ -20,6 +21,7 @@ import { AllocationBar } from "@/components/beneficiaries/allocation-bar";
 import { BeneficiaryCard, RoleChips } from "@/components/beneficiaries/beneficiary-card";
 import { AccessLinksPanel } from "@/components/beneficiaries/access-links-panel";
 import { BeneficiaryFormSheet } from "@/components/beneficiaries/beneficiary-form";
+import { BeneficiarySimulatorDialog } from "@/components/beneficiaries/beneficiary-simulator-dialog";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -89,6 +91,7 @@ export function BeneficiariesView() {
   const [formOpen, setFormOpen] = useState(() => searchParams.get("new") === "1");
   const [editing, setEditing] = useState<BeneficiaryWithRoles | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
+  const [previewTarget, setPreviewTarget] = useState<{ id: string; name: string } | null>(null);
   const [removeTarget, setRemoveTarget] = useState<BeneficiaryWithRoles | null>(null);
 
   // Deferred so typing does not fire a request per keystroke.
@@ -174,6 +177,9 @@ export function BeneficiariesView() {
       <DropdownMenuContent align="end" className="w-52">
         <DropdownMenuItem onClick={() => setDetailId(b.id)}>
           <Users /> View details
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setPreviewTarget({ id: b.id, name: b.name })}>
+          <Eye /> Simulate portal view
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => openForm(b)}>
           <UserPlus /> Edit
@@ -471,6 +477,15 @@ export function BeneficiariesView() {
                     {toneForBeneficiaryStatus(detailData.status).label}
                   </StatusBadge>
                   <RoleChips roles={detailData.roles} />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="ml-auto"
+                    onClick={() => setPreviewTarget({ id: detailData.id, name: detailData.name })}
+                  >
+                    <Eye data-icon="inline-start" />
+                    Preview access
+                  </Button>
                 </div>
                 <dl className="grid grid-cols-2 gap-3 text-sm">
                   <div>
@@ -583,6 +598,12 @@ export function BeneficiariesView() {
           )}
         </SheetContent>
       </Sheet>
+
+      <BeneficiarySimulatorDialog
+        beneficiaryId={previewTarget?.id ?? null}
+        beneficiaryName={previewTarget?.name}
+        onOpenChange={(open) => !open && setPreviewTarget(null)}
+      />
     </div>
   );
 }

@@ -17,11 +17,7 @@ vi.mock("@/lib/repositories/legacy-plan.repository", () => ({
 
 import { createUserClient } from "@/lib/db/server";
 import * as planRepository from "@/lib/repositories/legacy-plan.repository";
-import {
-  finalizePlan,
-  getOrCreateDraft,
-  savePlanStep,
-} from "@/lib/services/legacy-plan.service";
+import { finalizePlan, getOrCreateDraft, savePlanStep } from "@/lib/services/legacy-plan.service";
 import type { AppUser } from "@/lib/auth/ensure-app-user";
 import type { LegacyPlan } from "@/lib/types/legacy-plan";
 
@@ -109,9 +105,7 @@ describe("getOrCreateDraft", () => {
 
   it("re-reads after a concurrent create wins the race", async () => {
     const conflict = plan({ lockVersion: 1 });
-    vi.mocked(planRepository.findDraft)
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce(conflict);
+    vi.mocked(planRepository.findDraft).mockResolvedValueOnce(null).mockResolvedValueOnce(conflict);
     rpc.mockRejectedValueOnce(new Error("DRAFT_EXISTS"));
 
     await expect(getOrCreateDraft(user, "corr")).resolves.toBe(conflict);

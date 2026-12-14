@@ -8,6 +8,8 @@ import type {
   Beneficiary,
   BeneficiaryDetail,
   BeneficiaryListResult,
+  BeneficiaryPreview,
+  BeneficiaryPreviewMode,
   BeneficiaryWithRoles,
 } from "@/lib/types/beneficiary";
 
@@ -58,6 +60,23 @@ export function useBeneficiary(id: string | null): UseQueryResult<BeneficiaryDet
     enabled: Boolean(id),
     queryFn: async ({ signal }) => {
       const { data } = await apiClient.get<BeneficiaryDetail>(`/beneficiaries/${id}`, { signal });
+      return data;
+    },
+  });
+}
+
+export function useBeneficiaryPreview(
+  id: string | null,
+  mode: BeneficiaryPreviewMode,
+): UseQueryResult<BeneficiaryPreview> {
+  return useQuery({
+    queryKey: queryKeys.beneficiaries.preview(id ?? "none", mode),
+    enabled: Boolean(id),
+    queryFn: async ({ signal }) => {
+      const { data } = await apiClient.get<BeneficiaryPreview>(`/beneficiaries/${id}/preview`, {
+        query: { mode },
+        signal,
+      });
       return data;
     },
   });

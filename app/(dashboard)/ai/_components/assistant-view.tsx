@@ -341,6 +341,14 @@ export function AssistantView() {
             variant="outline"
             className="w-full"
             nativeButton={false}
+            render={<Link href="/ai/will-generator" />}
+          >
+            <Sparkles data-icon="inline-start" className="text-brand-purple" /> Open AI Will Studio
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full"
+            nativeButton={false}
             render={<a href="/documents" />}
           >
             <FileText data-icon="inline-start" /> Open the document vault

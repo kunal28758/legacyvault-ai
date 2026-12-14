@@ -13,9 +13,12 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  // The baseline is upload-only for video (Clarifications 2026-09-18), so no
-  // page needs camera, microphone or geolocation.
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+  // Camera and microphone are scoped to same-origin (`self`) for in-browser
+  // Video Legacy recording and AI Copilot voice dictation.
+  {
+    key: "Permissions-Policy",
+    value: "camera=(self), microphone=(self), geolocation=(), payment=()",
+  },
   { key: "X-DNS-Prefetch-Control", value: "off" },
   ...(isProduction
     ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }]
@@ -25,13 +28,15 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  serverExternalPackages: ["@react-pdf/renderer"],
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
       // Defence in depth: the API layer also sets this on every response.
       { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
-      // The access portal sends no Referer at all, not even its origin.
+      // The access and advisor portals send no Referer at all, not even their origin.
       { source: "/access", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+      { source: "/advisor", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
     ];
   },
   logging: {
