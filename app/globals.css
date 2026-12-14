@@ -309,13 +309,15 @@
   max-width: 100% !important;
 }
 
-/* Hide Clerk's "Development mode" badge on the auth card. It is shown only
-   because this deployment runs a Clerk *development* instance; it is cosmetic
-   and makes the product look unfinished. Keyed on Clerk's stable
-   `data-clerk-dev-mode-notice` attribute (not a hashed `cl-internal-*` class).
-   Only the notice text is hidden — the sibling "Secured by Clerk" line stays.
-   Note: this is presentation only; the underlying instance is still development
+/* Hide Clerk's "Development mode" badge. It appears only because this deployment
+   runs a Clerk *development* instance; it is cosmetic and makes the product look
+   unfinished. Keyed on Clerk's stable `data-clerk-dev-mode-notice` attribute
+   (not a hashed `cl-internal-*` class). Deliberately NOT scoped to the auth card:
+   the same notice also renders in the `<UserButton/>` popover footer, which Clerk
+   portals to <body> and so escapes `.clerk-auth-card`. Only the notice element is
+   hidden — the sibling "Secured by Clerk" line stays.
+   Note: presentation only; the underlying instance is still development
    (real verification emails are not delivered). */
-.clerk-auth-card [data-clerk-dev-mode-notice] {
+[data-clerk-dev-mode-notice] {
   display: none !important;
 }
