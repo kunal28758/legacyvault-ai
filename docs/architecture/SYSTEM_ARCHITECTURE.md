@@ -10,11 +10,7 @@ Context, § Project Structure, § Request pipeline, § Background processing),
 `data-model.md`, `contracts/api-contracts.md`, constitution v2.0.1
 (Principle VIII, Technology Stack).
 
-**Status**: 📐 Specified. As of 2026-09-18 **nothing described here is
-implemented**; the repository contains a Next.js 16.3.5 scaffold and two
-scaffold-era Supabase client files (the temporary connectivity probe was
-removed on 2026-09-19), which are replaced by tasks T002/T028. Pre-implementation baseline for the
-document scheduled by task T175.
+**Status**: ✅ **Implemented & deployed on `master`** (Next.js 16.5.1 + React 19.2.8, Clerk auth, Supabase migrations `0001`–`0016`, GitHub Actions CI + Vercel). The pre-implementation placeholder note from 2026-09-18 is retained below in historical context.
 
 ---
 
@@ -106,8 +102,13 @@ limits): the server issues a **signed upload URL** (documents, ≤ 50 MB) or a
 step verifies actual size and magic bytes, and `promote_upload()` creates the
 metadata rows (the object stays at its key). No malware scan runs (ADR-017). Downloads and
 previews use server-minted **signed URLs (15 minutes)** after authorization
-(ADR-005). Files are encrypted at rest by the storage provider (ADR-005 §4;
-application-layer envelope encryption is deferred — ADR-013).
+(ADR-005). Files are encrypted at rest by the storage provider (ADR-005 §4);
+in addition, **opt-in client-side zero-knowledge encryption** (PBKDF2-SHA256 +
+AES-256-GCM in Web Crypto, `.zk.txt` UTF-8 JSON envelope, ADR-013) can be
+enabled per document upload in `UploadDialog` so plaintext and passphrase never
+leave the browser (`lib/client/zk-crypto.ts`).
+Browser **Video Legacy capture** (`MediaRecorder` preview/retake/upload in
+`RecordVideoDialog`) is enabled under `Permissions-Policy: camera=(self), microphone=(self)`.
 
 ## 6. Background processing
 
@@ -129,10 +130,24 @@ All external recipients are `Beneficiary` records. Access of any kind
 (direct share, Dead Man Switch release, emergency grant) is an `access_tokens`
 row. The recipient's emailed link carries the token once; the public
 `/access` page exchanges it (`POST /api/v1/access/exchange`) for an encrypted,
-httpOnly, path-scoped cookie, and every `/api/v1/access/*` request re-checks
-revocation, expiry and beneficiary status (ADR-014). Emergency-access
+httpOnly, path-scoped cookie, supports client-side **English / हिन्दी / Hinglish**
+localization (`lib/client/portal-i18n.ts`), and every `/api/v1/access/*` request
+re-checks revocation, expiry and beneficiary status (ADR-014). Owners can dry-run
+what a recipient sees via `GET /api/v1/beneficiaries/[id]/preview`. Emergency-access
 requesters verify by email OTP before the owner (or the configured timeout
 rule) decides.
+
+In addition, **Advisor & Executor Review** (`advisor_reviews` + `advisor_comments`,
+migration `0016`) lets owners mint a revocable read-only `/advisor#t=…` link
+exchanged for a path-scoped cookie (`lv_advisor` on `/api/v1/advisor/portal`,
+`Referrer-Policy: no-referrer`) so invited lawyers/executors can inspect plan
+sections, beneficiary names, and vault document titles (never encrypted values
+or files) and leave section-scoped feedback comments. Legal-style PDF exports
+are rendered server-side via `@react-pdf/renderer` (`/api/v1/legacy-plans/[id]/pdf`),
+and **AI Will Studio** (`/ai/will-generator`) generates versioned `WILL_DRAFT`
+records in `ai_drafts` with confirmation gating (`AI_PROVIDER_ORDER`). Backup DMS
+and Emergency reminder channels support `.ics` calendar sync, HTTPS webhooks,
+and Twilio-ready SMS/WhatsApp adapters (`lib/notifications/channels.ts`).
 
 ## 8. Cross-cutting rules
 

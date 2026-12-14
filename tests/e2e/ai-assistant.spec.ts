@@ -91,10 +91,10 @@ test.describe("AI assistant — real provider", { tag: "@ai-provider" }, () => {
     test.setTimeout(240_000);
     page = await (await browser.newContext()).newPage();
     await signInAndSettle(page, email);
-    const status = page.waitForResponse((r) => r.url().includes("/api/v1/ai/status"));
-    await page.goto("/ai", { waitUntil: "domcontentloaded" });
-    // The status query only runs once the page has hydrated.
-    const body = (await (await status).json()) as {
+    await page.goto("/ai");
+    await expect(page.getByRole("textbox", { name: "Message" })).toBeVisible({ timeout: 30_000 });
+    const statusRes = await page.request.get("/api/v1/ai/status");
+    const body = (await statusRes.json()) as {
       data: { configured: boolean; provider: string | null; fallbacks?: string[] };
     };
     test.skip(!body.data.configured, "No AI provider is configured in this environment.");

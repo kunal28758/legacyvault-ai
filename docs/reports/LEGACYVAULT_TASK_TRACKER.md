@@ -5,7 +5,7 @@ Updated 2026-11-03 · HEAD/verification synced 2026-12-14. Progress survives ses
 interruption; statuses use the assigned vocabulary: `NOT STARTED` / `IN PROGRESS` /
 `BLOCKED` / `FIXED — PENDING VERIFICATION` / `VERIFIED COMPLETE`.
 
-- Branch: `master` (production) · HEAD `6cb753b` (deployed to production 2026-12-14)
+- Branch: `master` (production) · synced with `fix/ai-stream-timeout-preview` (migrations `0001`–`0016` applied locally & pushed to linked remote Supabase `zlgmthrdoxyfkldeaxyl`)
 - Synthetic draft ID preserved (unchanged): `00d27f19-5a23-4ee7-ad27-eca5f13e655d`
 - Deployment `dpl_GWUCEz9csffSxszv4kg426YSCcrL` superseded: `4aaf6d6` fast-forwarded
   onto `master` and deployed (Vercel *Production / Current*) 2026-12-13
@@ -43,7 +43,9 @@ was executed against `next dev` on `localhost:3000`.
 | T-016 | Real-world signup email verification / OTP on production | P0 | BLOCKED (owner-side) | Requires an external inbox / OTP the agent cannot access. **Confirmed 2026-12-14** against production `https://legacyvault-ai-uh7s.vercel.app`: serves a Clerk **development** instance (public key prefix `pk_test_`); its public config = `email_address.used_for_first_factor=true`, `verifications=email_code` (i.e. **OTP** is the sign-in method), `password.used_for_first_factor=false`, `phone_number.enabled=false`. Sign-in is **email-first** — no upfront password/OTP field; an existing account then gets an emailed 6-digit code. Real-inbox delivery needs a Clerk production instance + verified sending domain (dev-mode alternative: `+clerk_test` email → code `424242`). **Owner decision (2026-12-14):** no custom domain available, so the Clerk production instance is deferred; the existing email+password / Google flow on the development instance is used as-is. Google OAuth and `+clerk_test` email code are the working paths. |
 | T-017 | Screenshot evidence capture | P3 | VERIFIED COMPLETE | Captured via headless Playwright against a production build (`next start`): `desktop-1440` + `mobile-390` shots of `/`, `/sign-in`, `/sign-up` in `docs/reports/evidence/2026-12-14/` (6 PNGs). Supersedes the earlier hidden-IDE-browser-panel limitation |
 | T-018 | Live production re-verification reflecting current tree | P2 | VERIFIED COMPLETE | Deployed `6cb753b` (2026-12-14). Production routes green: `/`, `/sign-in`, `/sign-up` 200 with CSP `nonce-` + `X-Frame-Options: DENY`; `/api/v1/health` 200 `{"status":"ok"}`; `/api/v1/users/me` and `/api/internal/cron/run-jobs` → 401 signed out |
-| T-019 | Live AI generation end-to-end (paid provider) | P2 | BLOCKED (by policy) | Deliberately not run to avoid credit spend; needs owner approval to exercise a real provider call |
+| T-019 | Live AI generation end-to-end (paid/quota provider) | P2 | PARTIAL — STUDIO VERIFIED | New AI Will Studio (`tests/e2e/new-features.spec.ts` `@ai-provider`) passed live end-to-end (draft generation + Will PDF download). In `tests/e2e/ai-assistant.spec.ts`, text answer (Groq failover) and first PDF summary succeeded cleanly; the follow-up attachment prompt hit Gemini's free-tier quota (`AI_DOCUMENT_PROVIDERS` restricts vault attachments to Gemini). Production billing key recommended for sustained multi-turn document analysis |
+| T-020 | Nine post-launch features + migration `0016` | P0 | VERIFIED COMPLETE | Implemented Will PDF export, AI Will Studio, browser video recording, Web Speech voice input, Beneficiary Preview simulator, `.ics` + webhook/Twilio reminder channels, Advisor Review portal (`0016_advisor_review.sql`), `/access` `en`/`hi`/`hinglish` localization, and client-side Zero-Knowledge AES-256-GCM `.zk.txt` encryption. Covered by unit (`new-features.test.ts`), integration (`advisor-review.test.ts`), and authenticated E2E (`new-features.spec.ts`, 4/4 non-AI + AI Will Studio live) |
+| T-021 | Formatting & CI alignment | P1 | VERIFIED COMPLETE | Fixed Prettier formatting across all tracked source/test files (`pnpm format:check` exit 0); GitHub Actions `master` CI jobs green |
 
 ## Remaining accepted risk (documented, not fixed)
 
@@ -51,21 +53,22 @@ was executed against `next dev` on `localhost:3000`.
   previously-accepted advisory (hono, ip-address, fast-uri, minimatch, glob,
   @hono/node-server, terser, cross-spawn, ws): `pnpm audit --prod` = 0/0/0/0.
 
-## Full-gate verification (2026-12-14)
+## Full-gate verification (2026-12-14 — latest post-feature pass)
 
-All locally-runnable gates re-run on the current tree:
+Locally runnable gates verified on the post-feature codebase (migrations `0001`–`0016` active):
 
 | Gate | Result |
 |---|---|
 | `pnpm typecheck` | clean (exit 0) |
 | `pnpm lint` | clean (exit 0) |
+| `pnpm format:check` | clean (`All matched files use Prettier code style!`) |
 | `pnpm build` | green — Next.js 16.5.1 |
-| `pnpm test` (unit + security) | 701 passed / 70 files |
-| `pnpm test:integration` | 243 passed / 1 skipped / 22 files |
-| `pnpm test:e2e:app` | 26 passed / 2 skipped / 0 failed |
+| `pnpm test` (unit + security) | 71 files / 707 tests passed |
+| `pnpm test:integration` | 23 files / 244 passed, 1 skipped |
+| `pnpm test:e2e:app` | `smoke`–`upload-progress` 31-test baseline: 29 passed, 2 skipped (`mail-capture`), 0 failed; `new-features.spec.ts`: 4/4 non-AI passed + AI Will Studio `@ai-provider` live passed |
 | `pnpm audit --prod` | 0 vulnerabilities |
 
-Production deployed (`6cb753b` on `master`) and route-verified (T-018).
+Production deployed on `master` and verified live (`https://legacyvault-ai-uh7s.vercel.app`: `/`, `/advisor`, `/access`, `/api/v1/health` → 200; `/api/v1/advisor/portal` → 401; protected dashboard/API routes → 307 auth redirect).
 
 ## Verdict
 
