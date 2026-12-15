@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useUser } from "@clerk/nextjs";
 import { motion } from "framer-motion";
 import {
   AlertTriangle,
@@ -15,9 +17,11 @@ import {
   Pause,
   Play,
   Power,
+  RefreshCw,
   RotateCcw,
   ScrollText,
   Settings2,
+  ShieldAlert,
   ShieldCheck,
   TimerReset,
   Upload,
@@ -64,6 +68,7 @@ import {
 } from "@/hooks/use-dead-man-switch";
 import { useBeneficiaries } from "@/hooks/use-beneficiaries";
 import { useNow } from "@/hooks/use-now";
+import { useSecurityStatus } from "@/hooks/use-profile";
 import { isReverificationCancelled, useReverifiedAction } from "@/hooks/use-reverified-action";
 import { ApiError } from "@/lib/client/api-client";
 import { buildDmsScheduleIcs } from "@/lib/client/calendar";
@@ -87,6 +92,61 @@ const EMPTY_SCOPE: AccessScopeInput = {
   videos: [],
   planSections: [],
 };
+
+const DMS_DRAFT_STORAGE_KEY = "lv_dms_config_draft_v1";
+
+interface DmsDraftPayload {
+  inactivityPeriodDays: number;
+  checkInFrequencyDays: number;
+  escalationDelayHours: number;
+  contactIds: string[];
+  scope: AccessScopeInput;
+}
+
+function readDmsDraft(): DmsDraftPayload | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(DMS_DRAFT_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<DmsDraftPayload>;
+    if (
+      typeof parsed.inactivityPeriodDays !== "number" ||
+      typeof parsed.checkInFrequencyDays !== "number" ||
+      typeof parsed.escalationDelayHours !== "number" ||
+      !Array.isArray(parsed.contactIds) ||
+      !parsed.scope
+    ) {
+      return null;
+    }
+    return {
+      inactivityPeriodDays: parsed.inactivityPeriodDays,
+      checkInFrequencyDays: parsed.checkInFrequencyDays,
+      escalationDelayHours: parsed.escalationDelayHours,
+      contactIds: parsed.contactIds.filter((id): id is string => typeof id === "string"),
+      scope: parsed.scope,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function saveDmsDraft(draft: DmsDraftPayload): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(DMS_DRAFT_STORAGE_KEY, JSON.stringify(draft));
+  } catch {
+    // Ignore storage quota errors in restricted browsing modes.
+  }
+}
+
+function clearDmsDraft(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.removeItem(DMS_DRAFT_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors.
+  }
+}
 
 const eventTone: Record<DmsEventType, "neutral" | "success" | "warning" | "danger" | "info"> = {
   CHECK_IN: "success",
@@ -148,7 +208,10 @@ function releaseLinkState(
  * of them before release.
  */
 export function DeadManSwitchView() {
+  const router = useRouter();
   const switchQuery = useDeadManSwitch();
+  const securityStatus = useSecurityStatus();
+  const { user: clerkUser } = useUser();
   const checkInMutation = useCheckIn();
   const pauseMutation = usePauseDms();
   const resumeMutation = useResumeDms();
@@ -163,11 +226,28 @@ export function DeadManSwitchView() {
     scopeSize(switchQuery.data?.releaseScope ?? EMPTY_SCOPE) > 0,
   );
 
-  const [configOpen, setConfigOpen] = useState(false);
+  const [configOpen, setConfigOpen] = useState(() => readDmsDraft() !== null);
   const [disableOpen, setDisableOpen] = useState(false);
   const [recoverOpen, setRecoverOpen] = useState(false);
 
+  // Revalidate live MFA status whenever returning to this tab after setup.
+  useEffect(() => {
+    const revalidate = () => {
+      void securityStatus.refetch();
+    };
+    window.addEventListener("focus", revalidate);
+    return () => window.removeEventListener("focus", revalidate);
+  }, [securityStatus]);
+
   if (switchQuery.isPending) return <PageSkeleton stats={0} />;
+
+  const mfaKnown = securityStatus.isSuccess || clerkUser !== undefined;
+  const mfaEnrolled = securityStatus.isSuccess
+    ? securityStatus.data.mfaEnrolled
+    : Boolean(clerkUser?.twoFactorEnabled);
+  const authProviderUnavailable =
+    securityStatus.error instanceof ApiError && securityStatus.error.isAuthProviderUnavailable;
+  const recoveryHoldUntil = securityStatus.data?.recoveryHoldUntil ?? null;
 
   // Never configured: an empty switch renders the same page in its disabled state.
   const dms: DeadManSwitch = switchQuery.data ?? {
@@ -212,6 +292,15 @@ export function DeadManSwitchView() {
       toast.success(success);
     } catch (error) {
       if (isReverificationCancelled(error)) return;
+      if (error instanceof ApiError && error.isMfaSetupRequired) {
+        toast.error(error.message, {
+          action: {
+            label: "Enable 2FA",
+            onClick: () => router.push("/settings?tab=security&returnTo=/dead-man-switch"),
+          },
+        });
+        return;
+      }
       toast.error(error instanceof ApiError ? error.message : "That change was not applied.");
     }
   };
@@ -266,6 +355,85 @@ export function DeadManSwitchView() {
           </>
         }
       />
+
+      {/* MFA enforcement & compatibility notices */}
+      {authProviderUnavailable && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />
+            <div>
+              <p className="font-medium text-foreground">
+                Authentication provider status unavailable
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Dead Man’s Switch controls fail safely closed until two-factor status can be
+                verified. Your scheduled state is unchanged.
+              </p>
+            </div>
+          </div>
+          <Button size="sm" variant="outline" onClick={() => void securityStatus.refetch()}>
+            <RefreshCw className="size-3.5" data-icon="inline-start" />
+            Retry
+          </Button>
+        </div>
+      )}
+
+      {mfaKnown && !mfaEnrolled && (
+        <div
+          role="region"
+          aria-label="Two-factor authentication requirement"
+          className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-warning/40 bg-warning/10 p-4"
+        >
+          <div className="flex items-start gap-3">
+            <ShieldAlert className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
+            <div className="space-y-1">
+              <p className="text-sm font-medium">
+                {dms.status === "INACTIVE"
+                  ? "Enable two-factor authentication before activating your Dead Man's Switch"
+                  : "Action required: enable two-factor authentication for full Dead Man's Switch control"}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {dms.status === "INACTIVE"
+                  ? "This additional security protects your digital legacy and helps prevent unauthorized changes."
+                  : "Your existing switch stays active without altered deadlines, and check-ins remain available during transition. Configuration changes, pausing, and escalation cancellation require 2FA."}
+              </p>
+            </div>
+          </div>
+          <Button
+            size="sm"
+            nativeButton={false}
+            render={<Link href="/settings?tab=security&returnTo=/dead-man-switch" />}
+          >
+            Set up two-factor authentication
+          </Button>
+        </div>
+      )}
+
+      {recoveryHoldUntil && (
+        <div
+          role="status"
+          className="flex items-start gap-2.5 rounded-xl border border-sky-500/40 bg-sky-500/10 p-4 text-sm"
+        >
+          <ShieldCheck
+            className="mt-0.5 size-4 shrink-0 text-sky-600 dark:text-sky-400"
+            aria-hidden
+          />
+          <div>
+            <p className="font-medium">Recovery protective hold active</p>
+            <p className="text-xs text-muted-foreground">
+              Release transitions are held until{" "}
+              <strong className="font-medium text-foreground">
+                {new Date(recoveryHoldUntil).toLocaleString()}
+              </strong>{" "}
+              following verified account recovery. Re-enroll two-factor authentication and check in
+              to resume normal protection.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* State machine */}
       <Card className="glass-highlight relative overflow-hidden glass-strong">
@@ -757,7 +925,15 @@ export function DeadManSwitchView() {
       {/* Configure sheet */}
       <Sheet open={configOpen} onOpenChange={setConfigOpen}>
         <SheetContent className="w-full overflow-y-auto glass-strong sm:max-w-md">
-          <DmsConfigForm onClose={() => setConfigOpen(false)} />
+          <DmsConfigForm
+            mfaEnrolled={mfaEnrolled}
+            authProviderUnavailable={authProviderUnavailable}
+            onSetupMfa={(draft) => {
+              saveDmsDraft(draft);
+              router.push("/settings?tab=security&returnTo=/dead-man-switch");
+            }}
+            onClose={() => setConfigOpen(false)}
+          />
         </SheetContent>
       </Sheet>
 
@@ -786,8 +962,18 @@ export function DeadManSwitchView() {
   );
 }
 
-/** Mounted with the sheet, so the form seeds from the current configuration without effects. */
-function DmsConfigForm({ onClose }: { onClose: () => void }) {
+/** Mounted with the sheet, so the form seeds from the saved draft or current configuration. */
+function DmsConfigForm({
+  mfaEnrolled,
+  authProviderUnavailable,
+  onSetupMfa,
+  onClose,
+}: {
+  mfaEnrolled: boolean;
+  authProviderUnavailable: boolean;
+  onSetupMfa: (draft: DmsDraftPayload) => void;
+  onClose: () => void;
+}) {
   const switchQuery = useDeadManSwitch();
   const beneficiariesQuery = useBeneficiaries();
   const configure = useConfigureDms();
@@ -797,16 +983,21 @@ function DmsConfigForm({ onClose }: { onClose: () => void }) {
   const dms = switchQuery.data;
   const status = dms?.status ?? "INACTIVE";
   const beneficiaries = beneficiariesQuery.data?.items ?? [];
+  const [savedDraft] = useState<DmsDraftPayload | null>(() => readDmsDraft());
   const [form, setForm] = useState({
-    inactivityPeriodDays: dms?.inactivityPeriodDays ?? 90,
-    checkInFrequencyDays: dms?.checkInFrequencyDays ?? 30,
-    escalationDelayHours: dms?.escalationDelayHours ?? 24,
-    contactIds: (dms?.contacts ?? []).map((contact) => contact.beneficiaryId),
+    inactivityPeriodDays: savedDraft?.inactivityPeriodDays ?? dms?.inactivityPeriodDays ?? 90,
+    checkInFrequencyDays: savedDraft?.checkInFrequencyDays ?? dms?.checkInFrequencyDays ?? 30,
+    escalationDelayHours: savedDraft?.escalationDelayHours ?? dms?.escalationDelayHours ?? 24,
+    contactIds:
+      savedDraft?.contactIds ?? (dms?.contacts ?? []).map((contact) => contact.beneficiaryId),
   });
   // A release must name something, so the scope is chosen here rather than
   // being carried over empty — `lv_validate_scope()` refuses an empty one.
-  const [scope, setScope] = useState<AccessScopeInput>(dms?.releaseScope ?? EMPTY_SCOPE);
+  const [scope, setScope] = useState<AccessScopeInput>(
+    savedDraft?.scope ?? dms?.releaseScope ?? EMPTY_SCOPE,
+  );
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const catalog = useScopeCatalog(true);
 
   const windowError =
@@ -841,6 +1032,44 @@ function DmsConfigForm({ onClose }: { onClose: () => void }) {
         </SheetDescription>
       </SheetHeader>
       <div className="space-y-5 px-4">
+        {!mfaEnrolled && (
+          <div
+            role="alert"
+            className="space-y-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-xs"
+          >
+            <p className="font-medium text-foreground">
+              Two-factor authentication is required before saving
+            </p>
+            <p className="text-muted-foreground">
+              Enable two-factor authentication before activating your Dead Man&apos;s Switch. Your
+              schedule, contacts, and scope selections above are preserved as a draft when you
+              switch to setup.
+            </p>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() =>
+                onSetupMfa({
+                  inactivityPeriodDays: form.inactivityPeriodDays,
+                  checkInFrequencyDays: form.checkInFrequencyDays,
+                  escalationDelayHours: form.escalationDelayHours,
+                  contactIds: form.contactIds,
+                  scope,
+                })
+              }
+            >
+              Save draft &amp; set up 2FA
+            </Button>
+          </div>
+        )}
+        {submitError && (
+          <div
+            role="alert"
+            className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive"
+          >
+            {submitError}
+          </div>
+        )}
         <FormField
           label="Check-in interval (days)"
           hint="1–90. How often you confirm you are active."
@@ -968,13 +1197,26 @@ function DmsConfigForm({ onClose }: { onClose: () => void }) {
             Choose at least one trusted contact and at least one thing to release.
           </p>
         ) : null}
-        <Button variant="outline" onClick={onClose}>
+        <Button
+          variant="outline"
+          onClick={() => {
+            clearDmsDraft();
+            onClose();
+          }}
+        >
           Cancel
         </Button>
         <Button
-          disabled={configure.isPending || incomplete || Boolean(windowError)}
+          disabled={
+            configure.isPending ||
+            incomplete ||
+            Boolean(windowError) ||
+            !mfaEnrolled ||
+            authProviderUnavailable
+          }
           onClick={() => {
             void (async () => {
+              setSubmitError(null);
               try {
                 await reverified(() =>
                   configure.mutateAsync({
@@ -985,15 +1227,28 @@ function DmsConfigForm({ onClose }: { onClose: () => void }) {
                     releaseScope: scope,
                   }),
                 );
+                clearDmsDraft();
                 toast.success(
                   status === "INACTIVE" ? "Dead Man’s Switch enabled" : "Configuration saved",
                 );
                 onClose();
               } catch (error) {
                 if (isReverificationCancelled(error)) return;
-                toast.error(
-                  error instanceof ApiError ? error.message : "Could not save this configuration.",
-                );
+                if (error instanceof ApiError && error.isMfaSetupRequired) {
+                  setSubmitError(error.message);
+                  onSetupMfa({
+                    inactivityPeriodDays: form.inactivityPeriodDays,
+                    checkInFrequencyDays: form.checkInFrequencyDays,
+                    escalationDelayHours: form.escalationDelayHours,
+                    contactIds: form.contactIds,
+                    scope,
+                  });
+                  return;
+                }
+                const message =
+                  error instanceof ApiError ? error.message : "Could not save this configuration.";
+                setSubmitError(message);
+                toast.error(message);
               }
             })();
           }}

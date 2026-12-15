@@ -5,10 +5,18 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn } from "cn";
 
 import { Button } from "@/components/ui/button";
+import { useIsReverificationOpen } from "@/hooks/use-reverified-action";
 import { XIcon } from "lucide-react";
 
-function Dialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />;
+function Dialog({ modal, ...props }: DialogPrimitive.Root.Props) {
+  const reverificationOpen = useIsReverificationOpen();
+  return (
+    <DialogPrimitive.Root
+      data-slot="dialog"
+      modal={reverificationOpen ? false : modal}
+      {...props}
+    />
+  );
 }
 
 function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {

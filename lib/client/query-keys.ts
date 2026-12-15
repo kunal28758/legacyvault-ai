@@ -8,6 +8,7 @@
 export const queryKeys = {
   users: {
     me: () => ["users", "me"] as const,
+    securityStatus: () => ["users", "security-status"] as const,
   },
   beneficiaries: {
     all: () => ["beneficiaries"] as const,

@@ -7,6 +7,12 @@ import { CORRELATION_HEADER, resolveCorrelationId } from "@/lib/api/correlation"
 import { ApiError, mapDatabaseError, toErrorResponse } from "@/lib/api/errors";
 import { parseJsonBody, parseOrThrow, parseQuery } from "@/lib/api/validate";
 import { audit } from "@/lib/audit/audit.service";
+import {
+  assertEnrolledMfa,
+  evaluateReverification,
+  fetchClerkMfaSnapshot,
+  type ClerkMfaSnapshot,
+} from "@/lib/auth/mfa";
 import { requireAccessGrant } from "@/lib/auth/require-access-grant";
 import { requireRole, requireUser, type UserRole } from "@/lib/auth/require-user";
 import type { AppUser } from "@/lib/auth/ensure-app-user";
@@ -49,6 +55,8 @@ export interface ApiContext<TBody = unknown, TQuery = unknown, TParams = unknown
   correlationId: string;
   logger: ReturnType<typeof requestLogger>;
   ip: string;
+  /** Live Clerk MFA snapshot populated when `mfaPolicy` is enabled. */
+  mfaSnapshot?: ClerkMfaSnapshot;
 }
 
 /** Same as `ApiContext` but without a guaranteed user (public/cron/webhook). */
@@ -62,6 +70,12 @@ export interface WithApiOptions<TBody, TQuery, TParams> {
   maintenanceGate?: "legacy-plan";
   roles?: readonly UserRole[];
   reverification?: "strict" | "multi_factor";
+  /**
+   * Authoritative Clerk MFA enrollment enforcement for sensitive routes:
+   * - `"required"`: user must have live MFA enrolled AND fresh factor2 (fail closed).
+   * - `"if_enrolled"`: live Clerk state checked; if enrolled, enforces fresh factor2.
+   */
+  mfaPolicy?: "required" | "if_enrolled";
   rateLimit?: RateLimitPolicyName;
   schema?: {
     body?: z.ZodType<TBody>;
@@ -126,12 +140,20 @@ function assertCronSecret(request: Request): void {
  * the latter as the `strict_mfa` preset, so the mapping happens here and the
  * contract's vocabulary is what callers and the client error shape use.
  */
-async function assertReverification(level: "strict" | "multi_factor"): Promise<void> {
+async function assertReverification(
+  level: "strict" | "multi_factor",
+  mfaSnapshot?: ClerkMfaSnapshot,
+  strictFactor2Required?: boolean,
+): Promise<void> {
   const { auth } = await import("@clerk/nextjs/server");
-  const { has } = await auth();
-  const reverification = level === "multi_factor" ? "strict_mfa" : "strict";
-  const satisfied = has?.({ reverification });
-  if (!satisfied) throw ApiError.reverificationRequired(level);
+  const authObj = await auth();
+  const verdict = evaluateReverification(authObj, level, {
+    mfaEnrolled: mfaSnapshot?.enrolled ?? false,
+    strictFactor2Required: Boolean(strictFactor2Required && mfaSnapshot?.enrolled),
+  });
+  if (!verdict.ok) {
+    throw ApiError.reverificationRequired(level, { expired: verdict.expired });
+  }
 }
 
 export function jsonSuccess<T>(data: T, meta: ApiMeta, status = 200): NextResponse {
@@ -174,6 +196,7 @@ export function withApi<
     const ip = clientIpFrom(request.headers);
     let user: AppUser | null = null;
     let grant: AccessGrant | null = null;
+    let mfaSnapshot: ClerkMfaSnapshot | undefined;
 
     try {
       // 1. Authentication — before anything reads the body.
@@ -206,8 +229,20 @@ export function withApi<
       // 3. CSRF for ambient-credential modes only.
       if (COOKIE_MODES.has(options.auth)) assertSameOrigin(request);
 
-      // 4. Step-up verification for sensitive operations.
-      if (options.reverification) await assertReverification(options.reverification);
+      // 4. Authoritative MFA enrollment & step-up verification for sensitive operations.
+      if (options.mfaPolicy && user) {
+        mfaSnapshot = await fetchClerkMfaSnapshot(user);
+        if (options.mfaPolicy === "required") {
+          await assertEnrolledMfa(user, mfaSnapshot);
+        }
+      }
+      if (options.reverification) {
+        await assertReverification(
+          options.reverification,
+          mfaSnapshot,
+          options.mfaPolicy === "required",
+        );
+      }
 
       // 5. Rate limit — keyed by user where we have one, else by client IP.
       //    Reads on a `default` route count against the separate `read` budget.
@@ -241,6 +276,7 @@ export function withApi<
         correlationId,
         logger: log,
         ip,
+        mfaSnapshot,
       });
 
       logIfSlow(log, started);
@@ -270,7 +306,12 @@ export function withApi<
           action: options.auditAction ?? `api.${request.method.toLowerCase()}`,
           resourceType: options.auditResourceType ?? "api",
           outcome: apiError.status >= 500 ? "FAILURE" : "DENIED",
-          metadata: { path: redactPath(url.pathname), code: apiError.code },
+          metadata: {
+            path: redactPath(url.pathname),
+            code: apiError.code,
+            ...(apiError.details?.reason ? { reason: apiError.details.reason } : {}),
+            ...(apiError.details?.level ? { level: apiError.details.level } : {}),
+          },
           ipAddress: ip,
           userAgent: request.headers.get("user-agent"),
           correlationId,

@@ -71,7 +71,23 @@ import { RELATIONSHIPS, createBeneficiarySchema } from "@/lib/validators/benefic
 export interface PendingCardHandlers {
   confirm: () => void;
   cancel: () => void;
+  allowVoiceConfirm: boolean;
+  kind: CopilotCommandKind;
 }
+
+const SENSITIVE_VOICE_BLOCKED_KINDS: ReadonlySet<CopilotCommandKind> = new Set([
+  "will_action",
+  "dms_control",
+  "dms_check_in",
+  "emergency_decision",
+  "share_document",
+  "advisor_review",
+  "export_account",
+  "create_emergency_contact",
+  "assign_beneficiary",
+  "assign_video",
+  "invite_beneficiary",
+]);
 
 interface CopilotActionCardProps {
   plan: CopilotCommandResult;
@@ -285,6 +301,7 @@ export function CopilotActionCard({
   const [dismissed, setDismissed] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [mfaSetupRequired, setMfaSetupRequired] = useState(false);
   const [receipt, setReceipt] = useState<ExecutionReceipt | null>(null);
 
   // Will Draft state
@@ -576,15 +593,34 @@ export function CopilotActionCard({
     }
   };
 
+  const currentConfirmParams = (): Record<string, unknown> => {
+    if (plan.kind === "dms_control") return { action: dmsControlMode };
+    if (plan.kind === "will_action") return { action: willActionMode };
+    if (plan.kind === "emergency_decision") return { decision: eaDecision };
+    if (plan.kind === "export_account") return { format: exportFormat };
+    return {};
+  };
+
   const runAction = async (fallbackMsg: string, work: () => Promise<void>) => {
     setErrorMsg(null);
+    setMfaSetupRequired(false);
     setExecuting(true);
     try {
+      if (plan.confirmationToken && SENSITIVE_VOICE_BLOCKED_KINDS.has(plan.kind)) {
+        await apiClient.post("/ai/assistant/confirm", {
+          confirmationToken: plan.confirmationToken,
+          kind: plan.kind,
+          params: currentConfirmParams(),
+        });
+      }
       await reverified(work);
     } catch (error) {
       if (isReverificationCancelled(error)) {
         setErrorMsg("Verification cancelled — nothing was changed.");
         return;
+      }
+      if (error instanceof ApiError && error.isMfaSetupRequired) {
+        setMfaSetupRequired(true);
       }
       const message = error instanceof ApiError ? error.message : fallbackMsg;
       setErrorMsg(message);
@@ -1188,9 +1224,15 @@ export function CopilotActionCard({
       onRegisterPending(null);
       return;
     }
+    const allowVoiceConfirm = !SENSITIVE_VOICE_BLOCKED_KINDS.has(plan.kind);
     onRegisterPending({
-      confirm: () => confirmRef.current(),
+      confirm: () => {
+        if (!allowVoiceConfirm) return;
+        confirmRef.current();
+      },
       cancel: () => setDismissed(true),
+      allowVoiceConfirm,
+      kind: plan.kind,
     });
     return () => onRegisterPending(null);
   }, [dismissed, isLatestPending, onRegisterPending, plan.kind, receipt]);
@@ -2423,9 +2465,31 @@ export function CopilotActionCard({
           )}
 
           {errorMsg && (
-            <p role="alert" className="flex items-start gap-1.5 text-[11px] text-destructive">
-              <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-              {errorMsg}
+            <div role="alert" className="space-y-1.5 text-[11px] text-destructive">
+              <p className="flex items-start gap-1.5">
+                <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                <span>{errorMsg}</span>
+              </p>
+              {mfaSetupRequired && (
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="outline"
+                  onClick={() => openRoute("/settings?tab=security", onNavigate)}
+                >
+                  Set up two-factor authentication
+                </Button>
+              )}
+            </div>
+          )}
+
+          {SENSITIVE_VOICE_BLOCKED_KINDS.has(plan.kind) && (
+            <p className="flex items-start gap-1.5 rounded-lg border border-warning/30 bg-warning/10 px-2.5 py-1.5 text-[11px] text-muted-foreground">
+              <ShieldAlert className="mt-0.5 size-3.5 shrink-0 text-warning" aria-hidden />
+              <span>
+                Security-sensitive action: review details and click Confirm directly with identity
+                verification. Hands-free voice confirmation is disabled.
+              </span>
             </p>
           )}
 

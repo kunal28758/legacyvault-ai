@@ -10,10 +10,12 @@ export const POST = withApi<Body>(
   {
     auth: "user",
     rateLimit: "sensitive",
+    mfaPolicy: "if_enrolled",
     reverification: "multi_factor",
     schema: { body: dmsActionBodySchema },
     auditAction: "dms.checked_in",
     auditResourceType: "dead_man_switch",
   },
-  async ({ user, correlationId }) => dmsService.checkIn(user, correlationId),
+  async ({ user, correlationId, mfaSnapshot }) =>
+    dmsService.checkIn(user, correlationId, { mfaSnapshot }),
 );

@@ -41,7 +41,9 @@ export function securityChecks(input: SecurityInputs): SecurityCheck[] {
       status: input.mfaEnabled ? "good" : "risk",
       detail: input.mfaEnabled
         ? "A second factor is required to sign in and to re-verify sensitive actions."
-        : "Without a second factor, a stolen password is enough to reach your vault.",
+        : dmsStatus !== "INACTIVE"
+          ? "Required now: your Dead Man’s Switch needs 2FA for full control and escalation cancellation."
+          : "Without a second factor, Dead Man’s Switch activation stays locked and a stolen password could reach your vault.",
       href: "/settings?tab=security",
       action: input.mfaEnabled ? undefined : "Turn on 2FA",
     },

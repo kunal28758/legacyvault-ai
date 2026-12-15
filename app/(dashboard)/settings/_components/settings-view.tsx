@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { MfaManagementCard } from "@/components/security/mfa-management-card";
 import { FormField } from "@/components/shared/form-field";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { PageHeader } from "@/components/shared/page-header";
@@ -652,6 +653,11 @@ export function SettingsView({
               </div>
             </CardContent>
           </Card>
+          <MfaManagementCard
+            clerkEnabled={clerkEnabled}
+            liveMfaEnabled={liveMfaEnabled}
+            returnTo={searchParams.get("returnTo")}
+          />
           <Card className="glass">
             <CardHeader>
               <CardTitle className="text-base">Session behaviour</CardTitle>

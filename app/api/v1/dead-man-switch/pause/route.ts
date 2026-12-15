@@ -4,14 +4,17 @@ import { dmsActionBodySchema } from "@/lib/validators/dms.validators";
 
 type Body = { confirmed: true };
 
-/** Pauses the countdown; no deadline runs while paused. */
+/** Pauses the countdown; requires enrolled MFA + multi-factor step-up. */
 export const POST = withApi<Body>(
   {
     auth: "user",
-    rateLimit: "default",
+    rateLimit: "sensitive",
+    mfaPolicy: "required",
+    reverification: "multi_factor",
     schema: { body: dmsActionBodySchema },
     auditAction: "dms.paused",
     auditResourceType: "dead_man_switch",
   },
-  async ({ user, correlationId }) => dmsService.pause(user, correlationId),
+  async ({ user, correlationId, mfaSnapshot }) =>
+    dmsService.pause(user, correlationId, { mfaSnapshot }),
 );

@@ -10,10 +10,12 @@ export const POST = withApi<Body>(
   {
     auth: "user",
     rateLimit: "sensitive",
+    mfaPolicy: "required",
     reverification: "multi_factor",
     schema: { body: dmsActionBodySchema },
     auditAction: "dms.escalation_cancelled",
     auditResourceType: "dead_man_switch",
   },
-  async ({ user, correlationId }) => dmsService.cancelEscalation(user, correlationId),
+  async ({ user, correlationId, mfaSnapshot }) =>
+    dmsService.cancelEscalation(user, correlationId, { mfaSnapshot }),
 );

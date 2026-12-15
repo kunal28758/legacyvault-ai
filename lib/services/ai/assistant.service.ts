@@ -1,6 +1,9 @@
 import "server-only";
 
+import { auth } from "@clerk/nextjs/server";
+
 import { getAIProvider } from "@/lib/ai";
+import { sealCopilotConfirmation, stripSecretsFromAiText } from "@/lib/ai/command-confirmation";
 import {
   ASSISTANT_ATTACHMENT_RULES,
   ASSISTANT_SYSTEM,
@@ -731,6 +734,27 @@ export async function planAssistantCommand(
     });
 
     const sanitized = sanitizeCommandPlan(result.data, body.message);
+    sanitized.reply = stripSecretsFromAiText(sanitized.reply);
+
+    const { sessionId } = await auth().catch(() => ({ sessionId: null }));
+    const sealed =
+      sessionId && sanitized.kind !== "answer" && sanitized.kind !== "navigate"
+        ? sealCopilotConfirmation({
+            userId: user.id,
+            sessionId,
+            kind: sanitized.kind,
+            params:
+              sanitized.kind === "dms_control"
+                ? { action: sanitized.dmsControl?.action ?? "pause" }
+                : sanitized.kind === "will_action"
+                  ? { action: sanitized.willAction?.action ?? "confirm" }
+                  : sanitized.kind === "emergency_decision"
+                    ? { decision: sanitized.emergencyDecision?.decision ?? "APPROVE" }
+                    : sanitized.kind === "export_account"
+                      ? { format: sanitized.exportAccount?.format ?? "xlsx" }
+                      : {},
+          })
+        : null;
 
     await audit.log({
       actorId: user.id,
@@ -768,6 +792,9 @@ export async function planAssistantCommand(
       ...sanitized,
       provider: result.provider,
       model: result.model,
+      ...(sealed
+        ? { confirmationToken: sealed.token, confirmationExpiresAt: sealed.expiresAt }
+        : {}),
     };
   } catch (error) {
     throw toAIApiError(error);

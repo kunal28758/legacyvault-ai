@@ -11,6 +11,7 @@ import {
 import { loadLocalEnv } from "../helpers/load-env";
 import { captureUrl, codeIn, linkIn, startMailCapture, type MailCapture } from "./mail-capture";
 import { signInAndSettle } from "./session";
+import { enrollTotpViaSettingsUi, resetClerkTestUserMfa, runStepUpAction } from "./totp-helper";
 import { E2E_USERS } from "./users";
 
 /**
@@ -53,6 +54,7 @@ type Db = ReturnType<typeof createServiceScopedClient>;
 let service: Db;
 let mail: MailCapture | null = null;
 let owner: { id: string; clerk_user_id: string };
+let ownerTotpSecret: string | null = null;
 let heirId: string;
 
 async function userRow(email: string): Promise<{ id: string; clerk_user_id: string }> {
@@ -180,13 +182,13 @@ async function gotoSwitch(page: Page): Promise<void> {
 }
 
 async function checkIn(page: Page): Promise<void> {
-  const done = page.waitForResponse(
-    (response) =>
-      response.url().endsWith("/api/v1/dead-man-switch/check-in") &&
-      response.request().method() === "POST",
+  const status = await runStepUpAction(
+    page,
+    "/api/v1/dead-man-switch/check-in",
+    () => page.getByRole("button", { name: "Check in", exact: true }).click(),
+    ownerTotpSecret,
   );
-  await page.getByRole("button", { name: "Check in", exact: true }).click();
-  expect((await done).ok()).toBe(true);
+  expect(status).toBe(200);
   await expect(page.getByTestId("dms-state")).toHaveText("Active", { timeout: 30_000 });
 }
 
@@ -265,11 +267,13 @@ test.describe("legacy execution engine", () => {
 
   test.beforeAll(async () => {
     service = createServiceScopedClient();
+    await Promise.all([resetClerkTestUserMfa(OWNER), resetClerkTestUserMfa(OTHER)]);
     if (mailUrl) mail = await startMailCapture(Number(mailUrl.port));
   });
 
   test.afterAll(async () => {
     await cleanUp();
+    await Promise.all([resetClerkTestUserMfa(OWNER), resetClerkTestUserMfa(OTHER)]);
     await mail?.close();
   });
 
@@ -279,6 +283,7 @@ test.describe("legacy execution engine", () => {
     await signInAndSettle(page, OWNER);
     owner = await userRow(OWNER);
     await cleanUp();
+    ownerTotpSecret = await enrollTotpViaSettingsUi(page);
 
     // Arranged as the owner, through RLS and the guarded asset function.
     const asOwner = await createUserScopedClient(owner.clerk_user_id);
@@ -313,13 +318,13 @@ test.describe("legacy execution engine", () => {
 
     await sheet.getByRole("checkbox", { name: new RegExp(heirName) }).check();
     await sheet.getByRole("checkbox", { name: releasedAsset }).check({ timeout: 60_000 });
-    const saved = page.waitForResponse(
-      (response) =>
-        response.url().endsWith("/api/v1/dead-man-switch") &&
-        response.request().method() === "POST",
+    const status = await runStepUpAction(
+      page,
+      "/api/v1/dead-man-switch",
+      () => sheet.getByRole("button", { name: "Enable switch" }).click(),
+      ownerTotpSecret,
     );
-    await sheet.getByRole("button", { name: "Enable switch" }).click();
-    expect((await saved).status()).toBe(200);
+    expect(status).toBe(200);
     await expect(sheet).toBeHidden({ timeout: 30_000 });
 
     await expect(page.getByTestId("dms-state")).toHaveText("Active", { timeout: 30_000 });
@@ -344,7 +349,7 @@ test.describe("legacy execution engine", () => {
   test("checks in, then recovers by checking in from the warning and the grace period", async ({
     page,
   }) => {
-    await signInAndSettle(page, OWNER);
+    await signInAndSettle(page, OWNER, ownerTotpSecret);
     await gotoSwitch(page);
     await checkIn(page);
 
@@ -369,7 +374,7 @@ test.describe("legacy execution engine", () => {
   test("a pending release says nothing was released, and a check-in cancels it", async ({
     page,
   }) => {
-    await signInAndSettle(page, OWNER);
+    await signInAndSettle(page, OWNER, ownerTotpSecret);
     await transition("ACTIVE", "REMINDER_SENT", "MISSED_CHECK_IN");
     await transition("REMINDER_SENT", "GRACE_PERIOD", "MISSED_CHECK_IN");
     await transition("GRACE_PERIOD", "ESCALATING", "ESCALATION_STEP");
@@ -398,7 +403,7 @@ test.describe("legacy execution engine", () => {
     browser,
   }) => {
     test.skip(!mail, "Start the dev server with RESEND_BASE_URL set to read what was sent.");
-    await signInAndSettle(page, OWNER);
+    await signInAndSettle(page, OWNER, ownerTotpSecret);
     const { id } = await switchRow();
     const past = new Date(Date.now() - 400 * 86_400_000).toISOString();
     await service
@@ -496,11 +501,13 @@ test.describe("legacy execution engine", () => {
     // Recovery revokes it at once: the contact's open session ends.
     await gotoSwitch(page);
     await page.getByRole("button", { name: "Recover and revoke access" }).click();
-    const recovered = page.waitForResponse((response) =>
-      response.url().endsWith("/api/v1/dead-man-switch/cancel-escalation"),
+    const cancelStatus = await runStepUpAction(
+      page,
+      "/api/v1/dead-man-switch/cancel-escalation",
+      () => page.getByRole("button", { name: "Recover now" }).click(),
+      ownerTotpSecret,
     );
-    await page.getByRole("button", { name: "Recover now" }).click();
-    expect((await recovered).ok()).toBe(true);
+    expect(cancelStatus).toBe(200);
     await expect(page.getByTestId("dms-state")).toHaveText("Active", { timeout: 30_000 });
 
     await recipient.reload();
@@ -512,7 +519,7 @@ test.describe("legacy execution engine", () => {
   });
 
   test("a revoked link and an expired link open nothing", async ({ page, browser }) => {
-    await signInAndSettle(page, OWNER);
+    await signInAndSettle(page, OWNER, ownerTotpSecret);
     await releaseNow();
 
     // Revoked from the Security Centre.
@@ -554,7 +561,7 @@ test.describe("legacy execution engine", () => {
 
   test("without a mail provider the release gate stays shut", async ({ page, browser }) => {
     test.skip(Boolean(mail), "The capture endpoint delivers codes; this is the no-provider case.");
-    await signInAndSettle(page, OWNER);
+    await signInAndSettle(page, OWNER, ownerTotpSecret);
     await releaseNow();
     const { link } = await mintReleaseLink();
 
@@ -570,7 +577,7 @@ test.describe("legacy execution engine", () => {
   test("a release with no warning confirmed delivered is held, and the owner is shown why", async ({
     page,
   }) => {
-    await signInAndSettle(page, OWNER);
+    await signInAndSettle(page, OWNER, ownerTotpSecret);
     const { id } = await switchRow();
     // At the release point of a fresh cycle, with no warning confirmed delivered.
     await transition("ACTIVE", "REMINDER_SENT", "MISSED_CHECK_IN");
@@ -653,16 +660,21 @@ test.describe("legacy execution engine", () => {
     await releaseNow(other.id);
     const { link } = await mintReleaseLink(contact.id, other.id);
 
+    const otherTotpSecret = await enrollTotpViaSettingsUi(page);
+
     await gotoSwitch(page);
     await expect(page.getByTestId("dms-state")).toHaveText("Released");
     await page.getByRole("button", { name: "Disable", exact: true }).click();
-    const disabled = page.waitForResponse((response) =>
-      response.url().endsWith("/api/v1/dead-man-switch/disable"),
+    const disabledStatus = await runStepUpAction(
+      page,
+      "/api/v1/dead-man-switch/disable",
+      () => page.getByRole("button", { name: "Disable switch" }).click(),
+      otherTotpSecret,
     );
-    await page.getByRole("button", { name: "Disable switch" }).click();
-    expect((await disabled).ok()).toBe(true);
+    expect(disabledStatus).toBe(200);
     await expect(page.getByTestId("dms-state")).toHaveText("Disabled", { timeout: 30_000 });
     await context.close();
+    await resetClerkTestUserMfa(OTHER);
 
     const recipient = await recipientPage(browser);
     await recipient.goto(link);
@@ -806,7 +818,7 @@ test.describe("legacy execution engine", () => {
   });
 
   test("fits a phone, a tablet and a desktop, and checks in on a phone", async ({ page }) => {
-    await signInAndSettle(page, OWNER);
+    await signInAndSettle(page, OWNER, ownerTotpSecret);
     for (const width of [1440, 1024, 768, 375]) {
       await page.setViewportSize({ width, height: 900 });
       for (const path of [

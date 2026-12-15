@@ -781,13 +781,18 @@ export function AIChat({
               window.setTimeout(() => {
                 const spokenDraft = draftRef.current.trim();
                 if (!spokenDraft || sending.current) return;
-                const decision = pendingCardRef.current
-                  ? parseVoiceConfirmation(spokenDraft)
-                  : null;
+                const pending = pendingCardRef.current;
+                const decision = pending ? parseVoiceConfirmation(spokenDraft) : null;
                 if (decision === "confirm") {
                   draftRef.current = "";
                   setDraft("");
-                  pendingCardRef.current?.confirm();
+                  if (!pending?.allowVoiceConfirm) {
+                    toast.error(
+                      "Hands-free voice confirmation is disabled for sensitive actions. Click Confirm directly and complete verification.",
+                    );
+                    return;
+                  }
+                  pending.confirm();
                   return;
                 }
                 if (decision === "cancel") {

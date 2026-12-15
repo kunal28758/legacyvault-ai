@@ -698,6 +698,9 @@ export type Database = {
           last_check_in_at: string | null
           next_check_in_at: string | null
           paused_at: string | null
+          recovery_hold_count: number
+          recovery_hold_reason: string | null
+          recovery_hold_until: string | null
           release_held_at: string | null
           release_hold_checked_at: string | null
           release_scope: Json
@@ -716,6 +719,9 @@ export type Database = {
           last_check_in_at?: string | null
           next_check_in_at?: string | null
           paused_at?: string | null
+          recovery_hold_count?: number
+          recovery_hold_reason?: string | null
+          recovery_hold_until?: string | null
           release_held_at?: string | null
           release_hold_checked_at?: string | null
           release_scope?: Json
@@ -734,6 +740,9 @@ export type Database = {
           last_check_in_at?: string | null
           next_check_in_at?: string | null
           paused_at?: string | null
+          recovery_hold_count?: number
+          recovery_hold_reason?: string | null
+          recovery_hold_until?: string | null
           release_held_at?: string | null
           release_hold_checked_at?: string | null
           release_scope?: Json
@@ -1866,6 +1875,15 @@ export type Database = {
         Args: { p_attachment_id: string; p_corr?: string }
         Returns: undefined
       }
+      dms_apply_recovery_hold: {
+        Args: {
+          p_corr?: string
+          p_hours?: number
+          p_reason?: string
+          p_user_id: string
+        }
+        Returns: string
+      }
       dms_cancel_escalation: { Args: { p_corr?: string }; Returns: undefined }
       dms_check_in: { Args: { p_corr?: string }; Returns: undefined }
       dms_configure: {
@@ -2571,3 +2589,4 @@ export const Constants = {
     },
   },
 } as const
+

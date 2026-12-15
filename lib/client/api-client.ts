@@ -72,17 +72,31 @@ export class ApiError extends Error {
   get isClientError(): boolean {
     return this.status >= 400 && this.status < 500;
   }
+
+  get isMfaSetupRequired(): boolean {
+    return this.code === API_ERROR_CODES.MFA_SETUP_REQUIRED;
+  }
+
+  get isAuthProviderUnavailable(): boolean {
+    return this.code === API_ERROR_CODES.AUTH_PROVIDER_UNAVAILABLE;
+  }
+
+  get isRecoveryRequired(): boolean {
+    return this.code === API_ERROR_CODES.RECOVERY_REQUIRED;
+  }
 }
 
 /** Thrown when a sensitive endpoint requires Clerk reverification (FR-A018). */
 export class ReverificationRequiredError extends ApiError {
   readonly level: ReverificationLevel;
+  readonly expired: boolean;
 
   constructor(status: number, error: ApiErrorBody, correlationId?: string) {
     super(status, error, { correlationId });
     this.name = "ReverificationRequiredError";
     const level = error.details?.level;
     this.level = level === "multi_factor" ? "multi_factor" : "strict";
+    this.expired = error.code === API_ERROR_CODES.REVERIFICATION_EXPIRED;
   }
 }
 
@@ -198,7 +212,10 @@ async function request<T>(
   }
 
   const error = envelope.error;
-  if (error.code === API_ERROR_CODES.REVERIFICATION_REQUIRED) {
+  if (
+    error.code === API_ERROR_CODES.REVERIFICATION_REQUIRED ||
+    error.code === API_ERROR_CODES.REVERIFICATION_EXPIRED
+  ) {
     throw new ReverificationRequiredError(response.status, error, correlationId);
   }
   throw new ApiError(response.status, error, {

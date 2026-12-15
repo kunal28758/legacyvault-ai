@@ -2,6 +2,7 @@ import "server-only";
 
 import { ApiError } from "@/lib/api/errors";
 import type { AppUser } from "@/lib/auth/ensure-app-user";
+import { assertEnrolledMfa, fetchClerkMfaSnapshot, type ClerkMfaSnapshot } from "@/lib/auth/mfa";
 import { assertAccountActive } from "@/lib/auth/require-user";
 import { createUserClient } from "@/lib/db/server";
 import * as dmsRepository from "@/lib/repositories/dms.repository";
@@ -60,8 +61,10 @@ export async function configure(
   user: AppUser,
   body: DmsConfigureBody,
   correlationId: string,
+  options?: { mfaSnapshot?: ClerkMfaSnapshot },
 ): Promise<DeadManSwitch> {
   assertAccountActive(user);
+  await assertEnrolledMfa(user, options?.mfaSnapshot);
   const db = await createUserClient();
 
   // dms_configure() re-checks every range, that each contact is an eligible
@@ -88,23 +91,49 @@ async function call(
   user: AppUser,
   fn: "dms_check_in" | "dms_pause" | "dms_resume" | "dms_disable" | "dms_cancel_escalation",
   correlationId: string,
+  options?: { mfaSnapshot?: ClerkMfaSnapshot; requireMfa?: boolean },
 ): Promise<DeadManSwitch | null> {
   assertAccountActive(user);
+  if (options?.requireMfa) {
+    await assertEnrolledMfa(user, options.mfaSnapshot);
+  } else if (!options?.mfaSnapshot) {
+    // Even proof-of-life check-ins fail closed if the identity provider cannot be checked.
+    await fetchClerkMfaSnapshot(user);
+  }
   const db = await createUserClient();
   const { error } = await db.rpc(fn, { p_corr: correlationId });
   if (error) throw error;
   return getSwitch(user);
 }
 
-/** FR-I003: the route additionally requires MFA re-verification. */
-export const checkIn = (user: AppUser, correlationId: string) =>
-  call(user, "dms_check_in", correlationId);
-export const pause = (user: AppUser, correlationId: string) =>
-  call(user, "dms_pause", correlationId);
-export const resume = (user: AppUser, correlationId: string) =>
-  call(user, "dms_resume", correlationId);
-export const disable = (user: AppUser, correlationId: string) =>
-  call(user, "dms_disable", correlationId);
+/** FR-I003: enforces fresh factor-2 when MFA is enrolled; fails closed on provider outage. */
+export const checkIn = (
+  user: AppUser,
+  correlationId: string,
+  options?: { mfaSnapshot?: ClerkMfaSnapshot },
+) => call(user, "dms_check_in", correlationId, { ...options, requireMfa: false });
+
+export const pause = (
+  user: AppUser,
+  correlationId: string,
+  options?: { mfaSnapshot?: ClerkMfaSnapshot },
+) => call(user, "dms_pause", correlationId, { ...options, requireMfa: true });
+
+export const resume = (
+  user: AppUser,
+  correlationId: string,
+  options?: { mfaSnapshot?: ClerkMfaSnapshot },
+) => call(user, "dms_resume", correlationId, { ...options, requireMfa: true });
+
+export const disable = (
+  user: AppUser,
+  correlationId: string,
+  options?: { mfaSnapshot?: ClerkMfaSnapshot },
+) => call(user, "dms_disable", correlationId, { ...options, requireMfa: true });
+
 /** Recovery at any escalation stage, including after release (FR-I007). */
-export const cancelEscalation = (user: AppUser, correlationId: string) =>
-  call(user, "dms_cancel_escalation", correlationId);
+export const cancelEscalation = (
+  user: AppUser,
+  correlationId: string,
+  options?: { mfaSnapshot?: ClerkMfaSnapshot },
+) => call(user, "dms_cancel_escalation", correlationId, { ...options, requireMfa: true });

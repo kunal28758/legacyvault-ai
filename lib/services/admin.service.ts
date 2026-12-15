@@ -246,6 +246,21 @@ export async function resetMfa(
   try {
     const clerk = await clerkClient();
     await clerk.users.disableUserMFA(subject.clerkUserId);
+    // Revoke existing sessions so recovery forces fresh sign-in and MFA re-enrollment.
+    try {
+      const sessions = await clerk.sessions.getSessionList({
+        userId: subject.clerkUserId,
+        status: "active",
+      });
+      for (const s of sessions.data) {
+        await clerk.sessions.revokeSession(s.id);
+      }
+    } catch (sessionError) {
+      logger.warn(
+        { err: sessionError, subjectId: id },
+        "session revocation after MFA reset failed",
+      );
+    }
   } catch (cause) {
     logger.error({ err: cause, subjectId: id }, "admin MFA reset failed");
     await audit.log({
@@ -264,6 +279,26 @@ export async function resetMfa(
   const { error } = await db.from("users").update({ mfa_enabled: false }).eq("id", id);
   if (error) throw error;
 
+  let holdUntil: string | null = null;
+  try {
+    const { data, error: holdError } = await db.rpc("dms_apply_recovery_hold", {
+      p_user_id: id,
+      p_hours: 48,
+      p_reason: "ADMIN_MFA_RESET",
+      p_corr: correlationId,
+    });
+    if (holdError) {
+      logger.warn(
+        { err: holdError, subjectId: id },
+        "dms recovery hold not applied after MFA reset",
+      );
+    } else if (typeof data === "string") {
+      holdUntil = data;
+    }
+  } catch (holdException) {
+    logger.warn({ err: holdException, subjectId: id }, "dms recovery hold RPC failed");
+  }
+
   await audit.log({
     actorId: admin.id,
     actorRole: admin.role,
@@ -271,6 +306,7 @@ export async function resetMfa(
     resourceType: "users",
     resourceId: id,
     outcome: "SUCCESS",
+    metadata: holdUntil ? { recoveryHoldUntil: holdUntil } : undefined,
     correlationId,
   });
 
@@ -279,7 +315,9 @@ export async function resetMfa(
     id,
     "security.mfa_reset",
     "Two-factor authentication was reset",
-    "An administrator reset the two-factor authentication on your LegacyVault account. If you did not ask for this, contact support immediately and set it up again.",
+    holdUntil
+      ? "An administrator reset two-factor authentication and signed out active sessions on your account. Any active Dead Man's Switch is temporarily held while you re-enroll an authenticator app. If you did not request this, contact support immediately."
+      : "An administrator reset two-factor authentication and signed out active sessions on your LegacyVault account. If you did not ask for this, contact support immediately and set it up again.",
   );
 
   return { reset: true };

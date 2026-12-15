@@ -18,6 +18,10 @@ export type ApiErrorCode =
   | "DUPLICATE"
   | "RATE_LIMITED"
   | "REVERIFICATION_REQUIRED"
+  | "REVERIFICATION_EXPIRED"
+  | "MFA_SETUP_REQUIRED"
+  | "AUTH_PROVIDER_UNAVAILABLE"
+  | "RECOVERY_REQUIRED"
   | "INVALID_TRANSITION"
   | "LOCK_CONFLICT"
   | "PLAN_INCOMPLETE"
@@ -106,7 +110,17 @@ export class ApiError extends Error {
     );
   }
 
-  static reverificationRequired(level: "strict" | "multi_factor") {
+  static reverificationRequired(level: "strict" | "multi_factor", options?: { expired?: boolean }) {
+    if (options?.expired) {
+      return new ApiError(
+        403,
+        "REVERIFICATION_EXPIRED",
+        "Your security verification expired. Please re-verify your identity to continue.",
+        {
+          details: { level, reason: "expired" },
+        },
+      );
+    }
     return new ApiError(
       403,
       "REVERIFICATION_REQUIRED",
@@ -115,6 +129,35 @@ export class ApiError extends Error {
         details: { level },
       },
     );
+  }
+
+  static mfaSetupRequired(
+    message = "Enable two-factor authentication before activating your Dead Man's Switch. This additional security protects your digital legacy and helps prevent unauthorized changes.",
+    details?: Record<string, unknown>,
+  ) {
+    return new ApiError(403, "MFA_SETUP_REQUIRED", message, {
+      details: {
+        setupUrl: "/settings?tab=security",
+        requiredFactors: ["totp", "backup_code"],
+        ...details,
+      },
+    });
+  }
+
+  static authProviderUnavailable(cause?: unknown) {
+    return new ApiError(
+      503,
+      "AUTH_PROVIDER_UNAVAILABLE",
+      "Authentication verification is temporarily unavailable. Please try again in a moment.",
+      { cause },
+    );
+  }
+
+  static recoveryRequired(
+    message = "Account recovery verification is required before this sensitive action can continue.",
+    details?: Record<string, unknown>,
+  ) {
+    return new ApiError(403, "RECOVERY_REQUIRED", message, { details });
   }
 
   static internal(cause?: unknown) {

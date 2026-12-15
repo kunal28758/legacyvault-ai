@@ -100,6 +100,8 @@ export type ChatStreamEvent =
 export type CopilotCommandResult = CopilotCommandPlan & {
   provider: AIProviderName;
   model: string;
+  confirmationToken?: string;
+  confirmationExpiresAt?: string;
 };
 
 export type { CopilotCommandKind, CopilotCommandPlan, DocumentAnalysisAction };

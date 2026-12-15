@@ -25,10 +25,12 @@ export const POST = withApi<DmsConfigureBody>(
   {
     auth: "user",
     rateLimit: "default",
-    reverification: "strict",
+    mfaPolicy: "required",
+    reverification: "multi_factor",
     schema: { body: dmsConfigureBodySchema },
     auditAction: "dms.configured",
     auditResourceType: "dead_man_switch",
   },
-  async ({ user, body, correlationId }) => dmsService.configure(user, body, correlationId),
+  async ({ user, body, correlationId, mfaSnapshot }) =>
+    dmsService.configure(user, body, correlationId, { mfaSnapshot }),
 );

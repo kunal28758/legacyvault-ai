@@ -1,9 +1,31 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import { useClerk } from "@clerk/nextjs";
 
-import { ReverificationRequiredError } from "@/lib/client/api-client";
+import { ApiError, ReverificationRequiredError } from "@/lib/client/api-client";
+import { API_ERROR_CODES } from "@/lib/types/api";
+
+let reverificationModalOpen = false;
+const modalListeners = new Set<() => void>();
+
+function setReverificationModalOpen(open: boolean): void {
+  if (reverificationModalOpen === open) return;
+  reverificationModalOpen = open;
+  modalListeners.forEach((listener) => listener());
+}
+
+/** True while Clerk's step-up reverification modal is open so Base UI modals release inert/focus locks. */
+export function useIsReverificationOpen(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      modalListeners.add(listener);
+      return () => modalListeners.delete(listener);
+    },
+    () => reverificationModalOpen,
+    () => false,
+  );
+}
 
 /**
  * The step-up re-authentication gate (FR-A018).
@@ -35,13 +57,37 @@ export function useReverifiedAction(): <T>(action: () => Promise<T>) => Promise<
       } catch (error) {
         if (!(error instanceof ReverificationRequiredError)) throw error;
 
-        await new Promise<void>((resolve, reject) => {
-          clerk.__internal_openReverification({
-            level: error.level === "multi_factor" ? "multi_factor" : "first_factor",
-            afterVerification: resolve,
-            afterVerificationCancelled: () => reject(new ReverificationCancelledError()),
+        if (typeof clerk.__internal_openReverification !== "function" || clerk.loaded === false) {
+          throw new ApiError(503, {
+            code: API_ERROR_CODES.AUTH_PROVIDER_UNAVAILABLE,
+            message: "Verification modal could not open right now. Please reload and try again.",
           });
-        });
+        }
+
+        setReverificationModalOpen(true);
+        try {
+          await new Promise<void>((resolve, reject) => {
+            try {
+              clerk.__internal_openReverification({
+                level: error.level === "multi_factor" ? "multi_factor" : "first_factor",
+                afterVerification: resolve,
+                afterVerificationCancelled: () => reject(new ReverificationCancelledError()),
+              });
+            } catch (modalError) {
+              reject(
+                new ApiError(503, {
+                  code: API_ERROR_CODES.AUTH_PROVIDER_UNAVAILABLE,
+                  message:
+                    modalError instanceof Error && modalError.message
+                      ? modalError.message
+                      : "Verification dialog failed to open. Please try again.",
+                }),
+              );
+            }
+          });
+        } finally {
+          setReverificationModalOpen(false);
+        }
 
         // Verified now — retry once. A second refusal is a real failure.
         return action();

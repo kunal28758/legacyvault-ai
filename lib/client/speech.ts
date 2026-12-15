@@ -174,9 +174,21 @@ export function useSpeechSynthesisSupported(): boolean {
   );
 }
 
+/** Redacts secrets/OTPs/tokens before passing AI text to speech synthesis. */
+export function sanitizeTextForSpeech(input: string): string {
+  return input
+    .replace(/otpauth:\/\/[^\s)"']+/gi, "redacted authenticator link")
+    .replace(/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "redacted token")
+    .replace(/\b(?:sk_live|sk_test|pk_live|pk_test|whsec|re)_[A-Za-z0-9_-]{8,}\b/g, "redacted key")
+    .replace(
+      /\b((?:otp|one[- ]time code|verification code|backup code|recovery code|totp secret)\b[\s:=]*(?:is\b[\s:=]*)?)[A-Za-z0-9-]{4,32}\b/gi,
+      "$1redacted",
+    );
+}
+
 /** Strips Markdown syntax and URLs so spoken replies sound natural. */
 export function stripMarkdownForSpeech(input: string): string {
-  return input
+  return sanitizeTextForSpeech(input)
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/`([^`]+)`/g, "$1")
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")

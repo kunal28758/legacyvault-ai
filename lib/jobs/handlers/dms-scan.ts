@@ -162,9 +162,9 @@ export async function runDmsScan(db: TypedSupabaseClient, now = new Date()): Pro
       logger.warn({ switchId: row.id, code: error.code }, "dms transition skipped");
       continue;
     }
-    if (step.to === "RELEASING" && eventId === null) {
-      // Held: no warning has been confirmed delivered this cycle (0009).
-      await keepTryingToWarn(db, row, now);
+    if (eventId === null) {
+      // Held before release (missing confirmed owner warning OR active recovery hold).
+      if (step.to === "RELEASING") await keepTryingToWarn(db, row, now);
       continue;
     }
     applied += 1;

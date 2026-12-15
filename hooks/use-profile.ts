@@ -55,6 +55,48 @@ export function useRefreshProfile() {
     },
     onSuccess: (profile) => {
       queryClient.setQueryData(queryKeys.users.me(), profile);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.users.securityStatus() });
+    },
+  });
+}
+
+export interface SecurityStatus {
+  mfaEnrolled: boolean;
+  twoFactorEnabled: boolean;
+  totpEnabled: boolean;
+  backupCodeEnabled: boolean;
+  supportedSecondFactors: readonly ("totp" | "backup_code")[];
+  unsupportedSecondFactors: readonly ("phone_code" | "passkey")[];
+  dmsStatus: string | null;
+  dmsRequiresMfa: boolean;
+  recoveryHoldUntil: string | null;
+  activeSessionsCount: number | null;
+}
+
+export function useSecurityStatus(enabled = true): UseQueryResult<SecurityStatus> {
+  return useQuery({
+    queryKey: queryKeys.users.securityStatus(),
+    enabled,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const { data } = await apiClient.get<SecurityStatus>("/users/me/security-status", { signal });
+      return data;
+    },
+  });
+}
+
+export function useRevokeOtherSessions() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data } = await apiClient.post<{ revokedCount: number }>(
+        "/users/me/revoke-other-sessions",
+        {},
+      );
+      return data;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.users.securityStatus() });
     },
   });
 }
