@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -11,28 +11,107 @@ import { Button } from "@/components/ui/button";
 import { useAIAvailability } from "@/hooks/use-ai";
 import { invalidateCopilotQueries } from "@/lib/client/copilot-invalidation";
 
-const QUICK_SUGGESTIONS = [
+const DEFAULT_SUGGESTIONS = [
   "Generate my will draft with my saved beneficiaries",
   "Add a beneficiary to my vault",
   "Add a bank account asset",
   "Record a Dead Man's Switch check-in",
 ];
 
+export function suggestionsForPath(pathname: string): string[] {
+  if (pathname.startsWith("/documents")) {
+    return [
+      "Summarize my latest uploaded document",
+      "Extract key details from my insurance document",
+      "Open AI Will Studio",
+      "Record a Dead Man's Switch check-in",
+    ];
+  }
+  if (pathname.startsWith("/assets")) {
+    return [
+      "Add a financial bank account asset worth 500000 INR",
+      "Assign an existing asset to my beneficiary",
+      "Generate my will draft with my saved beneficiaries",
+      "Open Beneficiaries",
+    ];
+  }
+  if (pathname.startsWith("/beneficiaries")) {
+    return [
+      "Add a beneficiary to my vault",
+      "Assign an asset to my beneficiary",
+      "Configure a beneficiary as emergency contact",
+      "Generate my will draft",
+    ];
+  }
+  if (pathname.startsWith("/emergency-access")) {
+    return [
+      "Configure a beneficiary as my emergency contact",
+      "Open Beneficiaries",
+      "Record a Dead Man's Switch check-in",
+      "Read my unread notifications",
+    ];
+  }
+  if (pathname.startsWith("/life-events")) {
+    return [
+      "Record a property purchase life event",
+      "Record marriage as a life event",
+      "Generate a fresh will draft",
+      "Open Action Centre",
+    ];
+  }
+  if (pathname.startsWith("/notifications")) {
+    return [
+      "Show my unread notifications",
+      "Mark all notifications as read",
+      "Record a Dead Man's Switch check-in",
+      "Open Dashboard",
+    ];
+  }
+  if (pathname.startsWith("/dead-man-switch")) {
+    return [
+      "Record a Dead Man's Switch check-in",
+      "Add a beneficiary to my vault",
+      "Show my unread notifications",
+      "Generate my will draft",
+    ];
+  }
+  return DEFAULT_SUGGESTIONS;
+}
+
+interface GlobalVoiceCopilotProps {
+  open?: boolean;
+  onOpenChange?: (next: boolean) => void;
+}
+
 /**
  * Floating global voice & action Copilot mounted across all dashboard pages
  * except `/ai` (where the full-screen Copilot lives).
  *
- * Fetches AI availability lazily only once opened so initial page loads stay
- * silent and fast. Shortcut: `Ctrl+.` / `⌘+.`.
+ * Uses a floating bottom-right launcher on `sm+` viewports, a mobile-header
+ * trigger + bottom-sheet layout on `< sm`, and fetches AI availability lazily
+ * only once opened. Shortcut: `Ctrl+.` / `⌘+.`.
  */
-export function GlobalVoiceCopilot() {
+export function GlobalVoiceCopilot({
+  open: controlledOpen,
+  onOpenChange,
+}: GlobalVoiceCopilotProps) {
   const pathname = usePathname();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const [actionMode, setActionMode] = useState(true);
-  const availability = useAIAvailability({ enabled: open });
 
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = useCallback(
+    (next: boolean | ((prev: boolean) => boolean)) => {
+      const resolved = typeof next === "function" ? next(open) : next;
+      if (controlledOpen === undefined) setUncontrolledOpen(resolved);
+      onOpenChange?.(resolved);
+    },
+    [controlledOpen, onOpenChange, open],
+  );
+
+  const availability = useAIAvailability({ enabled: open });
   const hidden = pathname === "/ai";
 
   useEffect(() => {
@@ -47,7 +126,7 @@ export function GlobalVoiceCopilot() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [hidden, open]);
+  }, [hidden, open, setOpen]);
 
   if (hidden) return null;
 
@@ -64,7 +143,7 @@ export function GlobalVoiceCopilot() {
         <section
           role="dialog"
           aria-label="Global Voice Copilot"
-          className="fixed right-4 bottom-20 z-50 flex h-[min(74vh,36rem)] w-[min(92vw,28rem)] flex-col overflow-hidden rounded-2xl border border-brand-purple/35 bg-background/95 shadow-elevated backdrop-blur-xl"
+          className="fixed inset-x-0 bottom-0 z-50 flex h-[82dvh] flex-col overflow-hidden rounded-t-2xl border-t border-brand-purple/35 bg-background/95 shadow-elevated backdrop-blur-xl sm:inset-x-auto sm:right-4 sm:bottom-20 sm:h-[min(74vh,36rem)] sm:w-[min(92vw,28rem)] sm:rounded-2xl sm:border"
         >
           <header className="flex items-center justify-between gap-2 border-b border-border/80 bg-surface/70 px-4 py-2.5">
             <div className="flex min-w-0 items-center gap-2">
@@ -105,6 +184,7 @@ export function GlobalVoiceCopilot() {
               className="min-h-0 flex-1"
               endpoint="/ai/assistant/message"
               commandEndpoint="/ai/assistant/command"
+              currentPath={pathname}
               actionMode={actionMode}
               onActionModeChange={setActionMode}
               enableVoiceLanguageSwitch
@@ -119,17 +199,17 @@ export function GlobalVoiceCopilot() {
                 history,
                 attachmentIds,
               })}
-              suggestions={QUICK_SUGGESTIONS}
+              suggestions={suggestionsForPath(pathname)}
               placeholder="Speak or type: 'Meri will banao', 'Add beneficiary'…"
               emptyTitle="Speak or command anything"
-              emptyDescription="Draft a will, add a beneficiary or asset, check in, or jump to any tool. Write actions always ask you to confirm first."
+              emptyDescription="Draft a will, assign assets, add contacts, record life events, check notifications, or analyze documents — always with a confirm card first."
               unavailableReason={unavailableReason}
             />
           </div>
         </section>
       )}
 
-      <div className="fixed right-4 bottom-4 z-40">
+      <div className="fixed right-4 bottom-4 z-40 hidden sm:block">
         <Button
           type="button"
           onClick={() => setOpen((prev) => !prev)}

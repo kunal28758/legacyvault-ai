@@ -69,6 +69,11 @@ describe("CopilotActionCard", () => {
       },
       beneficiary: null,
       asset: null,
+      assignment: null,
+      emergencyContact: null,
+      lifeEvent: null,
+      notifications: null,
+      documentAnalysis: null,
       missingFields: [],
       quickChips: ["Equal split"],
       provider: "gemini",
@@ -124,6 +129,11 @@ describe("CopilotActionCard", () => {
         notes: "",
       },
       asset: null,
+      assignment: null,
+      emergencyContact: null,
+      lifeEvent: null,
+      notifications: null,
+      documentAnalysis: null,
       missingFields: ["Email address"],
       quickChips: [],
       provider: "gemini",
@@ -143,6 +153,131 @@ describe("CopilotActionCard", () => {
 
     await screen.findByText("Beneficiary added: Rahul Sharma");
     expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("supports asset assignment, life-event recording preserving preferences, and notifications", async () => {
+    const fetchSpy = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.includes("/beneficiaries")) {
+        return jsonResponse({
+          items: [{ id: "ben-1", name: "Priya Sharma", relationship: "Spouse", status: "ACTIVE" }],
+        });
+      }
+      if (url.includes("/assets/financial?") || url.endsWith("/assets/financial")) {
+        return jsonResponse({
+          items: [
+            {
+              asset: { id: "asset-1", name: "HDFC Savings" },
+              assignments: [],
+              allocatedPercentage: 0,
+              remainingPercentage: 100,
+            },
+          ],
+          total: 1,
+          page: 1,
+          limit: 100,
+        });
+      }
+      if (url.includes("/assets/financial/asset-1/assign")) {
+        expect(JSON.parse(String(init?.body))).toEqual({
+          beneficiaryId: "ben-1",
+          allocationPercentage: 100,
+          confirmed: true,
+        });
+        return jsonResponse({ id: "assign-1" });
+      }
+      if (url.includes("/users/me/preferences")) {
+        const body = JSON.parse(String(init?.body)) as { preferences: Record<string, unknown> };
+        expect(body.preferences.compactSidebar).toBe(true);
+        expect(Array.isArray(body.preferences.lifeEvents)).toBe(true);
+        return jsonResponse({});
+      }
+      if (url.includes("/users/me")) {
+        return jsonResponse({ preferences: { compactSidebar: true, lifeEvents: [] } });
+      }
+      if (url.includes("/notifications/read")) {
+        return jsonResponse({ updated: 1, unreadCount: 0 });
+      }
+      if (url.includes("/notifications")) {
+        return jsonResponse({
+          items: [{ id: "n-1", title: "DMS Active", content: "Check-in due in 5 days" }],
+          unreadCount: 1,
+        });
+      }
+      return jsonResponse({});
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+
+    const assignPlan: CopilotCommandResult = {
+      kind: "assign_beneficiary",
+      reply: "Review asset assignment.",
+      actionSummary: "Assign Priya to HDFC Savings",
+      navigateRoute: null,
+      navigateLabel: "",
+      willDraft: null,
+      beneficiary: null,
+      asset: null,
+      assignment: {
+        assetHint: "HDFC",
+        assetType: "financial",
+        beneficiaryHint: "Priya",
+        allocationPercentage: 100,
+      },
+      emergencyContact: null,
+      lifeEvent: null,
+      notifications: null,
+      documentAnalysis: null,
+      missingFields: [],
+      quickChips: [],
+      provider: "gemini",
+      model: "gemini-2.5-flash",
+    };
+
+    const { unmount } = render(<CopilotActionCard plan={assignPlan} />);
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Confirm Assignment" })).toBeEnabled(),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Confirm Assignment" }));
+    await screen.findByText("Assigned Priya Sharma to HDFC Savings");
+    unmount();
+
+    const lifePlan: CopilotCommandResult = {
+      ...assignPlan,
+      kind: "record_life_event",
+      actionSummary: "Record Property event",
+      assignment: null,
+      lifeEvent: { eventType: "PROPERTY", occurredOn: "2026-12-15" },
+    };
+    const r2 = render(<CopilotActionCard plan={lifePlan} />);
+    fireEvent.click(screen.getByRole("button", { name: "Confirm & Record Event" }));
+    await screen.findByText("Life event recorded: New property");
+    r2.unmount();
+
+    const speakMock = vi.fn();
+    let pendingHandlers: { confirm: () => void; cancel: () => void } | null = null;
+    const notifPlan: CopilotCommandResult = {
+      ...assignPlan,
+      kind: "notifications_action",
+      actionSummary: "Review unread notifications",
+      assignment: null,
+      notifications: { markAllRead: true },
+    };
+    render(
+      <CopilotActionCard
+        plan={notifPlan}
+        onSpeakText={speakMock}
+        isLatestPending
+        onRegisterPending={(h) => {
+          pendingHandlers = h;
+        }}
+      />,
+    );
+    await screen.findByText(/1 unread notification/);
+    fireEvent.click(screen.getByRole("button", { name: /Read notifications aloud/ }));
+    expect(speakMock).toHaveBeenCalledTimes(1);
+    expect(pendingHandlers).not.toBeNull();
+    pendingHandlers!.confirm();
+    await screen.findByText("Notifications marked as read");
+    expect(pendingHandlers).toBeNull();
   });
 });
 

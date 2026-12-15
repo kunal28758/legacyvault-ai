@@ -10,6 +10,7 @@ import {
   ChevronsUpDown,
   LogOut,
   Menu,
+  Mic,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
@@ -78,6 +79,7 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
   const profile = useProfile();
   const updatePreferences = useUpdatePreferences();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [voiceCopilotOpen, setVoiceCopilotOpen] = useState(false);
   const clerkMounted = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -198,6 +200,19 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
           </div>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+            {pathname !== "/ai" && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="sm:hidden"
+                aria-label={voiceCopilotOpen ? "Close Voice Copilot" : "Open Voice Copilot"}
+                aria-expanded={voiceCopilotOpen}
+                onClick={() => setVoiceCopilotOpen((prev) => !prev)}
+              >
+                <Mic className="size-4 text-brand-purple" aria-hidden />
+              </Button>
+            )}
             <SecurityChip mfaEnabled={profile.data?.mfaEnabled} />
             <SystemStatusIndicator compact className="hidden sm:flex" />
             <ThemeToggle className="hidden sm:inline-flex" />
@@ -253,7 +268,7 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
             <PageTransition>{children}</PageTransition>
           </div>
         </main>
-        <GlobalVoiceCopilot />
+        <GlobalVoiceCopilot open={voiceCopilotOpen} onOpenChange={setVoiceCopilotOpen} />
       </div>
     </div>
   );

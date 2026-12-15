@@ -359,6 +359,7 @@ function normalizeCurrency(raw: string): string {
 
 const DEFAULT_ROUTE_LABELS: Record<string, string> = {
   "/dashboard": "Open Dashboard",
+  "/ai": "Open LegacyVault Copilot",
   "/ai/will-generator": "Open AI Will Studio",
   "/beneficiaries": "Open Beneficiaries",
   "/assets": "Open Asset Vault",
@@ -370,122 +371,198 @@ const DEFAULT_ROUTE_LABELS: Record<string, string> = {
   "/emergency-access": "Open Emergency Access",
   "/legacy-plan": "Open Legacy Plan",
   "/legacy-plan/wizard": "Open Will Wizard",
+  "/life-events": "Open Life Events",
+  "/notifications": "Open Notifications",
   "/intelligence": "Open Legacy Intelligence",
   "/actions": "Open Action Centre",
   "/video-legacy": "Open Video Legacy",
   "/settings": "Open Settings",
 };
 
+const ISO_DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Resolves a safe page label from `currentPath` without passing raw IDs or queries to the LLM. */
+export function describeCurrentPath(rawPath?: string): string | null {
+  if (!rawPath) return null;
+  const pathOnly = rawPath.split(/[?#]/)[0]?.trim() ?? "";
+  if (!pathOnly.startsWith("/")) return null;
+  if (pathOnly.startsWith("/assets/")) {
+    const seg = pathOnly.split("/")[2];
+    if (seg === "financial" || seg === "physical" || seg === "digital") {
+      return `Current page context: ${DEFAULT_ROUTE_LABELS[`/assets/${seg}`]?.replace(/^Open /, "")} (/assets/${seg})`;
+    }
+    return "Current page context: Asset Vault (/assets)";
+  }
+  const matched = DEFAULT_ROUTE_LABELS[pathOnly];
+  return matched ? `Current page context: ${matched.replace(/^Open /, "")} (${pathOnly})` : null;
+}
+
 function sanitizeCommandPlan(
   plan: CopilotCommandPlan,
   originalMessage: string,
 ): CopilotCommandPlan {
-  if (plan.kind === "navigate") {
-    const route = plan.navigateRoute ?? "/dashboard";
-    return {
-      ...plan,
-      navigateRoute: route,
-      navigateLabel: plan.navigateLabel.trim() || DEFAULT_ROUTE_LABELS[route] || "Open page",
-      willDraft: null,
-      beneficiary: null,
-      asset: null,
-    };
-  }
-
-  if (plan.kind === "generate_will_draft") {
-    const baseWill = plan.willDraft ?? {
-      input: originalMessage,
-      instructions: "",
-      jurisdiction: "",
-    };
-    return {
-      ...plan,
-      actionSummary: plan.actionSummary.trim() || "Generate AI will draft",
-      willDraft: {
-        input: baseWill.input.trim() || originalMessage,
-        instructions: baseWill.instructions.trim(),
-        jurisdiction: baseWill.jurisdiction.trim(),
-      },
-      beneficiary: null,
-      asset: null,
-    };
-  }
-
-  if (plan.kind === "create_beneficiary") {
-    const rawBen = plan.beneficiary ?? {
-      name: "",
-      relationship: "Other",
-      email: "",
-      phone: "",
-      notes: "",
-    };
-    return {
-      ...plan,
-      actionSummary:
-        plan.actionSummary.trim() ||
-        (rawBen.name ? `Add beneficiary ${rawBen.name}` : "Add beneficiary"),
-      beneficiary: {
-        ...rawBen,
-        relationship: normalizeRelationship(rawBen.relationship),
-        email: rawBen.email.trim().toLowerCase(),
-      },
-      willDraft: null,
-      asset: null,
-    };
-  }
-
-  if (plan.kind === "create_asset") {
-    const rawAsset = plan.asset ?? {
-      assetType: "financial" as const,
-      name: "",
-      category: "OTHER",
-      estimatedValue: null,
-      currency: "INR",
-      institution: "",
-      location: "",
-      platform: "",
-      notes: "",
-    };
-    return {
-      ...plan,
-      actionSummary:
-        plan.actionSummary.trim() ||
-        (rawAsset.name ? `Add ${rawAsset.assetType} asset ${rawAsset.name}` : "Add vault asset"),
-      asset: {
-        ...rawAsset,
-        category: normalizeAssetCategory(rawAsset.assetType, rawAsset.category),
-        currency: normalizeCurrency(rawAsset.currency),
-      },
-      willDraft: null,
-      beneficiary: null,
-    };
-  }
-
-  if (plan.kind === "dms_check_in") {
-    return {
-      ...plan,
-      actionSummary: plan.actionSummary.trim() || "Record Dead Man's Switch check-in",
-      willDraft: null,
-      beneficiary: null,
-      asset: null,
-    };
-  }
-
-  return {
+  const base: CopilotCommandPlan = {
     ...plan,
     willDraft: null,
     beneficiary: null,
     asset: null,
+    assignment: null,
+    emergencyContact: null,
+    lifeEvent: null,
+    notifications: null,
+    documentAnalysis: null,
   };
+
+  switch (plan.kind) {
+    case "navigate": {
+      const route = plan.navigateRoute ?? "/dashboard";
+      return {
+        ...base,
+        navigateRoute: route,
+        navigateLabel: plan.navigateLabel.trim() || DEFAULT_ROUTE_LABELS[route] || "Open page",
+      };
+    }
+    case "generate_will_draft": {
+      const baseWill = plan.willDraft ?? {
+        input: originalMessage,
+        instructions: "",
+        jurisdiction: "",
+      };
+      return {
+        ...base,
+        actionSummary: plan.actionSummary.trim() || "Generate AI will draft",
+        willDraft: {
+          input: baseWill.input.trim() || originalMessage,
+          instructions: baseWill.instructions.trim(),
+          jurisdiction: baseWill.jurisdiction.trim(),
+        },
+      };
+    }
+    case "create_beneficiary": {
+      const rawBen = plan.beneficiary ?? {
+        name: "",
+        relationship: "Other",
+        email: "",
+        phone: "",
+        notes: "",
+      };
+      return {
+        ...base,
+        actionSummary:
+          plan.actionSummary.trim() ||
+          (rawBen.name ? `Add beneficiary ${rawBen.name}` : "Add beneficiary"),
+        beneficiary: {
+          ...rawBen,
+          relationship: normalizeRelationship(rawBen.relationship),
+          email: rawBen.email.trim().toLowerCase(),
+        },
+      };
+    }
+    case "create_asset": {
+      const rawAsset = plan.asset ?? {
+        assetType: "financial" as const,
+        name: "",
+        category: "OTHER",
+        estimatedValue: null,
+        currency: "INR",
+        institution: "",
+        location: "",
+        platform: "",
+        notes: "",
+      };
+      return {
+        ...base,
+        actionSummary:
+          plan.actionSummary.trim() ||
+          (rawAsset.name ? `Add ${rawAsset.assetType} asset ${rawAsset.name}` : "Add vault asset"),
+        asset: {
+          ...rawAsset,
+          category: normalizeAssetCategory(rawAsset.assetType, rawAsset.category),
+          currency: normalizeCurrency(rawAsset.currency),
+        },
+      };
+    }
+    case "dms_check_in":
+      return {
+        ...base,
+        actionSummary: plan.actionSummary.trim() || "Record Dead Man's Switch check-in",
+      };
+    case "assign_beneficiary": {
+      const rawAssign = plan.assignment ?? {
+        assetHint: "",
+        assetType: "" as const,
+        beneficiaryHint: "",
+        allocationPercentage: null,
+      };
+      return {
+        ...base,
+        actionSummary: plan.actionSummary.trim() || "Assign beneficiary to asset",
+        assignment: rawAssign,
+      };
+    }
+    case "create_emergency_contact": {
+      const rawEa = plan.emergencyContact ?? {
+        beneficiaryHint: "",
+        onTimeout: "WAIT" as const,
+        timeoutHours: null,
+      };
+      return {
+        ...base,
+        actionSummary: plan.actionSummary.trim() || "Configure emergency contact",
+        emergencyContact: {
+          ...rawEa,
+          timeoutHours: rawEa.onTimeout === "WAIT" ? null : (rawEa.timeoutHours ?? 48),
+        },
+      };
+    }
+    case "record_life_event": {
+      const rawEvt = plan.lifeEvent ?? {
+        eventType: "FINANCIAL_CHANGE" as const,
+        occurredOn: "",
+      };
+      return {
+        ...base,
+        actionSummary: plan.actionSummary.trim() || "Record life event",
+        lifeEvent: {
+          eventType: rawEvt.eventType,
+          occurredOn: ISO_DAY_RE.test(rawEvt.occurredOn.trim()) ? rawEvt.occurredOn.trim() : "",
+        },
+      };
+    }
+    case "notifications_action": {
+      const rawNotif = plan.notifications ?? { markAllRead: false };
+      return {
+        ...base,
+        actionSummary:
+          plan.actionSummary.trim() ||
+          (rawNotif.markAllRead ? "Mark all notifications read" : "Review unread notifications"),
+        notifications: rawNotif,
+      };
+    }
+    case "analyze_document": {
+      const rawDoc = plan.documentAnalysis ?? {
+        documentHint: "",
+        action: "summary" as const,
+        language: "",
+      };
+      return {
+        ...base,
+        actionSummary: plan.actionSummary.trim() || "Analyze vault document",
+        documentAnalysis: rawDoc,
+      };
+    }
+    default:
+      return base;
+  }
 }
 
 /**
- * Copilot structured command planner (Phase 1 voice & action copilot).
+ * Copilot structured command planner (Phase 1 & 2 voice/action copilot).
  *
  * Proposes validated client-executable actions (`generate_will_draft`,
- * `create_beneficiary`, `create_asset`, `dms_check_in`, `navigate`) or a
- * plain conversational `answer`. Nothing mutates the database here — every
- * write is explicitly reviewed, editable, and confirmed by the user on the client.
+ * `create_beneficiary`, `create_asset`, `dms_check_in`, `assign_beneficiary`,
+ * `create_emergency_contact`, `record_life_event`, `notifications_action`,
+ * `analyze_document`, `navigate`, or `answer`) without mutating any records.
  */
 export async function planAssistantCommand(
   user: AppUser,
@@ -509,7 +586,8 @@ export async function planAssistantCommand(
         }),
     ]);
 
-    const overview = `${accountOverview}\n\n${findings}`;
+    const pageContext = describeCurrentPath(body.currentPath);
+    const overview = [accountOverview, findings, pageContext].filter(Boolean).join("\n\n");
     const provider = getAIProvider();
     const result = await provider.generateStructured({
       system: `${COPILOT_COMMAND_SYSTEM}\n\n${overview}`,

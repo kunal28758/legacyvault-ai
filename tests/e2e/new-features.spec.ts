@@ -386,6 +386,8 @@ test.describe("new features — authenticated journeys", () => {
     });
 
     await page.route("**/api/v1/ai/assistant/command", async (route) => {
+      const payload = route.request().postDataJSON() as { currentPath?: string };
+      expect(payload.currentPath).toBe("/dashboard");
       await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -400,6 +402,11 @@ test.describe("new features — authenticated journeys", () => {
             willDraft: null,
             beneficiary: null,
             asset: null,
+            assignment: null,
+            emergencyContact: null,
+            lifeEvent: null,
+            notifications: null,
+            documentAnalysis: null,
             missingFields: [],
             quickChips: [],
             provider: "gemini",
@@ -409,13 +416,20 @@ test.describe("new features — authenticated journeys", () => {
       });
     });
 
+    // Verify mobile header Mic trigger & bottom-sheet mode
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/dashboard");
-    await expect(page.getByRole("button", { name: "Open Voice Copilot" })).toBeVisible({
-      timeout: 30_000,
-    });
-
-    await page.getByRole("button", { name: "Open Voice Copilot" }).click();
+    const mobileTrigger = page.getByRole("button", { name: "Open Voice Copilot" });
+    await expect(mobileTrigger).toBeVisible({ timeout: 30_000 });
+    await mobileTrigger.click();
     const copilotDialog = page.getByRole("dialog", { name: "Global Voice Copilot" });
+    await expect(copilotDialog).toBeVisible();
+    await copilotDialog.getByRole("button", { name: "Close Voice Copilot" }).click();
+    await expect(copilotDialog).toBeHidden();
+
+    // Switch to desktop floating button, send page-aware command, and navigate
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.getByRole("button", { name: "Open Voice Copilot" }).click();
     await expect(copilotDialog).toBeVisible();
 
     await copilotDialog.getByRole("textbox", { name: "Message" }).fill("Open Will Studio");

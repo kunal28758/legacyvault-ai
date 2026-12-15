@@ -2,8 +2,15 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { GlobalVoiceCopilot } from "@/components/ai/global-voice-copilot";
-import { pickSpeechLang, stripMarkdownForSpeech } from "@/lib/client/speech";
+import { GlobalVoiceCopilot, suggestionsForPath } from "@/components/ai/global-voice-copilot";
+import {
+  parseVoiceConfirmation,
+  pickBestVoice,
+  pickSpeechLang,
+  readVoicePreferences,
+  stripMarkdownForSpeech,
+  writeVoicePreferences,
+} from "@/lib/client/speech";
 
 const nav = vi.hoisted(() => ({
   pathname: "/dashboard",
@@ -27,12 +34,38 @@ function renderGlobal() {
 }
 
 describe("speech helpers", () => {
-  it("strips markdown links/formatting and detects Devanagari for hi-IN TTS", () => {
+  it("strips markdown links/formatting, detects Devanagari, picks Indian voices, and persists prefs", () => {
+    window.localStorage.clear();
     expect(
       stripMarkdownForSpeech("**Done!** [Open Will Studio](/ai/will-generator)\n- Step 1"),
     ).toBe("Done! Open Will Studio Step 1");
     expect(pickSpeechLang("आपका ड्राफ्ट तैयार है", "en-IN")).toBe("hi-IN");
     expect(pickSpeechLang("Your draft is ready", "en-IN")).toBe("en-IN");
+
+    expect(parseVoiceConfirmation("Confirm")).toBe("confirm");
+    expect(parseVoiceConfirmation("Haan, save kar do!")).toBe("confirm");
+    expect(parseVoiceConfirmation("Mat karo")).toBe("cancel");
+    expect(parseVoiceConfirmation("Yes add my spouse Rahul to HDFC Savings")).toBeNull();
+
+    const voices = [
+      { name: "Generic US", lang: "en-US", voiceURI: "us-1", localService: true },
+      { name: "Google हिन्दी", lang: "hi-IN", voiceURI: "hi-google", localService: false },
+      { name: "Microsoft Neerja", lang: "en-IN", voiceURI: "en-in-ms", localService: true },
+    ];
+    expect(pickBestVoice(voices, "hi-IN")?.voiceURI).toBe("hi-google");
+    expect(pickBestVoice(voices, "en-IN")?.voiceURI).toBe("en-in-ms");
+
+    writeVoicePreferences({ lang: "hi-IN", speakReplies: true, rate: 1.2, autoSendVoice: true });
+    expect(readVoicePreferences()).toMatchObject({
+      lang: "hi-IN",
+      speakReplies: true,
+      rate: 1.2,
+      autoSendVoice: true,
+    });
+
+    expect(suggestionsForPath("/documents")[0]).toMatch(/document/i);
+    expect(suggestionsForPath("/assets/financial")[0]).toMatch(/asset/i);
+    window.localStorage.clear();
   });
 });
 

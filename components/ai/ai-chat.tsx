@@ -24,7 +24,7 @@ import {
   type SentAttachment,
 } from "@/components/ai/chat-attachments";
 import { AiGeneratedLabel } from "@/components/ai/ai-disclaimer";
-import { CopilotActionCard } from "@/components/ai/copilot-action-card";
+import { CopilotActionCard, type PendingCardHandlers } from "@/components/ai/copilot-action-card";
 import { MarkdownText } from "@/components/ai/markdown-text";
 import {
   VoiceInputButton,
@@ -35,7 +35,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { streamAI } from "@/hooks/use-ai";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { ApiError, apiClient } from "@/lib/client/api-client";
-import { useVoiceReply } from "@/lib/client/speech";
+import {
+  VOICE_RATES,
+  parseVoiceConfirmation,
+  useVoicePreferences,
+  useVoiceReply,
+  writeVoicePreferences,
+  type VoiceLang,
+} from "@/lib/client/speech";
 import type { CopilotCommandKind, CopilotCommandResult } from "@/lib/types/ai";
 import { MAX_DOCUMENT_BYTES } from "@/lib/uploads/file-types";
 import {
@@ -70,6 +77,8 @@ interface AIChatProps {
   buildBody: (message: string, history: ChatTurn[], attachmentIds: string[]) => unknown;
   /** Optional structured command planner endpoint (e.g. `/ai/assistant/command`). */
   commandEndpoint?: string;
+  /** Safe current route path for page-aware suggestions and planner context. */
+  currentPath?: string;
   /** When true (and no files are attached), messages route through `commandEndpoint`. */
   actionMode?: boolean;
   onActionModeChange?: (enabled: boolean) => void;
@@ -136,6 +145,7 @@ export function AIChat({
   endpoint,
   buildBody,
   commandEndpoint,
+  currentPath,
   actionMode = false,
   onActionModeChange,
   onNavigate,
@@ -153,14 +163,19 @@ export function AIChat({
 }: AIChatProps) {
   const reduced = useReducedMotion();
   const voiceSupported = useSpeechRecognitionSupported();
-  const [voiceLang, setVoiceLang] = useState("en-IN");
-  const voiceReply = useVoiceReply(voiceLang);
+  const {
+    lang: voiceLang,
+    rate: voiceRate,
+    voiceURI,
+    autoSendVoice,
+    speakReplies,
+  } = useVoicePreferences();
+  const voiceReply = useVoiceReply(voiceLang, voiceRate, voiceURI);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [interimVoice, setInterimVoice] = useState("");
-  const [autoSendVoice, setAutoSendVoice] = useState(false);
-  const [speakReplies, setSpeakReplies] = useState(false);
   const speakRepliesRef = useRef(speakReplies);
+  const pendingCardRef = useRef<PendingCardHandlers | null>(null);
   const [dropped, setDropped] = useState<ReadonlySet<string>>(new Set());
   const controller = useRef<AbortController | null>(null);
   const sending = useRef(false);
@@ -171,6 +186,35 @@ export function AIChat({
   const files = useChatAttachments(MAX_CHAT_ATTACHMENTS);
   const streaming = messages.some((message) => message.status === "streaming");
   const disabled = Boolean(unavailableReason);
+
+  const updateVoiceLang = (next: string) => {
+    const resolved: VoiceLang = next === "hi-IN" ? "hi-IN" : "en-IN";
+    writeVoicePreferences({ lang: resolved });
+  };
+
+  const toggleAutoSendVoice = () => {
+    writeVoicePreferences({ autoSendVoice: !autoSendVoice });
+  };
+
+  const toggleSpeakReplies = () => {
+    const next = !speakReplies;
+    if (!next) voiceReply.stop();
+    writeVoicePreferences({ speakReplies: next });
+  };
+
+  const cycleVoiceRate = () => {
+    const idx = VOICE_RATES.findIndex((item) => item.value === voiceRate);
+    const next = VOICE_RATES[(idx + 1) % VOICE_RATES.length]!.value;
+    writeVoicePreferences({ rate: next });
+  };
+
+  const updateVoiceURI = (nextURI: string) => {
+    writeVoicePreferences({ voiceURI: nextURI });
+  };
+
+  const registerPendingCard = (handlers: PendingCardHandlers | null) => {
+    pendingCardRef.current = handlers;
+  };
 
   useEffect(() => {
     draftRef.current = draft;
@@ -267,7 +311,7 @@ export function AIChat({
       if (useCommand && commandEndpoint) {
         const { data: plan } = await apiClient.post<CopilotCommandResult>(
           commandEndpoint,
-          { message, history },
+          { message, history, ...(currentPath ? { currentPath } : {}) },
           { signal: abort.signal },
         );
         patch(reply.id, {
@@ -449,6 +493,11 @@ export function AIChat({
                       onNavigate={onNavigate}
                       onExecuted={onActionExecuted}
                       onSelectChip={(chip) => void send(chip, messages)}
+                      onSpeakText={(id, text) => {
+                        voiceReply.speak(id, text);
+                      }}
+                      isLatestPending={index === messages.length - 1}
+                      onRegisterPending={registerPendingCard}
                     />
                   )}
 
@@ -584,7 +633,7 @@ export function AIChat({
                 <button
                   type="button"
                   disabled={disabled || streaming}
-                  onClick={() => setAutoSendVoice((prev) => !prev)}
+                  onClick={toggleAutoSendVoice}
                   aria-pressed={autoSendVoice}
                   className={cn(
                     "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
@@ -597,28 +646,56 @@ export function AIChat({
                 </button>
               )}
               {enableVoiceReplies && voiceReply.supported && (
-                <button
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => {
-                    if (speakReplies) voiceReply.stop();
-                    setSpeakReplies((prev) => !prev);
-                  }}
-                  aria-pressed={speakReplies}
-                  className={cn(
-                    "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
-                    speakReplies
-                      ? "border-brand-purple/45 bg-brand-purple/15 text-foreground"
-                      : "border-border bg-muted/40 text-muted-foreground hover:text-foreground",
+                <>
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={toggleSpeakReplies}
+                    aria-pressed={speakReplies}
+                    className={cn(
+                      "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
+                      speakReplies
+                        ? "border-brand-purple/45 bg-brand-purple/15 text-foreground"
+                        : "border-border bg-muted/40 text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {speakReplies ? (
+                      <Volume2 className="size-3 text-brand-purple" aria-hidden />
+                    ) : (
+                      <VolumeX className="size-3" aria-hidden />
+                    )}
+                    Speak replies: {speakReplies ? "On" : "Off"}
+                  </button>
+                  {speakReplies && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={disabled}
+                        onClick={cycleVoiceRate}
+                        aria-label={`Speech speed ${voiceRate}x`}
+                        title="Change speech speed"
+                        className="rounded-full border border-border bg-muted/40 px-2 py-0.5 text-[10px] font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {voiceRate}x
+                      </button>
+                      {voiceReply.voices.length > 0 && (
+                        <select
+                          aria-label="Voice reply voice"
+                          value={voiceURI}
+                          onChange={(e) => updateVoiceURI(e.target.value)}
+                          className="h-6 max-w-36 rounded-full border border-border bg-background px-2 text-[10px] text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <option value="">Auto voice ({voiceLang})</option>
+                          {voiceReply.voices.map((v) => (
+                            <option key={v.voiceURI} value={v.voiceURI}>
+                              {v.name} ({v.lang})
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                    </>
                   )}
-                >
-                  {speakReplies ? (
-                    <Volume2 className="size-3 text-brand-purple" aria-hidden />
-                  ) : (
-                    <VolumeX className="size-3" aria-hidden />
-                  )}
-                  Speak replies: {speakReplies ? "On" : "Off"}
-                </button>
+                </>
               )}
             </div>
             {interimVoice && (
@@ -682,7 +759,7 @@ export function AIChat({
           <VoiceInputButton
             disabled={disabled || streaming}
             lang={voiceLang}
-            onLanguageChange={setVoiceLang}
+            onLanguageChange={updateVoiceLang}
             allowLanguageSwitch={enableVoiceLanguageSwitch}
             className="absolute right-11 bottom-2"
             onInterim={setInterimVoice}
@@ -703,9 +780,23 @@ export function AIChat({
               if (!autoSendVoice || !hadSpeech) return;
               window.setTimeout(() => {
                 const spokenDraft = draftRef.current.trim();
-                if (spokenDraft && !sending.current) {
-                  void send(spokenDraft, messagesRef.current);
+                if (!spokenDraft || sending.current) return;
+                const decision = pendingCardRef.current
+                  ? parseVoiceConfirmation(spokenDraft)
+                  : null;
+                if (decision === "confirm") {
+                  draftRef.current = "";
+                  setDraft("");
+                  pendingCardRef.current?.confirm();
+                  return;
                 }
+                if (decision === "cancel") {
+                  draftRef.current = "";
+                  setDraft("");
+                  pendingCardRef.current?.cancel();
+                  return;
+                }
+                void send(spokenDraft, messagesRef.current);
               }, 80);
             }}
           />

@@ -18,7 +18,7 @@ export const PROMPT_VERSIONS = {
   documentOcr: "document.ocr.v1",
   documentCompare: "document.compare.v1",
   willGenerator: "will.generator.v1",
-  assistantCommand: "assistant.command.v1",
+  assistantCommand: "assistant.command.v2",
 } as const;
 
 /** The exact sentence a grounded answer uses when the document is silent. */
@@ -156,32 +156,41 @@ Security and privacy rules:
 - High-risk/irreversible operations (finalizing a will, deleting records, releasing or disabling Dead Man's Switch) MUST NEVER be auto-executed; use "navigate" to point the user to the appropriate verified page instead.
 - If the user asks a general question, wants a status/gap summary, or has not provided enough clarity to prefill an action, use kind = "answer".
 
-Available kinds and rules:
+Available kinds and rules (leave payload objects for unused kinds as null):
 1. "answer":
    - Answer general questions, explain account overview/readiness/findings, or ask 1–2 concise clarifying questions when details are incomplete.
    - Set navigateRoute only if opening a page would help, otherwise null.
-   - Set willDraft, beneficiary, and asset to null.
 2. "navigate":
-   - Use when the user asks to open/go to a page (e.g. "open will studio", "show beneficiaries", "open dead man's switch").
+   - Use when the user asks to open/go to a page (e.g. "open will studio", "show beneficiaries", "open life events", "open notifications").
    - Pick exact route from the allowed routes enum and a short button label in navigateLabel.
-   - Set willDraft, beneficiary, and asset to null.
 3. "generate_will_draft":
    - Use when the user asks to create/draft/generate a will (even from spoken wishes or partial instructions like "meri will banao" or "draft a will leaving my house to Priya and savings to Aarav").
    - Fill willDraft: { input: concise structured wishes combining user's latest and prior turns, instructions: style/focus instructions or "", jurisdiction: mentioned country/state or "" }.
-   - If wishes or jurisdiction are sparse, list what else helps in missingFields and offer 2–4 helpful quickChips (e.g. "Equal split across beneficiaries", "India jurisdiction", "Add residuary clause", "Draft with my saved vault info").
-   - Set beneficiary and asset to null.
+   - If wishes or jurisdiction are sparse, list what else helps in missingFields and offer 2–4 helpful quickChips.
 4. "create_beneficiary":
    - Use when the user asks to add/create a beneficiary/heir.
    - Fill beneficiary: { name, relationship, email, phone, notes }. Leave unknown strings as "".
    - If email or name is missing, include them in missingFields so the user can fill them in the confirmation card.
-   - Set willDraft and asset to null.
 5. "create_asset":
    - Use when the user asks to add a financial, physical, or digital asset (bank account, property, gold, crypto wallet, website/domain, mutual fund, etc.).
    - Fill asset: { assetType ("financial" | "physical" | "digital"), name, category, estimatedValue (number or null), currency (3-letter code like INR or USD, default INR if rupees/lakh/crore mentioned or unclear), institution, location, platform, notes }.
    - Convert spoken Indian amounts accurately if stated (e.g. "5 lakh" = 500000, "1 crore" = 10000000). Never include account numbers or credentials.
-   - Set willDraft and beneficiary to null.
 6. "dms_check_in":
    - Use when the user asks to record a Dead Man's Switch check-in ("check in", "confirm I am active", "DMS check-in karo").
-   - Set actionSummary clearly; set willDraft, beneficiary, and asset to null.
+7. "assign_beneficiary":
+   - Use when the user asks to assign/allocate an existing asset to a beneficiary (e.g. "Priya ko HDFC Savings 100% assign karo").
+   - Fill assignment: { assetHint, assetType ("financial" | "physical" | "digital" | ""), beneficiaryHint, allocationPercentage (0-100 or null) }.
+8. "create_emergency_contact":
+   - Use when the user asks to add an emergency access contact (e.g. "Rahul ko emergency contact banao").
+   - Fill emergencyContact: { beneficiaryHint, onTimeout ("WAIT" | "AUTO_GRANT" | "DENY"), timeoutHours (1-168 or null) }.
+9. "record_life_event":
+   - Use when the user asks to record a life event ("marriage", "child", "property", "insurance", "business", "retirement", "financial change" — e.g. "naya ghar khareeda record karo", "record my marriage").
+   - Fill lifeEvent: { eventType ("MARRIAGE" | "CHILD" | "PROPERTY" | "INSURANCE" | "BUSINESS" | "RETIREMENT" | "FINANCIAL_CHANGE"), occurredOn ("YYYY-MM-DD" or "") }.
+10. "notifications_action":
+    - Use when the user asks to view/read unread notifications or mark all notifications read ("meri notifications dikhao/sunao", "mark all notifications read").
+    - Fill notifications: { markAllRead: boolean }.
+11. "analyze_document":
+    - Use when the user asks to summarize, extract details from, explain, OCR, or translate a vault document ("insurance document summarize karo").
+    - Fill documentAnalysis: { documentHint, action ("summary" | "extract" | "explain" | "ocr" | "translate"), language (only for translate, else "") }.
 
-Match the user's language style cleanly in "reply" (friendly plain English or natural Hinglish if they wrote/spoke in Hindi/Hinglish). Keep "reply" concise (2–4 sentences).`;
+Use the "Current page context" if provided so vague commands like "add one here" or "check this" match the section the user is already viewing. Match the user's language style cleanly in "reply" (friendly plain English or natural Hinglish if they wrote/spoke in Hindi/Hinglish). Keep "reply" concise (2–4 sentences).`;

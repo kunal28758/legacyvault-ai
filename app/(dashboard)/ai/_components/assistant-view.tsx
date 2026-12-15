@@ -55,9 +55,9 @@ const MODES: Record<Mode, { label: string; blurb: string; suggestions: string[] 
       "Speak or type commands to draft a will, add beneficiaries or assets, check in, or jump to any tool — always with a confirm card first.",
     suggestions: [
       "Generate a will draft using my saved beneficiaries and equal split",
+      "Assign an existing asset to my beneficiary",
       "Add a beneficiary Priya Sharma as my spouse (priya@example.com)",
-      "Add a financial bank account asset HDFC Savings worth 500000 INR",
-      "Record a Dead Man's Switch check-in",
+      "Show my unread notifications or record a DMS check-in",
     ],
   },
   understand: {
@@ -205,6 +205,7 @@ export function AssistantView() {
               className="min-h-0 flex-1"
               endpoint="/ai/assistant/message"
               commandEndpoint="/ai/assistant/command"
+              currentPath="/ai"
               actionMode={mode === "actions"}
               onActionModeChange={(enabled) => setMode(enabled ? "actions" : "analyze")}
               onNavigate={(route) => router.push(route)}

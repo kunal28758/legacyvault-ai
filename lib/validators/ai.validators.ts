@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { LIFE_EVENT_TYPES } from "@/lib/legacy-plan/life-events";
 import { precheckUpload } from "@/lib/uploads/file-types";
 
 /**
@@ -213,6 +214,11 @@ export const COPILOT_COMMAND_KINDS = [
   "create_beneficiary",
   "create_asset",
   "dms_check_in",
+  "assign_beneficiary",
+  "create_emergency_contact",
+  "record_life_event",
+  "notifications_action",
+  "analyze_document",
 ] as const;
 export type CopilotCommandKind = (typeof COPILOT_COMMAND_KINDS)[number];
 
@@ -229,6 +235,8 @@ export const COPILOT_COMMAND_ROUTES = [
   "/emergency-access",
   "/legacy-plan",
   "/legacy-plan/wizard",
+  "/life-events",
+  "/notifications",
   "/intelligence",
   "/actions",
   "/video-legacy",
@@ -243,6 +251,7 @@ export const copilotCommandBodySchema = z.object({
     .min(1, "Type or speak a command first.")
     .max(MAX_CHAT_MESSAGE_CHARS, `Keep commands under ${MAX_CHAT_MESSAGE_CHARS} characters.`),
   history: z.array(chatTurnSchema).max(MAX_CHAT_HISTORY_TURNS).default([]),
+  currentPath: z.string().trim().max(120).optional(),
 });
 export type CopilotCommandBody = z.infer<typeof copilotCommandBodySchema>;
 
@@ -272,6 +281,34 @@ export const copilotAssetDraftParamsSchema = z.object({
   notes: z.string().trim().max(500).default(""),
 });
 
+export const copilotAssignmentDraftParamsSchema = z.object({
+  assetHint: z.string().trim().max(120).default(""),
+  assetType: z.enum(["financial", "physical", "digital", ""]).default(""),
+  beneficiaryHint: z.string().trim().max(100).default(""),
+  allocationPercentage: z.number().min(0).max(100).nullable().default(null),
+});
+
+export const copilotEmergencyContactDraftParamsSchema = z.object({
+  beneficiaryHint: z.string().trim().max(100).default(""),
+  onTimeout: z.enum(["WAIT", "AUTO_GRANT", "DENY"]).default("WAIT"),
+  timeoutHours: z.number().int().min(1).max(168).nullable().default(null),
+});
+
+export const copilotLifeEventDraftParamsSchema = z.object({
+  eventType: z.enum(LIFE_EVENT_TYPES).default("FINANCIAL_CHANGE"),
+  occurredOn: z.string().trim().max(20).default(""),
+});
+
+export const copilotNotificationsParamsSchema = z.object({
+  markAllRead: z.boolean().default(false),
+});
+
+export const copilotDocumentAnalysisParamsSchema = z.object({
+  documentHint: z.string().trim().max(120).default(""),
+  action: z.enum(DOCUMENT_ANALYSIS_ACTIONS).default("summary"),
+  language: z.string().trim().max(40).default(""),
+});
+
 export const copilotCommandPlanSchema = z.object({
   kind: z.enum(COPILOT_COMMAND_KINDS),
   reply: z.string().trim().min(1).max(3_000),
@@ -281,6 +318,11 @@ export const copilotCommandPlanSchema = z.object({
   willDraft: copilotWillDraftDraftParamsSchema.nullable().default(null),
   beneficiary: copilotBeneficiaryDraftParamsSchema.nullable().default(null),
   asset: copilotAssetDraftParamsSchema.nullable().default(null),
+  assignment: copilotAssignmentDraftParamsSchema.nullable().default(null),
+  emergencyContact: copilotEmergencyContactDraftParamsSchema.nullable().default(null),
+  lifeEvent: copilotLifeEventDraftParamsSchema.nullable().default(null),
+  notifications: copilotNotificationsParamsSchema.nullable().default(null),
+  documentAnalysis: copilotDocumentAnalysisParamsSchema.nullable().default(null),
   missingFields: z.array(z.string().trim().min(1).max(160)).max(6).default([]),
   quickChips: z.array(z.string().trim().min(1).max(120)).max(4).default([]),
 });

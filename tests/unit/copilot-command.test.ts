@@ -5,6 +5,7 @@ import { setAIProviderForTesting } from "@/lib/ai";
 import type { AIProvider } from "@/lib/ai/provider";
 import { ApiError } from "@/lib/api/errors";
 import type { AppUser } from "@/lib/auth/ensure-app-user";
+import { describeCurrentPath } from "@/lib/services/ai/assistant.service";
 import { RATE_LIMIT_POLICIES, setRateLimitStore } from "@/lib/security/rate-limit";
 
 import { POST } from "@/app/api/v1/ai/assistant/command/route";
@@ -12,6 +13,7 @@ import { POST } from "@/app/api/v1/ai/assistant/command/route";
 const session = vi.hoisted(() => ({ user: null as AppUser | null }));
 const mockOverview = vi.hoisted(() => ({
   calls: 0,
+  lastSystem: "",
   interactions: [] as Record<string, unknown>[],
   audits: [] as Record<string, unknown>[],
 }));
@@ -104,8 +106,9 @@ const provider: AIProvider = {
   generateText: async () => {
     throw new Error("not used");
   },
-  generateStructured: async ({ schema }) => {
+  generateStructured: async ({ schema, system }) => {
     mockOverview.calls += 1;
+    mockOverview.lastSystem = system;
     const data = schema.parse(nextStructuredResult);
     return {
       data,
@@ -294,6 +297,65 @@ describe("POST /api/v1/ai/assistant/command", () => {
       estimatedValue: 500000,
       currency: "INR",
       institution: "HDFC Bank",
+    });
+  });
+
+  it("attaches safe page context without UUIDs and normalizes Phase 2 action plans", async () => {
+    expect(
+      describeCurrentPath("/assets/financial/550e8400-e29b-41d4-a716-446655440000?tab=1"),
+    ).toBe("Current page context: Financial Assets (/assets/financial)");
+
+    nextStructuredResult = {
+      kind: "record_life_event",
+      reply: "Recording your property event.",
+      actionSummary: "",
+      navigateRoute: null,
+      navigateLabel: "",
+      willDraft: null,
+      beneficiary: null,
+      asset: null,
+      assignment: null,
+      emergencyContact: null,
+      lifeEvent: { eventType: "PROPERTY", occurredOn: "not-a-date" },
+      notifications: null,
+      documentAnalysis: null,
+      missingFields: [],
+      quickChips: [],
+    };
+
+    const evtRes = await postCommand({
+      message: "Bought a new house",
+      currentPath: "/life-events",
+    });
+    expect(evtRes.status).toBe(200);
+    expect(mockOverview.lastSystem).toContain("Current page context: Life Events (/life-events)");
+    const evtJson = (await evtRes.json()) as { data: { lifeEvent: Record<string, unknown> } };
+    expect(evtJson.data.lifeEvent).toEqual({ eventType: "PROPERTY", occurredOn: "" });
+
+    nextStructuredResult = {
+      kind: "create_emergency_contact",
+      reply: "Confirm emergency contact setup.",
+      actionSummary: "",
+      navigateRoute: null,
+      navigateLabel: "",
+      willDraft: null,
+      beneficiary: null,
+      asset: null,
+      assignment: null,
+      emergencyContact: { beneficiaryHint: "Rahul", onTimeout: "AUTO_GRANT", timeoutHours: null },
+      lifeEvent: null,
+      notifications: null,
+      documentAnalysis: null,
+      missingFields: [],
+      quickChips: [],
+    };
+    const eaRes = await postCommand({ message: "Make Rahul emergency contact" });
+    expect(eaRes.status).toBe(200);
+    const eaJson = (await eaRes.json()) as { data: { emergencyContact: Record<string, unknown> } };
+    expect(eaJson.data.emergencyContact).toEqual({
+      beneficiaryHint: "Rahul",
+      onTimeout: "AUTO_GRANT",
+      timeoutHours: 48,
     });
   });
 });
