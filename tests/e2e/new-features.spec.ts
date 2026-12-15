@@ -370,6 +370,65 @@ test.describe("new features — authenticated journeys", () => {
     await confirmDialog.getByRole("button", { name: "Remove beneficiary" }).click();
     await expect(confirmDialog).toBeHidden({ timeout: 30_000 });
   });
+
+  test("global floating voice copilot works from dashboard and navigates cleanly", async ({
+    page,
+  }) => {
+    await page.route("**/api/v1/ai/status", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          data: { configured: true, provider: "gemini", fallback: null, fallbacks: [] },
+        }),
+      });
+    });
+
+    await page.route("**/api/v1/ai/assistant/command", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          data: {
+            kind: "navigate",
+            reply: "Click below to jump directly to AI Will Studio.",
+            actionSummary: "",
+            navigateRoute: "/ai/will-generator",
+            navigateLabel: "Open AI Will Studio",
+            willDraft: null,
+            beneficiary: null,
+            asset: null,
+            missingFields: [],
+            quickChips: [],
+            provider: "gemini",
+            model: "gemini-2.5-flash",
+          },
+        }),
+      });
+    });
+
+    await page.goto("/dashboard");
+    await expect(page.getByRole("button", { name: "Open Voice Copilot" })).toBeVisible({
+      timeout: 30_000,
+    });
+
+    await page.getByRole("button", { name: "Open Voice Copilot" }).click();
+    const copilotDialog = page.getByRole("dialog", { name: "Global Voice Copilot" });
+    await expect(copilotDialog).toBeVisible();
+
+    await copilotDialog.getByRole("textbox", { name: "Message" }).fill("Open Will Studio");
+    await copilotDialog.getByRole("button", { name: "Send", exact: true }).click();
+
+    await expect(
+      copilotDialog.getByText("Click below to jump directly to AI Will Studio."),
+    ).toBeVisible({ timeout: 20_000 });
+
+    await copilotDialog.getByRole("button", { name: "Open AI Will Studio" }).click();
+    await expect(copilotDialog).toBeHidden();
+    await expect(page).toHaveURL(/\/ai\/will-generator/, { timeout: 30_000 });
+  });
 });
 
 test.describe("AI Will Studio live @ai-provider", () => {

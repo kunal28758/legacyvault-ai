@@ -25,9 +25,12 @@ const AI_STREAM_TIMEOUT_MS = 160_000;
  * or persists a question or an answer. Stored document analyses are the
  * server's encrypted records, fetched like any other resource.
  */
-export function useAIAvailability(): UseQueryResult<AIAvailability> {
+export function useAIAvailability(
+  options: { enabled?: boolean } = {},
+): UseQueryResult<AIAvailability> {
   return useQuery({
     queryKey: queryKeys.ai.availability(),
+    enabled: options.enabled ?? true,
     queryFn: async ({ signal }) => {
       const { data } = await apiClient.get<AIAvailability>("/ai/status", { signal });
       return data;

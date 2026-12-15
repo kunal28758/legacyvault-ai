@@ -31,9 +31,9 @@ import { useAIAvailability, useAIInteractions } from "@/hooks/use-ai";
 import { useDocumentAccess, useDocuments } from "@/hooks/use-documents";
 import { useNow } from "@/hooks/use-now";
 import { ApiError } from "@/lib/client/api-client";
-import { queryKeys } from "@/lib/client/query-keys";
+import { invalidateCopilotQueries } from "@/lib/client/copilot-invalidation";
 import { formatRelative } from "@/lib/format";
-import { AI_PROVIDER_LABELS, type CopilotCommandKind } from "@/lib/types/ai";
+import { AI_PROVIDER_LABELS } from "@/lib/types/ai";
 import type { DocumentSummary } from "@/lib/types/document";
 import { toast } from "sonner";
 
@@ -125,22 +125,6 @@ export function AssistantView() {
   );
   const legacy = useLegacyState();
 
-  const handleActionExecuted = (kind: CopilotCommandKind) => {
-    void queryClient.invalidateQueries({ queryKey: queryKeys.ai.interactions() });
-    if (kind === "generate_will_draft") {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.ai.willDrafts() });
-    } else if (kind === "create_beneficiary") {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.beneficiaries.all() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() });
-    } else if (kind === "create_asset") {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.assets.all() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() });
-    } else if (kind === "dms_check_in") {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.deadManSwitch.all() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all() });
-    }
-  };
-
   const documents = documentsQuery.data?.items ?? [];
   const configured = availability.data?.configured ?? false;
   const unavailableReason = availability.isError
@@ -224,8 +208,9 @@ export function AssistantView() {
               actionMode={mode === "actions"}
               onActionModeChange={(enabled) => setMode(enabled ? "actions" : "analyze")}
               onNavigate={(route) => router.push(route)}
-              onActionExecuted={handleActionExecuted}
+              onActionExecuted={(kind) => invalidateCopilotQueries(queryClient, kind)}
               enableVoiceLanguageSwitch
+              enableVoiceReplies
               buildBody={(message, history, attachmentIds) => ({
                 message,
                 history,

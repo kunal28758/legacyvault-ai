@@ -12,6 +12,8 @@ import {
   Square,
   Trash2,
   UserRound,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -33,6 +35,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { streamAI } from "@/hooks/use-ai";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { ApiError, apiClient } from "@/lib/client/api-client";
+import { useVoiceReply } from "@/lib/client/speech";
 import type { CopilotCommandKind, CopilotCommandResult } from "@/lib/types/ai";
 import { MAX_DOCUMENT_BYTES } from "@/lib/uploads/file-types";
 import {
@@ -73,6 +76,7 @@ interface AIChatProps {
   onNavigate?: (route: string) => void;
   onActionExecuted?: (kind: CopilotCommandKind) => void;
   enableVoiceLanguageSwitch?: boolean;
+  enableVoiceReplies?: boolean;
   suggestions: string[];
   placeholder: string;
   emptyTitle: string;
@@ -137,6 +141,7 @@ export function AIChat({
   onNavigate,
   onActionExecuted,
   enableVoiceLanguageSwitch = false,
+  enableVoiceReplies = false,
   suggestions,
   placeholder,
   emptyTitle,
@@ -148,10 +153,14 @@ export function AIChat({
 }: AIChatProps) {
   const reduced = useReducedMotion();
   const voiceSupported = useSpeechRecognitionSupported();
+  const [voiceLang, setVoiceLang] = useState("en-IN");
+  const voiceReply = useVoiceReply(voiceLang);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [interimVoice, setInterimVoice] = useState("");
   const [autoSendVoice, setAutoSendVoice] = useState(false);
+  const [speakReplies, setSpeakReplies] = useState(false);
+  const speakRepliesRef = useRef(speakReplies);
   const [dropped, setDropped] = useState<ReadonlySet<string>>(new Set());
   const controller = useRef<AbortController | null>(null);
   const sending = useRef(false);
@@ -170,6 +179,10 @@ export function AIChat({
   useEffect(() => {
     messagesRef.current = messages;
   }, [messages]);
+
+  useEffect(() => {
+    speakRepliesRef.current = speakReplies;
+  }, [speakReplies]);
 
   const ready: SentAttachment[] = files.pending.flatMap((a) =>
     a.state === "ready" && a.documentId
@@ -222,6 +235,7 @@ export function AIChat({
     const message = text.trim() || (attachments.length ? defaultQuestion(attachments.length) : "");
     if (!message) return;
     sending.current = true;
+    voiceReply.stop();
 
     const history: ChatTurn[] = prior
       .filter((m) => m.status === "done" && m.content.trim())
@@ -261,15 +275,24 @@ export function AIChat({
           content: plan.reply,
           commandPlan: plan,
         });
+        if (enableVoiceReplies && speakRepliesRef.current) {
+          voiceReply.speak(reply.id, plan.reply);
+        }
       } else {
+        let streamedText = "";
         const done = await streamAI(endpoint, buildBody(message, history, attachmentIds), {
           signal: abort.signal,
-          onDelta: (delta) =>
+          onDelta: (delta) => {
+            streamedText += delta;
             setMessages((current) =>
               current.map((m) => (m.id === reply.id ? { ...m, content: m.content + delta } : m)),
-            ),
+            );
+          },
         });
         patch(reply.id, { status: "done", truncated: done.truncated });
+        if (enableVoiceReplies && speakRepliesRef.current && streamedText.trim()) {
+          voiceReply.speak(reply.id, streamedText);
+        }
       }
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") {
@@ -447,7 +470,7 @@ export function AIChat({
                     </p>
                   )}
                   {message.role === "assistant" && message.status === "done" && message.content && (
-                    <div className="mt-2 flex items-center gap-2">
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
                       <AiGeneratedLabel />
                       <button
                         type="button"
@@ -461,6 +484,30 @@ export function AIChat({
                       >
                         <Copy className="size-3" aria-hidden /> Copy
                       </button>
+                      {enableVoiceReplies && voiceReply.supported && (
+                        <button
+                          type="button"
+                          className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                          onClick={() => {
+                            if (voiceReply.speakingId === message.id) {
+                              voiceReply.stop();
+                            } else {
+                              voiceReply.speak(message.id, message.content);
+                            }
+                          }}
+                        >
+                          {voiceReply.speakingId === message.id ? (
+                            <>
+                              <VolumeX className="size-3 text-brand-purple" aria-hidden /> Stop
+                              audio
+                            </>
+                          ) : (
+                            <>
+                              <Volume2 className="size-3" aria-hidden /> Listen
+                            </>
+                          )}
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -549,6 +596,30 @@ export function AIChat({
                   Hands-free voice: {autoSendVoice ? "On" : "Off"}
                 </button>
               )}
+              {enableVoiceReplies && voiceReply.supported && (
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => {
+                    if (speakReplies) voiceReply.stop();
+                    setSpeakReplies((prev) => !prev);
+                  }}
+                  aria-pressed={speakReplies}
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
+                    speakReplies
+                      ? "border-brand-purple/45 bg-brand-purple/15 text-foreground"
+                      : "border-border bg-muted/40 text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {speakReplies ? (
+                    <Volume2 className="size-3 text-brand-purple" aria-hidden />
+                  ) : (
+                    <VolumeX className="size-3" aria-hidden />
+                  )}
+                  Speak replies: {speakReplies ? "On" : "Off"}
+                </button>
+              )}
             </div>
             {interimVoice && (
               <span aria-live="polite" className="truncate text-brand-purple">
@@ -610,10 +681,13 @@ export function AIChat({
           />
           <VoiceInputButton
             disabled={disabled || streaming}
+            lang={voiceLang}
+            onLanguageChange={setVoiceLang}
             allowLanguageSwitch={enableVoiceLanguageSwitch}
             className="absolute right-11 bottom-2"
             onInterim={setInterimVoice}
             onRecordingStart={() => {
+              voiceReply.stop();
               if (commandEndpoint && onActionModeChange && !actionMode && ready.length === 0) {
                 onActionModeChange(true);
               }
@@ -686,6 +760,7 @@ export function AIChat({
                 variant="ghost"
                 disabled={streaming}
                 onClick={() => {
+                  voiceReply.stop();
                   setMessages([]);
                   setDropped(new Set());
                 }}

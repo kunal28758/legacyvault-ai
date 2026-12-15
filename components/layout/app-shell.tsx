@@ -18,6 +18,7 @@ import {
   UserRound,
 } from "lucide-react";
 
+import { GlobalVoiceCopilot } from "@/components/ai/global-voice-copilot";
 import { GlobalSearch } from "@/components/layout/global-search";
 import { PAGE_TITLES, breadcrumbsFor } from "@/components/layout/nav-config";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
@@ -252,6 +253,7 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
             <PageTransition>{children}</PageTransition>
           </div>
         </main>
+        <GlobalVoiceCopilot />
       </div>
     </div>
   );
