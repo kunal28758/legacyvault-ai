@@ -5,6 +5,25 @@ import { CopilotActionCard } from "@/components/ai/copilot-action-card";
 import { VoiceInputButton } from "@/components/ai/voice-input-button";
 import type { CopilotCommandResult } from "@/lib/types/ai";
 
+const mockReverify = vi.hoisted(() => ({
+  calls: [] as string[],
+}));
+
+vi.mock("@clerk/nextjs", () => ({
+  useClerk: () => ({
+    __internal_openReverification: ({
+      level,
+      afterVerification,
+    }: {
+      level: string;
+      afterVerification: () => void;
+    }) => {
+      mockReverify.calls.push(level);
+      afterVerification();
+    },
+  }),
+}));
+
 const mockDownloads = vi.hoisted(() => ({
   calls: [] as { filename: string; size: number }[],
 }));
@@ -14,6 +33,39 @@ vi.mock("@/lib/client/download", () => ({
     mockDownloads.calls.push({ filename, size: blob.size });
   },
 }));
+
+function makePlan(overrides: Partial<CopilotCommandResult>): CopilotCommandResult {
+  return {
+    kind: "answer",
+    reply: "Review below.",
+    actionSummary: "",
+    navigateRoute: null,
+    navigateLabel: "",
+    willDraft: null,
+    willAction: null,
+    beneficiary: null,
+    inviteBeneficiary: null,
+    asset: null,
+    assignment: null,
+    dmsControl: null,
+    emergencyContact: null,
+    emergencyDecision: null,
+    lifeEvent: null,
+    notifications: null,
+    documentAnalysis: null,
+    compareDocuments: null,
+    askDocument: null,
+    shareDocument: null,
+    advisorReview: null,
+    exportAccount: null,
+    assignVideo: null,
+    missingFields: [],
+    quickChips: [],
+    provider: "gemini",
+    model: "gemini-2.5-flash",
+    ...overrides,
+  };
+}
 
 function jsonResponse(data: unknown, status = 200) {
   return new Response(JSON.stringify({ success: true, data }), {
@@ -25,6 +77,7 @@ function jsonResponse(data: unknown, status = 200) {
 describe("CopilotActionCard", () => {
   beforeEach(() => {
     mockDownloads.calls.length = 0;
+    mockReverify.calls.length = 0;
   });
 
   it("lets the user edit spoken will wishes inline, confirm draft creation, and open or export PDF", async () => {
@@ -56,29 +109,17 @@ describe("CopilotActionCard", () => {
 
     const onExecuted = vi.fn();
     const onNavigate = vi.fn();
-    const plan: CopilotCommandResult = {
+    const plan = makePlan({
       kind: "generate_will_draft",
       reply: "Review your will instructions below.",
       actionSummary: "Generate AI will draft",
-      navigateRoute: null,
-      navigateLabel: "",
       willDraft: {
         input: "Give savings to Priya",
         instructions: "",
         jurisdiction: "India",
       },
-      beneficiary: null,
-      asset: null,
-      assignment: null,
-      emergencyContact: null,
-      lifeEvent: null,
-      notifications: null,
-      documentAnalysis: null,
-      missingFields: [],
       quickChips: ["Equal split"],
-      provider: "gemini",
-      model: "gemini-2.5-flash",
-    };
+    });
 
     render(<CopilotActionCard plan={plan} onExecuted={onExecuted} onNavigate={onNavigate} />);
 
@@ -114,13 +155,10 @@ describe("CopilotActionCard", () => {
     );
     vi.stubGlobal("fetch", fetchSpy);
 
-    const plan: CopilotCommandResult = {
+    const plan = makePlan({
       kind: "create_beneficiary",
       reply: "Add Rahul's email to confirm.",
       actionSummary: "Add beneficiary Rahul Sharma",
-      navigateRoute: null,
-      navigateLabel: "",
-      willDraft: null,
       beneficiary: {
         name: "Rahul Sharma",
         relationship: "Sibling",
@@ -128,17 +166,8 @@ describe("CopilotActionCard", () => {
         phone: "",
         notes: "",
       },
-      asset: null,
-      assignment: null,
-      emergencyContact: null,
-      lifeEvent: null,
-      notifications: null,
-      documentAnalysis: null,
       missingFields: ["Email address"],
-      quickChips: [],
-      provider: "gemini",
-      model: "gemini-2.5-flash",
-    };
+    });
 
     render(<CopilotActionCard plan={plan} />);
 
@@ -207,30 +236,17 @@ describe("CopilotActionCard", () => {
     });
     vi.stubGlobal("fetch", fetchSpy);
 
-    const assignPlan: CopilotCommandResult = {
+    const assignPlan = makePlan({
       kind: "assign_beneficiary",
       reply: "Review asset assignment.",
       actionSummary: "Assign Priya to HDFC Savings",
-      navigateRoute: null,
-      navigateLabel: "",
-      willDraft: null,
-      beneficiary: null,
-      asset: null,
       assignment: {
         assetHint: "HDFC",
         assetType: "financial",
         beneficiaryHint: "Priya",
         allocationPercentage: 100,
       },
-      emergencyContact: null,
-      lifeEvent: null,
-      notifications: null,
-      documentAnalysis: null,
-      missingFields: [],
-      quickChips: [],
-      provider: "gemini",
-      model: "gemini-2.5-flash",
-    };
+    });
 
     const { unmount } = render(<CopilotActionCard plan={assignPlan} />);
     await waitFor(() =>
@@ -278,6 +294,149 @@ describe("CopilotActionCard", () => {
     pendingHandlers!.confirm();
     await screen.findByText("Notifications marked as read");
     expect(pendingHandlers).toBeNull();
+  });
+
+  it("handles Phase 3 will confirm with Clerk step-up reverification, document compare, advisor invite, and DMS pause", async () => {
+    let confirmAttempts = 0;
+    const fetchSpy = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.endsWith("/ai/will-generator/drafts")) {
+        return jsonResponse({
+          items: [
+            {
+              id: "draft-9",
+              title: "Family Will Draft",
+              status: "DRAFT",
+              currentVersionId: "ver-9",
+              versionCount: 1,
+            },
+          ],
+        });
+      }
+      if (url.endsWith("/legacy-plans")) {
+        return jsonResponse({ current: null, plans: [], versions: [] });
+      }
+      if (url.endsWith("/ai/will-generator/drafts/draft-9/confirm")) {
+        confirmAttempts += 1;
+        if (confirmAttempts === 1) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: {
+                code: "REVERIFICATION_REQUIRED",
+                message: "Please verify again.",
+                details: { level: "strict" },
+              },
+            }),
+            { status: 403, headers: { "Content-Type": "application/json" } },
+          );
+        }
+        expect(JSON.parse(String(init?.body))).toEqual({ confirmed: true, versionId: "ver-9" });
+        return jsonResponse({ id: "draft-9", title: "Family Will Draft" });
+      }
+      if (url.includes("/documents") && (!init?.method || init.method === "GET")) {
+        return jsonResponse({
+          items: [
+            { id: "doc-1", name: "Term Policy" },
+            { id: "doc-2", name: "Property Deed" },
+          ],
+        });
+      }
+      if (url.endsWith("/ai/documents/compare")) {
+        expect(JSON.parse(String(init?.body))).toEqual({ documentIds: ["doc-1", "doc-2"] });
+        return jsonResponse({
+          documents: [
+            { id: "doc-1", name: "Term Policy" },
+            { id: "doc-2", name: "Property Deed" },
+          ],
+          data: {
+            summary: "Both reference the primary nominee.",
+            similarities: ["Same owner name"],
+            differences: [{ topic: "Asset", documentA: "Policy", documentB: "Deed" }],
+            conflicts: [],
+            confidence: "high",
+          },
+          grounding: { checked: 1, verified: 1, unverified: [] },
+          truncated: false,
+          provider: "gemini",
+          model: "gemini-2.5-flash",
+          createdAt: "2026-12-15T10:00:00Z",
+        });
+      }
+      if (url.endsWith("/advisor/reviews")) {
+        return jsonResponse({
+          review: {
+            id: "rev-1",
+            advisorName: "Adv. Arjun",
+            advisorRole: "LEGAL_ADVISOR",
+          },
+          shareUrl: "http://localhost:3000/advisor#t=abc123",
+        });
+      }
+      if (url.endsWith("/dead-man-switch/pause")) {
+        return jsonResponse({ status: "PAUSED" });
+      }
+      return jsonResponse({});
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+
+    const willPlan = makePlan({
+      kind: "will_action",
+      actionSummary: "Confirm AI will draft",
+      willAction: {
+        action: "confirm",
+        draftHint: "Family",
+        instructions: "",
+        jurisdiction: "",
+        acknowledgeIncomplete: false,
+      },
+    });
+    const r1 = render(<CopilotActionCard plan={willPlan} />);
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Confirm & Run Will Action" })).toBeEnabled(),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Confirm & Run Will Action" }));
+    await screen.findByText("Family Will Draft confirmed");
+    expect(mockReverify.calls).toEqual(["first_factor"]);
+    expect(confirmAttempts).toBe(2);
+    r1.unmount();
+
+    const cmpPlan = makePlan({
+      kind: "compare_documents",
+      actionSummary: "Compare Term Policy & Property Deed",
+      compareDocuments: { documentAHint: "Term", documentBHint: "Property" },
+    });
+    const r2 = render(<CopilotActionCard plan={cmpPlan} />);
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Confirm & Compare Documents" })).toBeEnabled(),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Confirm & Compare Documents" }));
+    await screen.findByText(/Compared: Term Policy vs Property Deed/);
+    r2.unmount();
+
+    const advPlan = makePlan({
+      kind: "advisor_review",
+      actionSummary: "Invite advisor Adv. Arjun",
+      advisorReview: {
+        advisorName: "Adv. Arjun",
+        advisorEmail: "arjun@law.in",
+        advisorRole: "LEGAL_ADVISOR",
+        expiresInDays: 14,
+      },
+    });
+    const r3 = render(<CopilotActionCard plan={advPlan} />);
+    fireEvent.click(screen.getByRole("button", { name: "Create Advisor Review Link" }));
+    await screen.findByText(/Advisor review created for Adv\. Arjun/);
+    expect(screen.getByText("http://localhost:3000/advisor#t=abc123")).toBeInTheDocument();
+    r3.unmount();
+
+    const dmsPlan = makePlan({
+      kind: "dms_control",
+      actionSummary: "Pause Dead Man's Switch",
+      dmsControl: { action: "pause" },
+    });
+    render(<CopilotActionCard plan={dmsPlan} />);
+    fireEvent.click(screen.getByRole("button", { name: "Confirm Switch Update" }));
+    await screen.findByText(/Dead Man's Switch: paused/);
   });
 });
 

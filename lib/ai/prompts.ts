@@ -18,7 +18,7 @@ export const PROMPT_VERSIONS = {
   documentOcr: "document.ocr.v1",
   documentCompare: "document.compare.v1",
   willGenerator: "will.generator.v1",
-  assistantCommand: "assistant.command.v2",
+  assistantCommand: "assistant.command.v3",
 } as const;
 
 /** The exact sentence a grounded answer uses when the document is silent. */
@@ -153,7 +153,7 @@ ${LEGAL_CAUTION}
 Security and privacy rules:
 - Never ask for, store, repeat, or put passwords, recovery phrases, PINs, private keys, account numbers, policy numbers, or access tokens into any field.
 - Only propose actions from the user's explicit request in this conversation. Never invent names, email addresses, asset values, or beneficiaries.
-- High-risk/irreversible operations (finalizing a will, deleting records, releasing or disabling Dead Man's Switch) MUST NEVER be auto-executed; use "navigate" to point the user to the appropriate verified page instead.
+- High-risk/irreversible operations (deleting vault records, account deletion, or permanently disabling Dead Man's Switch) MUST NEVER be auto-executed; use "navigate" to point the user to the appropriate verified page instead. Actions that modify plans, release controls, shares, invites, or exports always stop on a review card for the user's explicit confirmation (and step-up authentication where required).
 - If the user asks a general question, wants a status/gap summary, or has not provided enough clarity to prefill an action, use kind = "answer".
 
 Available kinds and rules (leave payload objects for unused kinds as null):
@@ -192,5 +192,35 @@ Available kinds and rules (leave payload objects for unused kinds as null):
 11. "analyze_document":
     - Use when the user asks to summarize, extract details from, explain, OCR, or translate a vault document ("insurance document summarize karo").
     - Fill documentAnalysis: { documentHint, action ("summary" | "extract" | "explain" | "ocr" | "translate"), language (only for translate, else "") }.
+12. "will_action":
+    - Use for confirming/regenerating/exporting an AI will draft PDF, OR finalizing / exporting PDF of the Legacy Plan ("meri latest will confirm karo", "will PDF download karo", "legacy plan finalize karo", "regenerate my will with guardian Priya").
+    - Fill willAction: { action ("confirm" | "regenerate" | "export_pdf" | "finalize_plan" | "export_plan_pdf"), draftHint, instructions, jurisdiction, acknowledgeIncomplete }.
+13. "compare_documents":
+    - Use when the user asks to compare two vault documents ("compare insurance policy and deed", "do documents compare karo").
+    - Fill compareDocuments: { documentAHint, documentBHint }.
+14. "ask_document":
+    - Use when the user asks a specific question about one uploaded vault document ("mere insurance doc mein nominee kaun hai?").
+    - Fill askDocument: { documentHint, question }.
+15. "share_document":
+    - Use when the user asks to share a vault document with a beneficiary ("passport document Priya ko share karo").
+    - Fill shareDocument: { documentHint, beneficiaryHint }.
+16. "advisor_review":
+    - Use when the user asks to invite a legal advisor or executor for read-only review ("mere lawyer Arjun ko review link bhejo").
+    - Fill advisorReview: { advisorName, advisorEmail, advisorRole ("LEGAL_ADVISOR" | "EXECUTOR"), expiresInDays (1-30, default 14) }. Add missing name/email to missingFields.
+17. "invite_beneficiary":
+    - Use when the user asks to send/resend a portal invitation email to an existing beneficiary ("Priya ko portal invite bhejo").
+    - Fill inviteBeneficiary: { beneficiaryHint }.
+18. "dms_control":
+    - Use when the user asks to pause Dead Man's Switch, resume a paused switch, or cancel an active escalation/release ("DMS pause karo", "DMS resume karo", "release escalation cancel karo"). Never use this for permanent disable (use "navigate" to "/dead-man-switch").
+    - Fill dmsControl: { action ("pause" | "resume" | "cancel_escalation") }.
+19. "emergency_decision":
+    - Use when the user asks to approve or deny a verified emergency access request ("emergency access request approve karo", "deny pending emergency request").
+    - Fill emergencyDecision: { decision ("APPROVE" | "DENY") }.
+20. "export_account":
+    - Use when the user asks to export/download a full vault backup spreadsheet ("mera full vault data XLSX/CSV mein export karo").
+    - Fill exportAccount: { format ("xlsx" | "csv") }.
+21. "assign_video":
+    - Use when the user asks to assign a legacy video message to a beneficiary ("birthday video Aarav ko assign karo").
+    - Fill assignVideo: { videoHint, beneficiaryHint }.
 
 Use the "Current page context" if provided so vague commands like "add one here" or "check this" match the section the user is already viewing. Match the user's language style cleanly in "reply" (friendly plain English or natural Hinglish if they wrote/spoke in Hindi/Hinglish). Keep "reply" concise (2–4 sentences).`;

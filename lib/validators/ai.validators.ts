@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { ADVISOR_ROLES } from "@/lib/validators/advisor.validators";
 import { LIFE_EVENT_TYPES } from "@/lib/legacy-plan/life-events";
 import { precheckUpload } from "@/lib/uploads/file-types";
 
@@ -211,14 +212,24 @@ export const COPILOT_COMMAND_KINDS = [
   "answer",
   "navigate",
   "generate_will_draft",
+  "will_action",
   "create_beneficiary",
+  "invite_beneficiary",
   "create_asset",
-  "dms_check_in",
   "assign_beneficiary",
+  "dms_check_in",
+  "dms_control",
   "create_emergency_contact",
+  "emergency_decision",
   "record_life_event",
   "notifications_action",
   "analyze_document",
+  "compare_documents",
+  "ask_document",
+  "share_document",
+  "advisor_review",
+  "export_account",
+  "assign_video",
 ] as const;
 export type CopilotCommandKind = (typeof COPILOT_COMMAND_KINDS)[number];
 
@@ -309,6 +320,59 @@ export const copilotDocumentAnalysisParamsSchema = z.object({
   language: z.string().trim().max(40).default(""),
 });
 
+export const copilotWillActionParamsSchema = z.object({
+  action: z
+    .enum(["confirm", "regenerate", "export_pdf", "finalize_plan", "export_plan_pdf"])
+    .default("confirm"),
+  draftHint: z.string().trim().max(120).default(""),
+  instructions: z.string().trim().max(1_500).default(""),
+  jurisdiction: z.string().trim().max(120).default(""),
+  acknowledgeIncomplete: z.boolean().default(false),
+});
+
+export const copilotCompareDocumentsParamsSchema = z.object({
+  documentAHint: z.string().trim().max(120).default(""),
+  documentBHint: z.string().trim().max(120).default(""),
+});
+
+export const copilotAskDocumentParamsSchema = z.object({
+  documentHint: z.string().trim().max(120).default(""),
+  question: z.string().trim().max(2_000).default(""),
+});
+
+export const copilotShareDocumentParamsSchema = z.object({
+  documentHint: z.string().trim().max(120).default(""),
+  beneficiaryHint: z.string().trim().max(100).default(""),
+});
+
+export const copilotAdvisorReviewParamsSchema = z.object({
+  advisorName: z.string().trim().max(120).default(""),
+  advisorEmail: z.string().trim().max(254).default(""),
+  advisorRole: z.enum(ADVISOR_ROLES).default("LEGAL_ADVISOR"),
+  expiresInDays: z.number().int().min(1).max(30).default(14),
+});
+
+export const copilotInviteBeneficiaryParamsSchema = z.object({
+  beneficiaryHint: z.string().trim().max(100).default(""),
+});
+
+export const copilotDmsControlParamsSchema = z.object({
+  action: z.enum(["pause", "resume", "cancel_escalation"]).default("pause"),
+});
+
+export const copilotEmergencyDecisionParamsSchema = z.object({
+  decision: z.enum(["APPROVE", "DENY"]).default("APPROVE"),
+});
+
+export const copilotExportAccountParamsSchema = z.object({
+  format: z.enum(["xlsx", "csv"]).default("xlsx"),
+});
+
+export const copilotAssignVideoParamsSchema = z.object({
+  videoHint: z.string().trim().max(120).default(""),
+  beneficiaryHint: z.string().trim().max(100).default(""),
+});
+
 export const copilotCommandPlanSchema = z.object({
   kind: z.enum(COPILOT_COMMAND_KINDS),
   reply: z.string().trim().min(1).max(3_000),
@@ -316,13 +380,23 @@ export const copilotCommandPlanSchema = z.object({
   navigateRoute: z.enum(COPILOT_COMMAND_ROUTES).nullable().default(null),
   navigateLabel: z.string().trim().max(80).default(""),
   willDraft: copilotWillDraftDraftParamsSchema.nullable().default(null),
+  willAction: copilotWillActionParamsSchema.nullable().default(null),
   beneficiary: copilotBeneficiaryDraftParamsSchema.nullable().default(null),
+  inviteBeneficiary: copilotInviteBeneficiaryParamsSchema.nullable().default(null),
   asset: copilotAssetDraftParamsSchema.nullable().default(null),
   assignment: copilotAssignmentDraftParamsSchema.nullable().default(null),
+  dmsControl: copilotDmsControlParamsSchema.nullable().default(null),
   emergencyContact: copilotEmergencyContactDraftParamsSchema.nullable().default(null),
+  emergencyDecision: copilotEmergencyDecisionParamsSchema.nullable().default(null),
   lifeEvent: copilotLifeEventDraftParamsSchema.nullable().default(null),
   notifications: copilotNotificationsParamsSchema.nullable().default(null),
   documentAnalysis: copilotDocumentAnalysisParamsSchema.nullable().default(null),
+  compareDocuments: copilotCompareDocumentsParamsSchema.nullable().default(null),
+  askDocument: copilotAskDocumentParamsSchema.nullable().default(null),
+  shareDocument: copilotShareDocumentParamsSchema.nullable().default(null),
+  advisorReview: copilotAdvisorReviewParamsSchema.nullable().default(null),
+  exportAccount: copilotExportAccountParamsSchema.nullable().default(null),
+  assignVideo: copilotAssignVideoParamsSchema.nullable().default(null),
   missingFields: z.array(z.string().trim().min(1).max(160)).max(6).default([]),
   quickChips: z.array(z.string().trim().min(1).max(120)).max(4).default([]),
 });

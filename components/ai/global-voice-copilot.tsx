@@ -22,9 +22,33 @@ export function suggestionsForPath(pathname: string): string[] {
   if (pathname.startsWith("/documents")) {
     return [
       "Summarize my latest uploaded document",
-      "Extract key details from my insurance document",
-      "Open AI Will Studio",
+      "Compare two documents in my vault",
+      "Share a document with a beneficiary",
+      "Ask a question about my insurance document",
+    ];
+  }
+  if (pathname.startsWith("/legacy-plan") || pathname.startsWith("/ai/will-generator")) {
+    return [
+      "Confirm my latest AI will draft",
+      "Download formatted Legacy Plan PDF",
+      "Invite my legal advisor for review",
       "Record a Dead Man's Switch check-in",
+    ];
+  }
+  if (pathname.startsWith("/video-legacy")) {
+    return [
+      "Assign a video message to my beneficiary",
+      "Open Beneficiaries",
+      "Generate my will draft with my saved beneficiaries",
+      "Show my unread notifications",
+    ];
+  }
+  if (pathname.startsWith("/settings")) {
+    return [
+      "Download my full vault export (.xlsx)",
+      "Read my unread notifications",
+      "Record a Dead Man's Switch check-in",
+      "Open Action Centre",
     ];
   }
   if (pathname.startsWith("/assets")) {
@@ -38,16 +62,16 @@ export function suggestionsForPath(pathname: string): string[] {
   if (pathname.startsWith("/beneficiaries")) {
     return [
       "Add a beneficiary to my vault",
+      "Send a portal invite to a beneficiary",
       "Assign an asset to my beneficiary",
       "Configure a beneficiary as emergency contact",
-      "Generate my will draft",
     ];
   }
   if (pathname.startsWith("/emergency-access")) {
     return [
       "Configure a beneficiary as my emergency contact",
+      "Approve verified emergency access request",
       "Open Beneficiaries",
-      "Record a Dead Man's Switch check-in",
       "Read my unread notifications",
     ];
   }
@@ -70,8 +94,8 @@ export function suggestionsForPath(pathname: string): string[] {
   if (pathname.startsWith("/dead-man-switch")) {
     return [
       "Record a Dead Man's Switch check-in",
-      "Add a beneficiary to my vault",
-      "Show my unread notifications",
+      "Pause my Dead Man's Switch",
+      "Cancel release escalation",
       "Generate my will draft",
     ];
   }

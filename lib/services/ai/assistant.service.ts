@@ -404,13 +404,23 @@ function sanitizeCommandPlan(
   const base: CopilotCommandPlan = {
     ...plan,
     willDraft: null,
+    willAction: null,
     beneficiary: null,
+    inviteBeneficiary: null,
     asset: null,
     assignment: null,
+    dmsControl: null,
     emergencyContact: null,
+    emergencyDecision: null,
     lifeEvent: null,
     notifications: null,
     documentAnalysis: null,
+    compareDocuments: null,
+    askDocument: null,
+    shareDocument: null,
+    advisorReview: null,
+    exportAccount: null,
+    assignVideo: null,
   };
 
   switch (plan.kind) {
@@ -551,18 +561,137 @@ function sanitizeCommandPlan(
         documentAnalysis: rawDoc,
       };
     }
+    case "will_action": {
+      const rawWill = plan.willAction ?? {
+        action: "confirm" as const,
+        draftHint: "",
+        instructions: "",
+        jurisdiction: "",
+        acknowledgeIncomplete: false,
+      };
+      const summaryMap: Record<typeof rawWill.action, string> = {
+        confirm: "Confirm AI will draft",
+        regenerate: "Regenerate AI will draft",
+        export_pdf: "Download AI will draft PDF",
+        finalize_plan: "Finalize legacy plan",
+        export_plan_pdf: "Download legacy plan PDF",
+      };
+      return {
+        ...base,
+        actionSummary: plan.actionSummary.trim() || summaryMap[rawWill.action],
+        willAction: rawWill,
+      };
+    }
+    case "compare_documents": {
+      const rawCmp = plan.compareDocuments ?? { documentAHint: "", documentBHint: "" };
+      return {
+        ...base,
+        actionSummary: plan.actionSummary.trim() || "Compare two vault documents",
+        compareDocuments: rawCmp,
+      };
+    }
+    case "ask_document": {
+      const rawAsk = plan.askDocument ?? { documentHint: "", question: originalMessage };
+      return {
+        ...base,
+        actionSummary: plan.actionSummary.trim() || "Ask a vault document",
+        askDocument: {
+          documentHint: rawAsk.documentHint,
+          question: rawAsk.question.trim() || originalMessage,
+        },
+      };
+    }
+    case "share_document": {
+      const rawShare = plan.shareDocument ?? { documentHint: "", beneficiaryHint: "" };
+      return {
+        ...base,
+        actionSummary: plan.actionSummary.trim() || "Share document with beneficiary",
+        shareDocument: rawShare,
+      };
+    }
+    case "advisor_review": {
+      const rawAdv = plan.advisorReview ?? {
+        advisorName: "",
+        advisorEmail: "",
+        advisorRole: "LEGAL_ADVISOR" as const,
+        expiresInDays: 14,
+      };
+      return {
+        ...base,
+        actionSummary:
+          plan.actionSummary.trim() ||
+          (rawAdv.advisorName
+            ? `Invite advisor ${rawAdv.advisorName}`
+            : "Create advisor review link"),
+        advisorReview: {
+          ...rawAdv,
+          advisorEmail: rawAdv.advisorEmail.trim().toLowerCase(),
+          expiresInDays: Math.min(Math.max(Math.round(rawAdv.expiresInDays || 14), 1), 30),
+        },
+      };
+    }
+    case "invite_beneficiary": {
+      const rawInv = plan.inviteBeneficiary ?? { beneficiaryHint: "" };
+      return {
+        ...base,
+        actionSummary: plan.actionSummary.trim() || "Send beneficiary portal invite",
+        inviteBeneficiary: rawInv,
+      };
+    }
+    case "dms_control": {
+      const rawDms = plan.dmsControl ?? { action: "pause" as const };
+      const labels: Record<typeof rawDms.action, string> = {
+        pause: "Pause Dead Man's Switch",
+        resume: "Resume Dead Man's Switch",
+        cancel_escalation: "Cancel Dead Man's Switch release escalation",
+      };
+      return {
+        ...base,
+        actionSummary: plan.actionSummary.trim() || labels[rawDms.action],
+        dmsControl: rawDms,
+      };
+    }
+    case "emergency_decision": {
+      const rawDec = plan.emergencyDecision ?? { decision: "APPROVE" as const };
+      return {
+        ...base,
+        actionSummary:
+          plan.actionSummary.trim() ||
+          (rawDec.decision === "APPROVE"
+            ? "Approve emergency access request"
+            : "Deny emergency access request"),
+        emergencyDecision: rawDec,
+      };
+    }
+    case "export_account": {
+      const rawExp = plan.exportAccount ?? { format: "xlsx" as const };
+      return {
+        ...base,
+        actionSummary:
+          plan.actionSummary.trim() || `Download vault export (${rawExp.format.toUpperCase()})`,
+        exportAccount: rawExp,
+      };
+    }
+    case "assign_video": {
+      const rawVid = plan.assignVideo ?? { videoHint: "", beneficiaryHint: "" };
+      return {
+        ...base,
+        actionSummary: plan.actionSummary.trim() || "Assign video legacy to beneficiary",
+        assignVideo: rawVid,
+      };
+    }
     default:
       return base;
   }
 }
 
 /**
- * Copilot structured command planner (Phase 1 & 2 voice/action copilot).
+ * Copilot structured command planner (Phase 1–3 voice/action copilot).
  *
- * Proposes validated client-executable actions (`generate_will_draft`,
- * `create_beneficiary`, `create_asset`, `dms_check_in`, `assign_beneficiary`,
- * `create_emergency_contact`, `record_life_event`, `notifications_action`,
- * `analyze_document`, `navigate`, or `answer`) without mutating any records.
+ * Proposes validated client-executable actions across wills, beneficiaries,
+ * assets, documents, Dead Man's Switch, emergency access, advisor review,
+ * exports, video assignments, notifications, and navigation without mutating
+ * any records on the server.
  */
 export async function planAssistantCommand(
   user: AppUser,

@@ -358,4 +358,68 @@ describe("POST /api/v1/ai/assistant/command", () => {
       timeoutHours: 48,
     });
   });
+
+  it("plans and sanitizes Phase 3 commands across wills, documents, DMS, advisor review, and exports", async () => {
+    nextStructuredResult = {
+      kind: "advisor_review",
+      reply: "Review and create advisor link below.",
+      advisorReview: {
+        advisorName: "Adv. Meera",
+        advisorEmail: "  MEERA@LAW.IN ",
+        advisorRole: "LEGAL_ADVISOR",
+        expiresInDays: 14,
+      },
+      willDraft: { input: "stale", instructions: "", jurisdiction: "" },
+    };
+
+    const advRes = await postCommand({
+      message: "Invite my lawyer Meera to review my plan",
+      currentPath: "/legacy-plan",
+    });
+    expect(advRes.status).toBe(200);
+    const advJson = (await advRes.json()) as {
+      data: {
+        willDraft: unknown;
+        advisorReview: Record<string, unknown>;
+      };
+    };
+    expect(advJson.data.willDraft).toBeNull();
+    expect(advJson.data.advisorReview).toEqual({
+      advisorName: "Adv. Meera",
+      advisorEmail: "meera@law.in",
+      advisorRole: "LEGAL_ADVISOR",
+      expiresInDays: 14,
+    });
+
+    nextStructuredResult = {
+      kind: "dms_control",
+      reply: "Confirm pausing Dead Man's Switch.",
+      dmsControl: { action: "cancel_escalation" },
+    };
+    const dmsRes = await postCommand({ message: "Cancel release escalation" });
+    expect(dmsRes.status).toBe(200);
+    const dmsJson = (await dmsRes.json()) as {
+      data: { actionSummary: string; dmsControl: { action: string } };
+    };
+    expect(dmsJson.data.dmsControl).toEqual({ action: "cancel_escalation" });
+    expect(dmsJson.data.actionSummary).toContain("Cancel");
+
+    nextStructuredResult = {
+      kind: "will_action",
+      reply: "Ready to download your formatted Legacy Plan PDF.",
+      willAction: {
+        action: "export_plan_pdf",
+        draftHint: "",
+        instructions: "",
+        jurisdiction: "",
+        acknowledgeIncomplete: false,
+      },
+    };
+    const pdfRes = await postCommand({ message: "Download Legacy Plan PDF" });
+    expect(pdfRes.status).toBe(200);
+    const pdfJson = (await pdfRes.json()) as {
+      data: { actionSummary: string; willAction: { action: string } };
+    };
+    expect(pdfJson.data.willAction.action).toBe("export_plan_pdf");
+  });
 });

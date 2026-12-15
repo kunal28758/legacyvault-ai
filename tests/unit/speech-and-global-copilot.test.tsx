@@ -17,6 +17,10 @@ const nav = vi.hoisted(() => ({
   push: vi.fn(),
 }));
 
+vi.mock("@clerk/nextjs", () => ({
+  useClerk: () => ({ __internal_openReverification: vi.fn() }),
+}));
+
 vi.mock("next/navigation", () => ({
   usePathname: () => nav.pathname,
   useRouter: () => ({ push: nav.push }),
@@ -65,6 +69,9 @@ describe("speech helpers", () => {
 
     expect(suggestionsForPath("/documents")[0]).toMatch(/document/i);
     expect(suggestionsForPath("/assets/financial")[0]).toMatch(/asset/i);
+    expect(suggestionsForPath("/legacy-plan")[0]).toMatch(/will/i);
+    expect(suggestionsForPath("/settings")[0]).toMatch(/export/i);
+    expect(suggestionsForPath("/video-legacy")[0]).toMatch(/video/i);
     window.localStorage.clear();
   });
 });

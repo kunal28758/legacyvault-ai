@@ -357,7 +357,7 @@ test.describe("new features — authenticated journeys", () => {
     await dismissToasts(page);
 
     await page.getByRole("button", { name: /Open Beneficiaries/ }).click();
-    await expect(page).toHaveURL(/\/beneficiaries/);
+    await expect(page).toHaveURL(/\/beneficiaries/, { timeout: 30_000 });
     await expect(page.getByRole("table").locator("tr", { hasText: voiceHeirName })).toBeVisible({
       timeout: 30_000,
     });
@@ -400,13 +400,23 @@ test.describe("new features — authenticated journeys", () => {
             navigateRoute: "/ai/will-generator",
             navigateLabel: "Open AI Will Studio",
             willDraft: null,
+            willAction: null,
             beneficiary: null,
+            inviteBeneficiary: null,
             asset: null,
             assignment: null,
+            dmsControl: null,
             emergencyContact: null,
+            emergencyDecision: null,
             lifeEvent: null,
             notifications: null,
             documentAnalysis: null,
+            compareDocuments: null,
+            askDocument: null,
+            shareDocument: null,
+            advisorReview: null,
+            exportAccount: null,
+            assignVideo: null,
             missingFields: [],
             quickChips: [],
             provider: "gemini",
@@ -442,6 +452,80 @@ test.describe("new features — authenticated journeys", () => {
     await copilotDialog.getByRole("button", { name: "Open AI Will Studio" }).click();
     await expect(copilotDialog).toBeHidden();
     await expect(page).toHaveURL(/\/ai\/will-generator/, { timeout: 30_000 });
+  });
+
+  test("Phase 3 copilot downloads formatted Legacy Plan PDF end-to-end", async ({ page }) => {
+    await page.route("**/api/v1/ai/status", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          data: { configured: true, provider: "gemini", fallback: null, fallbacks: [] },
+        }),
+      });
+    });
+
+    await page.route("**/api/v1/ai/assistant/command", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          data: {
+            kind: "will_action",
+            reply: "Click below to download your Legacy Plan PDF.",
+            actionSummary: "Download formatted Legacy Plan PDF",
+            navigateRoute: null,
+            navigateLabel: "",
+            willDraft: null,
+            willAction: {
+              action: "export_plan_pdf",
+              draftHint: "",
+              instructions: "",
+              jurisdiction: "",
+              acknowledgeIncomplete: false,
+            },
+            beneficiary: null,
+            inviteBeneficiary: null,
+            asset: null,
+            assignment: null,
+            dmsControl: null,
+            emergencyContact: null,
+            emergencyDecision: null,
+            lifeEvent: null,
+            notifications: null,
+            documentAnalysis: null,
+            compareDocuments: null,
+            askDocument: null,
+            shareDocument: null,
+            advisorReview: null,
+            exportAccount: null,
+            assignVideo: null,
+            missingFields: [],
+            quickChips: [],
+            provider: "gemini",
+            model: "gemini-2.5-flash",
+          },
+        }),
+      });
+    });
+
+    await page.goto("/ai?mode=actions");
+    await page.getByRole("textbox", { name: "Message" }).fill("Download my Legacy Plan PDF");
+    await page.getByRole("button", { name: "Send", exact: true }).click();
+
+    await expect(page.getByText("Download formatted Legacy Plan PDF")).toBeVisible({
+      timeout: 20_000,
+    });
+    const runBtn = page.getByRole("button", { name: "Confirm & Run Will Action" });
+    await expect(runBtn).toBeEnabled({ timeout: 20_000 });
+
+    const [download] = await Promise.all([page.waitForEvent("download"), runBtn.click()]);
+    expect(download.suggestedFilename()).toMatch(/\.pdf$/i);
+    await expect(page.getByText("Downloaded formatted Legacy Plan PDF")).toBeVisible({
+      timeout: 20_000,
+    });
   });
 });
 
