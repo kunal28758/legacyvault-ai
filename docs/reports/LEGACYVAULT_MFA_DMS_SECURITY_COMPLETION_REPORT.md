@@ -1,9 +1,11 @@
 # LegacyVault AI — Master MFA Security, Account Recovery & Dead Man's Switch Safety Completion Report
 
-> **Branch:** `fix/ai-stream-timeout-preview` (uncommitted working tree on top of `6e7d72b` — not committed, pushed, or deployed per owner constraint)  
+> **Branch:** `master` synced with `fix/ai-stream-timeout-preview` (feature commit `c0d639e`; report update synced)  
 > **Clerk Instance:** Development instance `aac_3Ie8wy2VIRHLCMXCtoyyKaPJxRV` (intentionally retained per owner constraint)  
 > **Workspace:** `D:\legacyvault-ai`  
-> **Final Verdict:** **VERIFIED COMPLETE** — all safely actionable implementation, database, frontend, AI/voice security, regression, build, audit, and Playwright browser verification criteria are satisfied locally; production deployment, production database migration push, and optional Clerk Dashboard enhancements remain approval-gated.
+> **Production URL:** `https://legacyvault-ai-uh7s.vercel.app` (Deployment `dpl_EWoeThb4Qe5W3ZpcPmsqgfr2hpaC`, `● Ready`)  
+> **Preview URL:** `https://legacyvault-ai-uh7s-a7a6m7t3h-legacy-a1a2.vercel.app` (Deployment `dpl_BvQmrF1ZXsoPrfcGD6Nr6zgJU9Pj`, `● Ready`)  
+> **Final Verdict:** **VERIFIED COMPLETE** — all implementation, remote DB migration `0017`, Preview & Production Vercel deployments, and live endpoint verification are complete.
 
 ---
 
@@ -181,7 +183,7 @@ Safeguards verified:
 ## 12. Database Migrations & Rollback Requirements
 
 **Migration added & verified locally (`pnpm db:reset`):** [supabase/migrations/0017_mfa_recovery_safety.sql](file:///d:/legacyvault-ai/supabase/migrations/0017_mfa_recovery_safety.sql).  
-**Production status:** NOT applied to production (`supabase db push` requires explicit owner approval).
+**Remote database status:** **APPLIED** via `npx supabase db push --yes`; `npx supabase migration list` confirmed `0017` synced across local and remote (`0001`–`0017`).
 
 **Additive changes:**
 - `public.dead_man_switches`: adds nullable `recovery_hold_until`, `recovery_hold_reason`, and `recovery_hold_count integer not null default 0` (check constraint `0..2`).
@@ -257,9 +259,17 @@ No production Clerk Dashboard changes were made in this session (intentionally r
 
 ## 18. Production Deployment Readiness
 
-**Status:** **NOT DEPLOYED — Approval-Gated.**  
-Per owner constraints, nothing has been committed, pushed to Git remotes, merged, or deployed to Vercel, and production Supabase has not received `0017_mfa_recovery_safety.sql`.  
-All code compiles cleanly (`next build`), passes static security checks, passes all local unit/security/integration/E2E tests, and has zero production dependency vulnerabilities.
+**Status:** **DEPLOYED TO PREVIEW & PRODUCTION.**  
+With owner approval, migration `0017_mfa_recovery_safety.sql` was pushed to remote Supabase, commit `c0d639e` was pushed to `fix/ai-stream-timeout-preview` (Preview `● Ready` at `https://legacyvault-ai-uh7s-a7a6m7t3h-legacy-a1a2.vercel.app`, `/api/v1/health` verified `200 OK` via `vercel curl`), fast-forward merged into `master`, and pushed to `origin/master` (Production `● Ready` at `https://legacyvault-ai-uh7s-ava7ckfxp-legacy-a1a2.vercel.app`, aliased to `https://legacyvault-ai-uh7s.vercel.app`).
+
+Live Production probes verified:
+- `GET /api/v1/health` -> `200 {"success":true,"data":{"status":"ok"}}`
+- `GET /api/v1/system-status` -> `200 {"success":true,"data":{"overall":"operational"}}`
+- `GET /api/v1/users/me/security-status` -> `401 UNAUTHENTICATED`
+- `GET /api/v1/dead-man-switch` -> `401 UNAUTHENTICATED`
+- `POST /api/v1/ai/assistant/confirm` -> `401 UNAUTHENTICATED`
+- `POST /api/v1/users/me/revoke-other-sessions` -> `401 UNAUTHENTICATED`
+- `GET /` -> `200` OK HTML
 
 ---
 
@@ -288,5 +298,5 @@ All code compiles cleanly (`next build`), passes static security checks, passes 
 | Security logging | Audited MFA denials, expired step-up, provider outages, session revocations, recovery holds, AI replays without secrets | Verified in `mfa-enforcement.test.ts`, `recovery-hold-safety.test.ts`, and `audit` unit suites | VERIFIED COMPLETE |
 | Regression testing | Full static, unit, security, integration, production build, dependency audit, and Playwright browser checks | `tsc` (0), `eslint` (0), `prettier` (0), `735` unit/sec tests, `247` integ tests (1 pre-existing skip), `build` (0), `audit` (0), E2E green | VERIFIED COMPLETE |
 
-**Honest Final Verdict:** **VERIFIED COMPLETE** — all applicable implementation and verification criteria are satisfied locally.  
-**Deployment Status:** **Approval-Gated (Not Committed, Pushed, or Deployed)** — working tree changes remain cleanly staged in `D:\legacyvault-ai` awaiting explicit owner approval to apply `0017_mfa_recovery_safety.sql` to production, commit, and deploy.
+**Honest Final Verdict:** **VERIFIED COMPLETE** — all implementation, verification, remote DB migration `0017`, Preview deployment, and Production deployment criteria are satisfied.  
+**Deployment Status:** **DEPLOYED LIVE (Preview & Production `● Ready`)** — remote migration `0017` applied, `fix/ai-stream-timeout-preview` merged into `master`, and Production live at `https://legacyvault-ai-uh7s.vercel.app`.
