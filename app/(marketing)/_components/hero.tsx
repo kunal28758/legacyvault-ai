@@ -43,7 +43,7 @@ export function Hero() {
         className="pointer-events-none absolute -bottom-40 -left-28 h-[22rem] w-[22rem] rounded-full bg-success/10 blur-[120px]"
         aria-hidden
       />
-      <div className="relative mx-auto grid w-full max-w-6xl gap-10 px-4 pt-12 pb-16 sm:px-6 sm:pt-16 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-14 lg:pt-24 lg:pb-28">
+      <div className="relative mx-auto grid w-full max-w-7xl gap-10 px-4 pt-12 pb-16 sm:px-6 sm:pt-16 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-14 lg:py-24">
         <div className="flex flex-col gap-6">
           <span
             className="inline-flex w-fit hero-fade items-center gap-2 rounded-full border border-brand-purple/30 bg-brand-purple/10 px-3.5 py-1.5 text-xs font-medium shadow-[0_0_24px_-10px_var(--brand-purple)] backdrop-blur-sm"
@@ -52,7 +52,7 @@ export function Hero() {
             <Sparkles className="size-3.5 text-brand-purple" aria-hidden />
             AI-assisted digital legacy planning
           </span>
-          <h1 className="text-[2.5rem] leading-[1.04] font-semibold tracking-[-0.035em] sm:text-[3.25rem] lg:text-[3.9rem]">
+          <h1 className="text-[2.5rem] leading-[1.04] font-semibold tracking-[-0.035em] sm:text-[3.25rem] lg:text-[3.9rem] xl:text-[4.25rem]">
             Secure your legacy.{" "}
             <span className="mt-1 block text-gradient-brand">Pass it on with care.</span>
           </h1>

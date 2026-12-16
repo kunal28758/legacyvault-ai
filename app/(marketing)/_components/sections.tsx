@@ -51,15 +51,22 @@ export function TrustStrip() {
       aria-label="Product facts and security principles"
       className="relative border-y border-glass-border bg-surface/40"
     >
-      <div className="mx-auto w-full max-w-6xl px-6 py-12">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
-          {metrics.map(({ value, suffix, label }) => (
-            <div key={label}>
-              <p className="font-heading text-4xl leading-none font-semibold tracking-tight tabular-nums sm:text-[2.75rem]">
+      <div className="mx-auto w-full max-w-7xl px-6 py-14">
+        <div className="grid grid-cols-2 gap-y-8 sm:grid-cols-4 sm:gap-y-0 sm:divide-x sm:divide-glass-border">
+          {metrics.map(({ value, suffix, label }, index) => (
+            <div
+              key={label}
+              className={cn(
+                "sm:px-6",
+                index === 0 && "sm:pl-0",
+                index === metrics.length - 1 && "sm:pr-0",
+              )}
+            >
+              <p className="font-heading text-4xl leading-none font-semibold tracking-tight tabular-nums sm:text-[3rem]">
                 {value}
                 {suffix && <span className="text-xl text-muted-foreground">{suffix}</span>}
               </p>
-              <p className="mt-2 text-sm leading-5 text-muted-foreground">{label}</p>
+              <p className="mt-2.5 text-sm leading-5 text-muted-foreground">{label}</p>
             </div>
           ))}
         </div>
@@ -102,7 +109,7 @@ export function ProblemSolution() {
     <section
       id="why"
       aria-label="Why a plan matters"
-      className="mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-20 cv-auto"
+      className="mx-auto w-full max-w-7xl scroll-mt-24 px-6 py-20 cv-auto"
     >
       <Reveal className="mx-auto max-w-2xl text-center">
         <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
@@ -221,7 +228,7 @@ const capabilities = [
 
 export function Capabilities() {
   return (
-    <section id="capabilities" className="mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-20">
+    <section id="capabilities" className="mx-auto w-full max-w-7xl scroll-mt-24 px-6 py-20">
       <Reveal className="mx-auto max-w-2xl text-center">
         <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
           Key capabilities
@@ -323,7 +330,7 @@ export function HowItWorks() {
       id="how-it-works"
       className="scroll-mt-24 border-y border-glass-border bg-surface/30 py-20 cv-auto"
     >
-      <div className="mx-auto w-full max-w-6xl px-6">
+      <div className="mx-auto w-full max-w-7xl px-6">
         <Reveal className="max-w-2xl">
           <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
             How LegacyVault works
@@ -396,7 +403,7 @@ export function SecurityLayers() {
       id="security"
       className="scroll-mt-24 border-y border-glass-border bg-surface/30 py-20 cv-auto"
     >
-      <div className="mx-auto grid w-full max-w-6xl gap-12 px-6 lg:grid-cols-2 lg:items-center">
+      <div className="mx-auto grid w-full max-w-7xl gap-12 px-6 lg:grid-cols-2 lg:items-center">
         <Reveal>
           <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
             Security & trust
@@ -541,7 +548,7 @@ const roles = [
 
 export function AccessRoles() {
   return (
-    <section id="roles" className="mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-20 cv-auto">
+    <section id="roles" className="mx-auto w-full max-w-7xl scroll-mt-24 px-6 py-20 cv-auto">
       <Reveal className="mx-auto max-w-2xl text-center">
         <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
           Access &amp; roles
@@ -592,7 +599,7 @@ export function AccessRoles() {
 
 export function CtaSection() {
   return (
-    <section className="mx-auto w-full max-w-6xl px-6 py-20 cv-auto">
+    <section className="mx-auto w-full max-w-7xl px-6 py-20 cv-auto">
       <Reveal>
         <div className="glass-highlight relative overflow-hidden rounded-3xl p-10 glass-strong sm:p-14">
           <div

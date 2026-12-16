@@ -33,7 +33,7 @@ export function SiteFooter() {
         aria-hidden
         className="pointer-events-none absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent"
       />
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-6 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-6 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
         <div className="space-y-4">
           <BrandLogo />
           <p className="max-w-sm text-sm leading-6 text-muted-foreground">
@@ -57,7 +57,7 @@ export function SiteFooter() {
         ))}
       </div>
       <div className="border-t border-glass-border">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-6 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-6 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} LegacyVault AI · Baseline in development</p>
           <p className="max-w-xl">
             LegacyVault AI provides informational assistance and secure organization. It is not a

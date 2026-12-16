@@ -73,7 +73,7 @@ export function SiteNavbar({ isSignedIn }: { isSignedIn: boolean }) {
           : "border-b border-transparent bg-transparent",
       )}
     >
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <BrandLogo />
         <nav
           aria-label="Site"

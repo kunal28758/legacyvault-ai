@@ -216,7 +216,7 @@ function VaultPreview() {
 export function FeatureShowcase() {
   const [tab, setTab] = useState("will");
   return (
-    <section className="mx-auto w-full max-w-6xl px-6 py-20 cv-auto">
+    <section className="mx-auto w-full max-w-7xl px-6 py-20 cv-auto">
       <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
         <Reveal>
           <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
