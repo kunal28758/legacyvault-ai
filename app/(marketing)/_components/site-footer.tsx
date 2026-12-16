@@ -8,9 +8,11 @@ const columns = [
     links: [
       { label: "Why LegacyVault", href: "/#why" },
       { label: "Capabilities", href: "/#capabilities" },
+      { label: "Document lifecycle", href: "/#flow" },
       { label: "How it works", href: "/#how-it-works" },
       { label: "Security", href: "/#security" },
       { label: "Access & roles", href: "/#roles" },
+      { label: "Plans", href: "/#plans" },
       { label: "FAQ", href: "/#faq" },
     ],
   },

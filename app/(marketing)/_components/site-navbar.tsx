@@ -20,8 +20,10 @@ import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/#capabilities", label: "Capabilities" },
+  { href: "/#flow", label: "Lifecycle" },
   { href: "/#how-it-works", label: "How it works" },
   { href: "/#security", label: "Security" },
+  { href: "/#plans", label: "Plans" },
   { href: "/#faq", label: "FAQ" },
 ];
 

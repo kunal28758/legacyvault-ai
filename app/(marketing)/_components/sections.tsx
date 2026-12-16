@@ -8,6 +8,7 @@ import {
   Coins,
   Crown,
   FileLock2,
+  FileUp,
   Fingerprint,
   HeartHandshake,
   KeyRound,
@@ -49,7 +50,7 @@ export function TrustStrip() {
   return (
     <section
       aria-label="Product facts and security principles"
-      className="relative border-y border-glass-border bg-surface/40"
+      className="relative border-y border-glass-border bg-surface/60"
     >
       <div className="mx-auto w-full max-w-7xl px-6 py-14">
         <div className="grid grid-cols-2 gap-y-8 sm:grid-cols-4 sm:gap-y-0 sm:divide-x sm:divide-glass-border">
@@ -112,7 +113,7 @@ export function ProblemSolution() {
       className="mx-auto w-full max-w-7xl scroll-mt-24 px-6 py-20 cv-auto"
     >
       <Reveal className="mx-auto max-w-2xl text-center">
-        <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+        <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
           Why it matters
         </p>
         <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -230,7 +231,7 @@ export function Capabilities() {
   return (
     <section id="capabilities" className="mx-auto w-full max-w-7xl scroll-mt-24 px-6 py-20">
       <Reveal className="mx-auto max-w-2xl text-center">
-        <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+        <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
           Key capabilities
         </p>
         <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -328,11 +329,11 @@ export function HowItWorks() {
   return (
     <section
       id="how-it-works"
-      className="scroll-mt-24 border-y border-glass-border bg-surface/30 py-20 cv-auto"
+      className="scroll-mt-24 border-y border-glass-border bg-surface/50 py-20 cv-auto"
     >
       <div className="mx-auto w-full max-w-7xl px-6">
         <Reveal className="max-w-2xl">
-          <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+          <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
             How LegacyVault works
           </p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -401,11 +402,11 @@ export function SecurityLayers() {
   return (
     <section
       id="security"
-      className="scroll-mt-24 border-y border-glass-border bg-surface/30 py-20 cv-auto"
+      className="scroll-mt-24 border-y border-glass-border bg-surface/50 py-20 cv-auto"
     >
       <div className="mx-auto grid w-full max-w-7xl gap-12 px-6 lg:grid-cols-2 lg:items-center">
         <Reveal>
-          <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+          <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
             Security & trust
           </p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -550,7 +551,7 @@ export function AccessRoles() {
   return (
     <section id="roles" className="mx-auto w-full max-w-7xl scroll-mt-24 px-6 py-20 cv-auto">
       <Reveal className="mx-auto max-w-2xl text-center">
-        <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+        <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
           Access &amp; roles
         </p>
         <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -590,6 +591,205 @@ export function AccessRoles() {
             </div>
           </Reveal>
         ))}
+      </div>
+    </section>
+  );
+}
+
+/* ── Document lifecycle ────────────────────────────────────────────────────── */
+
+/** The guarded path every stored item follows, drawn from the security model. */
+const flowSteps = [
+  {
+    icon: FileUp,
+    title: "Upload",
+    detail:
+      "Add a document or let the guided plan draft one. File type and size are checked before anything is accepted.",
+  },
+  {
+    icon: Lock,
+    title: "Encrypt",
+    detail:
+      "Sensitive fields are sealed with AES-256-GCM before storage; files stay in private buckets.",
+  },
+  {
+    icon: Users,
+    title: "Assign",
+    detail:
+      "Attach it to an asset and to specific people, with allocation rules enforced on the server.",
+  },
+  {
+    icon: Fingerprint,
+    title: "Verify",
+    detail: "Any release asks for step-up re-verification, so a borrowed session cannot open it.",
+  },
+  {
+    icon: KeyRound,
+    title: "Release",
+    detail:
+      "A scoped, expiring link reaches exactly one person — and every view joins your audit trail.",
+  },
+];
+
+export function DocumentFlow() {
+  return (
+    <section id="flow" className="relative scroll-mt-24 overflow-hidden py-24 cv-auto">
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid opacity-60" />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 left-1/2 h-[26rem] w-[min(70rem,120vw)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-blue/8 blur-[130px]"
+      />
+      <div className="relative mx-auto w-full max-w-7xl px-6">
+        <Reveal className="mx-auto max-w-2xl text-center">
+          <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
+            Document lifecycle
+          </p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+            Follow one document from upload to release
+          </h2>
+          <p className="mt-4 text-muted-foreground">
+            Every file travels the same guarded path. Nothing is shared until you decide, and each
+            step leaves a record you can read back.
+          </p>
+        </Reveal>
+        <div className="relative mt-16">
+          {/* The connector only exists where the steps sit on one row. */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute top-6 right-[10%] left-[10%] hidden h-px bg-gradient-to-r from-transparent via-primary/45 to-transparent lg:block"
+          />
+          <ol className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
+            {flowSteps.map(({ icon: Icon, title, detail }, index) => (
+              <li key={title} className="relative">
+                <Reveal
+                  delay={index * 0.08}
+                  className="flex flex-col items-center gap-4 text-center"
+                >
+                  <span className="relative z-10 icon-tile size-12 rounded-full text-primary shadow-glass">
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  <div>
+                    <p className="font-mono text-[10px] font-medium tracking-wider text-muted-foreground/80 tabular-nums">
+                      STEP {String(index + 1).padStart(2, "0")}
+                    </p>
+                    <h3 className="mt-1.5 text-base font-semibold">{title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{detail}</p>
+                  </div>
+                </Reveal>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Plans ─────────────────────────────────────────────────────────────────── */
+
+/**
+ * LegacyVault AI ships as a single account — `specs/001-baseline-product-spec`
+ * defers billing entirely — so this section shows what a plan contains rather
+ * than inventing prices or tiers.
+ */
+const planParts = [
+  {
+    icon: ScrollText,
+    name: "Organise",
+    summary: "Capture everything in one guided record.",
+    items: [
+      "Seven-step legacy plan with auto-save",
+      "Encrypted document vault with version history",
+      "Financial, physical and digital asset records",
+    ],
+  },
+  {
+    icon: TimerReset,
+    name: "Protect",
+    summary: "Decide who gets in, and when.",
+    items: [
+      "Dead Man’s Switch with staged escalation",
+      "Emergency access for trusted contacts",
+      "Scoped, expiring links — no accounts needed",
+    ],
+  },
+  {
+    icon: HeartHandshake,
+    name: "Pass on",
+    summary: "Hand it over calmly and completely.",
+    items: [
+      "Beneficiary allocations enforced server-side",
+      "Video legacy messages",
+      "Append-only audit trail of every action",
+    ],
+  },
+];
+
+export function Plans() {
+  return (
+    <section
+      id="plans"
+      className="scroll-mt-24 border-y border-glass-border bg-surface/50 py-20 cv-auto"
+    >
+      <div className="mx-auto w-full max-w-7xl px-6">
+        <Reveal className="mx-auto max-w-2xl text-center">
+          <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">Plans</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+            Everything, in one account
+          </h2>
+          <p className="mt-4 text-muted-foreground">
+            LegacyVault AI is not sold in slices. A single account covers the whole journey — from
+            recording your first asset to releasing it to the right person.
+          </p>
+        </Reveal>
+        <div className="mt-12 grid gap-4 lg:grid-cols-3">
+          {planParts.map(({ icon: Icon, name, summary, items }, index) => (
+            <Reveal key={name} delay={index * 0.07}>
+              <div className="glass-highlight flex h-full surface-interactive flex-col gap-5 rounded-2xl p-6 glass">
+                <div className="flex items-center justify-between">
+                  <span className="icon-tile size-11 rounded-xl text-primary">
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  <span className="font-heading text-2xl font-semibold text-foreground/15 tabular-nums">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold">{name}</h3>
+                  <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{summary}</p>
+                </div>
+                <ul className="mt-auto space-y-2.5 text-sm leading-6">
+                  {items.map((item) => (
+                    <li key={item} className="flex gap-2.5">
+                      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
+                      <span className="text-foreground/90">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+        <Reveal delay={0.1}>
+          <div className="mt-6 flex flex-col items-start justify-between gap-5 rounded-2xl border border-glass-border bg-background/40 px-6 py-5 sm:flex-row sm:items-center">
+            <p className="text-sm leading-6 text-muted-foreground">
+              One account, no tiers — every capability above ships with LegacyVault AI.
+            </p>
+            <Link
+              href="/sign-up"
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "group h-11 shrink-0 bg-gradient-brand px-5",
+              )}
+            >
+              Create your legacy plan
+              <ArrowRight
+                className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none"
+                aria-hidden
+              />
+            </Link>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -705,9 +905,7 @@ export function Faq() {
   return (
     <section id="faq" className="mx-auto w-full max-w-3xl scroll-mt-24 px-6 py-20 cv-auto">
       <Reveal>
-        <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-          Questions
-        </p>
+        <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">Questions</p>
         <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
           Frequently asked questions
         </h2>

@@ -6,8 +6,10 @@ import {
   AccessRoles,
   Capabilities,
   CtaSection,
+  DocumentFlow,
   Faq,
   HowItWorks,
+  Plans,
   ProblemSolution,
   SecurityLayers,
   TrustStrip,
@@ -26,10 +28,12 @@ export default async function HomePage() {
       <TrustStrip />
       <ProblemSolution />
       <Capabilities />
+      <DocumentFlow />
       <HowItWorks />
       <FeatureShowcase />
       <SecurityLayers />
       <AccessRoles />
+      <Plans />
       <Faq />
       <CtaSection />
     </>
