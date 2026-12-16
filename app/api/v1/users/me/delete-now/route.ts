@@ -18,6 +18,7 @@ export const POST = withApi<DeleteAccountNowBody>(
   {
     auth: "user",
     rateLimit: "sensitive",
+    mfaPolicy: "if_enrolled",
     reverification: "multi_factor",
     schema: { body: deleteAccountNowSchema },
     auditAction: "user.deleted",

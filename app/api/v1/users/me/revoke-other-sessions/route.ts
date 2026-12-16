@@ -1,8 +1,9 @@
-import { auth, clerkClient } from "@clerk/nextjs/server";
+import { auth } from "@clerk/nextjs/server";
 
 import { ApiError } from "@/lib/api/errors";
 import { withApi } from "@/lib/api/with-api";
 import { audit } from "@/lib/audit/audit.service";
+import { revokeUserClerkSessions } from "@/lib/auth/mfa";
 
 /**
  * Revokes every active session belonging to the signed-in user except the
@@ -24,17 +25,9 @@ export const POST = withApi(
 
     let revokedCount = 0;
     try {
-      const client = await clerkClient();
-      const list = await client.sessions.getSessionList({
-        userId: user.clerkUserId,
-        status: "active",
+      revokedCount = await revokeUserClerkSessions(user.clerkUserId, {
+        exceptSessionId: currentSessionId,
       });
-
-      const others = list.data.filter((s) => s.id !== currentSessionId);
-      for (const session of others) {
-        await client.sessions.revokeSession(session.id);
-        revokedCount += 1;
-      }
     } catch (cause) {
       throw ApiError.authProviderUnavailable(cause);
     }

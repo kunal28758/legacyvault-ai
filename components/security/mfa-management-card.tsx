@@ -110,6 +110,11 @@ export function MfaManagementCard({
 
   async function syncSecurityState() {
     try {
+      await (clerkUser as { reload?: () => Promise<unknown> } | null | undefined)?.reload?.();
+    } catch {
+      // Reload failure falls back to backend security-status refresh below.
+    }
+    try {
       await refreshProfile.mutateAsync();
     } catch {
       // Security status query invalidation still runs inside useRefreshProfile.

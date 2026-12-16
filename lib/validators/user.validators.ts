@@ -63,28 +63,65 @@ export const notificationPreferencesSchema = z
   })
   .strict();
 
+/** Validates that a webhook URL targets a public HTTPS host (SSRF defense). */
+export function isSafePublicHttpsUrl(value: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== "https:") return false;
+  if (parsed.username || parsed.password) return false;
+  const rawHost = parsed.hostname.toLowerCase();
+  const host = rawHost.startsWith("[") && rawHost.endsWith("]") ? rawHost.slice(1, -1) : rawHost;
+  if (
+    !host ||
+    host === "localhost" ||
+    host.endsWith(".localhost") ||
+    host.endsWith(".local") ||
+    host.endsWith(".internal") ||
+    host === "::" ||
+    host === "::1"
+  ) {
+    return false;
+  }
+  if (
+    host.includes(":") &&
+    (host.startsWith("fe80:") ||
+      host.startsWith("fc") ||
+      host.startsWith("fd") ||
+      host.startsWith("::ffff:"))
+  ) {
+    return false;
+  }
+  const ipv4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+  if (ipv4) {
+    const a = Number(ipv4[1]);
+    const b = Number(ipv4[2]);
+    if (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      a >= 224
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export const reminderChannelsSchema = z
   .object({
     webhookUrl: z
       .union([
         z
           .url("Enter a valid HTTPS webhook URL.")
-          .refine((url) => url.startsWith("https://"), "Webhook URL must use HTTPS.")
-          .refine((url) => {
-            try {
-              const host = new URL(url).hostname.toLowerCase();
-              return (
-                host !== "localhost" &&
-                host !== "127.0.0.1" &&
-                host !== "::1" &&
-                !host.startsWith("10.") &&
-                !host.startsWith("192.168.") &&
-                !host.startsWith("169.254.")
-              );
-            } catch {
-              return false;
-            }
-          }, "Webhook URL must target a public HTTPS host."),
+          .refine(isSafePublicHttpsUrl, "Webhook URL must target a public HTTPS host."),
         z.literal(""),
         z.null(),
       ])

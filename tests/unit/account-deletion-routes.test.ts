@@ -21,6 +21,14 @@ const session = vi.hoisted(() => ({
   user: null as AppUser | null,
   fresh: new Set<string>(),
   asked: [] as string[],
+  factorVerificationAge: [0, 0] as [number, number] | null,
+  clerkMfa: {
+    id: "user_owner",
+    twoFactorEnabled: true,
+    totpEnabled: true,
+    backupCodeEnabled: false,
+  },
+  clerkError: null as Error | null,
 }));
 const calls = vi.hoisted(() => ({ now: [] as string[], scheduled: [] as string[] }));
 
@@ -39,6 +47,15 @@ vi.mock("@clerk/nextjs/server", () => ({
     has: ({ reverification }: { reverification: string }) => {
       session.asked.push(reverification);
       return session.fresh.has(reverification);
+    },
+    factorVerificationAge: session.factorVerificationAge,
+  }),
+  clerkClient: async () => ({
+    users: {
+      getUser: async () => {
+        if (session.clerkError) throw session.clerkError;
+        return session.clerkMfa;
+      },
     },
   }),
 }));
@@ -77,6 +94,14 @@ beforeEach(() => {
   session.user = OWNER;
   session.fresh = new Set(["strict_mfa", "strict"]);
   session.asked.length = 0;
+  session.factorVerificationAge = [0, 0];
+  session.clerkMfa = {
+    id: "user_owner",
+    twoFactorEnabled: true,
+    totpEnabled: true,
+    backupCodeEnabled: false,
+  };
+  session.clerkError = null;
   calls.now.length = 0;
   calls.scheduled.length = 0;
   setRateLimitStore({ hit: async () => ({ allowed: true, count: 1 }) });
@@ -118,8 +143,21 @@ describe("POST /users/me/delete-now", () => {
     expect(calls.now).toEqual([]);
   });
 
+  it("it asks for a fresh factor-2 when MFA is enrolled even if factor-1 is fresh", async () => {
+    session.factorVerificationAge = [0, -1];
+    const response = await deleteNow(request("POST", valid));
+    expect(response.status).toBe(403);
+    const body = (await response.json()) as {
+      error: { code: string; details?: { level?: string } };
+    };
+    expect(body.error.code).toBe("REVERIFICATION_REQUIRED");
+    expect(body.error.details?.level).toBe("multi_factor");
+    expect(calls.now).toEqual([]);
+  });
+
   it("asks for a fresh multi-factor re-verification", async () => {
     session.fresh = new Set(["strict"]);
+    session.factorVerificationAge = [-1, -1];
     const response = await deleteNow(request("POST", valid));
     expect(response.status).toBe(403);
     const body = (await response.json()) as {

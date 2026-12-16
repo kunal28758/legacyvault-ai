@@ -1,5 +1,6 @@
 import "server-only";
 
+import { isClerkAPIResponseError } from "@clerk/nextjs/errors";
 import { clerkClient, type User as ClerkUser } from "@clerk/nextjs/server";
 
 import { ApiError } from "@/lib/api/errors";
@@ -141,16 +142,17 @@ export function evaluateReverification(
 
     const factor1Fresh = factor1Age !== -1 && factor1Age < STRICT_WINDOW_MINUTES;
     const factor2Fresh = factor2Age !== -1 && factor2Age < STRICT_WINDOW_MINUTES;
+    const hasResult = authObj.has ? Boolean(authObj.has({ reverification: preset })) : true;
 
     if (level === "multi_factor" && options.mfaEnrolled) {
-      if (factor1Fresh && factor2Fresh) return { ok: true };
+      if (hasResult && factor1Fresh && factor2Fresh) return { ok: true };
       const expired =
         (factor1Age !== -1 && factor1Age >= STRICT_WINDOW_MINUTES) ||
         (factor2Age !== -1 && factor2Age >= STRICT_WINDOW_MINUTES);
       return { ok: false, expired };
     }
 
-    const satisfied = Boolean(authObj.has?.({ reverification: preset }));
+    const satisfied = hasResult;
     if (satisfied) return { ok: true };
 
     const expired =
@@ -167,4 +169,43 @@ export function evaluateReverification(
 
   const satisfied = Boolean(authObj.has?.({ reverification: preset }));
   return satisfied ? { ok: true } : { ok: false, expired: false };
+}
+
+/**
+ * Revokes all active Clerk sessions for `clerkUserId` (optionally keeping
+ * `exceptSessionId`), paginating past the SDK's default 10-item page and
+ * ignoring sessions that raced to expiration (404/410) before revocation.
+ */
+export async function revokeUserClerkSessions(
+  clerkUserId: string,
+  options: { exceptSessionId?: string } = {},
+): Promise<number> {
+  const client = await clerkClient();
+  const limit = 100;
+  let revokedCount = 0;
+
+  for (let page = 0; page < 5; page += 1) {
+    const list = await client.sessions.getSessionList({
+      userId: clerkUserId,
+      status: "active",
+      limit,
+      offset: page * limit,
+    });
+    for (const session of list.data) {
+      if (options.exceptSessionId && session.id === options.exceptSessionId) continue;
+      try {
+        await client.sessions.revokeSession(session.id);
+        revokedCount += 1;
+      } catch (cause) {
+        // Ignore already-ended sessions in concurrent races.
+        if (isClerkAPIResponseError(cause) && (cause.status === 404 || cause.status === 410)) {
+          continue;
+        }
+        throw cause;
+      }
+    }
+    if (list.data.length < limit) break;
+  }
+
+  return revokedCount;
 }

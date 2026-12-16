@@ -2,10 +2,15 @@ import "server-only";
 
 import { NextResponse } from "next/server";
 
+import { stripSecretsFromAiText } from "@/lib/ai/command-confirmation";
 import { AIProviderError, type AIStream, type AIUsage } from "@/lib/ai/provider";
 import { logger } from "@/lib/observability/logger";
 import { toAIApiError } from "@/lib/services/ai/errors";
 import type { ChatStreamEvent } from "@/lib/types/ai";
+
+/** Matches incomplete trailing secret patterns so chunk splits never bypass redaction. */
+const MAYBE_SECRET_TAIL_RE =
+  /(?:otpauth:\S*|eyJ[A-Za-z0-9._-]*|(?:sk_live|sk_test|pk_live|pk_test|whsec|re)_[A-Za-z0-9_-]*|(?:otp|one[- ]time code|verification code|backup code|recovery code|totp secret)\b[\s:=]*(?:is\b[\s:=]*)?[A-Za-z0-9-]{0,32})$/i;
 
 /**
  * Streams model output as newline-delimited JSON (`application/x-ndjson`).
@@ -26,9 +31,24 @@ export function ndjsonStreamResponse(
 
   const body = new ReadableStream<Uint8Array>({
     async start(controller) {
+      let pending = "";
       try {
         for await (const text of stream.deltas) {
-          controller.enqueue(line({ type: "delta", text }));
+          pending += text;
+          const tail = pending.match(MAYBE_SECRET_TAIL_RE);
+          if (tail && tail.index !== undefined && pending.length - tail.index < 512) {
+            const safePrefix = stripSecretsFromAiText(pending.slice(0, tail.index));
+            pending = pending.slice(tail.index);
+            if (safePrefix) controller.enqueue(line({ type: "delta", text: safePrefix }));
+          } else {
+            const safeChunk = stripSecretsFromAiText(pending);
+            pending = "";
+            if (safeChunk) controller.enqueue(line({ type: "delta", text: safeChunk }));
+          }
+        }
+        if (pending) {
+          controller.enqueue(line({ type: "delta", text: stripSecretsFromAiText(pending) }));
+          pending = "";
         }
         const { usage, truncated } = await stream.result;
         controller.enqueue(
@@ -36,6 +56,14 @@ export function ndjsonStreamResponse(
         );
         await onComplete(usage);
       } catch (cause) {
+        if (pending) {
+          try {
+            controller.enqueue(line({ type: "delta", text: stripSecretsFromAiText(pending) }));
+          } catch {
+            // Stream closed.
+          }
+          pending = "";
+        }
         const cancelled = cause instanceof AIProviderError && cause.kind === "CANCELLED";
         if (!cancelled) logger.warn({ err: cause }, "AI stream failed");
         const error = toAIApiError(cause);

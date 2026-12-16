@@ -8,6 +8,7 @@ import { ArrowUpRight, Mic, Sparkles, X } from "lucide-react";
 
 import { AIChat } from "@/components/ai/ai-chat";
 import { Button } from "@/components/ui/button";
+import { useIsReverificationOpen } from "@/hooks/use-reverified-action";
 import { useAIAvailability } from "@/hooks/use-ai";
 import { invalidateCopilotQueries } from "@/lib/client/copilot-invalidation";
 
@@ -136,6 +137,7 @@ export function GlobalVoiceCopilot({
   );
 
   const availability = useAIAvailability({ enabled: open });
+  const reverificationOpen = useIsReverificationOpen();
   const hidden = pathname === "/ai";
 
   useEffect(() => {
@@ -144,13 +146,13 @@ export function GlobalVoiceCopilot({
       if ((event.metaKey || event.ctrlKey) && event.key === ".") {
         event.preventDefault();
         setOpen((prev) => !prev);
-      } else if (event.key === "Escape" && open) {
+      } else if (event.key === "Escape" && open && !reverificationOpen) {
         setOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [hidden, open, setOpen]);
+  }, [hidden, open, reverificationOpen, setOpen]);
 
   if (hidden) return null;
 

@@ -4,24 +4,12 @@ import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto
 
 import { ApiError } from "@/lib/api/errors";
 import { getEnvGroup } from "@/lib/config/env";
-import type { CopilotCommandKind } from "@/lib/validators/ai.validators";
+import { SENSITIVE_COPILOT_KINDS, type CopilotCommandKind } from "@/lib/validators/ai.validators";
+
+export { SENSITIVE_COPILOT_KINDS };
 
 const CONFIRMATION_TTL_MS = 10 * 60 * 1000;
 const CONSUMED_JTIS = new Map<string, number>();
-
-export const SENSITIVE_COPILOT_KINDS: ReadonlySet<CopilotCommandKind> = new Set([
-  "will_action",
-  "dms_control",
-  "dms_check_in",
-  "emergency_decision",
-  "share_document",
-  "advisor_review",
-  "export_account",
-  "create_emergency_contact",
-  "assign_beneficiary",
-  "assign_video",
-  "invite_beneficiary",
-]);
 
 /** Params locked at planning time so tampered payloads cannot be re-submitted. */
 export const PARAM_LOCKED_COPILOT_KINDS: ReadonlySet<CopilotCommandKind> = new Set([
@@ -104,19 +92,33 @@ export function sealCopilotConfirmation(input: {
   };
 }
 
+/** Returns the Clerk step-up & MFA policy required before consuming a Copilot confirmation. */
+export function requiredStepUpForCopilot(
+  kind: CopilotCommandKind,
+  params?: Record<string, unknown>,
+): { mfaPolicy?: "required" | "if_enrolled"; reverification?: "strict" | "multi_factor" } {
+  if (kind === "dms_control") return { mfaPolicy: "required", reverification: "multi_factor" };
+  if (kind === "dms_check_in") return { mfaPolicy: "if_enrolled", reverification: "multi_factor" };
+  if (kind === "export_account" || kind === "emergency_decision")
+    return { reverification: "strict" };
+  if (kind === "will_action" && (params?.action === undefined || params.action === "confirm")) {
+    return { reverification: "strict" };
+  }
+  return {};
+}
+
 /**
- * Verifies a sealed confirmation envelope and consumes its single-use jti.
- * Rejects tampered, expired, cross-user/cross-session, parameter-modified,
- * or replayed tokens.
+ * Validates a sealed confirmation envelope (without consuming its jti yet) so
+ * step-up reverification can run first without burning single-use tokens on cancel.
  */
-export function verifyAndConsumeCopilotConfirmation(input: {
+export function assertValidCopilotConfirmation(input: {
   token: string;
   userId: string;
   sessionId: string;
   kind: CopilotCommandKind;
   params?: Record<string, unknown>;
   nowMs?: number;
-}): { jti: string } {
+}): { jti: string; exp: number } {
   const parts = input.token.split(".");
   if (parts.length !== 2) {
     throw ApiError.forbidden("Invalid confirmation token format.");
@@ -167,8 +169,32 @@ export function verifyAndConsumeCopilotConfirmation(input: {
   if (CONSUMED_JTIS.has(parsed.jti)) {
     throw ApiError.conflict("DUPLICATE", "This command confirmation was already used.");
   }
-  CONSUMED_JTIS.set(parsed.jti, parsed.exp);
-  return { jti: parsed.jti };
+  return { jti: parsed.jti, exp: parsed.exp };
+}
+
+/**
+ * Verifies a sealed confirmation envelope and consumes its single-use jti.
+ * Rejects tampered, expired, cross-user/cross-session, parameter-modified,
+ * or replayed tokens.
+ */
+export function verifyAndConsumeCopilotConfirmation(input: {
+  token: string;
+  userId: string;
+  sessionId: string;
+  kind: CopilotCommandKind;
+  params?: Record<string, unknown>;
+  nowMs?: number;
+}): { jti: string } {
+  const { jti, exp } = assertValidCopilotConfirmation(input);
+  CONSUMED_JTIS.set(jti, exp);
+  return { jti };
+}
+
+export function consumeVerifiedCopilotJti(jti: string, exp: number): void {
+  if (CONSUMED_JTIS.has(jti)) {
+    throw ApiError.conflict("DUPLICATE", "This command confirmation was already used.");
+  }
+  CONSUMED_JTIS.set(jti, exp);
 }
 
 /** Ensures sensitive credential/secret material never surfaces in AI text output. */

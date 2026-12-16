@@ -14,11 +14,13 @@ import { SettingsView } from "@/app/(dashboard)/settings/_components/settings-vi
  * re-synced when the two diverge. Nothing here fakes MFA success; the enrolment
  * itself is Clerk's and is covered at the integration boundary by E2E.
  */
+const navState = vi.hoisted(() => ({ tab: "security" }));
+
 vi.mock("next/navigation", () => ({
   usePathname: () => "/settings",
   useRouter: () => ({ replace: vi.fn(), push: vi.fn(), prefetch: vi.fn() }),
-  // The Settings tab is URL-controlled; render directly on the security tab.
-  useSearchParams: () => new URLSearchParams("tab=security"),
+  // The Settings tab is URL-controlled; render directly on the selected tab.
+  useSearchParams: () => new URLSearchParams(`tab=${navState.tab}`),
 }));
 
 const openUserProfile = vi.hoisted(() => vi.fn());
@@ -101,6 +103,7 @@ async function openSecurityTab() {
 
 describe("settings — two-factor authentication", () => {
   beforeEach(() => {
+    navState.tab = "security";
     clerkState.twoFactorEnabled = false;
     openUserProfile.mockClear();
     vi.stubGlobal(
@@ -165,5 +168,56 @@ describe("settings — two-factor authentication", () => {
     // Give any effect a chance to (wrongly) fire.
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(refreshCalls).toBe(0);
+  });
+
+  it("only shows backup reminder success toast after server confirms /users/me/preferences", async () => {
+    let shouldFail = true;
+    clerkState.twoFactorEnabled = true;
+    navState.tab = "notifications";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url.includes("/users/me/preferences") && init?.method === "PATCH") {
+          if (shouldFail) {
+            return new Response(
+              JSON.stringify({
+                success: false,
+                error: {
+                  code: "VALIDATION_ERROR",
+                  message: "Webhook URL must target a public HTTPS host.",
+                },
+              }),
+              { status: 422, headers: { "Content-Type": "application/json" } },
+            );
+          }
+          return apiResponse({ ...PROFILE, mfaEnabled: true });
+        }
+        if (url.includes("/users/me")) return apiResponse({ ...PROFILE, mfaEnabled: true });
+        return apiResponse({ items: [], total: 0, page: 1, limit: 50 });
+      }),
+    );
+
+    render(
+      <Providers>
+        <SettingsView
+          user={{ name: "Aarav Mehta", email: "aarav@example.com", imageUrl: null }}
+          clerkEnabled
+        />
+      </Providers>,
+    );
+
+    const urlInput = await screen.findByLabelText(/Backup HTTPS webhook URL/i);
+    fireEvent.change(urlInput, { target: { value: "https://[::1]/bad" } });
+    fireEvent.click(screen.getByRole("button", { name: /Save reminder channels/i }));
+
+    await screen.findByText(/Webhook URL must target a public HTTPS host/i);
+    expect(screen.queryByText(/Backup reminder channels updated/i)).not.toBeInTheDocument();
+
+    shouldFail = false;
+    fireEvent.change(urlInput, { target: { value: "https://hooks.example.com/ok" } });
+    fireEvent.click(screen.getByRole("button", { name: /Save reminder channels/i }));
+
+    await screen.findByText(/Backup reminder channels updated/i);
   });
 });

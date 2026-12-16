@@ -424,7 +424,7 @@ export function AIChat({
                   key={suggestion}
                   type="button"
                   disabled={disabled || working || failed}
-                  onClick={() => void send(suggestion, messages)}
+                  onClick={() => void send(suggestion, messagesRef.current)}
                   className="group/suggestion flex items-center gap-2 rounded-xl border border-border bg-surface/60 px-3.5 py-2.5 text-left text-xs transition-[border-color,background-color,transform] duration-200 outline-none hover:-translate-y-px hover:border-brand-purple/45 hover:bg-brand-purple/10 focus-visible:ring-3 focus-visible:ring-brand-purple/35 disabled:pointer-events-none disabled:opacity-50"
                 >
                   <Sparkles
@@ -492,7 +492,7 @@ export function AIChat({
                       plan={message.commandPlan}
                       onNavigate={onNavigate}
                       onExecuted={onActionExecuted}
-                      onSelectChip={(chip) => void send(chip, messages)}
+                      onSelectChip={(chip) => void send(chip, messagesRef.current)}
                       onSpeakText={(id, text) => {
                         voiceReply.speak(id, text);
                       }}

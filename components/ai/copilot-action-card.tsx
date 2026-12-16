@@ -62,6 +62,7 @@ import type { WillDraftDetail, WillDraftSummary } from "@/lib/types/will-generat
 import { ADVISOR_ROLES, createAdvisorReviewBodySchema } from "@/lib/validators/advisor.validators";
 import {
   DOCUMENT_ANALYSIS_ACTIONS,
+  SENSITIVE_COPILOT_KINDS,
   TRANSLATION_LANGUAGES,
   type DocumentAnalysisAction,
 } from "@/lib/validators/ai.validators";
@@ -74,20 +75,6 @@ export interface PendingCardHandlers {
   allowVoiceConfirm: boolean;
   kind: CopilotCommandKind;
 }
-
-const SENSITIVE_VOICE_BLOCKED_KINDS: ReadonlySet<CopilotCommandKind> = new Set([
-  "will_action",
-  "dms_control",
-  "dms_check_in",
-  "emergency_decision",
-  "share_document",
-  "advisor_review",
-  "export_account",
-  "create_emergency_contact",
-  "assign_beneficiary",
-  "assign_video",
-  "invite_beneficiary",
-]);
 
 interface CopilotActionCardProps {
   plan: CopilotCommandResult;
@@ -606,14 +593,16 @@ export function CopilotActionCard({
     setMfaSetupRequired(false);
     setExecuting(true);
     try {
-      if (plan.confirmationToken && SENSITIVE_VOICE_BLOCKED_KINDS.has(plan.kind)) {
-        await apiClient.post("/ai/assistant/confirm", {
-          confirmationToken: plan.confirmationToken,
-          kind: plan.kind,
-          params: currentConfirmParams(),
-        });
-      }
-      await reverified(work);
+      await reverified(async () => {
+        if (plan.confirmationToken && SENSITIVE_COPILOT_KINDS.has(plan.kind)) {
+          await apiClient.post("/ai/assistant/confirm", {
+            confirmationToken: plan.confirmationToken,
+            kind: plan.kind,
+            params: currentConfirmParams(),
+          });
+        }
+        await work();
+      });
     } catch (error) {
       if (isReverificationCancelled(error)) {
         setErrorMsg("Verification cancelled — nothing was changed.");
@@ -1224,7 +1213,7 @@ export function CopilotActionCard({
       onRegisterPending(null);
       return;
     }
-    const allowVoiceConfirm = !SENSITIVE_VOICE_BLOCKED_KINDS.has(plan.kind);
+    const allowVoiceConfirm = !SENSITIVE_COPILOT_KINDS.has(plan.kind);
     onRegisterPending({
       confirm: () => {
         if (!allowVoiceConfirm) return;
@@ -2483,7 +2472,7 @@ export function CopilotActionCard({
             </div>
           )}
 
-          {SENSITIVE_VOICE_BLOCKED_KINDS.has(plan.kind) && (
+          {SENSITIVE_COPILOT_KINDS.has(plan.kind) && (
             <p className="flex items-start gap-1.5 rounded-lg border border-warning/30 bg-warning/10 px-2.5 py-1.5 text-[11px] text-muted-foreground">
               <ShieldAlert className="mt-0.5 size-3.5 shrink-0 text-warning" aria-hidden />
               <span>

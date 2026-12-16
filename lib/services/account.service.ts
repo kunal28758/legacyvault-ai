@@ -6,6 +6,7 @@ import { clerkClient } from "@clerk/nextjs/server";
 import { ApiError } from "@/lib/api/errors";
 import { audit } from "@/lib/audit/audit.service";
 import type { AppUser } from "@/lib/auth/ensure-app-user";
+import { revokeUserClerkSessions } from "@/lib/auth/mfa";
 import { assertAccountActive } from "@/lib/auth/require-user";
 import { createServiceClient, createUserClient, type TypedSupabaseClient } from "@/lib/db/server";
 import { logger } from "@/lib/observability/logger";
@@ -727,9 +728,7 @@ async function listObjects(
  */
 async function revokeClerkSessions(user: AppUser, correlationId: string): Promise<void> {
   try {
-    const clerk = await clerkClient();
-    const { data } = await clerk.sessions.getSessionList({ userId: user.clerkUserId });
-    await Promise.all(data.map((session) => clerk.sessions.revokeSession(session.id)));
+    await revokeUserClerkSessions(user.clerkUserId);
   } catch (error) {
     logger.error(
       { err: error, userId: user.id },

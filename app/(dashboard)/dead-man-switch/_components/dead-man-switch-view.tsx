@@ -231,13 +231,15 @@ export function DeadManSwitchView() {
   const [recoverOpen, setRecoverOpen] = useState(false);
 
   // Revalidate live MFA status whenever returning to this tab after setup.
+  const refetchSecurityStatus = securityStatus.refetch;
   useEffect(() => {
     const revalidate = () => {
-      void securityStatus.refetch();
+      if (document.visibilityState === "hidden") return;
+      void refetchSecurityStatus();
     };
     window.addEventListener("focus", revalidate);
     return () => window.removeEventListener("focus", revalidate);
-  }, [securityStatus]);
+  }, [refetchSecurityStatus]);
 
   if (switchQuery.isPending) return <PageSkeleton stats={0} />;
 

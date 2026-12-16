@@ -5,6 +5,7 @@ import { clerkClient } from "@clerk/nextjs/server";
 import { ApiError } from "@/lib/api/errors";
 import { audit } from "@/lib/audit/audit.service";
 import type { AppUser } from "@/lib/auth/ensure-app-user";
+import { revokeUserClerkSessions } from "@/lib/auth/mfa";
 import { createServiceClient } from "@/lib/db/server";
 import { logger } from "@/lib/observability/logger";
 import * as adminRepository from "@/lib/repositories/admin.repository";
@@ -248,13 +249,7 @@ export async function resetMfa(
     await clerk.users.disableUserMFA(subject.clerkUserId);
     // Revoke existing sessions so recovery forces fresh sign-in and MFA re-enrollment.
     try {
-      const sessions = await clerk.sessions.getSessionList({
-        userId: subject.clerkUserId,
-        status: "active",
-      });
-      for (const s of sessions.data) {
-        await clerk.sessions.revokeSession(s.id);
-      }
+      await revokeUserClerkSessions(subject.clerkUserId);
     } catch (sessionError) {
       logger.warn(
         { err: sessionError, subjectId: id },

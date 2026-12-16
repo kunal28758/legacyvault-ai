@@ -2,6 +2,7 @@ import "server-only";
 
 import { getEnvGroup } from "@/lib/config/env";
 import { logger } from "@/lib/observability/logger";
+import { isSafePublicHttpsUrl } from "@/lib/validators/user.validators";
 
 export interface ReminderChannelsConfig {
   webhookUrl?: string | null;
@@ -34,27 +35,6 @@ export function readReminderChannels(preferences: unknown): ReminderChannelsConf
     whatsappEnabled: obj.whatsappEnabled === true,
     phone: typeof obj.phone === "string" && obj.phone ? obj.phone : null,
   };
-}
-
-function isSafePublicHttpsUrl(value: string): boolean {
-  try {
-    const parsed = new URL(value);
-    if (parsed.protocol !== "https:") return false;
-    const host = parsed.hostname.toLowerCase();
-    if (
-      host === "localhost" ||
-      host === "127.0.0.1" ||
-      host === "::1" ||
-      host.startsWith("10.") ||
-      host.startsWith("192.168.") ||
-      host.startsWith("169.254.")
-    ) {
-      return false;
-    }
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 export async function sendReminderWebhook(

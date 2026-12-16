@@ -233,6 +233,21 @@ export const COPILOT_COMMAND_KINDS = [
 ] as const;
 export type CopilotCommandKind = (typeof COPILOT_COMMAND_KINDS)[number];
 
+/** Security-sensitive Copilot commands where hands-free spoken confirmation is blocked. */
+export const SENSITIVE_COPILOT_KINDS: ReadonlySet<CopilotCommandKind> = new Set([
+  "will_action",
+  "dms_control",
+  "dms_check_in",
+  "emergency_decision",
+  "share_document",
+  "advisor_review",
+  "export_account",
+  "create_emergency_contact",
+  "assign_beneficiary",
+  "assign_video",
+  "invite_beneficiary",
+]);
+
 export const COPILOT_COMMAND_ROUTES = [
   "/dashboard",
   "/ai/will-generator",

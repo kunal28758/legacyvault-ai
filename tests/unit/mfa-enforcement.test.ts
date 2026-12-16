@@ -11,6 +11,18 @@ import { POST as disableSwitch } from "@/app/api/v1/dead-man-switch/disable/rout
 import { POST as pauseSwitch } from "@/app/api/v1/dead-man-switch/pause/route";
 import { POST as resumeSwitch } from "@/app/api/v1/dead-man-switch/resume/route";
 import { POST as configureSwitch } from "@/app/api/v1/dead-man-switch/route";
+import { POST as revokeOtherSessions } from "@/app/api/v1/users/me/revoke-other-sessions/route";
+import { GET as getSecurityStatus } from "@/app/api/v1/users/me/security-status/route";
+
+const dmsRepoMocks = vi.hoisted(() => ({
+  status: null as string | null,
+}));
+
+const sessionMocks = vi.hoisted(() => ({
+  currentSessionId: "sess_current",
+  revokedIds: [] as string[],
+  activeSessions: [{ id: "sess_current" }, { id: "sess_other_1" }] as Array<{ id: string }>,
+}));
 
 const state = vi.hoisted(() => ({
   user: null as AppUser | null,
@@ -40,6 +52,7 @@ vi.mock("@/lib/auth/require-user", async (importOriginal) => {
 
 vi.mock("@clerk/nextjs/server", () => ({
   auth: async () => ({
+    sessionId: sessionMocks.currentSessionId,
     has: ({ reverification }: { reverification: string }) => {
       if (!state.factorVerificationAge) return false;
       const [f1, f2] = state.factorVerificationAge;
@@ -60,7 +73,22 @@ vi.mock("@clerk/nextjs/server", () => ({
         return state.clerkUser;
       },
     },
+    sessions: {
+      getSessionList: async () => ({
+        data: sessionMocks.activeSessions,
+        totalCount: sessionMocks.activeSessions.length,
+      }),
+      revokeSession: async (id: string) => {
+        sessionMocks.revokedIds.push(id);
+        return { id, status: "revoked" };
+      },
+    },
   }),
+}));
+
+vi.mock("@/lib/repositories/dms.repository", () => ({
+  findForUser: async () =>
+    dmsRepoMocks.status ? { status: dmsRepoMocks.status, recovery_hold_until: null } : null,
 }));
 
 vi.mock("@/lib/db/server", () => ({
@@ -162,6 +190,9 @@ describe("Mandatory MFA and step-up reverification enforcement on DMS routes", (
     state.auditRows = [];
     state.mirrorUpdates = [];
     state.serviceCalls = [];
+    dmsRepoMocks.status = null;
+    sessionMocks.revokedIds = [];
+    sessionMocks.activeSessions = [{ id: "sess_current" }, { id: "sess_other_1" }];
   });
 
   it("blocks DMS configure, pause, resume, disable, and cancel-escalation when MFA is not enrolled", async () => {
@@ -294,5 +325,40 @@ describe("Mandatory MFA and step-up reverification enforcement on DMS routes", (
     );
     expect(res.status).toBe(200);
     expect(state.serviceCalls).toEqual(["checkIn"]);
+  });
+
+  it("reports dmsRequiresMfa=true when switch is in REMINDER_SENT and revokes other active sessions safely", async () => {
+    dmsRepoMocks.status = "REMINDER_SENT";
+    state.clerkUser = {
+      id: "clerk_1",
+      twoFactorEnabled: true,
+      totpEnabled: true,
+      backupCodeEnabled: true,
+    };
+    state.factorVerificationAge = [1, 1];
+    sessionMocks.activeSessions = [
+      { id: "sess_current" },
+      { id: "sess_other_1" },
+      { id: "sess_other_2" },
+    ];
+
+    const statusRes = await getSecurityStatus(
+      new Request("http://localhost/api/v1/users/me/security-status"),
+    );
+    const statusJson = (await statusRes.json()) as {
+      data: { dmsStatus: string; dmsRequiresMfa: boolean; activeSessionsCount: number };
+    };
+    expect(statusRes.status).toBe(200);
+    expect(statusJson.data.dmsStatus).toBe("REMINDER_SENT");
+    expect(statusJson.data.dmsRequiresMfa).toBe(true);
+    expect(statusJson.data.activeSessionsCount).toBe(3);
+
+    const revokeRes = await revokeOtherSessions(
+      postJson("http://localhost/api/v1/users/me/revoke-other-sessions", {}),
+    );
+    const revokeJson = (await revokeRes.json()) as { data: { revokedCount: number } };
+    expect(revokeRes.status).toBe(200);
+    expect(revokeJson.data.revokedCount).toBe(2);
+    expect(sessionMocks.revokedIds).toEqual(["sess_other_1", "sess_other_2"]);
   });
 });

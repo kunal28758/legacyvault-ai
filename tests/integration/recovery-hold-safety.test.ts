@@ -118,15 +118,17 @@ describe.skipIf(!hasStack)("DMS recovery hold & release safety guards (migration
     });
     expect(t3.error).toBeNull();
 
-    await service.from("notifications").insert({
+    const { error: warnErr } = await service.from("notifications").insert({
       user_id: userId,
       type: "dms.escalating",
       title: "Warning",
       content: "Escalating",
+      channel: "EMAIL",
       delivery_status: "DELIVERED",
       provider_message_id: "msg_delivered_1",
       metadata: { switchId },
     });
+    expect(warnErr).toBeNull();
 
     // Apply bounded 48h protective recovery hold (1st hold).
     const hold1 = await service.rpc("dms_apply_recovery_hold", {
@@ -218,5 +220,86 @@ describe.skipIf(!hasStack)("DMS recovery hold & release safety guards (migration
 
     // Restore deleted_at for clean teardown
     await service.from("users").update({ deleted_at: null }).eq("id", userId);
+  });
+
+  it("preserves release_held_at on RELEASING switch under recovery hold without duplicating dms.release_held audit rows", async () => {
+    // Advance cleanly from ACTIVE -> REMINDER_SENT -> GRACE_PERIOD -> ESCALATING
+    for (const [from, to, ev, meta] of [
+      ["ACTIVE", "REMINDER_SENT", "MISSED_CHECK_IN", {}],
+      ["REMINDER_SENT", "GRACE_PERIOD", "MISSED_CHECK_IN", {}],
+      ["GRACE_PERIOD", "ESCALATING", "ESCALATION_STEP", { currentEscalationStep: 1 }],
+    ] as const) {
+      const tr = await service.rpc("dms_transition", {
+        p_switch_id: switchId,
+        p_from: from,
+        p_to: to,
+        p_event_type: ev,
+        p_metadata: meta as never,
+      });
+      expect(tr.error).toBeNull();
+      expect(tr.data).toBeTruthy();
+    }
+
+    const { error: notifErr } = await service.from("notifications").insert({
+      user_id: userId,
+      type: "dms.escalating",
+      title: "Warning",
+      content: "Escalating",
+      channel: "EMAIL",
+      delivery_status: "DELIVERED",
+      provider_message_id: "msg_delivered_releasing",
+      metadata: { switchId },
+    });
+    expect(notifErr).toBeNull();
+
+    const toReleasing = await service.rpc("dms_transition", {
+      p_switch_id: switchId,
+      p_from: "ESCALATING",
+      p_to: "RELEASING",
+      p_event_type: "ESCALATION_STEP",
+    });
+    expect(toReleasing.error).toBeNull();
+    expect(toReleasing.data).toBeTruthy();
+
+    // Apply recovery hold while already in RELEASING
+    const hold = await service.rpc("dms_apply_recovery_hold", {
+      p_user_id: userId,
+      p_hours: 24,
+      p_reason: "ADMIN_MFA_RESET",
+    });
+    expect(hold.error).toBeNull();
+
+    // Two consecutive cron attempts must stay RELEASING, retain release_held_at, and emit only 1 audit row
+    for (let i = 0; i < 2; i += 1) {
+      const blocked = await service.rpc("dms_transition", {
+        p_switch_id: switchId,
+        p_from: "RELEASING",
+        p_to: "RELEASED",
+        p_event_type: "RELEASE",
+      });
+      expect(blocked.error).toBeNull();
+      expect(blocked.data).toBeNull();
+    }
+
+    const { data: swAfter } = await service
+      .from("dead_man_switches")
+      .select("status, release_held_at")
+      .eq("id", switchId)
+      .single();
+    expect(swAfter?.status).toBe("RELEASING");
+    expect(swAfter?.release_held_at).toBeTruthy();
+
+    const { count: heldAuditCount } = await service
+      .from("audit_log")
+      .select("id", { count: "exact", head: true })
+      .eq("resource_id", switchId)
+      .eq("action", "dms.release_held");
+    // 1 from the ESCALATING recovery-hold test above + 1 new one from this RELEASING test = 2 total
+    expect(heldAuditCount).toBe(2);
+
+    // Clean recovery resets state back to ACTIVE
+    const asOwner = await createUserScopedClient(clerkId);
+    const recovered = await asOwner.rpc("dms_cancel_escalation", {});
+    expect(recovered.error).toBeNull();
   });
 });

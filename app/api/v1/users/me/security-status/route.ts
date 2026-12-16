@@ -7,7 +7,7 @@ import * as dmsRepository from "@/lib/repositories/dms.repository";
 
 const ACTIVE_DMS_STATUSES = new Set([
   "ACTIVE",
-  "WARNING_SENT",
+  "REMINDER_SENT",
   "GRACE_PERIOD",
   "ESCALATING",
   "RELEASING",
@@ -38,6 +38,7 @@ export const GET = withApi(
       const sessions = await client.sessions.getSessionList({
         userId: user.clerkUserId,
         status: "active",
+        limit: 100,
       });
       activeSessionsCount = sessions.totalCount ?? sessions.data.length;
     } catch {

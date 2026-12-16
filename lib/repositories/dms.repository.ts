@@ -224,7 +224,7 @@ export function toDeadManSwitch(
     contacts,
     releaseAccess,
     releaseHold:
-      row.status === "ESCALATING" && row.release_held_at
+      (row.status === "ESCALATING" || row.status === "RELEASING") && row.release_held_at
         ? { since: row.release_held_at, lastCheckedAt: row.release_hold_checked_at }
         : null,
     latestWarning,

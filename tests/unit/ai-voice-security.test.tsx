@@ -10,8 +10,11 @@ import {
   verifyAndConsumeCopilotConfirmation,
 } from "@/lib/ai/command-confirmation";
 import { ApiError } from "@/lib/api/errors";
+import { ndjsonStreamResponse } from "@/lib/api/ndjson-stream";
+import type { AIStream } from "@/lib/ai/provider";
 import { stripMarkdownForSpeech, writeVoicePreferences } from "@/lib/client/speech";
 import type { CopilotCommandResult } from "@/lib/types/ai";
+import { isSafePublicHttpsUrl } from "@/lib/validators/user.validators";
 
 vi.mock("@clerk/nextjs", () => ({
   useClerk: () => ({
@@ -323,5 +326,92 @@ describe("AI Assistant & Voice Security", () => {
     expect(spoken).not.toContain("ABCDEF1234");
     expect(spoken).not.toContain("sk_live_secret123456789");
     expect(spoken).not.toContain("eyJhbGci");
+  });
+
+  it("redacts split-chunk secrets inside ndjsonStreamResponse without altering normal deltas", async () => {
+    const stream: AIStream = {
+      provider: "openai",
+      model: "gpt-4o-mini",
+      deltas: (async function* () {
+        yield "Here is your link: otpauth://totp/";
+        yield "LegacyVault?secret=TOPSECRET999 and ";
+        yield "ordinary text.";
+      })(),
+      result: Promise.resolve({
+        text: "",
+        truncated: false,
+        usage: { inputTokens: 1, outputTokens: 1 },
+      }),
+    };
+
+    const body = await ndjsonStreamResponse(stream, async () => undefined).text();
+    expect(body).not.toContain("otpauth://");
+    expect(body).not.toContain("TOPSECRET999");
+    expect(body).toContain("[redacted-authenticator-uri]");
+    expect(body).toContain("ordinary text.");
+  });
+
+  it("blocks IPv6 loopback, RFC1918, CGNAT, and link-local SSRF webhook targets while allowing public HTTPS hosts", () => {
+    expect(isSafePublicHttpsUrl("https://[::1]/hook")).toBe(false);
+    expect(isSafePublicHttpsUrl("https://[::ffff:127.0.0.1]/hook")).toBe(false);
+    expect(isSafePublicHttpsUrl("https://172.17.0.1/internal")).toBe(false);
+    expect(isSafePublicHttpsUrl("https://127.0.0.2/admin")).toBe(false);
+    expect(isSafePublicHttpsUrl("https://100.64.0.1/cgnat")).toBe(false);
+    expect(isSafePublicHttpsUrl("https://0.0.0.0/zero")).toBe(false);
+    expect(isSafePublicHttpsUrl("http://hooks.example.com/insecure")).toBe(false);
+    expect(isSafePublicHttpsUrl("https://hooks.example.com/legacyvault")).toBe(true);
+    expect(isSafePublicHttpsUrl("https://fdic.gov/webhook")).toBe(true);
+  });
+
+  it("preserves single-use confirmation token when step-up reverification fails/cancels before succeeding", async () => {
+    const { assertValidCopilotConfirmation, consumeVerifiedCopilotJti, requiredStepUpForCopilot } =
+      await import("@/lib/ai/command-confirmation");
+
+    const now = 1_700_000_000_000;
+    const { token } = sealCopilotConfirmation({
+      userId: "user_1",
+      sessionId: "sess_1",
+      kind: "dms_control",
+      params: { action: "pause" },
+      nowMs: now,
+    });
+
+    // Simulate failed step-up check after validation (token NOT consumed):
+    const validated = assertValidCopilotConfirmation({
+      token,
+      userId: "user_1",
+      sessionId: "sess_1",
+      kind: "dms_control",
+      params: { action: "pause" },
+      nowMs: now + 1000,
+    });
+    expect(requiredStepUpForCopilot("dms_control", { action: "pause" })).toEqual({
+      mfaPolicy: "required",
+      reverification: "multi_factor",
+    });
+
+    // Token still valid on retry once step-up completes:
+    const retried = assertValidCopilotConfirmation({
+      token,
+      userId: "user_1",
+      sessionId: "sess_1",
+      kind: "dms_control",
+      params: { action: "pause" },
+      nowMs: now + 2000,
+    });
+    expect(retried.jti).toBe(validated.jti);
+    consumeVerifiedCopilotJti(retried.jti, retried.exp);
+
+    // Subsequent replay after consumption fails cleanly:
+    expect(() =>
+      assertValidCopilotConfirmation({
+        token,
+        userId: "user_1",
+        sessionId: "sess_1",
+        kind: "dms_control",
+        params: { action: "pause" },
+        nowMs: now + 3000,
+      }),
+    ).toThrow(/already used/i);
   });
 });

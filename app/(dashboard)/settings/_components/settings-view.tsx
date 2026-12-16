@@ -210,34 +210,34 @@ export function SettingsView({
   };
 
   /** Merges a patch into the three preference objects and saves it. */
-  const updatePreferences = (patch: Record<string, unknown>) => {
+  const updatePreferences = async (patch: Record<string, unknown>): Promise<boolean> => {
     const { notificationPreferences, securityPreferences, ...rest } = patch;
-    void (async () => {
-      try {
-        await updatePreferencesMutation.mutateAsync({
-          ...(Object.keys(rest).length > 0
-            ? {
-                preferences: {
-                  // Keep every stored key (e.g. recorded life events), then apply the edit.
-                  ...(profile.data?.preferences ?? {}),
-                  currency: prefs.currency,
-                  dateFormat: prefs.dateFormat,
-                  compactSidebar: prefs.compactSidebar,
-                  ...rest,
-                },
-              }
-            : {}),
-          ...(notificationPreferences
-            ? { notificationPreferences: notificationPreferences as Record<string, unknown> }
-            : {}),
-          ...(securityPreferences
-            ? { securityPreferences: securityPreferences as Record<string, unknown> }
-            : {}),
-        });
-      } catch (error) {
-        toast.error(error instanceof ApiError ? error.message : "Could not save that preference.");
-      }
-    })();
+    try {
+      await updatePreferencesMutation.mutateAsync({
+        ...(Object.keys(rest).length > 0
+          ? {
+              preferences: {
+                // Keep every stored key (e.g. recorded life events), then apply the edit.
+                ...(profile.data?.preferences ?? {}),
+                currency: prefs.currency,
+                dateFormat: prefs.dateFormat,
+                compactSidebar: prefs.compactSidebar,
+                ...rest,
+              },
+            }
+          : {}),
+        ...(notificationPreferences
+          ? { notificationPreferences: notificationPreferences as Record<string, unknown> }
+          : {}),
+        ...(securityPreferences
+          ? { securityPreferences: securityPreferences as Record<string, unknown> }
+          : {}),
+      });
+      return true;
+    } catch (error) {
+      toast.error(error instanceof ApiError ? error.message : "Could not save that preference.");
+      return false;
+    }
   };
   // The view only renders after hydration, so next-themes has resolved by now.
   const isDark = resolvedTheme !== "light";
@@ -580,20 +580,26 @@ export function SettingsView({
                 size="sm"
                 disabled={updatePreferencesMutation.isPending}
                 onClick={() => {
-                  const nextWebhook = (
-                    webhookDraft ??
-                    prefs.reminderChannels?.webhookUrl ??
-                    ""
-                  ).trim();
-                  const nextPhone = (phoneDraft ?? prefs.reminderChannels?.phone ?? "").trim();
-                  updatePreferences({
-                    reminderChannels: {
-                      ...(prefs.reminderChannels ?? {}),
-                      webhookUrl: nextWebhook || null,
-                      phone: nextPhone || null,
-                    },
-                  });
-                  toast.success("Backup reminder channels updated");
+                  void (async () => {
+                    const nextWebhook = (
+                      webhookDraft ??
+                      prefs.reminderChannels?.webhookUrl ??
+                      ""
+                    ).trim();
+                    const nextPhone = (phoneDraft ?? prefs.reminderChannels?.phone ?? "").trim();
+                    const saved = await updatePreferences({
+                      reminderChannels: {
+                        ...(prefs.reminderChannels ?? {}),
+                        webhookUrl: nextWebhook || null,
+                        phone: nextPhone || null,
+                      },
+                    });
+                    if (saved) {
+                      setWebhookDraft(null);
+                      setPhoneDraft(null);
+                      toast.success("Backup reminder channels updated");
+                    }
+                  })();
                 }}
               >
                 <Webhook data-icon="inline-start" />
