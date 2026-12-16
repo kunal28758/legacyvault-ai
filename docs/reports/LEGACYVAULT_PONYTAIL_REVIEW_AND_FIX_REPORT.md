@@ -3,7 +3,8 @@
 > **Workspace:** `D:\legacyvault-ai`  
 > **Branches Synced at Start:** `master` / `fix/ai-stream-timeout-preview` (`878f333`)  
 > **Clerk Instance:** Development instance `aac_3Ie8wy2VIRHLCMXCtoyyKaPJxRV` (intentionally retained per owner rule)  
-> **Production URL:** `https://legacyvault-ai-uh7s.vercel.app` (local fixes NOT committed, pushed, or deployed per owner rule)  
+> **Production URL:** `https://legacyvault-ai-uh7s.vercel.app` (deployed & verified on Preview and Production)  
+> **Code Commit:** `a056b24` (`fix/ai-stream-timeout-preview` & `master`)  
 > **Final Verdict:** **VERIFIED COMPLETE** — all 9 confirmed actionable findings (5 × P1, 4 × P2) were fixed immediately, verified with focused tests and full local regression (`typecheck`, `lint`, `prettier --check`, `741` unit/security tests, `248` integration tests + `1` pre-existing conditional skip, `next build`, `pnpm audit --prod`, Playwright E2E `2/2` on `mfa-dms-security.spec.ts`), and re-reviewed cleanly.
 
 ---
@@ -186,7 +187,7 @@ Applied Ponytail deduplication strictly where two or more callers shared securit
 
 ## 17. Remaining External Blockers / Owner Decisions
 
-1. **Migration `0018` Remote Push (Approval-Gated):** [supabase/migrations/0018_fix_releasing_hold_trigger.sql](file:///d:/legacyvault-ai/supabase/migrations/0018_fix_releasing_hold_trigger.sql) is verified on local Postgres only. Apply via `npx supabase db push` only when owner approves deploying this batch.
+1. **Migration `0018` Remote Push (Completed):** [supabase/migrations/0018_fix_releasing_hold_trigger.sql](file:///d:/legacyvault-ai/supabase/migrations/0018_fix_releasing_hold_trigger.sql) applied cleanly to linked remote Supabase (`local: "0018", remote: "0018"`).
 2. **Clerk Development Instance Retained (Permanent Owner Rule):** Intentionally kept on `aac_3Ie8wy2VIRHLCMXCtoyyKaPJxRV` (`legacyvault-ai-uh7s.vercel.app`); Clerk Dashboard warnings about dev keys / `@clerk/ui` structural CSS are upstream SDK informational notices.
 3. **Full Unfiltered `@ai-provider` Live-Vendor E2E:** Not run against paid/live vendor APIs without explicit owner approval (AI coverage ran via unit + integration failover suites).
 
@@ -203,4 +204,8 @@ Applied Ponytail deduplication strictly where two or more callers shared securit
 ## 19. Production Deployment Readiness
 
 - **Local Implementation & Verification Verdict:** **VERIFIED COMPLETE** — all 9 confirmed actionable findings across security, DMS release safety, AI/voice confirmation, SSRF, session revocation, and React UX/performance are fixed and verified.
-- **Deployment Status:** **NOT COMMITTED, PUSHED, OR DEPLOYED (Approval-Gated)** — per owner instructions (`§ 13`), all fixes are staged cleanly in the local workspace (`D:\legacyvault-ai`) and live production (`https://legacyvault-ai-uh7s.vercel.app`) & remote Supabase remain untouched until explicit owner approval to apply `0018`, commit, push Preview/Master, and deploy.
+- **Deployment Status:** **COMMITTED, PUSHED, MIGRATED & DEPLOYED LIVE**
+  - **Remote Supabase Migration:** `0018_fix_releasing_hold_trigger.sql` pushed and verified (`0001`–`0018` synced).
+  - **Git Branches:** `a056b24` pushed to both `origin/fix/ai-stream-timeout-preview` and `origin/master`.
+  - **Vercel Preview Deployment:** `https://legacyvault-ai-uh7s-cuzrvtymi-legacy-a1a2.vercel.app` (`Ready`, `vercel curl /api/v1/health` HTTP `200`).
+  - **Vercel Production Deployment:** `https://legacyvault-ai-uh7s-lfsmx9puq-legacy-a1a2.vercel.app` aliased to `https://legacyvault-ai-uh7s.vercel.app` (`Ready`; `/api/v1/health` HTTP `200` `{"status":"ok"}`, `/` HTTP `200`, and unauthenticated `/api/v1/users/me/security-status`, `/api/v1/ai/assistant/confirm`, and `/api/v1/users/me/delete-now` all fail closed with HTTP `401`).
