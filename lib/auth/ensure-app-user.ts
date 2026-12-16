@@ -21,7 +21,23 @@ import type { Database } from "@/lib/types/database";
  * exist yet, so no RLS policy could match it — the Clerk subject is taken from
  * the verified session, never from client input.
  */
-export type AppUserRow = Database["public"]["Tables"]["users"]["Row"];
+export type AppUserRow = Pick<
+  Database["public"]["Tables"]["users"]["Row"],
+  | "id"
+  | "clerk_user_id"
+  | "email"
+  | "email_verified"
+  | "name"
+  | "mfa_enabled"
+  | "role"
+  | "onboarding_completed_at"
+  | "deletion_requested_at"
+  | "updated_at"
+  | "deleted_at"
+>;
+
+const APP_USER_COLUMNS =
+  "id, clerk_user_id, email, email_verified, name, mfa_enabled, role, onboarding_completed_at, deletion_requested_at, updated_at, deleted_at";
 
 export interface AppUser {
   id: string;
@@ -92,7 +108,7 @@ export async function ensureAppUser(identity: ClerkIdentity): Promise<AppUser> {
 
   const { data: existing, error: selectError } = await db
     .from("users")
-    .select("*")
+    .select(APP_USER_COLUMNS)
     .eq("clerk_user_id", identity.clerkUserId)
     .maybeSingle();
 
@@ -118,7 +134,7 @@ export async function ensureAppUser(identity: ClerkIdentity): Promise<AppUser> {
       .from("users")
       .update(mirrored)
       .eq("id", existing.id)
-      .select("*")
+      .select(APP_USER_COLUMNS)
       .single();
     if (updateError) throw updateError;
     return toAppUser(updated);
@@ -127,7 +143,7 @@ export async function ensureAppUser(identity: ClerkIdentity): Promise<AppUser> {
   const { data: inserted, error: insertError } = await db
     .from("users")
     .insert({ clerk_user_id: identity.clerkUserId, ...mirrored })
-    .select("*")
+    .select(APP_USER_COLUMNS)
     .single();
 
   if (insertError) {
@@ -135,7 +151,7 @@ export async function ensureAppUser(identity: ClerkIdentity): Promise<AppUser> {
     if (insertError.code === "23505") {
       const { data: raced, error: reselectError } = await db
         .from("users")
-        .select("*")
+        .select(APP_USER_COLUMNS)
         .eq("clerk_user_id", identity.clerkUserId)
         .single();
       if (reselectError) throw reselectError;
@@ -179,7 +195,7 @@ export async function ensureAppUserFromSession(
   const db = createServiceClient();
   const { data: existing, error } = await db
     .from("users")
-    .select("*")
+    .select(APP_USER_COLUMNS)
     .eq("clerk_user_id", userId)
     .maybeSingle();
   if (error) throw error;

@@ -39,7 +39,12 @@ export function AllocationBar({
             <TooltipTrigger
               render={
                 <span
-                  className={cn("h-full rounded-sm", fills[index % fills.length])}
+                  tabIndex={0}
+                  aria-label={`${segment.label}: ${segment.value}%`}
+                  className={cn(
+                    "h-full rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    fills[index % fills.length],
+                  )}
                   style={{ width: `${segment.value}%` }}
                 />
               }

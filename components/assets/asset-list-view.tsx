@@ -1,13 +1,21 @@
 "use client";
 
 import { useDeferredValue, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { KeyRound, MoreHorizontal, Pencil, Plus, Search, Trash2, Wallet } from "lucide-react";
 import { toast } from "sonner";
 
 import { AssetCard } from "@/components/assets/asset-card";
-import { AssignAssetDialog } from "@/components/assets/assign-asset-dialog";
-import { AssetFormSheet } from "@/components/assets/asset-form";
+
+const AssignAssetDialog = dynamic(
+  () => import("@/components/assets/assign-asset-dialog").then((m) => m.AssignAssetDialog),
+  { ssr: false },
+);
+const AssetFormSheet = dynamic(
+  () => import("@/components/assets/asset-form").then((m) => m.AssetFormSheet),
+  { ssr: false },
+);
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
@@ -27,15 +35,17 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAssets, useDeleteAsset } from "@/hooks/use-assets";
 import { ApiError } from "@/lib/client/api-client";
-import { ASSET_KIND_META, assetTotal, hasSensitiveFields } from "@/lib/assets/meta";
-import { assetHref } from "@/lib/client/legacy-graph";
-import type { Asset, AssetKind, AssetWithAssignments } from "@/lib/types/asset";
-import { formatCompactCurrency } from "@/lib/format";
 import {
+  ASSET_KIND_META,
   DIGITAL_CATEGORIES,
   FINANCIAL_CATEGORIES,
   PHYSICAL_CATEGORIES,
-} from "@/lib/validators/asset.validators";
+  assetTotal,
+  hasSensitiveFields,
+} from "@/lib/assets/meta";
+import { assetHref } from "@/lib/client/legacy-graph";
+import type { Asset, AssetKind, AssetWithAssignments } from "@/lib/types/asset";
+import { formatCompactCurrency } from "@/lib/format";
 
 const COPY: Record<AssetKind, { title: string; description: string; icon: typeof Wallet }> = {
   FINANCIAL_ASSET: {
@@ -266,17 +276,21 @@ export function AssetListView({ kind }: { kind: AssetKind }) {
         </StaggerGrid>
       )}
 
-      <AssetFormSheet kind={kind} open={formOpen} onOpenChange={setFormOpen} asset={editing} />
+      {formOpen && (
+        <AssetFormSheet kind={kind} open={formOpen} onOpenChange={setFormOpen} asset={editing} />
+      )}
 
-      <AssignAssetDialog
-        open={Boolean(assignFor)}
-        onOpenChange={(open) => !open && setAssignFor(null)}
-        kind={kind}
-        assetId={assignFor}
-        assetName={assignTarget?.asset.name}
-        assignments={assignTarget?.assignments ?? []}
-        remainingPercentage={assignTarget?.remainingPercentage ?? 100}
-      />
+      {assignFor && (
+        <AssignAssetDialog
+          open
+          onOpenChange={(open) => !open && setAssignFor(null)}
+          kind={kind}
+          assetId={assignFor}
+          assetName={assignTarget?.asset.name}
+          assignments={assignTarget?.assignments ?? []}
+          remainingPercentage={assignTarget?.remainingPercentage ?? 100}
+        />
+      )}
 
       <ConfirmDialog
         open={Boolean(removeTarget)}

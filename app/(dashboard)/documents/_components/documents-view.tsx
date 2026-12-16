@@ -26,7 +26,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { ZkDecryptDialog } from "@/components/documents/zk-decrypt-dialog";
 import { DocumentProfileEditor } from "@/components/documents/document-profile-editor";
 import {
   DocumentIcon,
@@ -91,6 +90,7 @@ import {
   useRenameDocument,
   useUnshareDocument,
 } from "@/hooks/use-documents";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useNow } from "@/hooks/use-now";
 import { ApiError } from "@/lib/client/api-client";
 import { isZeroKnowledgeFileName } from "@/lib/client/zk-crypto";
@@ -115,6 +115,10 @@ const UploadDialog = dynamic(() =>
 );
 const ShareDocumentDialog = dynamic(() =>
   import("@/components/documents/share-document-dialog").then((m) => m.ShareDocumentDialog),
+);
+const ZkDecryptDialog = dynamic(
+  () => import("@/components/documents/zk-decrypt-dialog").then((m) => m.ZkDecryptDialog),
+  { ssr: false },
 );
 
 type DocumentFilter = "all" | "shared" | "private" | "pdf" | "image" | "office";
@@ -163,11 +167,14 @@ export function DocumentsView() {
   const [moveTarget, setMoveTarget] = useState<DocumentSummary | null>(null);
   const [moveFolder, setMoveFolder] = useState<string>("root");
 
+  const debouncedQuery = useDebouncedValue(query.trim(), 250);
+  const filtering = (folderId !== "all" && folderId !== "root") || Boolean(debouncedQuery);
   const listQuery = useDocuments({
     ...(folderId === "all" || folderId === "root" ? {} : { folderId }),
-    ...(query.trim() ? { q: query.trim() } : {}),
+    ...(debouncedQuery ? { q: debouncedQuery } : {}),
   });
-  const everything = useDocuments();
+  const everything = useDocuments({}, { enabled: filtering });
+  const vaultSource = filtering ? everything : listQuery;
   const foldersQuery = useFolders();
   const detailQuery = useDocument(detailId);
   const createFolder = useCreateFolder();
@@ -176,9 +183,9 @@ export function DocumentsView() {
   const unshare = useUnshareDocument();
   const accessDocument = useDocumentAccess();
 
-  const ready = !everything.isPending && !foldersQuery.isPending;
+  const ready = !vaultSource.isPending && !foldersQuery.isPending;
   const folders = foldersQuery.data?.items ?? [];
-  const allDocuments = everything.data?.items ?? [];
+  const allDocuments = vaultSource.data?.items ?? [];
 
   useEffect(() => {
     if (openUpload) router.replace("/documents");
@@ -319,7 +326,9 @@ export function DocumentsView() {
       header: "Updated",
       hideBelowLg: true,
       cell: (doc) => (
-        <span className="text-sm text-muted-foreground">{formatRelative(doc.updatedAt, now)}</span>
+        <span className="text-sm text-muted-foreground">
+          {formatRelative(doc.updatedAt, Math.max(now, Date.parse(doc.updatedAt)))}
+        </span>
       ),
     },
     {
@@ -353,7 +362,7 @@ export function DocumentsView() {
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard
           label="Documents"
-          value={ready ? (everything.data?.total ?? allDocuments.length) : "—"}
+          value={ready ? (vaultSource.data?.total ?? allDocuments.length) : "—"}
           icon={FileText}
           accent="blue"
           hint={`${folders.length} folders`}
@@ -382,47 +391,49 @@ export function DocumentsView() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
-        <aside className="space-y-1">
-          <p className="px-2 pb-1 text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+        <aside className="min-w-0 space-y-1.5">
+          <p className="px-2 text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
             Folders
           </p>
-          {[
-            { id: "all" as const, name: "All documents", count: allDocuments.length },
-            {
-              id: "root" as const,
-              name: "Root",
-              count: allDocuments.filter((d) => !d.folderId).length,
-            },
-            ...folders.map((f) => ({
-              id: f.id,
-              name: f.name,
-              count: allDocuments.filter((d) => d.folderId === f.id).length,
-            })),
-          ].map((folder) => {
-            const active = folderId === folder.id;
-            return (
-              <button
-                key={folder.id}
-                type="button"
-                onClick={() => setFolderId(folder.id)}
-                aria-pressed={active}
-                className={cn(
-                  "flex w-full items-center gap-2 rounded-lg border px-2.5 py-2 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                  active
-                    ? "border-primary/25 bg-primary/10 font-medium text-foreground"
-                    : "border-transparent text-muted-foreground hover:bg-muted/40 hover:text-foreground",
-                )}
-              >
-                {active ? (
-                  <FolderOpen className="size-4 text-primary" aria-hidden />
-                ) : (
-                  <Folder className="size-4" aria-hidden />
-                )}
-                <span className="flex-1 truncate text-left">{folder.name}</span>
-                <span className="text-xs tabular-nums">{folder.count}</span>
-              </button>
-            );
-          })}
+          <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:block lg:space-y-1 lg:overflow-visible lg:px-0 lg:pb-0">
+            {[
+              { id: "all" as const, name: "All documents", count: allDocuments.length },
+              {
+                id: "root" as const,
+                name: "Root",
+                count: allDocuments.filter((d) => !d.folderId).length,
+              },
+              ...folders.map((f) => ({
+                id: f.id,
+                name: f.name,
+                count: allDocuments.filter((d) => d.folderId === f.id).length,
+              })),
+            ].map((folder) => {
+              const active = folderId === folder.id;
+              return (
+                <button
+                  key={folder.id}
+                  type="button"
+                  onClick={() => setFolderId(folder.id)}
+                  aria-pressed={active}
+                  className={cn(
+                    "flex min-h-9 shrink-0 items-center gap-2 rounded-lg border px-2.5 py-2 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-8 lg:w-full",
+                    active
+                      ? "border-primary/25 bg-primary/10 font-medium text-foreground"
+                      : "border-transparent text-muted-foreground hover:bg-muted/40 hover:text-foreground",
+                  )}
+                >
+                  {active ? (
+                    <FolderOpen className="size-4 shrink-0 text-primary" aria-hidden />
+                  ) : (
+                    <Folder className="size-4 shrink-0" aria-hidden />
+                  )}
+                  <span className="truncate text-left lg:flex-1">{folder.name}</span>
+                  <span className="text-xs tabular-nums">{folder.count}</span>
+                </button>
+              );
+            })}
+          </div>
         </aside>
 
         <div className="min-w-0 space-y-4">
@@ -504,7 +515,7 @@ export function DocumentsView() {
                   aria-pressed={filter === key}
                   onClick={() => setFilter(key)}
                   className={cn(
-                    "h-8 shrink-0 rounded-full border px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                    "min-h-9 shrink-0 rounded-full border px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-8",
                     filter === key
                       ? "border-primary/40 bg-primary/15 text-foreground"
                       : "border-border text-muted-foreground hover:border-primary/30 hover:text-foreground",
@@ -703,7 +714,9 @@ export function DocumentsView() {
           {detail && (
             <>
               <SheetHeader className="pr-10">
-                <SheetTitle className="break-all">{detail.name}</SheetTitle>
+                <SheetTitle className="[overflow-wrap:anywhere] break-words">
+                  {detail.name}
+                </SheetTitle>
                 <SheetDescription>
                   {documentKind(detail.mimeType)} · {formatBytes(detail.sizeBytes)} ·{" "}
                   {folderNameOf(detail.folderId)}
@@ -879,7 +892,7 @@ export function DocumentsView() {
         <DialogContent className="glass-strong sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Move document</DialogTitle>
-            <DialogDescription className="break-all">
+            <DialogDescription className="[overflow-wrap:anywhere] break-words">
               Choose where {moveTarget?.name} should live. Sharing and access are unchanged.
             </DialogDescription>
           </DialogHeader>
@@ -935,18 +948,19 @@ export function DocumentsView() {
         </DialogContent>
       </Dialog>
 
-      <ZkDecryptDialog
-        open={Boolean(zkTarget)}
-        onOpenChange={(open) => !open && setZkTarget(null)}
-        documentName={zkTarget?.name ?? ""}
-        fetchEncryptedText={async () => {
-          if (!zkTarget) throw new Error("No document selected.");
-          const access = await accessDocument(zkTarget.id, "download");
-          const response = await fetch(access.url);
-          if (!response.ok) throw new Error("Could not download encrypted file.");
-          return response.text();
-        }}
-      />
+      {zkTarget && (
+        <ZkDecryptDialog
+          open
+          onOpenChange={(open) => !open && setZkTarget(null)}
+          documentName={zkTarget.name}
+          fetchEncryptedText={async () => {
+            const access = await accessDocument(zkTarget.id, "download");
+            const response = await fetch(access.url);
+            if (!response.ok) throw new Error("Could not download encrypted file.");
+            return response.text();
+          }}
+        />
+      )}
     </div>
   );
 }

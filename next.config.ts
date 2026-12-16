@@ -32,12 +32,7 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
   },
   experimental: {
-    optimizePackageImports: [
-      "@base-ui/react",
-      "framer-motion",
-      "lucide-react",
-      "@tanstack/react-query",
-    ],
+    optimizePackageImports: ["@base-ui/react", "lucide-react", "@tanstack/react-query"],
   },
   serverExternalPackages: ["@react-pdf/renderer"],
   async headers() {

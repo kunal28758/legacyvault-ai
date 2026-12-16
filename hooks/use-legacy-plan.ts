@@ -24,9 +24,12 @@ import type {
  * there is no local copy of the plan that could drift, because each save
  * returns the authoritative version to carry into the next one.
  */
-export function useLegacyPlanOverview(): UseQueryResult<LegacyPlanOverview> {
+export function useLegacyPlanOverview(
+  options: { enabled?: boolean } = {},
+): UseQueryResult<LegacyPlanOverview> {
   return useQuery({
     queryKey: queryKeys.legacyPlan.overview(),
+    enabled: options.enabled ?? true,
     queryFn: async ({ signal }) => {
       const { data } = await apiClient.get<LegacyPlanOverview>("/legacy-plans", { signal });
       return data;

@@ -54,7 +54,7 @@ export function BeneficiarySimulatorDialog({
         </DialogHeader>
 
         <Tabs value={mode} onValueChange={(v) => setMode(v as BeneficiaryPreviewMode)}>
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="flex h-auto w-full flex-wrap sm:grid sm:grid-cols-3">
             {MODES.map((m) => (
               <TabsTrigger key={m.value} value={m.value}>
                 {m.label}

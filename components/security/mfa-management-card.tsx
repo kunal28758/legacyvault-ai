@@ -285,9 +285,9 @@ export function MfaManagementCard({
         >
           <div className="flex items-start gap-2.5">
             {liveMfaEnabled ? (
-              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" />
             ) : (
-              <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <ShieldAlert className="mt-0.5 size-4 shrink-0 text-warning" />
             )}
             <div>
               <p className="text-sm font-medium">
@@ -336,9 +336,9 @@ export function MfaManagementCard({
       {dmsRequiresMfa && !liveMfaEnabled && (
         <div
           role="alert"
-          className="flex flex-wrap items-start gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3.5 text-sm"
+          className="flex flex-wrap items-start gap-3 rounded-lg border border-warning/40 bg-warning/10 p-3.5 text-sm"
         >
-          <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+          <ShieldAlert className="mt-0.5 size-4 shrink-0 text-warning" />
           <div className="space-y-1">
             <p className="font-medium">
               Action required: Dead Man&apos;s Switch ({dmsStatus}) needs two-factor authentication
@@ -355,9 +355,9 @@ export function MfaManagementCard({
       {recoveryHoldUntil && (
         <div
           role="status"
-          className="flex items-start gap-2.5 rounded-lg border border-sky-500/40 bg-sky-500/10 p-3 text-xs"
+          className="flex items-start gap-2.5 rounded-lg border border-info/40 bg-info/10 p-3 text-xs"
         >
-          <ShieldCheck className="mt-0.5 size-4 shrink-0 text-sky-600 dark:text-sky-400" />
+          <ShieldCheck className="mt-0.5 size-4 shrink-0 text-info" />
           <span>
             A recovery protective hold is active until{" "}
             <strong className="font-medium">{new Date(recoveryHoldUntil).toLocaleString()}</strong>{" "}
@@ -525,10 +525,10 @@ export function MfaManagementCard({
             <div
               role="region"
               aria-label="Backup recovery codes"
-              className="space-y-3 rounded-lg border border-emerald-500/40 bg-emerald-500/5 p-3.5"
+              className="space-y-3 rounded-lg border border-success/40 bg-success/5 p-3.5"
             >
               <div className="flex items-start gap-2">
-                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
                 <div>
                   <p className="text-sm font-medium">Save your backup recovery codes now</p>
                   <p className="text-xs text-muted-foreground">

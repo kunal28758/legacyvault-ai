@@ -1,6 +1,9 @@
 import { z } from "zod";
 
+import { ACCOUNT_DELETION_GRACE_DAYS, DELETE_NOW_PHRASE } from "@/lib/client/user-constants";
 import { lifeEventsSchema } from "@/lib/validators/life-event.validators";
+
+export { ACCOUNT_DELETION_GRACE_DAYS, DELETE_NOW_PHRASE };
 
 /**
  * User profile schemas (task T034).
@@ -168,16 +171,10 @@ export const updatePreferencesSchema = z
   .strict()
   .refine((value) => Object.keys(value).length > 0, "Provide at least one preference group");
 
-/** Days between a scheduled deletion request and the permanent deletion. */
-export const ACCOUNT_DELETION_GRACE_DAYS = 30;
-
 /** Deletion is confirmed explicitly, and acknowledged in the dialog (FR-B011). */
 export const deleteAccountSchema = z.object({
   confirmed: z.literal(true, { error: "Confirm this deletion to continue." }),
 });
-
-/** What the owner types to delete permanently, now, with no grace period. */
-export const DELETE_NOW_PHRASE = "DELETE PERMANENTLY";
 
 export const deleteAccountNowSchema = z
   .object({

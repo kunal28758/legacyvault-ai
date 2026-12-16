@@ -121,7 +121,7 @@ export function SecurityCenterView() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="glass-highlight glass-strong lg:col-span-1">
-          <CardContent className="flex items-center gap-6 p-6">
+          <CardContent className="flex flex-col items-center gap-5 p-5 sm:flex-row sm:gap-6 sm:p-6">
             <ProgressRing
               value={score}
               label="Security score"
@@ -260,7 +260,10 @@ export function SecurityCenterView() {
                         </p>
                         <p className="text-xs text-muted-foreground">
                           {place ? `${place} · ` : ""}active{" "}
-                          {formatRelative(session.lastActiveAt.toISOString(), now)}
+                          {formatRelative(
+                            session.lastActiveAt.toISOString(),
+                            Math.max(now, session.lastActiveAt.getTime()),
+                          )}
                         </p>
                       </div>
                       {!isCurrent && (
@@ -330,7 +333,7 @@ export function SecurityCenterView() {
                         </span>
                       </span>
                       <ArrowRight
-                        className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                        className="size-4 text-muted-foreground opacity-65 transition-transform [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:opacity-100"
                         aria-hidden
                       />
                     </Link>

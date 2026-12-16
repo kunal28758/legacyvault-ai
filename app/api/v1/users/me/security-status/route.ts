@@ -28,23 +28,23 @@ export const GET = withApi(
     auditResourceType: "user",
   },
   async ({ user }) => {
-    const snapshot = await fetchClerkMfaSnapshot(user);
     const db = await createUserClient();
-    const dmsRow = await dmsRepository.findForUser(db, user.id);
+    const sessionsPromise = clerkClient()
+      .then((client) =>
+        client.sessions.getSessionList({
+          userId: user.clerkUserId,
+          status: "active",
+          limit: 100,
+        }),
+      )
+      .then((sessions) => sessions.totalCount ?? sessions.data.length)
+      .catch(() => null);
 
-    let activeSessionsCount: number | null = null;
-    try {
-      const client = await clerkClient();
-      const sessions = await client.sessions.getSessionList({
-        userId: user.clerkUserId,
-        status: "active",
-        limit: 100,
-      });
-      activeSessionsCount = sessions.totalCount ?? sessions.data.length;
-    } catch {
-      // Session list metadata is advisory; MFA snapshot above already failed closed.
-      activeSessionsCount = null;
-    }
+    const [snapshot, dmsRow, activeSessionsCount] = await Promise.all([
+      fetchClerkMfaSnapshot(user),
+      dmsRepository.findForUser(db, user.id),
+      sessionsPromise,
+    ]);
 
     const dmsStatus = dmsRow?.status ?? null;
     const dmsRequiresMfa = dmsStatus ? ACTIVE_DMS_STATUSES.has(dmsStatus) : false;

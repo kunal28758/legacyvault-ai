@@ -234,8 +234,8 @@ export function RecordVideoDialog({ open, onOpenChange }: RecordVideoDialogProps
               </div>
             )}
             {stage === "recording" && (
-              <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-destructive px-2.5 py-1 text-xs font-medium text-white">
-                <span className="size-2 animate-pulse rounded-full bg-white" />
+              <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-destructive/50 bg-surface-raised/95 px-2.5 py-1 text-xs font-semibold text-destructive shadow-sm">
+                <span className="size-2 rounded-full bg-destructive" />
                 REC · {formatDuration(seconds)}
               </span>
             )}

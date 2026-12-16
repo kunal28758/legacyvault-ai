@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { ActivityFeed } from "@/components/shared/activity-feed";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
 import { PageHeader, SectionHeading } from "@/components/shared/page-header";
 import { PageSkeleton } from "@/components/shared/loading-skeleton";
 import { StatCard } from "@/components/shared/stat-card";
@@ -44,6 +45,7 @@ import {
   useSetUserRole,
   useUnlockUser,
 } from "@/hooks/use-admin";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useNow } from "@/hooks/use-now";
 import { isReverificationCancelled, useReverifiedAction } from "@/hooks/use-reverified-action";
 import { ApiError } from "@/lib/client/api-client";
@@ -60,12 +62,33 @@ import type { AdminUserSummary } from "@/lib/types/admin";
  */
 export function AdminView() {
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search, 250);
   const [detailId, setDetailId] = useState<string | null>(null);
   const now = useNow(60_000);
 
-  const users = useAdminUsers({ q: search.trim() || undefined });
+  const users = useAdminUsers({ q: debouncedSearch.trim() || undefined });
   const analytics = useAdminAnalytics(30);
   const operations = useAdminOperations();
+
+  if (analytics.isError || users.isError) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Operations"
+          title="Platform administration"
+          description="Accounts, the audit trail, platform analytics and the operational queues."
+        />
+        <ErrorState
+          title="Could not load operator console"
+          description="Try again in a moment."
+          onRetry={() => {
+            void analytics.refetch();
+            void users.refetch();
+          }}
+        />
+      </div>
+    );
+  }
 
   if (analytics.isPending && users.isPending) return <PageSkeleton stats={4} />;
 
@@ -153,9 +176,12 @@ export function AdminView() {
                       <p className="truncate text-xs text-muted-foreground">{account.email}</p>
                     </div>
                     <AccountBadges account={account} />
-                    <span className="w-28 text-right text-xs text-muted-foreground">
+                    <span className="shrink-0 text-xs text-muted-foreground sm:w-28 sm:text-right">
                       {account.lastLoginAt
-                        ? formatRelative(account.lastLoginAt, now)
+                        ? formatRelative(
+                            account.lastLoginAt,
+                            Math.max(now, Date.parse(account.lastLoginAt)),
+                          )
                         : "Never signed in"}
                     </span>
                   </button>
@@ -189,7 +215,10 @@ export function AdminView() {
                       <AlertTriangle className="size-4 text-destructive" aria-hidden />
                       {job.type}
                       <span className="text-xs font-normal text-muted-foreground">
-                        {job.attempts} attempts · {formatRelative(job.finishedAt, now)}
+                        {job.attempts} attempts
+                        {job.finishedAt
+                          ? ` · ${formatRelative(job.finishedAt, Math.max(now, Date.parse(job.finishedAt)))}`
+                          : ""}
                       </span>
                     </p>
                     {job.lastError && (
@@ -274,11 +303,18 @@ function AccountDetail({ id }: { id: string }) {
           <AccountBadges account={account} />
         </div>
 
-        <dl className="grid grid-cols-2 gap-3 text-sm">
+        <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
           <Fact label="Joined" value={formatDateTime(account.createdAt)} />
           <Fact
             label="Last sign-in"
-            value={account.lastLoginAt ? formatRelative(account.lastLoginAt, now) : "Never"}
+            value={
+              account.lastLoginAt
+                ? formatRelative(
+                    account.lastLoginAt,
+                    Math.max(now, Date.parse(account.lastLoginAt)),
+                  )
+                : "Never"
+            }
           />
           <Fact label="Email verified" value={account.emailVerified ? "Yes" : "No"} />
           <Fact
@@ -428,8 +464,9 @@ function UndeliveredLinks() {
                   {token.grantType.replace(/_/g, " ").toLowerCase()}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Minted {formatRelative(token.createdAt, now)} · expires{" "}
-                  {formatRelative(token.expiresAt, now)}
+                  Minted{" "}
+                  {formatRelative(token.createdAt, Math.max(now, Date.parse(token.createdAt)))} ·
+                  expires {formatRelative(token.expiresAt, now)}
                 </p>
               </div>
               <Button

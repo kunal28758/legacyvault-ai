@@ -15,6 +15,7 @@ import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
 import { FormField } from "@/components/shared/form-field";
 import { PageSkeleton } from "@/components/shared/loading-skeleton";
 import { PageHeader } from "@/components/shared/page-header";
@@ -57,6 +58,27 @@ export function LifeEventsView() {
   const [adding, setAdding] = useState<LifeEventType | null>(null);
   const [occurredOn, setOccurredOn] = useState("");
   const [removing, setRemoving] = useState<StoredLifeEvent | null>(null);
+
+  if (profile.isError) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Legacy Planning"
+          title="Life events"
+          description="Big changes usually mean your legacy needs a review."
+        />
+        <ErrorState
+          title="Could not load your life events"
+          description={
+            profile.error instanceof ApiError
+              ? profile.error.message
+              : "Please try again in a moment."
+          }
+          onRetry={() => void profile.refetch()}
+        />
+      </div>
+    );
+  }
 
   if (profile.isPending) return <PageSkeleton stats={0} />;
 
@@ -113,7 +135,7 @@ export function LifeEventsView() {
         <h2 id="record-event" className="text-lg font-semibold tracking-tight">
           Record a life event
         </h2>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {LIFE_EVENT_TYPES.map((type) => (
             <button
               key={type}
@@ -237,7 +259,7 @@ export function LifeEventsView() {
                             {!step.complete && (
                               <Link
                                 href={step.href}
-                                className="shrink-0 rounded-md p-1 text-primary outline-none hover:bg-primary/10 focus-visible:ring-3 focus-visible:ring-ring/50"
+                                className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-primary outline-none hover:bg-primary/10 focus-visible:ring-3 focus-visible:ring-ring/50"
                                 aria-label={`Go to: ${step.title}`}
                               >
                                 <ArrowRight className="size-4" aria-hidden />

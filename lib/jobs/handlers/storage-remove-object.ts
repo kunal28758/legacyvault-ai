@@ -30,18 +30,21 @@ export const storageRemoveObjectHandler: JobHandler = async (job, db) => {
     storageKey = data?.storage_key ?? null;
 
     if (storageKey) {
-      // Every version of the document is removed with it.
+      // Every version of the document is removed concurrently.
       const { data: versions, error: versionError } = await db
         .from("document_versions")
         .select("storage_key")
         .eq("document_id", documentId);
       if (versionError) throw versionError;
-      for (const version of versions ?? []) {
-        if (version.storage_key === storageKey) continue;
-        await removeObject(bucket, version.storage_key).catch((cause: unknown) =>
-          logger.warn({ err: cause, jobId: job.id }, "version object already gone"),
-        );
-      }
+      await Promise.all(
+        (versions ?? [])
+          .filter((version) => version.storage_key !== storageKey)
+          .map((version) =>
+            removeObject(bucket, version.storage_key).catch((cause: unknown) =>
+              logger.warn({ err: cause, jobId: job.id }, "version object already gone"),
+            ),
+          ),
+      );
     }
   } else if (videoId) {
     const { data, error } = await db

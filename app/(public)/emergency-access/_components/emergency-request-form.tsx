@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Siren } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError, apiClient } from "@/lib/client/api-client";
@@ -41,7 +41,7 @@ export function EmergencyRequestForm({ configId }: { configId: string }) {
     return (
       <Card className="glass">
         <CardHeader>
-          <CardTitle>Check your email</CardTitle>
+          <h1 className="font-heading text-xl leading-snug font-semibold">Check your email</h1>
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground">
           <p>
@@ -60,41 +60,55 @@ export function EmergencyRequestForm({ configId }: { configId: string }) {
   return (
     <Card className="glass">
       <CardHeader className="flex flex-row items-center gap-3 space-y-0">
-        <span className="flex size-10 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
           <Siren className="size-5" aria-hidden />
         </span>
-        <CardTitle>Request emergency access</CardTitle>
+        <h1 className="font-heading text-xl leading-snug font-semibold">
+          Request emergency access
+        </h1>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <p className="text-sm text-muted-foreground">
-          Someone named you as an emergency contact. Enter the email address this link was sent to
-          and we will send you a one-time code.
-        </p>
-        <div className="space-y-2">
-          <Label htmlFor="emergency-email">Your email address</Label>
-          <Input
-            id="emergency-email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && email.trim()) void submit();
-            }}
-          />
-        </div>
-        {error && <p className="text-sm text-destructive">{error}</p>}
-        <Button
-          className="w-full"
-          disabled={!email.trim() || state === "sending"}
-          onClick={() => void submit()}
+      <CardContent>
+        <form
+          className="space-y-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (email.trim() && state !== "sending") void submit();
+          }}
         >
-          {state === "sending" ? "Sending…" : "Send me a code"}
-        </Button>
-        <p className="text-xs text-muted-foreground">
-          Access is never automatic. The account holder decides, and only the parts they chose in
-          advance are ever shown.
-        </p>
+          <p className="text-sm text-muted-foreground">
+            Someone named you as an emergency contact. Enter the email address this link was sent to
+            and we will send you a one-time code.
+          </p>
+          <div className="space-y-2">
+            <Label htmlFor="emergency-email">Your email address</Label>
+            <Input
+              id="emergency-email"
+              type="email"
+              autoComplete="email"
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? "emergency-email-error" : undefined}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </div>
+          {error && (
+            <p id="emergency-email-error" role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          <Button
+            type="submit"
+            className="w-full"
+            loading={state === "sending"}
+            disabled={!email.trim() || state === "sending"}
+          >
+            {state === "sending" ? "Sending…" : "Send me a code"}
+          </Button>
+          <p className="text-xs text-muted-foreground">
+            Access is never automatic. The account holder decides, and only the parts they chose in
+            advance are ever shown.
+          </p>
+        </form>
       </CardContent>
     </Card>
   );

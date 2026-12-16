@@ -246,16 +246,7 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
 
       {/* Activity, quick actions, copilot */}
       <div className="grid gap-4 lg:grid-cols-5">
-        {state ? (
-          <RecentActivityCard />
-        ) : (
-          <Card className="glass lg:col-span-3">
-            <PanelHeader icon={Activity} title="Recent activity" />
-            <CardContent>
-              <SectionSkeleton rows={4} />
-            </CardContent>
-          </Card>
-        )}
+        <RecentActivityCard />
         <div className="space-y-4 lg:col-span-2">
           <section aria-labelledby="quick-actions" className="space-y-2.5">
             <h2
@@ -268,7 +259,7 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
           </section>
           <IntelligenceCard state={state} />
           <ExecutionCard state={state} now={now} />
-          {state && <CopilotCard state={state} />}
+          <CopilotCard state={state} />
         </div>
       </div>
     </div>
@@ -437,7 +428,7 @@ function VaultOverviewCard({ state }: { state: LegacyState | null }) {
                     {row.value}
                   </span>
                   <ArrowRight
-                    className="size-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                    className="size-3.5 text-muted-foreground opacity-65 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
                     aria-hidden
                   />
                 </Link>
@@ -520,7 +511,7 @@ function ExecutionCard({ state, now }: { state: LegacyState | null; now: number 
   const armed = !["INACTIVE", "PAUSED"].includes(dms.status);
   const facts = [
     dms.status === "ACTIVE" && dms.nextCheckInAt
-      ? `Next check-in ${formatRelative(dms.nextCheckInAt, now)}`
+      ? `Next check-in ${formatRelative(dms.nextCheckInAt, Math.max(now, Date.parse(dms.nextCheckInAt)))}`
       : null,
     armed ? `${pluralize(dms.releaseScopeSize, "resource")} configured for release` : null,
     armed ? `${pluralize(dms.trustedContacts, "trusted contact")}` : null,
@@ -739,9 +730,9 @@ function QuickActions({
 }
 
 /** AI entry point. Copilot answers are suggestions; the state above is verified. */
-function CopilotCard({ state }: { state: LegacyState }) {
+function CopilotCard({ state }: { state: LegacyState | null }) {
   const availability = useAIAvailability();
-  const top = state.open[0];
+  const top = state?.open[0];
   return (
     <Card className="relative overflow-hidden py-0 border-gradient-ai">
       <span
@@ -784,7 +775,7 @@ function CopilotCard({ state }: { state: LegacyState }) {
             Plan next steps
           </Button>
         </div>
-        <p className="text-[11px] text-muted-foreground/80">
+        <p className="text-[11px] text-muted-foreground">
           Copilot answers are AI suggestions. Scores and actions on this page come from your
           account.
         </p>

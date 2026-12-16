@@ -199,7 +199,23 @@ export async function analytics(
 ): Promise<AdminAnalytics> {
   const since = new Date(now.getTime() - days * DAY_MS).toISOString();
 
-  const [total, pendingDeletion, superAdmins, active] = await Promise.all([
+  const [
+    total,
+    pendingDeletion,
+    superAdmins,
+    active,
+    recentResult,
+    documents,
+    videos,
+    switchesActive,
+    switchesReleased,
+    switchesHeld,
+    emergencyPending,
+    queued,
+    running,
+    dead,
+    succeededLastDay,
+  ] = await Promise.all([
     countWhere(serviceDb, "users", [["is", "deleted_at", null]]),
     countWhere(serviceDb, "users", [
       ["not_is", "deletion_requested_at", null],
@@ -212,31 +228,14 @@ export async function analytics(
     countWhere(serviceDb, "users", [
       ["gte", "last_login_at", new Date(now.getTime() - 30 * DAY_MS).toISOString()],
     ]),
-  ]);
-
-  const { data: recent, error: recentError } = await serviceDb
-    .from("users")
-    .select("created_at")
-    .gte("created_at", since)
-    .order("created_at", { ascending: true })
-    .limit(5000);
-  if (recentError) throw recentError;
-
-  const byDay = new Map<string, number>();
-  for (let offset = days - 1; offset >= 0; offset -= 1) {
-    byDay.set(new Date(now.getTime() - offset * DAY_MS).toISOString().slice(0, 10), 0);
-  }
-  for (const row of recent ?? []) {
-    const day = row.created_at.slice(0, 10);
-    if (byDay.has(day)) byDay.set(day, (byDay.get(day) ?? 0) + 1);
-  }
-
-  const [documents, videos] = await Promise.all([
+    serviceDb
+      .from("users")
+      .select("created_at")
+      .gte("created_at", since)
+      .order("created_at", { ascending: true })
+      .limit(5000),
     sizeOf(serviceDb, "documents"),
     sizeOf(serviceDb, "video_messages"),
-  ]);
-
-  const [switchesActive, switchesReleased, switchesHeld, emergencyPending] = await Promise.all([
     countWhere(serviceDb, "dead_man_switches", [["eq", "status", "ACTIVE"]]),
     countWhere(serviceDb, "dead_man_switches", [["eq", "status", "RELEASED"]]),
     // At the release point, but no owner warning confirmed delivered (0009).
@@ -245,9 +244,6 @@ export async function analytics(
       ["not_is", "release_held_at", null],
     ]),
     countWhere(serviceDb, "emergency_access_requests", [["eq", "status", "VERIFIED"]]),
-  ]);
-
-  const [queued, running, dead, succeededLastDay] = await Promise.all([
     countWhere(serviceDb, "jobs", [["eq", "status", "QUEUED"]]),
     countWhere(serviceDb, "jobs", [["eq", "status", "RUNNING"]]),
     countWhere(serviceDb, "jobs", [["eq", "status", "DEAD"]]),
@@ -256,6 +252,16 @@ export async function analytics(
       ["gte", "finished_at", new Date(now.getTime() - DAY_MS).toISOString()],
     ]),
   ]);
+
+  if (recentResult.error) throw recentResult.error;
+  const byDay = new Map<string, number>();
+  for (let offset = days - 1; offset >= 0; offset -= 1) {
+    byDay.set(new Date(now.getTime() - offset * DAY_MS).toISOString().slice(0, 10), 0);
+  }
+  for (const row of recentResult.data ?? []) {
+    const day = row.created_at.slice(0, 10);
+    if (byDay.has(day)) byDay.set(day, (byDay.get(day) ?? 0) + 1);
+  }
 
   return {
     users: { total, active, pendingDeletion, superAdmins },

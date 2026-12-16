@@ -166,7 +166,9 @@ export function AdvisorReviewPanel({ planId }: AdvisorReviewPanelProps) {
                 <p className="font-medium text-foreground">
                   Copy this link now — it is shown only once:
                 </p>
-                <p className="break-all text-muted-foreground">{lastShareUrl}</p>
+                <p className="[overflow-wrap:anywhere] break-words text-muted-foreground">
+                  {lastShareUrl}
+                </p>
                 <Button
                   type="button"
                   size="xs"
@@ -220,7 +222,7 @@ export function AdvisorReviewPanel({ planId }: AdvisorReviewPanelProps) {
                         <p className="text-xs text-muted-foreground">
                           {review.advisorEmail} · Expires {formatDateTime(review.expiresAt)}
                           {review.lastViewedAt
-                            ? ` · Last viewed ${formatRelative(review.lastViewedAt, now)}`
+                            ? ` · Last viewed ${formatRelative(review.lastViewedAt, Math.max(now, Date.parse(review.lastViewedAt)))}`
                             : " · Not opened yet"}
                         </p>
                       </div>
@@ -260,7 +262,10 @@ export function AdvisorReviewPanel({ planId }: AdvisorReviewPanelProps) {
                               <p className="font-medium">
                                 [{comment.sectionKey}] {comment.authorName} ·{" "}
                                 <span className="font-normal text-muted-foreground">
-                                  {formatRelative(comment.createdAt, now)}
+                                  {formatRelative(
+                                    comment.createdAt,
+                                    Math.max(now, Date.parse(comment.createdAt)),
+                                  )}
                                 </span>
                               </p>
                               <p className={comment.resolved ? "line-through opacity-65" : ""}>

@@ -1,11 +1,11 @@
 import { connection } from "next/server";
 
 import { Hero } from "./_components/hero";
+import { FeatureShowcase } from "./_components/feature-showcase";
 import {
   Capabilities,
   CtaSection,
   Faq,
-  FeatureShowcase,
   HowItWorks,
   SecurityLayers,
   TrustStrip,

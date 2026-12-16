@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import * as Sentry from "@sentry/nextjs";
 
 import { ErrorState } from "@/components/shared/error-state";
 
@@ -16,7 +15,7 @@ export default function DashboardGroupError({
   useEffect(() => {
     // The digest is what ties this screen to the server log line; the message
     // itself is never shown to the person.
-    Sentry.captureException(error);
+    void import("@sentry/nextjs").then((Sentry) => Sentry.captureException(error)).catch(() => {});
   }, [error]);
 
   return (

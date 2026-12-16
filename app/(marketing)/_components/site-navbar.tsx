@@ -80,7 +80,7 @@ export function SiteNavbar({ clerkEnabled }: { clerkEnabled: boolean }) {
           : "bg-transparent",
       )}
     >
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-6">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <BrandLogo />
         <nav aria-label="Site" className="hidden items-center gap-1 lg:flex">
           {links.map((link) => (
@@ -105,8 +105,11 @@ export function SiteNavbar({ clerkEnabled }: { clerkEnabled: boolean }) {
             <SheetTrigger render={<Button variant="ghost" size="icon" aria-label="Open menu" />}>
               <Menu />
             </SheetTrigger>
-            <SheetContent side="right" className="w-[85vw] max-w-xs glass-strong">
-              <SheetHeader>
+            <SheetContent
+              side="right"
+              className="w-[85vw] max-w-xs gap-4 border-sidebar-border p-5 glass-strong"
+            >
+              <SheetHeader className="p-0">
                 <SheetTitle>Menu</SheetTitle>
                 <SheetDescription className="sr-only">Site navigation</SheetDescription>
               </SheetHeader>
@@ -116,7 +119,7 @@ export function SiteNavbar({ clerkEnabled }: { clerkEnabled: boolean }) {
                     key={link.href}
                     href={link.href}
                     onClick={() => setOpen(false)}
-                    className="rounded-lg px-3 py-2.5 text-base font-medium hover:bg-muted"
+                    className="flex min-h-11 items-center rounded-lg px-3 py-2.5 text-base font-medium hover:bg-muted"
                   >
                     {link.label}
                   </Link>

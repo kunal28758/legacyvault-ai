@@ -1,7 +1,6 @@
 "use client";
 
 import { Check, Lock, SkipForward } from "lucide-react";
-import { motion } from "framer-motion";
 
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/lib/utils";
@@ -40,11 +39,12 @@ export function Stepper({ steps, current, percent, onSelect, locked, className }
         <span className="tabular-nums">{percent}% complete</span>
       </div>
       <div className="relative h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
-        <motion.div
-          className="h-full w-full origin-left rounded-full bg-gradient-brand shadow-[0_0_12px_var(--brand-blue)]"
-          initial={false}
-          animate={{ scaleX: percent / 100 }}
-          transition={{ duration: reduced ? 0 : 0.7, ease: [0.16, 1, 0.3, 1] }}
+        <div
+          className={cn(
+            "h-full w-full origin-left rounded-full bg-gradient-brand shadow-[0_0_12px_var(--brand-blue)] ease-[cubic-bezier(0.16,1,0.3,1)]",
+            reduced ? "transition-none" : "transition-transform duration-700",
+          )}
+          style={{ transform: `scaleX(${percent / 100})` }}
         />
       </div>
 

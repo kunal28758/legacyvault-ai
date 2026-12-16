@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTheme } from "next-themes";
 import { UserButton, useClerk } from "@clerk/nextjs";
 import {
   Bell,
@@ -20,6 +21,7 @@ import {
   UserRound,
 } from "lucide-react";
 
+import { clerkUserButtonAppearanceFor } from "@/app/(auth)/_components/clerk-appearance";
 import { GlobalSearch } from "@/components/layout/global-search";
 
 const GlobalVoiceCopilot = dynamic(
@@ -80,18 +82,34 @@ interface AppShellProps {
  */
 export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
   const pathname = usePathname();
+  const { resolvedTheme } = useTheme();
   const unreadQuery = useUnreadCount();
   const profile = useProfile();
   const updatePreferences = useUpdatePreferences();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [voiceCopilotOpen, setVoiceCopilotOpen] = useState(false);
+  const [copilotMounted, setCopilotMounted] = useState(false);
   const clerkMounted = useSyncExternalStore(
     () => () => {},
     () => true,
     () => false,
   );
+  const clerkMode = clerkMounted && resolvedTheme === "light" ? "light" : "dark";
   // Honours the idle sign-out the person chose in Settings (FR-A008).
   useIdleTimeout();
+
+  useEffect(() => {
+    if (copilotMounted || pathname === "/ai") return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === ".") {
+        event.preventDefault();
+        setCopilotMounted(true);
+        setVoiceCopilotOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [copilotMounted, pathname]);
 
   const compact =
     (profile.data?.preferences as { compactSidebar?: boolean } | undefined)?.compactSidebar ??
@@ -107,6 +125,12 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
 
   return (
     <div className="relative flex min-h-dvh bg-background">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-3.5 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-lg focus:outline-none"
+      >
+        Skip to main content
+      </a>
       {/* Ambient light: a faint blue wash from the top of the workspace. */}
       <div aria-hidden className="pointer-events-none fixed inset-0 bg-gradient-surface" />
 
@@ -165,13 +189,17 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
               <ScrollArea className="min-h-0 flex-1 px-3 py-2">
                 <SidebarNav badges={badges} onNavigate={() => setMobileOpen(false)} />
               </ScrollArea>
-              <div className="border-t border-sidebar-border p-3">
+              <div className="flex items-center justify-between gap-2 border-t border-sidebar-border px-3 pt-2.5 pb-1">
+                <SystemStatusIndicator compact />
+                <ThemeToggle />
+              </div>
+              <div className="p-3 pt-2">
                 <AccountMenu user={user} clerkEnabled={clerkEnabled} />
               </div>
             </SheetContent>
           </Sheet>
 
-          <div className="min-w-0 shrink md:w-40 xl:w-60">
+          <div className="min-w-0 flex-1 md:w-40 md:flex-none xl:w-60">
             <nav
               aria-label="Breadcrumb"
               className="hidden items-center gap-1 text-xs text-muted-foreground md:flex"
@@ -200,7 +228,7 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
             <p className="truncate font-heading text-[15px] font-semibold md:hidden">{title}</p>
           </div>
 
-          <div className="flex min-w-0 flex-1 justify-end md:justify-center">
+          <div className="shrink-0 md:flex md:min-w-0 md:flex-1 md:justify-center">
             <GlobalSearch />
           </div>
 
@@ -213,7 +241,10 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
                 className="sm:hidden"
                 aria-label={voiceCopilotOpen ? "Close Voice Copilot" : "Open Voice Copilot"}
                 aria-expanded={voiceCopilotOpen}
-                onClick={() => setVoiceCopilotOpen((prev) => !prev)}
+                onClick={() => {
+                  setCopilotMounted(true);
+                  setVoiceCopilotOpen((prev) => !prev);
+                }}
               >
                 <Mic className="size-4 text-brand-purple" aria-hidden />
               </Button>
@@ -250,11 +281,7 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
             {clerkEnabled && clerkMounted ? (
               <span className="ml-1 flex size-9 items-center justify-center">
                 <UserButton
-                  appearance={{
-                    elements: {
-                      userButtonAvatarBox: "size-8 ring-2 ring-primary/30 ring-offset-0",
-                    },
-                  }}
+                  appearance={clerkUserButtonAppearanceFor(clerkMode)}
                   userProfileUrl="/settings"
                   userProfileMode="navigation"
                 />
@@ -273,7 +300,28 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
             <PageTransition>{children}</PageTransition>
           </div>
         </main>
-        <GlobalVoiceCopilot open={voiceCopilotOpen} onOpenChange={setVoiceCopilotOpen} />
+        {copilotMounted ? (
+          <GlobalVoiceCopilot open={voiceCopilotOpen} onOpenChange={setVoiceCopilotOpen} />
+        ) : (
+          pathname !== "/ai" && (
+            <div className="fixed right-4 bottom-4 z-40 hidden sm:block">
+              <Button
+                type="button"
+                onClick={() => {
+                  setCopilotMounted(true);
+                  setVoiceCopilotOpen(true);
+                }}
+                aria-expanded={false}
+                aria-label="Open Voice Copilot"
+                title="Voice Copilot (Ctrl+. / Cmd+.)"
+                className="h-11 gap-2 rounded-full bg-gradient-ai px-4 text-white shadow-glow-purple ring-1 ring-white/20 transition-transform hover:-translate-y-0.5 hover:brightness-110"
+              >
+                <Mic className="size-4" aria-hidden />
+                <span className="text-xs font-semibold">Speak AI</span>
+              </Button>
+            </div>
+          )
+        )}
       </div>
     </div>
   );
@@ -312,7 +360,14 @@ function CollapseButton({
 
 /** Account health at a glance: whether a second factor protects the sign-in. */
 function SecurityChip({ mfaEnabled }: { mfaEnabled: boolean | undefined }) {
-  if (mfaEnabled === undefined) return null;
+  if (mfaEnabled === undefined) {
+    return (
+      <span
+        aria-hidden
+        className="hidden h-8 w-[74px] animate-pulse rounded-full border border-border/60 bg-surface/40 xl:flex"
+      />
+    );
+  }
   const Icon = mfaEnabled ? ShieldCheck : ShieldAlert;
   return (
     <Link

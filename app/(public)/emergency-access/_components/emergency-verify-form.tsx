@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, Clock, ShieldAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError, apiClient } from "@/lib/client/api-client";
@@ -73,7 +73,9 @@ export function EmergencyVerifyForm() {
     return (
       <Card className="glass">
         <CardHeader>
-          <CardTitle>This link is incomplete</CardTitle>
+          <h1 className="font-heading text-xl leading-snug font-semibold">
+            This link is incomplete
+          </h1>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground">
           Open the link from the email you received, or start again from the link the account holder
@@ -88,36 +90,48 @@ export function EmergencyVerifyForm() {
   return (
     <Card className="glass">
       <CardHeader>
-        <CardTitle>Enter your code</CardTitle>
+        <h1 className="font-heading text-xl leading-snug font-semibold">Enter your code</h1>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <p className="text-sm text-muted-foreground">
-          We emailed you a six-digit code. It expires in 15 minutes, and three wrong attempts end
-          the request.
-        </p>
-        <div className="space-y-2">
-          <Label htmlFor="emergency-code">Verification code</Label>
-          <Input
-            id="emergency-code"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            className="text-center text-2xl tracking-[0.4em]"
-            value={code}
-            onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && code.length === 6) void verify();
-            }}
-          />
-        </div>
-        {error && <p className="text-sm text-destructive">{error}</p>}
-        <Button
-          className="w-full"
-          disabled={code.length !== 6 || busy}
-          onClick={() => void verify()}
+      <CardContent>
+        <form
+          className="space-y-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (code.length === 6 && !busy) void verify();
+          }}
         >
-          {busy ? "Checking…" : "Verify"}
-        </Button>
+          <p className="text-sm text-muted-foreground">
+            We emailed you a six-digit code. It expires in 15 minutes, and three wrong attempts end
+            the request.
+          </p>
+          <div className="space-y-2">
+            <Label htmlFor="emergency-code">Verification code</Label>
+            <Input
+              id="emergency-code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              className="text-center text-2xl tracking-[0.4em]"
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? "emergency-code-error" : undefined}
+              value={code}
+              onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+            />
+          </div>
+          {error && (
+            <p id="emergency-code-error" role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          <Button
+            type="submit"
+            className="w-full"
+            loading={busy}
+            disabled={code.length !== 6 || busy}
+          >
+            {busy ? "Checking…" : "Verify"}
+          </Button>
+        </form>
       </CardContent>
     </Card>
   );
@@ -129,10 +143,12 @@ function Outcome({ status }: { status: Status }) {
   return (
     <Card className="glass">
       <CardHeader className="flex flex-row items-center gap-3 space-y-0">
-        <span className={`flex size-10 items-center justify-center rounded-xl ${view.tone}`}>
+        <span
+          className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${view.tone}`}
+        >
           <Icon className="size-5" aria-hidden />
         </span>
-        <CardTitle>{view.title}</CardTitle>
+        <h1 className="font-heading text-xl leading-snug font-semibold">{view.title}</h1>
       </CardHeader>
       <CardContent className="text-sm text-muted-foreground">{view.body}</CardContent>
     </Card>

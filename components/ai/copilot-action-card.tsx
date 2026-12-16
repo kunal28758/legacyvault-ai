@@ -143,7 +143,7 @@ const CATEGORY_OPTIONS = {
 } as const;
 
 const SELECT_CLS =
-  "flex h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "flex h-10 w-full rounded-md border border-input bg-background px-2.5 py-1 text-base shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:text-sm";
 
 function openRoute(route: string, onNavigate?: (route: string) => void) {
   if (onNavigate) {
@@ -425,124 +425,144 @@ export function CopilotActionCard({
 
   useEffect(() => {
     if (!needsContext) return;
-    let cancelled = false;
+    const ac = new AbortController();
 
     const load = async () => {
       try {
-        if (needsBeneficiaries) {
-          const { data } = await apiClient.get<BeneficiaryListResult>("/beneficiaries", {
-            query: { limit: 100 },
-          });
-          if (!cancelled) {
-            const list = data.items.filter((b) => b.status !== "INACTIVE");
-            setBeneficiaryOptions(list);
-            const benHint =
-              plan.assignment?.beneficiaryHint ??
-              plan.emergencyContact?.beneficiaryHint ??
-              plan.inviteBeneficiary?.beneficiaryHint ??
-              plan.shareDocument?.beneficiaryHint ??
-              plan.assignVideo?.beneficiaryHint ??
-              "";
-            const matched = matchByHint(list, benHint);
-            setSelectedBeneficiaryId(matched);
-            setEaBeneficiaryId(matched);
-          }
-        }
-        if (needsAssets) {
-          const slugs: AssetTypeSlug[] = plan.assignment?.assetType
-            ? [plan.assignment.assetType]
-            : ["financial", "physical", "digital"];
-          const results = await Promise.all(
-            slugs.map(async (slug) => {
-              const { data } = await apiClient.get<AssetListResult>(`/assets/${slug}`, {
-                query: { limit: 100 },
-              });
-              return data.items.map((item) => ({
-                id: item.asset.id,
-                assetType: slug,
-                name: item.asset.name,
-              }));
-            }),
-          );
-          if (!cancelled) {
-            const flat = results.flat();
-            setAssetOptions(flat);
-            const matchedId = matchByHint(flat, plan.assignment?.assetHint ?? "");
-            const found = flat.find((item) => item.id === matchedId);
-            setSelectedAssetKey(found ? `${found.assetType}:${found.id}` : "");
-          }
-        }
-        if (needsDocs) {
-          const { data } = await apiClient.get<{ items: DocumentSummary[] }>("/documents", {
-            query: { limit: 100 },
-          });
-          if (!cancelled) {
-            setDocumentOptions(data.items);
-            const singleHint =
-              plan.documentAnalysis?.documentHint ??
-              plan.askDocument?.documentHint ??
-              plan.shareDocument?.documentHint ??
-              "";
-            setSelectedDocId(matchByHint(data.items, singleHint));
-            const firstA = matchByHint(data.items, plan.compareDocuments?.documentAHint ?? "");
-            let firstB = matchByHint(data.items, plan.compareDocuments?.documentBHint ?? "");
-            if (firstB === firstA && data.items.length > 1) {
-              firstB = data.items.find((d) => d.id !== firstA)?.id ?? firstB;
-            }
-            setCompareDocAId(firstA);
-            setCompareDocBId(firstB);
-          }
-        }
-        if (needsNotifications) {
-          const { data } = await apiClient.get<NotificationListResult>("/notifications", {
-            query: { unreadOnly: "true", limit: 10 },
-          });
-          if (!cancelled) {
-            setUnreadItems(data.items);
-            setUnreadCount(data.unreadCount);
-          }
-        }
-        if (needsWills) {
-          const [draftsRes, plansRes] = await Promise.all([
-            apiClient.get<{ items: WillDraftSummary[] }>("/ai/will-generator/drafts"),
-            apiClient.get<LegacyPlanOverview>("/legacy-plans"),
-          ]);
-          if (!cancelled) {
-            setWillDraftOptions(draftsRes.data.items);
-            const mapped = draftsRes.data.items.map((d) => ({ id: d.id, name: d.title }));
-            setSelectedDraftId(matchByHint(mapped, plan.willAction?.draftHint ?? ""));
-            setLegacyPlanTarget(plansRes.data.current ?? plansRes.data.plans[0] ?? null);
-          }
-        }
-        if (needsEaRequests) {
-          const { data } = await apiClient.get<{ items: EmergencyRequest[] }>(
-            "/emergency-access/requests",
-          );
-          if (!cancelled) {
-            const actionable = data.items.filter((r) => r.status === "VERIFIED");
-            setEaRequestOptions(actionable);
-            setSelectedEaRequestId(actionable[0]?.id ?? "");
-          }
-        }
-        if (needsVideos) {
-          const { data } = await apiClient.get<VideoListResult>("/videos", {
-            query: { limit: 100 },
-          });
-          if (!cancelled) {
-            setVideoOptions(data.items);
-            const mapped = data.items.map((v) => ({ id: v.id, name: v.title }));
-            setSelectedVideoId(matchByHint(mapped, plan.assignVideo?.videoHint ?? ""));
-          }
-        }
+        await Promise.all([
+          needsBeneficiaries
+            ? apiClient
+                .get<BeneficiaryListResult>("/beneficiaries", {
+                  query: { limit: 100 },
+                  signal: ac.signal,
+                })
+                .then(({ data }) => {
+                  if (ac.signal.aborted) return;
+                  const list = data.items.filter((b) => b.status !== "INACTIVE");
+                  setBeneficiaryOptions(list);
+                  const benHint =
+                    plan.assignment?.beneficiaryHint ??
+                    plan.emergencyContact?.beneficiaryHint ??
+                    plan.inviteBeneficiary?.beneficiaryHint ??
+                    plan.shareDocument?.beneficiaryHint ??
+                    plan.assignVideo?.beneficiaryHint ??
+                    "";
+                  const matched = matchByHint(list, benHint);
+                  setSelectedBeneficiaryId(matched);
+                  setEaBeneficiaryId(matched);
+                })
+            : Promise.resolve(),
+          needsAssets
+            ? Promise.all(
+                (
+                  (plan.assignment?.assetType
+                    ? [plan.assignment.assetType]
+                    : ["financial", "physical", "digital"]) as AssetTypeSlug[]
+                ).map(async (slug) => {
+                  const { data } = await apiClient.get<AssetListResult>(`/assets/${slug}`, {
+                    query: { limit: 100 },
+                    signal: ac.signal,
+                  });
+                  return data.items.map((item) => ({
+                    id: item.asset.id,
+                    assetType: slug,
+                    name: item.asset.name,
+                  }));
+                }),
+              ).then((results) => {
+                if (ac.signal.aborted) return;
+                const flat = results.flat();
+                setAssetOptions(flat);
+                const matchedId = matchByHint(flat, plan.assignment?.assetHint ?? "");
+                const found = flat.find((item) => item.id === matchedId);
+                setSelectedAssetKey(found ? `${found.assetType}:${found.id}` : "");
+              })
+            : Promise.resolve(),
+          needsDocs
+            ? apiClient
+                .get<{ items: DocumentSummary[] }>("/documents", {
+                  query: { limit: 100 },
+                  signal: ac.signal,
+                })
+                .then(({ data }) => {
+                  if (ac.signal.aborted) return;
+                  setDocumentOptions(data.items);
+                  const singleHint =
+                    plan.documentAnalysis?.documentHint ??
+                    plan.askDocument?.documentHint ??
+                    plan.shareDocument?.documentHint ??
+                    "";
+                  setSelectedDocId(matchByHint(data.items, singleHint));
+                  const firstA = matchByHint(
+                    data.items,
+                    plan.compareDocuments?.documentAHint ?? "",
+                  );
+                  let firstB = matchByHint(data.items, plan.compareDocuments?.documentBHint ?? "");
+                  if (firstB === firstA && data.items.length > 1) {
+                    firstB = data.items.find((d) => d.id !== firstA)?.id ?? firstB;
+                  }
+                  setCompareDocAId(firstA);
+                  setCompareDocBId(firstB);
+                })
+            : Promise.resolve(),
+          needsNotifications
+            ? apiClient
+                .get<NotificationListResult>("/notifications", {
+                  query: { unreadOnly: "true", limit: 10 },
+                  signal: ac.signal,
+                })
+                .then(({ data }) => {
+                  if (ac.signal.aborted) return;
+                  setUnreadItems(data.items);
+                  setUnreadCount(data.unreadCount);
+                })
+            : Promise.resolve(),
+          needsWills
+            ? Promise.all([
+                apiClient.get<{ items: WillDraftSummary[] }>("/ai/will-generator/drafts", {
+                  signal: ac.signal,
+                }),
+                apiClient.get<LegacyPlanOverview>("/legacy-plans", { signal: ac.signal }),
+              ]).then(([draftsRes, plansRes]) => {
+                if (ac.signal.aborted) return;
+                setWillDraftOptions(draftsRes.data.items);
+                const mapped = draftsRes.data.items.map((d) => ({ id: d.id, name: d.title }));
+                setSelectedDraftId(matchByHint(mapped, plan.willAction?.draftHint ?? ""));
+                setLegacyPlanTarget(plansRes.data.current ?? plansRes.data.plans[0] ?? null);
+              })
+            : Promise.resolve(),
+          needsEaRequests
+            ? apiClient
+                .get<{ items: EmergencyRequest[] }>("/emergency-access/requests", {
+                  signal: ac.signal,
+                })
+                .then(({ data }) => {
+                  if (ac.signal.aborted) return;
+                  const actionable = data.items.filter((r) => r.status === "VERIFIED");
+                  setEaRequestOptions(actionable);
+                  setSelectedEaRequestId(actionable[0]?.id ?? "");
+                })
+            : Promise.resolve(),
+          needsVideos
+            ? apiClient
+                .get<VideoListResult>("/videos", { query: { limit: 100 }, signal: ac.signal })
+                .then(({ data }) => {
+                  if (ac.signal.aborted) return;
+                  setVideoOptions(data.items);
+                  const mapped = data.items.map((v) => ({ id: v.id, name: v.title }));
+                  setSelectedVideoId(matchByHint(mapped, plan.assignVideo?.videoHint ?? ""));
+                })
+            : Promise.resolve(),
+        ]);
       } catch {
         // Inline validation handles empty pickers cleanly if a fetch fails.
       } finally {
-        if (!cancelled) setLoadingContext(false);
+        if (!ac.signal.aborted) setLoadingContext(false);
       }
     };
     void load();
     return () => {
-      cancelled = true;
+      ac.abort();
     };
   }, [
     needsAssets,
@@ -1413,7 +1433,7 @@ export function CopilotActionCard({
                     Advisor review created for {receipt.advisorName} (
                     {receipt.role === "EXECUTOR" ? "Executor" : "Legal advisor"})
                   </p>
-                  <p className="font-mono text-[10px] break-all text-muted-foreground">
+                  <p className="font-mono text-[10px] [overflow-wrap:anywhere] break-words text-muted-foreground">
                     {receipt.shareUrl}
                   </p>
                 </>

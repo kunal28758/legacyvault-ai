@@ -61,13 +61,13 @@ export function StatCard({
       </div>
       <div className="mt-auto space-y-1.5">
         <div className="flex items-end justify-between gap-3">
-          <p className="font-heading text-2xl leading-none font-semibold tracking-tight tabular-nums sm:text-3xl">
+          <p className="font-heading text-2xl leading-tight font-semibold tracking-tight tabular-nums sm:text-3xl">
             {typeof value === "number" ? <CountUp value={value} /> : value}
           </p>
           {trailing}
           {href && (
             <ArrowUpRight
-              className="size-4 shrink-0 text-muted-foreground opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary group-hover:opacity-100"
+              className="size-4 shrink-0 text-muted-foreground opacity-65 transition-[opacity,transform] duration-200 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5 [@media(hover:hover)]:group-hover:text-primary [@media(hover:hover)]:group-hover:opacity-100"
               aria-hidden
             />
           )}

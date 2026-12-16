@@ -14,7 +14,7 @@ import {
   uploadObjectKey,
   type BucketName,
 } from "@/lib/storage/storage";
-import { ACCOUNT_DELETION_GRACE_DAYS } from "@/lib/validators/user.validators";
+import { ACCOUNT_DELETION_GRACE_DAYS } from "@/lib/client/user-constants";
 
 /**
  * The daily sweep (api-contracts.md § Internal, ADR-006).
@@ -40,12 +40,23 @@ export async function runHousekeeping(
   db: TypedSupabaseClient,
   now = new Date(),
 ): Promise<HousekeepingSummary> {
+  const [[emergencyTimeouts, emergencyExpiries], uploadsExpired, accountsDeleted, purgesRequeued] =
+    await Promise.all([
+      (async () => {
+        const timeouts = await applyEmergencyTimeoutRules(db, now);
+        const expiries = await expireEmergencyRequests(db, now);
+        return [timeouts, expiries] as const;
+      })(),
+      expireAbandonedUploads(db, now),
+      applyDeletionGrace(db, now),
+      requeueStalledPurges(db, now),
+    ]);
   return {
-    emergencyTimeouts: await applyEmergencyTimeoutRules(db, now),
-    emergencyExpiries: await expireEmergencyRequests(db, now),
-    uploadsExpired: await expireAbandonedUploads(db, now),
-    accountsDeleted: await applyDeletionGrace(db, now),
-    purgesRequeued: await requeueStalledPurges(db, now),
+    emergencyTimeouts,
+    emergencyExpiries,
+    uploadsExpired,
+    accountsDeleted,
+    purgesRequeued,
   };
 }
 

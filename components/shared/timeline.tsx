@@ -87,7 +87,7 @@ export function Timeline({
                   title={formatDateTime(item.timestamp)}
                   className="text-xs whitespace-nowrap text-muted-foreground tabular-nums"
                 >
-                  {formatRelative(item.timestamp, now)}
+                  {formatRelative(item.timestamp, Math.max(now, Date.parse(item.timestamp)))}
                 </time>
               </div>
               {item.description && (

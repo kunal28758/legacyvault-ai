@@ -378,7 +378,7 @@ export function AssistantView() {
             variant="outline"
             className="w-full"
             nativeButton={false}
-            render={<a href="/documents" />}
+            render={<Link href="/documents" />}
           >
             <FileText data-icon="inline-start" /> Open the document vault
           </Button>

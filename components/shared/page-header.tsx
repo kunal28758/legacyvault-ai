@@ -28,7 +28,7 @@ export function PageHeader({
               {eyebrow}
             </div>
           )}
-          <h1 className="text-[1.65rem] leading-tight font-semibold tracking-tight sm:text-[2rem]">
+          <h1 className="text-[1.65rem] leading-tight font-semibold tracking-tight [overflow-wrap:anywhere] break-words sm:text-[2rem]">
             {title}
           </h1>
           {description && (

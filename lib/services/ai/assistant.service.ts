@@ -24,7 +24,11 @@ import { dmsView } from "@/lib/client/dms-presentation";
 import * as dmsRepository from "@/lib/repositories/dms.repository";
 import * as planRepository from "@/lib/repositories/legacy-plan.repository";
 import { enforceRateLimit } from "@/lib/security/rate-limit";
-import { describeForAssistant, loadLegacyIntelligence } from "@/lib/services/intelligence.service";
+import {
+  describeForAssistant,
+  loadLegacyContext,
+  type LegacyServerContext,
+} from "@/lib/services/intelligence.service";
 import type { AIInteractionSummary, CopilotCommandResult } from "@/lib/types/ai";
 import { CURRENCIES } from "@/lib/validators/asset.validators";
 import { RELATIONSHIPS } from "@/lib/validators/beneficiary.validators";
@@ -173,6 +177,63 @@ async function chargeExtraAttachments(user: AppUser, count: number): Promise<voi
   }
 }
 
+function formatOverviewFromContext(ctx: LegacyServerContext, user: AppUser): string {
+  const plan = ctx.planOverview.current;
+  const activeBeneficiaries = ctx.beneficiaryStatuses.filter((b) => b.status === "ACTIVE").length;
+  const pendingBeneficiaries = ctx.beneficiaryStatuses.filter((b) => b.status === "PENDING").length;
+  const dmsSummary =
+    !ctx.dms || ctx.dms.status === "INACTIVE"
+      ? "not configured"
+      : [
+          `state: ${dmsView(ctx.dms.status).label.toLowerCase()}`,
+          `check-in every ${ctx.dms.checkInFrequencyDays} days`,
+          `inactivity threshold ${ctx.dms.inactivityPeriodDays} days`,
+          `grace period ${ctx.dms.escalationDelayHours} hours`,
+          ctx.dms.status === "ACTIVE" && ctx.dms.nextCheckInAt
+            ? `next check-in due ${ctx.dms.nextCheckInAt.slice(0, 10)}`
+            : null,
+          `${ctx.dms.contacts.length} trusted contact${ctx.dms.contacts.length === 1 ? "" : "s"}`,
+          `release scope: ${ctx.dms.releaseScope.documents.length} documents, ${ctx.dms.releaseScope.assets.length} assets, ${ctx.dms.releaseScope.videos.length} videos, ${ctx.dms.releaseScope.planSections.length} plan sections`,
+        ]
+          .filter(Boolean)
+          .join("; ");
+
+  return [
+    "Account overview (counts only, from the user's own LegacyVault account):",
+    plan
+      ? `- Legacy plan: ${plan.status === "FINALIZED" ? `finalized (version ${plan.version})` : "draft in progress"}; ${ctx.completenessPercent ?? 0}% of sections complete` +
+        (ctx.incompleteSectionTitles.length
+          ? `; incomplete: ${ctx.incompleteSectionTitles.join(", ")}`
+          : "")
+      : "- Legacy plan: not started",
+    `- Beneficiaries: ${ctx.snapshot.beneficiaries.total} (${activeBeneficiaries} active, ${pendingBeneficiaries} pending)`,
+    `- Assets: ${ctx.assetTotals.financial} financial, ${ctx.assetTotals.physical} physical, ${ctx.assetTotals.digital} digital; ${ctx.unassignedAssetCount} with no beneficiary assigned`,
+    `- Documents in the vault: ${ctx.snapshot.documents.total}; video messages: ${ctx.videoCount}`,
+    `- Dead Man's Switch (emergency release workflow): ${dmsSummary}`,
+    `- Emergency access contacts: ${ctx.snapshot.emergency.contacts}`,
+    `- Two-factor authentication: ${user.mfaEnabled ? "on" : "off"}`,
+  ].join("\n");
+}
+
+async function loadAssistantOverviewAndFindings(user: AppUser): Promise<{
+  accountOverview: string;
+  findings: string;
+}> {
+  try {
+    const ctx = await loadLegacyContext(user);
+    return {
+      accountOverview: formatOverviewFromContext(ctx, user),
+      findings: describeForAssistant(ctx.intelligence),
+    };
+  } catch (cause) {
+    logger.warn({ err: cause }, "assistant legacy context unavailable");
+    return {
+      accountOverview: "Account overview: unavailable right now.",
+      findings: "System-detected findings: unavailable right now.",
+    };
+  }
+}
+
 export async function streamAssistantReply(
   user: AppUser,
   body: AssistantMessageBody,
@@ -183,20 +244,7 @@ export async function streamAssistantReply(
   try {
     await chargeExtraAttachments(user, body.attachmentIds.length);
 
-    const db = await createUserClient();
-    const [accountOverview, findings] = await Promise.all([
-      buildAccountOverview(db, user).catch((cause: unknown) => {
-        // Answers are still useful without personalisation.
-        logger.warn({ err: cause }, "assistant account overview unavailable");
-        return "Account overview: unavailable right now.";
-      }),
-      loadLegacyIntelligence(user)
-        .then(describeForAssistant)
-        .catch((cause: unknown) => {
-          logger.warn({ err: cause }, "assistant legacy intelligence unavailable");
-          return "System-detected findings: unavailable right now.";
-        }),
-    ]);
+    const { accountOverview, findings } = await loadAssistantOverviewAndFindings(user);
     const overview = `${accountOverview}\n\n${findings}`;
 
     // Ownership and type are checked again here for every id.
@@ -704,19 +752,7 @@ export async function planAssistantCommand(
 ): Promise<CopilotCommandResult> {
   assertAccountActive(user);
   try {
-    const db = await createUserClient();
-    const [accountOverview, findings] = await Promise.all([
-      buildAccountOverview(db, user).catch((cause: unknown) => {
-        logger.warn({ err: cause }, "copilot command account overview unavailable");
-        return "Account overview: unavailable right now.";
-      }),
-      loadLegacyIntelligence(user)
-        .then(describeForAssistant)
-        .catch((cause: unknown) => {
-          logger.warn({ err: cause }, "copilot command legacy intelligence unavailable");
-          return "System-detected findings: unavailable right now.";
-        }),
-    ]);
+    const { accountOverview, findings } = await loadAssistantOverviewAndFindings(user);
 
     const pageContext = describeCurrentPath(body.currentPath);
     const overview = [accountOverview, findings, pageContext].filter(Boolean).join("\n\n");

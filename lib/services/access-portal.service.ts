@@ -276,25 +276,26 @@ export async function exchange(
   }
   const now = new Date().toISOString();
 
-  const { error: usedError } = await db
-    .from("access_tokens")
-    .update({ used_at: now, last_used_at: now })
-    .eq("id", grant.tokenId)
-    .is("used_at", null);
+  const [{ error: usedError }, { error: statusError }] = await Promise.all([
+    db
+      .from("access_tokens")
+      .update({ used_at: now, last_used_at: now })
+      .eq("id", grant.tokenId)
+      .is("used_at", null),
+    // A beneficiary who opens their link has accepted it (Clarifications 2026-09-18).
+    db
+      .from("beneficiaries")
+      .update({ status: "ACTIVE", activated_at: now })
+      .eq("id", grant.beneficiaryId)
+      .eq("status", "PENDING"),
+  ]);
   if (usedError) throw usedError;
+  if (statusError) throw statusError;
   const { error: touchError } = await db
     .from("access_tokens")
     .update({ last_used_at: now })
     .eq("id", grant.tokenId);
   if (touchError) throw touchError;
-
-  // A beneficiary who opens their link has accepted it (Clarifications 2026-09-18).
-  const { error: statusError } = await db
-    .from("beneficiaries")
-    .update({ status: "ACTIVE", activated_at: now })
-    .eq("id", grant.beneficiaryId)
-    .eq("status", "PENDING");
-  if (statusError) throw statusError;
 
   await audit.log({
     actorId: grant.beneficiaryId,
@@ -421,59 +422,61 @@ export async function listResources(
   correlationId: string,
 ): Promise<AccessResourceList> {
   const db = createServiceClient();
+  const assetKinds = ["FINANCIAL_ASSET", "PHYSICAL_ASSET", "DIGITAL_ASSET"] as const;
 
-  const documents = grant.scope.documents.length
-    ? (
-        (
-          await db
-            .from("documents")
-            .select("id, name, mime_type, size_bytes")
-            .eq("user_id", grant.ownerUserId)
-            .is("deleted_at", null)
-            .in("id", grant.scope.documents)
-        ).data ?? []
-      ).map((row) => ({
-        id: row.id,
-        name: row.name,
-        mimeType: row.mime_type,
-        sizeBytes: row.size_bytes,
-      }))
-    : [];
+  const [documentsResult, assetResults, videosResult, finalized] = await Promise.all([
+    grant.scope.documents.length
+      ? db
+          .from("documents")
+          .select("id, name, mime_type, size_bytes")
+          .eq("user_id", grant.ownerUserId)
+          .is("deleted_at", null)
+          .in("id", grant.scope.documents)
+      : Promise.resolve({ data: [] }),
+    Promise.all(
+      assetKinds.map(async (kind) => {
+        const ids = grant.scope.assets
+          .filter((asset) => asset.type === kind)
+          .map((asset) => asset.id);
+        if (ids.length === 0) return [];
+        const { data } = await db
+          .from(TABLE_BY_KIND[kind])
+          .select("id, name, category")
+          .eq("user_id", grant.ownerUserId)
+          .is("deleted_at", null)
+          .in("id", ids);
+        return (data ?? []).map((row) => ({
+          id: row.id,
+          type: kind,
+          name: row.name,
+          category: String(row.category),
+        }));
+      }),
+    ),
+    grant.scope.videos.length
+      ? db
+          .from("video_messages")
+          .select("id, title, description, mime_type")
+          .eq("user_id", grant.ownerUserId)
+          .is("deleted_at", null)
+          .in("id", grant.scope.videos)
+      : Promise.resolve({ data: [] }),
+    grant.scope.planSections.length ? latestFinalized(db, grant) : Promise.resolve(null),
+  ]);
 
-  const assets: AccessResourceList["assets"] = [];
-  for (const kind of ["FINANCIAL_ASSET", "PHYSICAL_ASSET", "DIGITAL_ASSET"] as const) {
-    const ids = grant.scope.assets.filter((asset) => asset.type === kind).map((asset) => asset.id);
-    if (ids.length === 0) continue;
-    const { data } = await db
-      .from(TABLE_BY_KIND[kind])
-      .select("id, name, category")
-      .eq("user_id", grant.ownerUserId)
-      .is("deleted_at", null)
-      .in("id", ids);
-    for (const row of data ?? []) {
-      assets.push({ id: row.id, type: kind, name: row.name, category: String(row.category) });
-    }
-  }
-
-  const videos = grant.scope.videos.length
-    ? (
-        (
-          await db
-            .from("video_messages")
-            .select("id, title, description, mime_type")
-            .eq("user_id", grant.ownerUserId)
-            .is("deleted_at", null)
-            .in("id", grant.scope.videos)
-        ).data ?? []
-      ).map((row) => ({
-        id: row.id,
-        title: row.title,
-        description: row.description,
-        mimeType: row.mime_type,
-      }))
-    : [];
-
-  const finalized = grant.scope.planSections.length ? await latestFinalized(db, grant) : null;
+  const documents = (documentsResult.data ?? []).map((row) => ({
+    id: row.id,
+    name: row.name,
+    mimeType: row.mime_type,
+    sizeBytes: row.size_bytes,
+  }));
+  const assets: AccessResourceList["assets"] = assetResults.flat();
+  const videos = (videosResult.data ?? []).map((row) => ({
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    mimeType: row.mime_type,
+  }));
   const planSections = grant.scope.planSections.map((key) => ({
     key,
     available: Boolean(finalized && sectionOf(finalized.snapshot, key)),

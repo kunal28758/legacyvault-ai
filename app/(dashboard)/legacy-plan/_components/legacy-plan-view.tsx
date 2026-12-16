@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -16,7 +17,11 @@ import {
 import { toast } from "sonner";
 
 import { EmptyState } from "@/components/shared/empty-state";
-import { AdvisorReviewPanel } from "@/components/will/advisor-review-panel";
+
+const AdvisorReviewPanel = dynamic(
+  () => import("@/components/will/advisor-review-panel").then((m) => m.AdvisorReviewPanel),
+  { ssr: false },
+);
 import { ErrorState } from "@/components/shared/error-state";
 import { PageHeader, SectionHeading } from "@/components/shared/page-header";
 import { PageSkeleton } from "@/components/shared/loading-skeleton";
@@ -200,7 +205,7 @@ export function LegacyPlanView() {
               <p className="text-sm text-muted-foreground">
                 {finalized
                   ? `Finalized ${formatDateTime(plan.finalizedAt)}`
-                  : `Updated ${formatRelative(plan.updatedAt, now)}`}
+                  : `Updated ${formatRelative(plan.updatedAt, Math.max(now, Date.parse(plan.updatedAt)))}`}
               </p>
             </div>
             <StatusBadge tone={finalized ? "success" : "info"}>
@@ -269,7 +274,7 @@ export function LegacyPlanView() {
                           {section.complete ? "complete" : "incomplete"}
                         </span>
                         <ArrowRight
-                          className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                          className="size-4 text-muted-foreground opacity-65 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
                           aria-hidden
                         />
                       </Link>

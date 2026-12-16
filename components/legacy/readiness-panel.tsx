@@ -46,7 +46,7 @@ export function ReadinessPanel({
                 ? "Good progress — a few important gaps remain."
                 : "Early days — the steps below make the biggest difference."}
           </p>
-          <p className="text-[11px] text-muted-foreground/80">
+          <p className="text-xs leading-5 text-muted-foreground">
             Measures preparation inside LegacyVault. It is not a legal assessment.
           </p>
           {nextAction && (
@@ -62,8 +62,8 @@ export function ReadinessPanel({
         {breakdown.categories.map((category) => (
           <li key={category.id}>
             <details className="group rounded-lg border border-transparent open:border-border open:bg-surface/40">
-              <summary className="flex cursor-pointer list-none items-center gap-3 rounded-lg px-2 py-1.5 outline-none hover:bg-muted/30 focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
-                <span className="w-28 shrink-0 truncate text-xs font-medium sm:w-32">
+              <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2.5 rounded-lg px-2 py-2 outline-none hover:bg-muted/30 focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-8 sm:gap-3 sm:py-1.5 [&::-webkit-details-marker]:hidden">
+                <span className="w-24 shrink-0 truncate text-xs font-medium sm:w-32">
                   {category.label}
                 </span>
                 <span

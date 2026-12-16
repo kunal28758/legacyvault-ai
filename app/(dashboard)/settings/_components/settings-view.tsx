@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useClerk, useUser } from "@clerk/nextjs";
@@ -28,7 +29,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { MfaManagementCard } from "@/components/security/mfa-management-card";
+const MfaManagementCard = dynamic(
+  () => import("@/components/security/mfa-management-card").then((m) => m.MfaManagementCard),
+  { ssr: false },
+);
 import { FormField } from "@/components/shared/form-field";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { PageHeader } from "@/components/shared/page-header";
@@ -64,7 +68,7 @@ import {
 import { isReverificationCancelled, useReverifiedAction } from "@/hooks/use-reverified-action";
 import { ApiError } from "@/lib/client/api-client";
 import { downloadFile } from "@/lib/client/download";
-import { ACCOUNT_DELETION_GRACE_DAYS, DELETE_NOW_PHRASE } from "@/lib/validators/user.validators";
+import { ACCOUNT_DELETION_GRACE_DAYS, DELETE_NOW_PHRASE } from "@/lib/client/user-constants";
 
 /**
  * Preference defaults.
@@ -345,10 +349,10 @@ export function SettingsView({
                   >
                     <span
                       className={cn(
-                        "flex size-10 items-center justify-center rounded-lg",
+                        "flex size-10 items-center justify-center rounded-lg border",
                         option.value === "dark"
-                          ? "bg-[oklch(0.159_0.03_260.6)] text-primary"
-                          : "bg-[oklch(0.985_0.005_260)] text-[oklch(0.55_0.19_258)]",
+                          ? "border-primary/30 bg-background text-primary"
+                          : "border-border bg-card text-primary",
                       )}
                     >
                       <option.icon className="size-5" aria-hidden />

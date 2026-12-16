@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
@@ -100,7 +101,8 @@ export function ProgressRing({
   caption?: string;
   className?: string;
 }) {
-  const gradientId = `lv-ring-${tone}`;
+  const uid = useId();
+  const gradientId = `lv-ring-${tone}-${uid}`;
   const [from, to] = RING_STOPS[tone];
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;

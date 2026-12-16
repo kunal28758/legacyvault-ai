@@ -87,10 +87,12 @@ export async function getAsset(
   id: string,
 ): Promise<AssetWithAssignments> {
   const db = await createUserClient();
-  const asset = await assetRepository.findById(db, user.id, kind, id);
+  const [asset, assignments] = await Promise.all([
+    assetRepository.findById(db, user.id, kind, id),
+    assetRepository.listAssignmentsByKind(db, user.id, kind, id),
+  ]);
   if (!asset) throw ApiError.notFound();
 
-  const assignments = await assetRepository.listAssignmentsByKind(db, user.id, kind, id);
   const names = await assetRepository.beneficiaryNames(
     db,
     user.id,

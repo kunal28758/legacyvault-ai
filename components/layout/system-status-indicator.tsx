@@ -48,14 +48,11 @@ function StatusDot({
 }) {
   return (
     <span className={cn("relative inline-flex size-2 shrink-0", className)} aria-hidden>
-      {live && (
-        <span className={cn("absolute inset-0 animate-status-halo rounded-full", TONE_DOT[tone])} />
-      )}
       <span
         className={cn(
           "relative inline-flex size-2 rounded-full",
           TONE_DOT[tone],
-          tone === "ok" && "shadow-[0_0_10px_var(--success)]",
+          live && tone === "ok" && "shadow-[0_0_8px_var(--success)] ring-2 ring-success/25",
         )}
       />
     </span>
@@ -100,7 +97,7 @@ export function SystemStatusIndicator({
     <Popover>
       <PopoverTrigger
         className={cn(
-          "inline-flex items-center gap-2 rounded-full border border-glass-border bg-background/40 px-3 py-1.5 text-xs font-medium text-foreground/90 backdrop-blur-md transition-colors outline-none hover:bg-background/70 focus-visible:ring-2 focus-visible:ring-ring",
+          "inline-flex min-h-9 items-center gap-2 rounded-full border border-glass-border bg-background/40 px-3 py-1.5 text-xs font-medium text-foreground/90 backdrop-blur-md transition-colors outline-none hover:bg-background/70 focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8",
           className,
         )}
         aria-label={`${summary.label}. Show system status`}
@@ -108,7 +105,7 @@ export function SystemStatusIndicator({
         <StatusDot tone={summary.tone} live={summary.tone === "ok"} />
         <span className={cn(compact && "sr-only sm:not-sr-only")}>{summary.label}</span>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-[22rem]">
+      <PopoverContent align="end" className="w-[min(22rem,calc(100vw-1.5rem))]">
         <div className="flex items-start justify-between gap-3">
           <div>
             <PopoverTitle>System status</PopoverTitle>
@@ -121,7 +118,7 @@ export function SystemStatusIndicator({
             type="button"
             onClick={() => void query.refetch()}
             disabled={query.isFetching}
-            className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+            className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
             aria-label="Check again"
           >
             <RefreshCw

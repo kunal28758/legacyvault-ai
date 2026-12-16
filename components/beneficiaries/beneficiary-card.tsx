@@ -55,10 +55,17 @@ interface BeneficiaryCardProps {
   roles: BeneficiaryRoles;
   onOpen: () => void;
   onMenu?: () => void;
+  actions?: React.ReactNode;
 }
 
 /** Mobile / grid presentation of one beneficiary. */
-export function BeneficiaryCard({ beneficiary, roles, onOpen, onMenu }: BeneficiaryCardProps) {
+export function BeneficiaryCard({
+  beneficiary,
+  roles,
+  onOpen,
+  onMenu,
+  actions,
+}: BeneficiaryCardProps) {
   const status = toneForBeneficiaryStatus(beneficiary.status);
   return (
     <Card className="glass-highlight surface-interactive py-0 glass">
@@ -77,16 +84,17 @@ export function BeneficiaryCard({ beneficiary, roles, onOpen, onMenu }: Benefici
             <p className="truncate font-medium">{beneficiary.name}</p>
             <p className="truncate text-xs text-muted-foreground">{beneficiary.relationship}</p>
           </button>
-          {onMenu && (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`Actions for ${beneficiary.name}`}
-              onClick={onMenu}
-            >
-              <MoreHorizontal />
-            </Button>
-          )}
+          {actions ??
+            (onMenu && (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`Actions for ${beneficiary.name}`}
+                onClick={onMenu}
+              >
+                <MoreHorizontal />
+              </Button>
+            ))}
         </div>
         <p className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
           <Mail className="size-3.5" aria-hidden /> {beneficiary.email}

@@ -206,8 +206,8 @@ export function AccessLinksPanel({
               </li>
             ))}
           </ul>
-          <div className="flex items-end gap-2">
-            <div className="w-28">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+            <div className="w-full sm:w-28">
               <Label htmlFor={`ttl-${beneficiaryId}`} className="text-xs">
                 Expires in (days)
               </Label>
@@ -254,11 +254,13 @@ export function AccessLinksPanel({
                 <p className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
                   <Mail className="size-3" aria-hidden />
                   {token.deliveredAt
-                    ? `Delivered ${formatRelative(token.deliveredAt, now)}`
+                    ? `Delivered ${formatRelative(token.deliveredAt, Math.max(now, Date.parse(token.deliveredAt)))}`
                     : "Not delivered yet"}
                   {" · "}
                   Expires {formatRelative(token.expiresAt, now)}
-                  {token.lastUsedAt ? ` · Last used ${formatRelative(token.lastUsedAt, now)}` : ""}
+                  {token.lastUsedAt
+                    ? ` · Last used ${formatRelative(token.lastUsedAt, Math.max(now, Date.parse(token.lastUsedAt)))}`
+                    : ""}
                 </p>
               </div>
               {!token.revokedAt && Date.parse(token.expiresAt) > now && (

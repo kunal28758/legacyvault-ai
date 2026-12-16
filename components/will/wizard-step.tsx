@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,7 +12,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { easeOut, useReducedMotion } from "@/hooks/use-reduced-motion";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { useNow } from "@/hooks/use-now";
 import { formatRelative } from "@/lib/format";
 import { PLAN_STEPS } from "@/lib/legacy-plan/steps";
@@ -162,18 +161,15 @@ export function WizardStep({
         </p>
       )}
 
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={currentStep}
-          initial={{ opacity: 0, x: reduced ? 0 : 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: reduced ? 0 : -20 }}
-          transition={{ duration: reduced ? 0 : 0.28, ease: easeOut }}
-          className="space-y-6"
-        >
-          {children}
-        </motion.div>
-      </AnimatePresence>
+      <div
+        key={currentStep}
+        className={cn(
+          "space-y-6",
+          reduced ? "motion-reduce:animate-none" : "animate-page-enter motion-reduce:animate-none",
+        )}
+      >
+        {children}
+      </div>
 
       {!hideNavigation && (
         <WizardNavigation

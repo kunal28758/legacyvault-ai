@@ -29,9 +29,10 @@ export interface UserProfile {
   createdAt: string;
 }
 
-export function useProfile(): UseQueryResult<UserProfile> {
+export function useProfile(options: { enabled?: boolean } = {}): UseQueryResult<UserProfile> {
   return useQuery({
     queryKey: queryKeys.users.me(),
+    enabled: options.enabled ?? true,
     queryFn: async ({ signal }) => {
       const { data } = await apiClient.get<UserProfile>("/users/me", { signal });
       return data;

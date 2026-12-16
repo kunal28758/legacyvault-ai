@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
-import { motion } from "framer-motion";
 import {
   AlertTriangle,
   CalendarPlus,
@@ -30,7 +30,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { UploadDialog } from "@/components/documents/upload-dialog";
+const UploadDialog = dynamic(
+  () => import("@/components/documents/upload-dialog").then((m) => m.UploadDialog),
+  { ssr: false },
+);
 import { EmptyState } from "@/components/shared/empty-state";
 import { FormField } from "@/components/shared/form-field";
 import {
@@ -227,6 +230,8 @@ export function DeadManSwitchView() {
   );
 
   const [configOpen, setConfigOpen] = useState(() => readDmsDraft() !== null);
+  const [configUploadOpen, setConfigUploadOpen] = useState(false);
+  const [uploadedScopeDocs, setUploadedScopeDocs] = useState<string[]>([]);
   const [disableOpen, setDisableOpen] = useState(false);
   const [recoverOpen, setRecoverOpen] = useState(false);
 
@@ -417,12 +422,9 @@ export function DeadManSwitchView() {
       {recoveryHoldUntil && (
         <div
           role="status"
-          className="flex items-start gap-2.5 rounded-xl border border-sky-500/40 bg-sky-500/10 p-4 text-sm"
+          className="flex items-start gap-2.5 rounded-xl border border-info/40 bg-info/10 p-4 text-sm"
         >
-          <ShieldCheck
-            className="mt-0.5 size-4 shrink-0 text-sky-600 dark:text-sky-400"
-            aria-hidden
-          />
+          <ShieldCheck className="mt-0.5 size-4 shrink-0 text-info" aria-hidden />
           <div>
             <p className="font-medium">Recovery protective hold active</p>
             <p className="text-xs text-muted-foreground">
@@ -513,11 +515,10 @@ export function DeadManSwitchView() {
                   className="relative flex flex-col items-center gap-2 text-center"
                   aria-current={state === "current" ? "step" : undefined}
                 >
-                  <motion.span
-                    layout
-                    transition={reduced ? { duration: 0 } : undefined}
+                  <span
                     className={cn(
-                      "relative z-10 flex size-8 items-center justify-center rounded-full border-2 text-xs font-semibold",
+                      "relative z-10 flex size-8 items-center justify-center rounded-full border-2 text-xs font-semibold transition-colors motion-reduce:transition-none",
+                      reduced ? "duration-0" : "duration-200",
                       state === "current" &&
                         (index >= 3
                           ? "border-destructive bg-destructive/15 text-destructive shadow-[0_0_24px_-6px_var(--destructive)]"
@@ -531,7 +532,7 @@ export function DeadManSwitchView() {
                     )}
                   >
                     {state === "past" ? <CheckCircle2 className="size-4" aria-hidden /> : index + 1}
-                  </motion.span>
+                  </span>
                   <span
                     className={cn(
                       "text-xs font-medium",
@@ -556,7 +557,11 @@ export function DeadManSwitchView() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-border/70 bg-surface/40 p-4">
               <p className="text-xs text-muted-foreground">Last check-in</p>
-              <p className="mt-1 font-medium">{formatRelative(dms.lastCheckInAt, now)}</p>
+              <p className="mt-1 font-medium">
+                {dms.lastCheckInAt
+                  ? formatRelative(dms.lastCheckInAt, Math.max(now, Date.parse(dms.lastCheckInAt)))
+                  : "Never"}
+              </p>
               <p className="text-xs text-muted-foreground">{formatDateTime(dms.lastCheckInAt)}</p>
             </div>
             <div className="rounded-xl border border-border/70 bg-surface/40 p-4">
@@ -930,14 +935,39 @@ export function DeadManSwitchView() {
           <DmsConfigForm
             mfaEnrolled={mfaEnrolled}
             authProviderUnavailable={authProviderUnavailable}
+            uploadedDocIds={uploadedScopeDocs}
+            onOpenUpload={() => setConfigUploadOpen(true)}
+            onRemoveUploadedDoc={(id) =>
+              setUploadedScopeDocs((current) => current.filter((docId) => docId !== id))
+            }
             onSetupMfa={(draft) => {
               saveDmsDraft(draft);
               router.push("/settings?tab=security&returnTo=/dead-man-switch");
             }}
-            onClose={() => setConfigOpen(false)}
+            onClose={() => {
+              setUploadedScopeDocs([]);
+              setConfigOpen(false);
+            }}
           />
         </SheetContent>
       </Sheet>
+
+      {configUploadOpen && (
+        <UploadDialog
+          kind="document"
+          open={configUploadOpen}
+          onOpenChange={setConfigUploadOpen}
+          title="Upload a document for release"
+          description="Stored in your private vault through the same checks as every upload, then added to this release scope. Save the switch to confirm."
+          onUploaded={(outcome) => {
+            const documentId = outcome.documentId;
+            if (!documentId) return;
+            setUploadedScopeDocs((current) =>
+              current.includes(documentId) ? current : [...current, documentId],
+            );
+          }}
+        />
+      )}
 
       <ConfirmDialog
         open={disableOpen}
@@ -968,11 +998,17 @@ export function DeadManSwitchView() {
 function DmsConfigForm({
   mfaEnrolled,
   authProviderUnavailable,
+  uploadedDocIds,
+  onOpenUpload,
+  onRemoveUploadedDoc,
   onSetupMfa,
   onClose,
 }: {
   mfaEnrolled: boolean;
   authProviderUnavailable: boolean;
+  uploadedDocIds: string[];
+  onOpenUpload: () => void;
+  onRemoveUploadedDoc: (id: string) => void;
   onSetupMfa: (draft: DmsDraftPayload) => void;
   onClose: () => void;
 }) {
@@ -998,7 +1034,10 @@ function DmsConfigForm({
   const [scope, setScope] = useState<AccessScopeInput>(
     savedDraft?.scope ?? dms?.releaseScope ?? EMPTY_SCOPE,
   );
-  const [uploadOpen, setUploadOpen] = useState(false);
+  const effectiveScope: AccessScopeInput = {
+    ...scope,
+    documents: [...new Set([...scope.documents, ...uploadedDocIds])],
+  };
   const [submitError, setSubmitError] = useState<string | null>(null);
   const catalog = useScopeCatalog(true);
 
@@ -1006,7 +1045,7 @@ function DmsConfigForm({
     form.checkInFrequencyDays >= form.inactivityPeriodDays
       ? "Must be shorter than the inactivity threshold, so there is time to warn you."
       : undefined;
-  const incomplete = form.contactIds.length === 0 || scopeSize(scope) === 0;
+  const incomplete = form.contactIds.length === 0 || scopeSize(effectiveScope) === 0;
   // What would happen if the owner stopped checking in right after saving.
   const preview = projectSchedule(
     {
@@ -1056,7 +1095,7 @@ function DmsConfigForm({
                   checkInFrequencyDays: form.checkInFrequencyDays,
                   escalationDelayHours: form.escalationDelayHours,
                   contactIds: form.contactIds,
-                  scope,
+                  scope: effectiveScope,
                 })
               }
             >
@@ -1170,27 +1209,21 @@ function DmsConfigForm({
             Need to add a document for release? Its size and type are checked before it can be
             selected.
           </p>
-          <Button size="sm" variant="outline" onClick={() => setUploadOpen(true)}>
+          <Button size="sm" variant="outline" onClick={onOpenUpload}>
             <Upload data-icon="inline-start" />
             Upload document
           </Button>
         </div>
-        <ScopePicker grant="DMS_RELEASE" value={scope} onChange={setScope} catalog={catalog} />
-        <UploadDialog
-          kind="document"
-          open={uploadOpen}
-          onOpenChange={setUploadOpen}
-          title="Upload a document for release"
-          description="Stored in your private vault through the same checks as every upload, then added to this release scope. Save the switch to confirm."
-          onUploaded={(outcome) => {
-            const documentId = outcome.documentId;
-            if (!documentId) return;
-            setScope((current) =>
-              current.documents.includes(documentId)
-                ? current
-                : { ...current, documents: [...current.documents, documentId] },
-            );
+        <ScopePicker
+          grant="DMS_RELEASE"
+          value={effectiveScope}
+          onChange={(next) => {
+            for (const id of uploadedDocIds) {
+              if (!next.documents.includes(id)) onRemoveUploadedDoc(id);
+            }
+            setScope(next);
           }}
+          catalog={catalog}
         />
       </div>
       <SheetFooter className="flex-col items-stretch gap-2 border-t border-border sm:flex-row sm:items-center sm:justify-end">
@@ -1226,7 +1259,7 @@ function DmsConfigForm({
                     checkInFrequencyDays: form.checkInFrequencyDays,
                     escalationDelayHours: form.escalationDelayHours,
                     contactBeneficiaryIds: form.contactIds,
-                    releaseScope: scope,
+                    releaseScope: effectiveScope,
                   }),
                 );
                 clearDmsDraft();
@@ -1243,7 +1276,7 @@ function DmsConfigForm({
                     checkInFrequencyDays: form.checkInFrequencyDays,
                     escalationDelayHours: form.escalationDelayHours,
                     contactIds: form.contactIds,
-                    scope,
+                    scope: effectiveScope,
                   });
                   return;
                 }

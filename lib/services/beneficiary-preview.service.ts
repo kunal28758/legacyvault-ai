@@ -132,50 +132,55 @@ export async function previewAsBeneficiary(
     }
   }
 
-  const documents = scope.documents.length
-    ? (
-        (
-          await db
-            .from("documents")
-            .select("id, name, mime_type, size_bytes")
-            .eq("user_id", user.id)
-            .is("deleted_at", null)
-            .in("id", scope.documents)
-        ).data ?? []
-      ).map((r) => ({
-        id: r.id,
-        name: r.name,
-        mimeType: r.mime_type,
-        sizeBytes: r.size_bytes,
-      }))
-    : [];
-
-  const assets: BeneficiaryPreview["assets"] = [];
-  for (const kind of ["FINANCIAL_ASSET", "PHYSICAL_ASSET", "DIGITAL_ASSET"] as const) {
-    const ids = scope.assets.filter((a) => a.type === kind).map((a) => a.id);
-    if (ids.length === 0) continue;
-    const { data } = await db
-      .from(ASSET_TABLE[kind])
-      .select("id, name, category")
-      .eq("user_id", user.id)
-      .is("deleted_at", null)
-      .in("id", ids);
-    for (const row of data ?? []) {
-      assets.push({ id: row.id, type: kind, name: row.name, category: String(row.category) });
-    }
-  }
-
+  const assetKinds = ["FINANCIAL_ASSET", "PHYSICAL_ASSET", "DIGITAL_ASSET"] as const;
   const allowedConditions = VIDEO_CONDITION_FOR_MODE[mode];
-  const allVideos = scope.videos.length
-    ? ((
-        await db
+
+  const [documentsResult, assetResults, allVideosResult, plansResult] = await Promise.all([
+    scope.documents.length
+      ? db
+          .from("documents")
+          .select("id, name, mime_type, size_bytes")
+          .eq("user_id", user.id)
+          .is("deleted_at", null)
+          .in("id", scope.documents)
+      : Promise.resolve({ data: [] }),
+    Promise.all(
+      assetKinds.map(async (kind) => {
+        const ids = scope.assets.filter((a) => a.type === kind).map((a) => a.id);
+        if (ids.length === 0) return [];
+        const { data } = await db
+          .from(ASSET_TABLE[kind])
+          .select("id, name, category")
+          .eq("user_id", user.id)
+          .is("deleted_at", null)
+          .in("id", ids);
+        return (data ?? []).map((row) => ({
+          id: row.id,
+          type: kind,
+          name: row.name,
+          category: String(row.category),
+        }));
+      }),
+    ),
+    scope.videos.length
+      ? db
           .from("video_messages")
           .select("id, title, delivery_condition, mime_type")
           .eq("user_id", user.id)
           .is("deleted_at", null)
           .in("id", scope.videos)
-      ).data ?? [])
-    : [];
+      : Promise.resolve({ data: [] }),
+    scope.planSections.length > 0 ? planRepository.list(db, user.id) : Promise.resolve(null),
+  ]);
+
+  const documents = (documentsResult.data ?? []).map((r) => ({
+    id: r.id,
+    name: r.name,
+    mimeType: r.mime_type,
+    sizeBytes: r.size_bytes,
+  }));
+  const assets: BeneficiaryPreview["assets"] = assetResults.flat();
+  const allVideos = allVideosResult.data ?? [];
 
   const visibleVideos = allVideos
     .filter((v) => allowedConditions.includes(v.delivery_condition))
@@ -194,8 +199,7 @@ export async function previewAsBeneficiary(
 
   let planSections: { key: string; available: boolean }[] = [];
   if (scope.planSections.length > 0) {
-    const plans = await planRepository.list(db, user.id);
-    const finalizedPlan = plans.find((p) => p.status === "FINALIZED") ?? null;
+    const finalizedPlan = (plansResult ?? []).find((p) => p.status === "FINALIZED") ?? null;
     const versions = finalizedPlan
       ? await planRepository.listVersions(db, user.id, finalizedPlan.id)
       : [];

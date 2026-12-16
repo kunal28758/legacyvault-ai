@@ -237,7 +237,7 @@ function AttentionGroup({ needle, onGo }: { needle: string; onGo: (href: string)
     <>
       {items.length > 0 && (
         <li>
-          <p className="px-3 pt-1 pb-1.5 text-[10.5px] font-semibold tracking-[0.14em] text-muted-foreground/70 uppercase">
+          <p className="px-3 pt-1 pb-1.5 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
             Needs attention
           </p>
           <ul>
@@ -260,7 +260,7 @@ function AttentionGroup({ needle, onGo }: { needle: string; onGo: (href: string)
       )}
       {findings.length > 0 && (
         <li>
-          <p className="px-3 pt-1 pb-1.5 text-[10.5px] font-semibold tracking-[0.14em] text-muted-foreground/70 uppercase">
+          <p className="px-3 pt-1 pb-1.5 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
             System detected
           </p>
           <ul>
@@ -430,7 +430,7 @@ export function GlobalSearch() {
 
   const renderGroup = (group: { heading: string; items: Result[] }) => (
     <li key={group.heading}>
-      <p className="px-3 pt-1 pb-1.5 text-[10.5px] font-semibold tracking-[0.14em] text-muted-foreground/70 uppercase">
+      <p className="px-3 pt-1 pb-1.5 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
         {group.heading}
       </p>
       <ul>
@@ -478,7 +478,7 @@ export function GlobalSearch() {
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="top-[10vh] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-xl">
+        <DialogContent className="top-[10vh] max-h-[calc(100dvh-10vh-1rem)] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-xl">
           <DialogTitle className="sr-only">Search</DialogTitle>
           <DialogDescription className="sr-only">
             Run a command or find pages, documents, beneficiaries and assets in your vault.
@@ -494,7 +494,7 @@ export function GlobalSearch() {
               }}
               placeholder="Search or type a command — “upload”, “will”, “shared”…"
               aria-label="Search query"
-              className="h-14 flex-1 bg-transparent pr-8 text-[15px] outline-none placeholder:text-muted-foreground/70"
+              className="h-14 flex-1 bg-transparent pr-8 text-base outline-none placeholder:text-muted-foreground"
             />
           </div>
           <div className="max-h-[min(60vh,28rem)] overflow-y-auto p-2" aria-busy={searching}>
@@ -526,7 +526,7 @@ export function GlobalSearch() {
               </p>
             )}
           </div>
-          <div className="flex items-center gap-4 border-t border-border bg-muted/20 px-4 py-2.5 text-[11px] text-muted-foreground">
+          <div className="hidden items-center gap-4 border-t border-border bg-muted/20 px-4 py-2.5 text-[11px] text-muted-foreground sm:flex">
             <span className="flex items-center gap-1.5">
               <CornerDownLeft className="size-3" aria-hidden /> open first result
             </span>

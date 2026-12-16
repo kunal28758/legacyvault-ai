@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
   ArrowUp,
@@ -50,8 +49,8 @@ import {
   AI_ATTACHMENT_TYPES_LABEL,
   MAX_CHAT_ATTACHMENTS,
   MAX_CHAT_HISTORY_TURNS,
-  type ChatTurn,
-} from "@/lib/validators/ai.validators";
+} from "@/lib/client/ai-constants";
+import type { ChatTurn } from "@/lib/validators/ai.validators";
 import { formatBytes } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -181,6 +180,7 @@ export function AIChat({
   const sending = useRef(false);
   const draftRef = useRef(draft);
   const messagesRef = useRef(messages);
+  const scrollRaf = useRef<number | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const files = useChatAttachments(MAX_CHAT_ATTACHMENTS);
@@ -256,8 +256,21 @@ export function AIChat({
     !streaming && !disabled && !working && !failed && (draft.trim().length > 0 || ready.length > 0);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "end" });
-  }, [messages, reduced]);
+    if (scrollRaf.current !== null) window.cancelAnimationFrame(scrollRaf.current);
+    scrollRaf.current = window.requestAnimationFrame(() => {
+      scrollRaf.current = null;
+      bottomRef.current?.scrollIntoView({
+        behavior: reduced || streaming ? "auto" : "smooth",
+        block: "end",
+      });
+    });
+    return () => {
+      if (scrollRaf.current !== null) {
+        window.cancelAnimationFrame(scrollRaf.current);
+        scrollRaf.current = null;
+      }
+    };
+  }, [messages, reduced, streaming]);
 
   useEffect(() => () => controller.current?.abort(), []);
 
@@ -437,14 +450,15 @@ export function AIChat({
             </div>
           </div>
         ) : (
-          <AnimatePresence initial={false}>
+          <>
             {messages.map((message, index) => (
-              <motion.div
+              <div
                 key={message.id}
-                initial={{ opacity: 0, y: reduced ? 0 : 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: reduced ? 0 : 0.2 }}
-                className={cn("flex gap-3", message.role === "user" && "flex-row-reverse")}
+                className={cn(
+                  "flex gap-3",
+                  !reduced && "animate-fade-up motion-reduce:animate-none",
+                  message.role === "user" && "flex-row-reverse",
+                )}
               >
                 <span
                   className={cn(
@@ -463,7 +477,7 @@ export function AIChat({
                 </span>
                 <div
                   className={cn(
-                    "max-w-[85%] min-w-0 rounded-2xl px-4 py-3",
+                    "max-w-[88%] min-w-0 rounded-2xl px-4 py-3 sm:max-w-[85%]",
                     message.role === "user"
                       ? "rounded-tr-md bg-primary text-primary-foreground shadow-cta"
                       : "rounded-tl-md border border-brand-purple/20 bg-surface/80 shadow-glass",
@@ -560,9 +574,9 @@ export function AIChat({
                     </div>
                   )}
                 </div>
-              </motion.div>
+              </div>
             ))}
-          </AnimatePresence>
+          </>
         )}
         <div ref={bottomRef} />
       </div>
@@ -619,7 +633,7 @@ export function AIChat({
                   onClick={() => onActionModeChange(!actionMode)}
                   aria-pressed={actionMode}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
+                    "inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 py-1 font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:min-h-6 sm:py-0.5",
                     actionMode
                       ? "border-brand-purple/45 bg-brand-purple/15 text-foreground"
                       : "border-border bg-muted/40 text-muted-foreground hover:text-foreground",
@@ -636,7 +650,7 @@ export function AIChat({
                   onClick={toggleAutoSendVoice}
                   aria-pressed={autoSendVoice}
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
+                    "inline-flex min-h-8 items-center gap-1 rounded-full border px-2.5 py-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:min-h-6 sm:py-0.5",
                     autoSendVoice
                       ? "border-primary/45 bg-primary/15 text-foreground"
                       : "border-border bg-muted/40 text-muted-foreground hover:text-foreground",
@@ -653,7 +667,7 @@ export function AIChat({
                     onClick={toggleSpeakReplies}
                     aria-pressed={speakReplies}
                     className={cn(
-                      "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
+                      "inline-flex min-h-8 items-center gap-1 rounded-full border px-2.5 py-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:min-h-6 sm:py-0.5",
                       speakReplies
                         ? "border-brand-purple/45 bg-brand-purple/15 text-foreground"
                         : "border-border bg-muted/40 text-muted-foreground hover:text-foreground",
@@ -683,7 +697,7 @@ export function AIChat({
                           aria-label="Voice reply voice"
                           value={voiceURI}
                           onChange={(e) => updateVoiceURI(e.target.value)}
-                          className="h-6 max-w-36 rounded-full border border-border bg-background px-2 text-[10px] text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className="h-8 max-w-44 rounded-full border border-border bg-background px-2.5 text-base text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-6 md:max-w-36 md:text-[10px]"
                         >
                           <option value="">Auto voice ({voiceLang})</option>
                           {voiceReply.voices.map((v) => (

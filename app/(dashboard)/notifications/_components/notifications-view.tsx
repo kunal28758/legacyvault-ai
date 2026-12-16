@@ -83,9 +83,10 @@ export function NotificationsView() {
   }, {});
   const unread = notifications.data?.unreadCount ?? 0;
 
-  const read = async (ids: string[]) => {
+  const read = async (ids: string[], successMessage?: string) => {
     try {
       await markRead.mutateAsync(ids);
+      if (successMessage) toast.success(successMessage);
     } catch (error) {
       toast.error(
         error instanceof ApiError ? error.message : "Could not update these notifications.",
@@ -118,10 +119,7 @@ export function NotificationsView() {
             <Button
               variant="outline"
               disabled={!unread || markRead.isPending}
-              onClick={async () => {
-                await read([]);
-                toast.success("All notifications marked as read");
-              }}
+              onClick={() => void read([], "All notifications marked as read")}
             >
               <CheckCheck data-icon="inline-start" />
               Mark all read
@@ -143,7 +141,7 @@ export function NotificationsView() {
               aria-pressed={category === key}
               onClick={() => setCategory(key)}
               className={cn(
-                "flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                "flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-8",
                 category === key
                   ? "border-primary/40 bg-primary/15 text-foreground"
                   : "border-border text-muted-foreground hover:border-primary/30 hover:text-foreground",
@@ -161,7 +159,7 @@ export function NotificationsView() {
           aria-pressed={unreadOnly}
           onClick={() => setUnreadOnly((value) => !value)}
           className={cn(
-            "h-8 shrink-0 self-start rounded-full border px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:self-auto",
+            "min-h-9 shrink-0 self-start rounded-full border px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-8 sm:self-auto",
             unreadOnly
               ? "border-primary/40 bg-primary/15 text-foreground"
               : "border-border text-muted-foreground hover:text-foreground",
@@ -236,7 +234,10 @@ export function NotificationsView() {
                       title={formatDateTime(notification.createdAt)}
                       className="block text-xs text-muted-foreground"
                     >
-                      {formatRelative(notification.createdAt, now)}
+                      {formatRelative(
+                        notification.createdAt,
+                        Math.max(now, Date.parse(notification.createdAt)),
+                      )}
                     </time>
                   </span>
                   {unreadItem && (

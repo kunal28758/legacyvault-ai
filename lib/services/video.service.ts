@@ -47,10 +47,12 @@ export async function listVideos(
 
 export async function getVideo(user: AppUser, id: string): Promise<VideoMessage> {
   const db = await createUserClient();
-  const row = await videoRepository.findById(db, user.id, id);
+  const [row, assignments] = await Promise.all([
+    videoRepository.findById(db, user.id, id),
+    videoRepository.assignmentsFor(db, user.id, [id]),
+  ]);
   if (!row) throw ApiError.notFound();
 
-  const assignments = await videoRepository.assignmentsFor(db, user.id, [id]);
   return videoRepository.toVideo(row, assignments.get(id) ?? []);
 }
 

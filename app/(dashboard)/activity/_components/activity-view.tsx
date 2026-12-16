@@ -195,7 +195,7 @@ export function ActivityView() {
                 aria-pressed={group === key}
                 onClick={() => setGroup(key)}
                 className={cn(
-                  "h-8 shrink-0 rounded-full border px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                  "min-h-9 shrink-0 rounded-full border px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-8",
                   group === key
                     ? "border-primary/40 bg-primary/15 text-foreground"
                     : "border-border text-muted-foreground hover:border-primary/30 hover:text-foreground",
@@ -210,7 +210,7 @@ export function ActivityView() {
             aria-pressed={showRoutine}
             onClick={() => setShowRoutine((value) => !value)}
             className={cn(
-              "h-8 shrink-0 self-start rounded-full border px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:self-auto",
+              "min-h-9 shrink-0 self-start rounded-full border px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-8 sm:self-auto",
               showRoutine
                 ? "border-primary/40 bg-primary/15 text-foreground"
                 : "border-border text-muted-foreground hover:text-foreground",
@@ -318,7 +318,7 @@ function AuditRow({ item, now }: { item: ActivityEntry; now: number }) {
               title={formatDateTime(item.createdAt)}
               className="w-24 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums"
             >
-              {formatRelative(item.createdAt, now)}
+              {formatRelative(item.createdAt, Math.max(now, Date.parse(item.createdAt)))}
             </time>
           </div>
           <ChevronDown

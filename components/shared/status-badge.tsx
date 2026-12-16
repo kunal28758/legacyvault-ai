@@ -50,12 +50,15 @@ export function StatusBadge({ tone, children, icon, className, pulse }: StatusBa
   return (
     <Badge
       variant="outline"
-      className={cn("h-6 gap-1.5 px-2.5 font-medium", toneClasses[tone], className)}
+      className={cn(
+        "h-auto min-h-6 gap-1.5 px-2.5 py-0.5 font-medium",
+        toneClasses[tone],
+        className,
+      )}
     >
       {pulse ? (
         <span className="relative flex size-2" aria-hidden>
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-current opacity-60 motion-reduce:hidden" />
-          <span className="relative inline-flex size-2 rounded-full bg-current" />
+          <span className="relative inline-flex size-2 rounded-full bg-current ring-2 ring-current/30" />
         </span>
       ) : (
         Icon && <Icon className="size-3.5" aria-hidden />

@@ -14,9 +14,12 @@ import type { AccessScopeInput } from "@/lib/validators/dms.validators";
  * There is no optimistic update anywhere here on purpose — a switch that looks
  * checked-in when it is not would be the most dangerous bug in the product.
  */
-export function useDeadManSwitch(): UseQueryResult<DeadManSwitch | null> {
+export function useDeadManSwitch(
+  options: { enabled?: boolean } = {},
+): UseQueryResult<DeadManSwitch | null> {
   return useQuery({
     queryKey: queryKeys.deadManSwitch.detail(),
+    enabled: options.enabled ?? true,
     queryFn: async ({ signal }) => {
       const { data } = await apiClient.get<DeadManSwitch | null>("/dead-man-switch", { signal });
       return data;

@@ -22,7 +22,7 @@ import { ApiError } from "@/lib/client/api-client";
 import { formatBytes } from "@/lib/format";
 import type { UploadOutcome } from "@/lib/types/document";
 import { cn } from "@/lib/utils";
-import { precheckChatAttachment } from "@/lib/validators/ai.validators";
+import { precheckChatAttachment } from "@/lib/client/ai-constants";
 
 /**
  * Files attached to an assistant message (ADR-005, ADR-008 § 5).

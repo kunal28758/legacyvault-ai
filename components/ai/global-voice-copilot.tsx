@@ -168,8 +168,9 @@ export function GlobalVoiceCopilot({
       {open && (
         <section
           role="dialog"
+          aria-modal="true"
           aria-label="Global Voice Copilot"
-          className="fixed inset-x-0 bottom-0 z-50 flex h-[82dvh] flex-col overflow-hidden rounded-t-2xl border-t border-brand-purple/35 bg-background/95 shadow-elevated backdrop-blur-xl sm:inset-x-auto sm:right-4 sm:bottom-20 sm:h-[min(74vh,36rem)] sm:w-[min(92vw,28rem)] sm:rounded-2xl sm:border"
+          className="fixed inset-x-0 bottom-0 z-50 flex h-[min(82dvh,calc(100dvh-1rem))] flex-col overflow-hidden rounded-t-2xl border-t border-brand-purple/35 bg-background/95 shadow-elevated backdrop-blur-xl sm:inset-x-auto sm:right-4 sm:bottom-20 sm:h-[min(74dvh,36rem)] sm:w-[min(92vw,28rem)] sm:rounded-2xl sm:border"
         >
           <header className="flex items-center justify-between gap-2 border-b border-border/80 bg-surface/70 px-4 py-2.5">
             <div className="flex min-w-0 items-center gap-2">
@@ -196,11 +197,11 @@ export function GlobalVoiceCopilot({
               <Button
                 type="button"
                 variant="ghost"
-                size="icon-xs"
+                size="icon-sm"
                 aria-label="Close Voice Copilot"
                 onClick={() => setOpen(false)}
               >
-                <X className="size-3.5" aria-hidden />
+                <X className="size-4" aria-hidden />
               </Button>
             </div>
           </header>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useDeferredValue, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Eye,
@@ -20,8 +21,18 @@ import { toast } from "sonner";
 import { AllocationBar } from "@/components/beneficiaries/allocation-bar";
 import { BeneficiaryCard, RoleChips } from "@/components/beneficiaries/beneficiary-card";
 import { AccessLinksPanel } from "@/components/beneficiaries/access-links-panel";
-import { BeneficiaryFormSheet } from "@/components/beneficiaries/beneficiary-form";
-import { BeneficiarySimulatorDialog } from "@/components/beneficiaries/beneficiary-simulator-dialog";
+
+const BeneficiaryFormSheet = dynamic(
+  () => import("@/components/beneficiaries/beneficiary-form").then((m) => m.BeneficiaryFormSheet),
+  { ssr: false },
+);
+const BeneficiarySimulatorDialog = dynamic(
+  () =>
+    import("@/components/beneficiaries/beneficiary-simulator-dialog").then(
+      (m) => m.BeneficiarySimulatorDialog,
+    ),
+  { ssr: false },
+);
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -269,9 +280,9 @@ export function BeneficiariesView() {
             {b.status === "INACTIVE"
               ? "No access"
               : b.activatedAt
-                ? `Accepted ${formatRelative(b.activatedAt, now)}`
+                ? `Accepted ${formatRelative(b.activatedAt, Math.max(now, Date.parse(b.activatedAt)))}`
                 : b.invitedAt
-                  ? `Invited ${formatRelative(b.invitedAt, now)}`
+                  ? `Invited ${formatRelative(b.invitedAt, Math.max(now, Date.parse(b.invitedAt)))}`
                   : "Not invited yet"}
           </span>
         </span>
@@ -393,7 +404,12 @@ export function BeneficiariesView() {
           loading={list.isPending}
           caption="Beneficiaries"
           renderMobileCard={(b) => (
-            <BeneficiaryCard beneficiary={b} roles={b.roles} onOpen={() => setDetailId(b.id)} />
+            <BeneficiaryCard
+              beneficiary={b}
+              roles={b.roles}
+              onOpen={() => setDetailId(b.id)}
+              actions={rowActions(b)}
+            />
           )}
           empty={
             search || filter !== "all" ? (
@@ -420,7 +436,9 @@ export function BeneficiariesView() {
         />
       )}
 
-      <BeneficiaryFormSheet open={formOpen} onOpenChange={setFormOpen} beneficiary={editing} />
+      {formOpen && (
+        <BeneficiaryFormSheet open={formOpen} onOpenChange={setFormOpen} beneficiary={editing} />
+      )}
 
       <ConfirmDialog
         open={Boolean(removeTarget)}
@@ -491,14 +509,22 @@ export function BeneficiariesView() {
                   <div>
                     <dt className="text-xs text-muted-foreground">Invited</dt>
                     <dd>
-                      {detailData.invitedAt ? formatRelative(detailData.invitedAt, now) : "Not yet"}
+                      {detailData.invitedAt
+                        ? formatRelative(
+                            detailData.invitedAt,
+                            Math.max(now, Date.parse(detailData.invitedAt)),
+                          )
+                        : "Not yet"}
                     </dd>
                   </div>
                   <div>
                     <dt className="text-xs text-muted-foreground">Activated</dt>
                     <dd>
                       {detailData.activatedAt
-                        ? formatRelative(detailData.activatedAt, now)
+                        ? formatRelative(
+                            detailData.activatedAt,
+                            Math.max(now, Date.parse(detailData.activatedAt)),
+                          )
                         : "Not yet"}
                     </dd>
                   </div>
@@ -508,7 +534,12 @@ export function BeneficiariesView() {
                   </div>
                   <div>
                     <dt className="text-xs text-muted-foreground">Added</dt>
-                    <dd>{formatRelative(detailData.createdAt, now)}</dd>
+                    <dd>
+                      {formatRelative(
+                        detailData.createdAt,
+                        Math.max(now, Date.parse(detailData.createdAt)),
+                      )}
+                    </dd>
                   </div>
                 </dl>
                 {detailData.notes && (

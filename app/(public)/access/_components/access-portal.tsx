@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
 import {
   Download,
   FileText,
@@ -14,7 +15,10 @@ import {
   Video,
 } from "lucide-react";
 
-import { ZkDecryptDialog } from "@/components/documents/zk-decrypt-dialog";
+const ZkDecryptDialog = dynamic(
+  () => import("@/components/documents/zk-decrypt-dialog").then((m) => m.ZkDecryptDialog),
+  { ssr: false },
+);
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -248,7 +252,7 @@ export function AccessPortal() {
         <Button
           key={codeKey}
           type="button"
-          size="xs"
+          size="sm"
           variant={locale === codeKey ? "default" : "outline"}
           onClick={() => chooseLocale(codeKey)}
         >
@@ -338,7 +342,7 @@ export function AccessPortal() {
         {languageBar}
         <Card className="glass">
           <CardHeader>
-            <CardTitle>{t.refusedTitle}</CardTitle>
+            <h1 className="font-heading text-xl font-semibold">{t.refusedTitle}</h1>
           </CardHeader>
           <CardContent className="space-y-2 text-sm text-muted-foreground">
             <p>{message ?? t.refusedFallback}</p>
@@ -396,7 +400,10 @@ export function AccessPortal() {
       )}
 
       {message && (
-        <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+        <p
+          role="alert"
+          className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+        >
           {message}
         </p>
       )}
@@ -446,7 +453,12 @@ export function AccessPortal() {
             <CardTitle className="text-base">{playing.name}</CardTitle>
           </CardHeader>
           <CardContent>
-            <video src={playing.url} controls className="w-full rounded-lg" />
+            <video
+              src={playing.url}
+              controls
+              playsInline
+              className="aspect-video w-full rounded-lg bg-black/90"
+            />
           </CardContent>
         </Card>
       )}
@@ -509,20 +521,21 @@ export function AccessPortal() {
         </Button>
       </div>
 
-      <ZkDecryptDialog
-        open={Boolean(zkDoc)}
-        onOpenChange={(open) => !open && setZkDoc(null)}
-        documentName={zkDoc?.name ?? ""}
-        fetchEncryptedText={async () => {
-          if (!zkDoc) throw new Error("No document selected.");
-          const { data } = await apiClient.get<SignedAccess>(
-            `/access/documents/${zkDoc.id}/download`,
-          );
-          const response = await fetch(data.url);
-          if (!response.ok) throw new Error("Could not download encrypted file.");
-          return response.text();
-        }}
-      />
+      {zkDoc && (
+        <ZkDecryptDialog
+          open
+          onOpenChange={(open) => !open && setZkDoc(null)}
+          documentName={zkDoc.name}
+          fetchEncryptedText={async () => {
+            const { data } = await apiClient.get<SignedAccess>(
+              `/access/documents/${zkDoc.id}/download`,
+            );
+            const response = await fetch(data.url);
+            if (!response.ok) throw new Error("Could not download encrypted file.");
+            return response.text();
+          }}
+        />
+      )}
     </div>
   );
 }

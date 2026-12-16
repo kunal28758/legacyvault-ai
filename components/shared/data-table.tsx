@@ -89,6 +89,7 @@ export function DataTable<T>({
               {rows.map((row) => (
                 <TableRow
                   key={rowKey(row)}
+                  role={onRowClick ? "button" : undefined}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
                   className={cn(
                     "transition-colors hover:bg-primary/[0.04]",

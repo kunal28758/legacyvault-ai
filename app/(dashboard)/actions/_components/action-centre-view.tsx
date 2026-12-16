@@ -107,7 +107,7 @@ export function ActionCentreView() {
             aria-pressed={source === key}
             onClick={() => setSource(key)}
             className={cn(
-              "h-8 shrink-0 rounded-full border px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+              "min-h-9 shrink-0 rounded-full border px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-8",
               source === key
                 ? "border-primary/40 bg-primary/15 text-foreground"
                 : "border-border text-muted-foreground hover:border-primary/30 hover:text-foreground",
@@ -153,7 +153,7 @@ export function ActionCentreView() {
             type="button"
             aria-expanded={showCompleted}
             onClick={() => setShowCompleted((value) => !value)}
-            className="flex items-center gap-2 rounded-md text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="flex min-h-9 items-center gap-2 rounded-md px-1 text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <ListChecks className="size-3.5" aria-hidden />
             Completed · {completed.length}

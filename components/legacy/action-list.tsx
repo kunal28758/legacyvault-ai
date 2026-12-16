@@ -142,7 +142,7 @@ export function ActionItem({
             >
               <CalendarClock className="size-3" aria-hidden />
               {overdue ? "Overdue · " : "Due "}
-              {formatRelative(action.deadline, now)}
+              {formatRelative(action.deadline, overdue ? now : Date.parse(action.deadline))}
             </span>
           )}
         </div>
@@ -150,10 +150,10 @@ export function ActionItem({
       {!action.completed && (
         <Link
           href={action.href}
-          className="flex h-8 shrink-0 items-center gap-1 self-center rounded-lg px-2.5 text-xs font-semibold text-primary transition-colors outline-none hover:bg-primary/10 focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="flex min-h-9 shrink-0 items-center gap-1 self-center rounded-lg px-2.5 text-xs font-semibold text-primary transition-colors outline-none hover:bg-primary/10 focus-visible:ring-3 focus-visible:ring-ring/50"
           aria-label={`${action.cta}: ${action.title}`}
         >
-          <span className="hidden sm:inline">{action.cta}</span>
+          <span className="max-w-24 truncate sm:max-w-none">{action.cta}</span>
           <ArrowRight
             className="size-3.5 transition-transform group-hover:translate-x-0.5"
             aria-hidden

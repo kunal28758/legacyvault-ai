@@ -220,7 +220,7 @@ function Group({
       {children.length === 0 ? (
         <p className="px-3 py-3 text-xs text-muted-foreground">{empty}</p>
       ) : (
-        <ul className="max-h-44 space-y-1 overflow-y-auto p-2">{children}</ul>
+        <ul className="max-h-52 space-y-1 overflow-y-auto overscroll-contain p-2">{children}</ul>
       )}
     </div>
   );
@@ -239,7 +239,7 @@ function Row({
 }) {
   return (
     <li>
-      <Label className="flex items-center gap-3 rounded-md px-2 py-1.5 text-sm font-normal hover:bg-muted/50">
+      <Label className="flex min-h-10 items-center gap-3 rounded-md px-2 py-1.5 text-sm font-normal hover:bg-muted/50 sm:min-h-8">
         <Checkbox checked={checked} onCheckedChange={(value) => onCheckedChange(Boolean(value))} />
         <span className="min-w-0 flex-1 truncate">{label}</span>
         {hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}

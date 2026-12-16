@@ -200,8 +200,12 @@ export function EmergencyAccessView() {
                             requested emergency access
                           </p>
                           <p className="text-sm text-muted-foreground">
-                            Identity verified {formatRelative(request.createdAt, now)} · expires{" "}
-                            {formatRelative(request.requestExpiresAt, now)}
+                            Identity verified{" "}
+                            {formatRelative(
+                              request.createdAt,
+                              Math.max(now, Date.parse(request.createdAt)),
+                            )}{" "}
+                            · expires {formatRelative(request.requestExpiresAt, now)}
                             {contact &&
                               ` · ${contact.onTimeout === "WAIT" ? "waits for you" : `auto-${contact.onTimeout === "AUTO_GRANT" ? "grant" : "deny"} after ${contact.timeoutHours}h`}`}
                           </p>
@@ -314,7 +318,12 @@ export function EmergencyAccessView() {
                           <div>
                             <dt className="text-xs text-muted-foreground">Designation sent</dt>
                             <dd className="font-medium">
-                              {formatRelative(contact.lastDesignationSentAt, now)}
+                              {contact.lastDesignationSentAt
+                                ? formatRelative(
+                                    contact.lastDesignationSentAt,
+                                    Math.max(now, Date.parse(contact.lastDesignationSentAt)),
+                                  )
+                                : "Not sent yet"}
                             </dd>
                           </div>
                         </dl>

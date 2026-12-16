@@ -10,7 +10,13 @@ import {
   type RuleId,
 } from "@/lib/client/intelligence";
 import { WILL } from "@/lib/client/legacy-graph";
-import { buildLegacySnapshot, type LegacySnapshotInput } from "@/lib/client/legacy-snapshot";
+import {
+  buildLegacySnapshot,
+  type LegacySnapshot,
+  type LegacySnapshotInput,
+} from "@/lib/client/legacy-snapshot";
+import { createUserClient } from "@/lib/db/server";
+import { computeCompleteness } from "@/lib/legacy-plan/completeness";
 import * as assetService from "@/lib/services/asset.service";
 import * as beneficiaryService from "@/lib/services/beneficiary.service";
 import * as dmsService from "@/lib/services/dms.service";
@@ -28,22 +34,53 @@ import { documentListQuerySchema } from "@/lib/validators/document.validators";
  * so the Copilot and the UI can never disagree. Used only to ground the
  * Copilot; nothing here writes.
  */
-export async function loadLegacyIntelligence(user: AppUser): Promise<LegacyIntelligence> {
-  const page = { limit: 100 };
-  const [me, plan, beneficiaries, financial, physical, digital, documents, dms, emergency] =
-    await Promise.all([
-      userService.getMe(user),
-      planService.getOverview(user),
-      // The browser's default page, so both evaluate exactly the same records.
-      beneficiaryService.listBeneficiaries(user, beneficiaryListQuerySchema.parse({})),
-      assetService.listAssets(user, "FINANCIAL_ASSET", assetListQuerySchema.parse(page)),
-      assetService.listAssets(user, "PHYSICAL_ASSET", assetListQuerySchema.parse(page)),
-      assetService.listAssets(user, "DIGITAL_ASSET", assetListQuerySchema.parse(page)),
-      documentService.listDocuments(user, documentListQuerySchema.parse(page)),
-      dmsService.getSwitch(user),
-      emergencyAccessService.getOverview(user),
-    ]);
+export interface LegacyServerContext {
+  intelligence: LegacyIntelligence;
+  snapshot: LegacySnapshot;
+  dms: Awaited<ReturnType<typeof dmsService.getSwitch>>;
+  planOverview: Awaited<ReturnType<typeof planService.getOverview>>;
+  assetTotals: { financial: number; physical: number; digital: number };
+  videoCount: number;
+  beneficiaryStatuses: readonly { status: string }[];
+  assignedAssetCount: number;
+  unassignedAssetCount: number;
+  completenessPercent: number | null;
+  incompleteSectionTitles: string[];
+}
 
+export async function loadLegacyContext(user: AppUser): Promise<LegacyServerContext> {
+  const page = { limit: 100 };
+  const db = await createUserClient();
+  const [
+    me,
+    plan,
+    beneficiaries,
+    financial,
+    physical,
+    digital,
+    documents,
+    dms,
+    emergency,
+    videosCount,
+  ] = await Promise.all([
+    userService.getMe(user),
+    planService.getOverview(user),
+    // The browser's default page, so both evaluate exactly the same records.
+    beneficiaryService.listBeneficiaries(user, beneficiaryListQuerySchema.parse({})),
+    assetService.listAssets(user, "FINANCIAL_ASSET", assetListQuerySchema.parse(page)),
+    assetService.listAssets(user, "PHYSICAL_ASSET", assetListQuerySchema.parse(page)),
+    assetService.listAssets(user, "DIGITAL_ASSET", assetListQuerySchema.parse(page)),
+    documentService.listDocuments(user, documentListQuerySchema.parse(page)),
+    dmsService.getSwitch(user),
+    emergencyAccessService.getOverview(user),
+    db
+      .from("video_messages")
+      .select("id", { head: true, count: "exact" })
+      .eq("user_id", user.id)
+      .is("deleted_at", null),
+  ]);
+
+  const assets = [...financial.items, ...physical.items, ...digital.items];
   const input: LegacySnapshotInput = {
     now: Date.now(),
     profile: {
@@ -55,14 +92,45 @@ export async function loadLegacyIntelligence(user: AppUser): Promise<LegacyIntel
     planOverview: plan,
     beneficiaries: beneficiaries.items,
     beneficiaryTotal: beneficiaries.total,
-    assets: [...financial.items, ...physical.items, ...digital.items],
+    assets,
     assetTotal: financial.total + physical.total + digital.total,
     documents: documents.items,
     documentTotal: documents.total,
     dms,
     emergency,
   };
-  return analyzeLegacy(input, buildLegacySnapshot(input));
+  const snapshot = buildLegacySnapshot(input);
+  const intelligence = analyzeLegacy(input, snapshot);
+  const unassignedAssetCount = assets.filter((a) => a.assignments.length === 0).length;
+  const activePlan = plan.current;
+  const completeness = activePlan
+    ? computeCompleteness({
+        stepsData: activePlan.stepsData,
+        beneficiaries: beneficiaries.items.map((b) => ({ id: b.id, status: b.status })),
+        assets: assets.map((a) => ({ id: a.asset.id, kind: a.asset.kind })),
+        documents: documents.items.map((d) => ({ id: d.id })),
+      })
+    : null;
+
+  return {
+    intelligence,
+    snapshot,
+    dms,
+    planOverview: plan,
+    assetTotals: { financial: financial.total, physical: physical.total, digital: digital.total },
+    videoCount: videosCount.count ?? 0,
+    beneficiaryStatuses: beneficiaries.items,
+    assignedAssetCount: assets.length - unassignedAssetCount,
+    unassignedAssetCount,
+    completenessPercent: completeness?.percent ?? null,
+    incompleteSectionTitles: completeness
+      ? completeness.incompleteSections.map((key) => completeness.sections[key].title)
+      : [],
+  };
+}
+
+export async function loadLegacyIntelligence(user: AppUser): Promise<LegacyIntelligence> {
+  return (await loadLegacyContext(user)).intelligence;
 }
 
 /**

@@ -50,16 +50,16 @@ export function useLegacyState(options: { enabled?: boolean } = {}): {
   refetch: () => void;
 } {
   const enabled = options.enabled ?? true;
-  const now = useNow(60_000);
-  const profile = useProfile();
-  const plan = useLegacyPlanOverview();
+  const nowBucket = Math.floor(useNow(300_000) / 300_000) * 300_000;
+  const profile = useProfile({ enabled });
+  const plan = useLegacyPlanOverview({ enabled });
   const beneficiaries = useBeneficiaries({}, { enabled });
   const financial = useAssets("FINANCIAL_ASSET", {}, { enabled });
   const physical = useAssets("PHYSICAL_ASSET", {}, { enabled });
   const digital = useAssets("DIGITAL_ASSET", {}, { enabled });
   const documents = useDocuments({ limit: 100 }, { enabled });
-  const dms = useDeadManSwitch();
-  const emergency = useEmergencyAccess();
+  const dms = useDeadManSwitch({ enabled });
+  const emergency = useEmergencyAccess({ enabled });
 
   const queries = [
     profile,
@@ -79,7 +79,7 @@ export function useLegacyState(options: { enabled?: boolean } = {}): {
   const state = useMemo<LegacyState | null>(() => {
     if (!enabled || !loaded || !profile.data || !plan.data) return null;
     const input: LegacySnapshotInput = {
-      now,
+      now: nowBucket,
       profile: {
         mfaEnabled: profile.data.mfaEnabled,
         emailVerified: profile.data.emailVerified,
@@ -115,7 +115,7 @@ export function useLegacyState(options: { enabled?: boolean } = {}): {
   }, [
     enabled,
     loaded,
-    now,
+    nowBucket,
     profile.data,
     plan.data,
     beneficiaries.data,

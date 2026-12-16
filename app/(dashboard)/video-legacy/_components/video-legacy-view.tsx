@@ -18,7 +18,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { AssignVideoDialog } from "@/components/video-legacy/assign-video-dialog";
+const AssignVideoDialog = dynamic(
+  () => import("@/components/video-legacy/assign-video-dialog").then((m) => m.AssignVideoDialog),
+  { ssr: false },
+);
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { GridSkeleton } from "@/components/shared/loading-skeleton";
@@ -292,12 +295,14 @@ export function VideoLegacyView() {
 
       {uploadOpen && <UploadDialog kind="video" open={uploadOpen} onOpenChange={setUploadOpen} />}
       {recordOpen && <RecordVideoDialog open={recordOpen} onOpenChange={setRecordOpen} />}
-      <AssignVideoDialog
-        open={Boolean(shareFor)}
-        onOpenChange={(open) => !open && setShareFor(null)}
-        videoId={shareFor}
-        assignments={videos.find((video) => video.id === shareFor)?.assignments ?? []}
-      />
+      {shareFor && (
+        <AssignVideoDialog
+          open
+          onOpenChange={(open) => !open && setShareFor(null)}
+          videoId={shareFor}
+          assignments={videos.find((video) => video.id === shareFor)?.assignments ?? []}
+        />
+      )}
       <ConfirmDialog
         open={Boolean(removeTarget)}
         onOpenChange={(open) => !open && setRemoveTarget(null)}

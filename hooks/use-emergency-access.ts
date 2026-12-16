@@ -8,9 +8,12 @@ import type { EmergencyAccessOverview, EmergencyContact } from "@/lib/types/emer
 import type { AccessScopeInput } from "@/lib/validators/dms.validators";
 
 /** Emergency access hooks (FR-J001–J010). */
-export function useEmergencyAccess(): UseQueryResult<EmergencyAccessOverview> {
+export function useEmergencyAccess(
+  options: { enabled?: boolean } = {},
+): UseQueryResult<EmergencyAccessOverview> {
   return useQuery({
     queryKey: queryKeys.emergencyAccess.contacts(),
+    enabled: options.enabled ?? true,
     queryFn: async ({ signal }) => {
       const { data } = await apiClient.get<EmergencyAccessOverview>("/emergency-access/contacts", {
         signal,

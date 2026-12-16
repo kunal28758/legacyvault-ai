@@ -92,6 +92,17 @@
   }
 }
 
+@media (max-width: 767px) {
+  .glass {
+    backdrop-filter: blur(6px) saturate(115%);
+    -webkit-backdrop-filter: blur(6px) saturate(115%);
+  }
+  .glass-strong {
+    backdrop-filter: blur(10px) saturate(120%);
+    -webkit-backdrop-filter: blur(10px) saturate(120%);
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .glass,
   .glass-strong {

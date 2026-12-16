@@ -15,7 +15,7 @@ import * as userRepository from "@/lib/repositories/user.repository";
 import { decrypt, decryptStoredEnvelope, isEncryptionEnvelope } from "@/lib/security/encryption";
 import type { Asset, AssetKind } from "@/lib/types/asset";
 import type { Database, Tables } from "@/lib/types/database";
-import { ACCOUNT_DELETION_GRACE_DAYS } from "@/lib/validators/user.validators";
+import { ACCOUNT_DELETION_GRACE_DAYS } from "@/lib/client/user-constants";
 
 /**
  * Account-level operations: taking your data out, and asking for the account
@@ -254,47 +254,56 @@ export async function exportData(
   const assets = {} as Record<AssetKind, ExportedAsset[]>;
   const deletedAssets: DeletedAsset[] = [];
   let decryptedFields = 0;
-  for (const kind of ["FINANCIAL_ASSET", "PHYSICAL_ASSET", "DIGITAL_ASSET"] as AssetKind[]) {
-    const list: Asset[] = [];
-    for (let page = 1; ; page++) {
-      const batch = await assetRepository.list(db, user.id, kind, { page, limit: 500 });
-      list.push(...batch.rows);
-      if (batch.rows.length === 0 || list.length >= batch.total) break;
-    }
-    assets[kind] = await Promise.all(
-      list.map(async (asset): Promise<ExportedAsset> => {
-        if (ENCRYPTED_KEYS_BY_KIND[kind].length === 0) return asset;
-        const envelopes = await assetRepository.findEncrypted(db, user.id, kind, asset.id);
-        const revealed: Record<string, string | null> = {};
-        for (const [field, stored] of Object.entries(envelopes ?? {})) {
-          if (!stored) {
-            revealed[field] = null;
-            continue;
-          }
-          revealed[field] = decryptStoredEnvelope(stored);
-          decryptedFields += 1;
+
+  const assetKinds = ["FINANCIAL_ASSET", "PHYSICAL_ASSET", "DIGITAL_ASSET"] as AssetKind[];
+  const [assetPerKind, dmsQuery] = await Promise.all([
+    Promise.all(
+      assetKinds.map(async (kind) => {
+        const list: Asset[] = [];
+        for (let page = 1; ; page++) {
+          const batch = await assetRepository.list(db, user.id, kind, { page, limit: 500 });
+          list.push(...batch.rows);
+          if (batch.rows.length === 0 || list.length >= batch.total) break;
         }
-        return { ...asset, ...revealed };
+        const [exported, removed] = await Promise.all([
+          Promise.all(
+            list.map(async (asset): Promise<ExportedAsset> => {
+              if (ENCRYPTED_KEYS_BY_KIND[kind].length === 0) return asset;
+              const envelopes = await assetRepository.findEncrypted(db, user.id, kind, asset.id);
+              const revealed: Record<string, string | null> = {};
+              for (const [field, stored] of Object.entries(envelopes ?? {})) {
+                if (!stored) {
+                  revealed[field] = null;
+                  continue;
+                }
+                revealed[field] = decryptStoredEnvelope(stored);
+                decryptedFields += 1;
+              }
+              return { ...asset, ...revealed };
+            }),
+          ),
+          all<{ id: string; name: string; category: string; deleted_at: string }>((from, to) =>
+            db
+              .from(ASSET_TABLES[kind])
+              .select("id, name, category, deleted_at")
+              .eq("user_id", user.id)
+              .not("deleted_at", "is", null)
+              .order("deleted_at")
+              .range(from, to),
+          ),
+        ]);
+        return { kind, exported, removed };
       }),
-    );
-    const removed = await all<{ id: string; name: string; category: string; deleted_at: string }>(
-      (from, to) =>
-        db
-          .from(ASSET_TABLES[kind])
-          .select("id, name, category, deleted_at")
-          .eq("user_id", user.id)
-          .not("deleted_at", "is", null)
-          .order("deleted_at")
-          .range(from, to),
-    );
-    deletedAssets.push(...removed.map((row) => ({ kind, ...row })));
+    ),
+    db.from("dead_man_switches").select("*").eq("user_id", user.id).maybeSingle(),
+  ]);
+
+  for (const entry of assetPerKind) {
+    assets[entry.kind] = entry.exported;
+    deletedAssets.push(...entry.removed.map((row) => ({ kind: entry.kind, ...row })));
   }
 
-  const { data: dms, error: dmsError } = await db
-    .from("dead_man_switches")
-    .select("*")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  const { data: dms, error: dmsError } = dmsQuery;
   if (dmsError) throw dmsError;
 
   const dmsIds = dms ? [dms.id] : [];

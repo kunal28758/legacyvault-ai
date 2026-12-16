@@ -16,15 +16,21 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
         className="orb right-[-6rem] bottom-0 h-80 w-80 bg-brand-blue-strong opacity-30"
       />
 
-      <aside className="relative z-10 flex flex-col justify-between gap-10 px-6 py-8 lg:w-[44%] lg:px-14 lg:py-12">
-        <div className="flex items-center">
+      <aside className="relative z-10 flex flex-col justify-between gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:w-[44%] lg:gap-10 lg:px-14 lg:py-12">
+        <div className="flex items-center justify-between gap-3">
           <BrandLogo />
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground hover:text-foreground lg:hidden"
+          >
+            <ArrowLeft className="size-4" aria-hidden /> Back
+          </Link>
         </div>
         <div className="hidden space-y-8 lg:block">
           <div className="space-y-4">
-            <h1 className="text-4xl leading-[1.1] font-semibold tracking-tight">
+            <h2 className="font-heading text-4xl leading-[1.1] font-semibold tracking-tight">
               Secure your legacy. <span className="text-gradient-brand">Built for tomorrow.</span>
-            </h1>
+            </h2>
             <p className="max-w-md text-muted-foreground">
               One encrypted place for your will, assets, documents and final wishes — handed over
               only on the conditions you set.

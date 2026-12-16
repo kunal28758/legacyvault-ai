@@ -102,7 +102,7 @@ export function AdvisorPortal() {
     return (
       <Card className="glass">
         <CardHeader>
-          <CardTitle>Advisor review link unavailable</CardTitle>
+          <h1 className="font-heading text-xl font-semibold">Advisor review link unavailable</h1>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground">
           {message ?? "This review link may have expired or been revoked by the owner."}
@@ -137,16 +137,26 @@ export function AdvisorPortal() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            {data.plan.sections.map((section) => (
-              <div key={section.key} className="rounded-xl border border-border p-3 text-sm">
-                <p className="font-medium">{section.title}</p>
-                <pre className="mt-1.5 overflow-x-auto text-xs whitespace-pre-wrap text-muted-foreground">
-                  {Object.keys(section.data).length > 0
-                    ? JSON.stringify(section.data, null, 2)
-                    : "No details recorded yet."}
-                </pre>
-              </div>
-            ))}
+            {data.plan.sections.map((section) => {
+              const entries = Object.entries(section.data);
+              return (
+                <div key={section.key} className="rounded-xl border border-border p-3 text-sm">
+                  <p className="font-medium">{section.title}</p>
+                  {entries.length > 0 ? (
+                    <dl className="mt-2 space-y-1.5 text-xs">
+                      {entries.map(([key, value]) => (
+                        <div key={key} className="grid gap-0.5 sm:grid-cols-[12rem_1fr] sm:gap-3">
+                          <dt className="text-muted-foreground">{humanizeFieldKey(key)}</dt>
+                          <dd className="break-words text-foreground">{formatFieldValue(value)}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : (
+                    <p className="mt-1.5 text-xs text-muted-foreground">No details recorded yet.</p>
+                  )}
+                </div>
+              );
+            })}
           </CardContent>
         </Card>
       ) : (
@@ -242,7 +252,11 @@ export function AdvisorPortal() {
                 />
               </div>
             </div>
-            {message && <p className="text-xs text-destructive">{message}</p>}
+            {message && (
+              <p role="alert" className="text-xs text-destructive">
+                {message}
+              </p>
+            )}
             <Button type="submit" disabled={submitting || commentBody.trim().length < 2}>
               <MessageSquarePlus data-icon="inline-start" />
               {submitting ? "Posting…" : "Post feedback"}
@@ -278,4 +292,22 @@ export function AdvisorPortal() {
       </div>
     </div>
   );
+}
+
+function humanizeFieldKey(key: string): string {
+  return key
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/[-_]/g, " ")
+    .replace(/^./, (character) => character.toUpperCase());
+}
+
+function formatFieldValue(value: unknown): string {
+  if (value === null || value === undefined || value === "") return "—";
+  if (Array.isArray(value)) return value.map(formatFieldValue).join(", ");
+  if (typeof value === "object") {
+    return Object.entries(value as Record<string, unknown>)
+      .map(([k, v]) => `${humanizeFieldKey(k)}: ${formatFieldValue(v)}`)
+      .join(" · ");
+  }
+  return String(value);
 }

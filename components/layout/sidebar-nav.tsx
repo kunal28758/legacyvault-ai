@@ -32,7 +32,7 @@ export function SidebarNav({ collapsed = false, onNavigate, badges = {} }: Sideb
       {groups.map((group) => (
         <div key={group.label ?? "root"} className="space-y-1">
           {group.label && !collapsed && (
-            <p className="px-3 pb-1 text-[10.5px] font-semibold tracking-[0.16em] text-muted-foreground/70 uppercase">
+            <p className="px-3 pb-1 text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
               {group.label}
             </p>
           )}

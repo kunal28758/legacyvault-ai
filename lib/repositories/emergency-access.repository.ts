@@ -136,10 +136,12 @@ export async function listExpirable(
     expires_at: string | null;
   }[]
 > {
+  const cutoff = now.toISOString();
   const { data, error } = await serviceDb
     .from("emergency_access_requests")
     .select("id, config_id, status, request_expires_at, expires_at")
     .in("status", ["PENDING", "VERIFYING", "VERIFIED", "APPROVED", "AUTO_GRANTED", "ACTIVE"])
+    .or(`request_expires_at.lte.${cutoff},expires_at.lte.${cutoff}`)
     .limit(200);
   if (error) throw error;
 

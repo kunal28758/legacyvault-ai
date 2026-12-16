@@ -57,11 +57,10 @@ import {
   type GroundingReport,
 } from "@/lib/types/ai";
 import type { DocumentSummary } from "@/lib/types/document";
-import {
-  TRANSLATION_LANGUAGES,
-  type DocumentAnalysisAction,
-  type DocumentExtraction,
-  type DocumentSummary as SummaryData,
+import { TRANSLATION_LANGUAGES, type DocumentAnalysisAction } from "@/lib/client/ai-constants";
+import type {
+  DocumentExtraction,
+  DocumentSummary as SummaryData,
 } from "@/lib/validators/ai.validators";
 import { cn } from "@/lib/utils";
 
@@ -431,7 +430,7 @@ function ExtractionResult({
                     <span className="block text-[11px] text-muted-foreground">{row.category}</span>
                     {row.label}
                   </td>
-                  <td className="px-3 py-2 font-medium break-all">
+                  <td className="px-3 py-2 font-medium [overflow-wrap:anywhere] break-words">
                     {row.value}
                     <CheckMark show={flagged.has(row.value)} />
                   </td>
@@ -514,8 +513,7 @@ function Generating({ label }: { label: string }) {
       className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-4 py-10 text-center"
       role="status"
     >
-      <span className="relative flex size-10 items-center justify-center">
-        <span className="absolute inset-0 animate-ping rounded-full bg-brand-purple/20 motion-reduce:animate-none" />
+      <span className="relative flex size-10 items-center justify-center rounded-full bg-brand-purple/10 ring-1 ring-brand-purple/25">
         <Sparkles className="size-5 text-brand-purple" aria-hidden />
       </span>
       <p className="text-sm font-medium">{label}</p>
@@ -708,7 +706,7 @@ function ViewerBody({
   return (
     <>
       <SheetHeader className="shrink-0 border-b border-border pr-10">
-        <SheetTitle className="flex items-center gap-2 break-all">
+        <SheetTitle className="flex items-center gap-2 [overflow-wrap:anywhere] break-words">
           <FileText className="size-4 shrink-0 text-brand-cyan" aria-hidden />
           {document.name}
         </SheetTitle>
