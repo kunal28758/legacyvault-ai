@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 
 import { AppShell, type ShellUser } from "@/components/layout/app-shell";
+import { ClerkShell } from "@/components/layout/clerk-shell";
 import { getOptionalUser } from "@/lib/auth/require-user";
 import { isClerkConfigured } from "@/lib/config/public-env";
 
@@ -47,8 +48,10 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   };
 
   return (
-    <AppShell user={user} clerkEnabled>
-      {children}
-    </AppShell>
+    <ClerkShell>
+      <AppShell user={user} clerkEnabled>
+        {children}
+      </AppShell>
+    </ClerkShell>
   );
 }

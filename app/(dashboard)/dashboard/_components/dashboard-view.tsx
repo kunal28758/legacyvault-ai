@@ -34,20 +34,24 @@ import { ErrorState } from "@/components/shared/error-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { ProgressRing } from "@/components/shared/progress-card";
 import { QuickAction } from "@/components/shared/quick-action";
+import { StatCard, type StatAccent } from "@/components/shared/stat-card";
 import { StatusBadge, type StatusTone } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useActivity } from "@/hooks/use-activity";
 import { useAIAvailability } from "@/hooks/use-ai";
 import { useCheckIn, useDeadManSwitch } from "@/hooks/use-dead-man-switch";
 import { useLegacyState, type LegacyState } from "@/hooks/use-legacy-snapshot";
 import { useNow } from "@/hooks/use-now";
+import { useProfile } from "@/hooks/use-profile";
 import { isReverificationCancelled, useReverifiedAction } from "@/hooks/use-reverified-action";
 import { useVideos } from "@/hooks/use-videos";
 import { ApiError } from "@/lib/client/api-client";
 import { CHECK_IN_STATES, dmsView } from "@/lib/client/dms-presentation";
 import { securityChecks, securityScore, type SecurityCheck } from "@/lib/client/security-checks";
+import { isZeroKnowledgeFileName } from "@/lib/client/zk-crypto";
 import { formatDate, formatRelative, pluralize } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -112,6 +116,47 @@ function canCheckIn(state: LegacyState | null): boolean {
   return Boolean(state && CHECK_IN_STATES.includes(state.snapshot.dms.status));
 }
 
+function cleanDisplayFirstName(raw: string | null | undefined): string | null {
+  const trimmed = raw?.trim();
+  if (!trimmed || trimmed.includes("@")) return null;
+  return trimmed.split(/\s+/)[0] || null;
+}
+
+function encryptedItemsCount(state: LegacyState | null, hasId: boolean): number {
+  if (!state) return hasId ? 1 : 0;
+  const zkDocs = state.records.documents.filter((doc) => isZeroKnowledgeFileName(doc.name)).length;
+  return (hasId ? 1 : 0) + zkDocs + state.records.assets.length;
+}
+
+function kpiSecurityScore(
+  state: LegacyState,
+  dms: ReturnType<typeof useDeadManSwitch>["data"],
+  hasId: boolean,
+) {
+  const s = state.snapshot;
+  const checks = securityChecks({
+    mfaEnabled: s.security.mfaEnabled,
+    emailVerified: s.security.emailVerified,
+    alternateEmail: s.security.recoveryEmail ? "on-file" : null,
+    beneficiaryCount: s.beneficiaries.total,
+    activeBeneficiaryCount: s.beneficiaries.active + s.beneficiaries.pending,
+    planFinalized: s.plan.finalized,
+    deadManSwitch: dms ?? null,
+    emergencyContactCount: s.emergency.contacts,
+    encryptedFieldCount: encryptedItemsCount(state, hasId),
+  });
+  return { checks, score: securityScore(checks) };
+}
+
+const TONE_TO_STAT_ACCENT: Record<StatusTone, StatAccent> = {
+  neutral: "neutral",
+  success: "success",
+  warning: "warning",
+  danger: "danger",
+  info: "blue",
+  ai: "purple",
+};
+
 /**
  * Command Centre: what is my state, what needs attention, is my legacy ready,
  * what should I do next. The greeting renders immediately; each section fills
@@ -119,7 +164,12 @@ function canCheckIn(state: LegacyState | null): boolean {
  */
 export function DashboardView({ firstName }: { firstName: string | null }) {
   const now = useNow();
+  const profile = useProfile();
+  const dms = useDeadManSwitch();
+  const videos = useVideos();
   const { state, isPending, isError, refetch } = useLegacyState();
+  const displayFirstName =
+    cleanDisplayFirstName(profile.data?.name) ?? cleanDisplayFirstName(firstName);
   const attention = state
     ? state.open.filter((action) => action.priority !== "RECOMMENDED").length
     : null;
@@ -131,6 +181,30 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
         ? "Review Will"
         : "Create Will";
 
+  const hasId = Boolean(profile.data?.hasIdentificationDetails);
+  const sec = state ? kpiSecurityScore(state, dms.data, hasId) : null;
+  const secTone: StatusTone = !sec
+    ? "neutral"
+    : sec.score >= 80
+      ? "success"
+      : sec.score >= 60
+        ? "warning"
+        : "danger";
+  const readinessScore = state?.readiness.score ?? null;
+  const readinessTone: StatusTone =
+    readinessScore === null
+      ? "neutral"
+      : readinessScore >= 80
+        ? "success"
+        : readinessScore >= 40
+          ? "warning"
+          : "info";
+  const videoTotal = videos.data ? (videos.data.total ?? videos.data.items.length) : 0;
+  const vaultItems = state
+    ? state.snapshot.documents.total + state.snapshot.assets.total + videoTotal
+    : null;
+  const dmsMeta = state ? dmsView(state.snapshot.dms.status) : null;
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -139,7 +213,7 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
           day: "numeric",
           month: "long",
         }).format(now)}
-        title={`${greeting(now)}${firstName ? `, ${firstName}` : ""}.`}
+        title={`${greeting(now)}${displayFirstName ? `, ${displayFirstName}` : ""}.`}
         description={
           attention === null
             ? "Checking your legacy…"
@@ -168,6 +242,78 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
           onRetry={refetch}
         />
       )}
+
+      {/* Live KPI strip — computed purely from real vault & security state */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <StatCard
+          label="Readiness score"
+          value={readinessScore !== null ? `${readinessScore}%` : "—"}
+          icon={Gauge}
+          accent={TONE_TO_STAT_ACCENT[readinessTone]}
+          href="/legacy-plan"
+          hint={
+            state ? (
+              <span className="block space-y-1.5">
+                <Progress value={readinessScore ?? 0} aria-label="Readiness percentage">
+                  <ProgressTrack className="h-1.5">
+                    <ProgressIndicator className="rounded-full bg-gradient-brand" />
+                  </ProgressTrack>
+                </Progress>
+                <span>
+                  {state.readiness.categories.filter((c) => c.score === 100).length}/6 areas
+                  complete
+                </span>
+              </span>
+            ) : (
+              "Measuring live account state…"
+            )
+          }
+        />
+        <StatCard
+          label="Security score"
+          value={sec ? `${sec.score}%` : "—"}
+          icon={ShieldCheck}
+          accent={TONE_TO_STAT_ACCENT[secTone]}
+          href={
+            state && !state.snapshot.security.mfaEnabled
+              ? "/settings?tab=security"
+              : "/security-center"
+          }
+          hint={
+            state
+              ? state.snapshot.security.mfaEnabled
+                ? "Two-factor protection enabled"
+                : "2FA required to unlock Dead Man’s Switch"
+              : "Checking controls…"
+          }
+        />
+        <StatCard
+          label="Vault holdings"
+          value={vaultItems !== null ? vaultItems : "—"}
+          icon={Wallet}
+          accent="cyan"
+          href="/documents"
+          hint={
+            state
+              ? `${state.snapshot.documents.total} docs · ${state.snapshot.assets.total} assets · ${videoTotal} videos`
+              : "Counting private records…"
+          }
+        />
+        <StatCard
+          label="Emergency switch"
+          value={dmsMeta ? dmsMeta.label : "—"}
+          icon={TimerReset}
+          accent={dmsMeta ? TONE_TO_STAT_ACCENT[dmsMeta.tone] : "neutral"}
+          href="/dead-man-switch"
+          hint={
+            state
+              ? state.snapshot.dms.status === "ACTIVE" && state.snapshot.dms.nextCheckInAt
+                ? `Next check-in ${formatRelative(state.snapshot.dms.nextCheckInAt, Math.max(now, Date.parse(state.snapshot.dms.nextCheckInAt)))}`
+                : `${pluralize(state.snapshot.dms.trustedContacts, "trusted contact")} configured`
+              : "Checking release monitor…"
+          }
+        />
+      </div>
 
       {/* Action Centre + Legacy Readiness */}
       <div className="grid gap-4 lg:grid-cols-5">
@@ -275,6 +421,7 @@ const CHECK_ICON: Record<SecurityCheck["status"], { icon: LucideIcon; className:
 /** Security health from the same real-state checks as the Security Centre. */
 function SecurityHealthCard({ state }: { state: LegacyState | null }) {
   const dms = useDeadManSwitch();
+  const profile = useProfile();
   if (!state) {
     return (
       <Card className="glass">
@@ -285,19 +432,11 @@ function SecurityHealthCard({ state }: { state: LegacyState | null }) {
       </Card>
     );
   }
-  const s = state.snapshot;
-  const checks = securityChecks({
-    mfaEnabled: s.security.mfaEnabled,
-    emailVerified: s.security.emailVerified,
-    alternateEmail: s.security.recoveryEmail ? "on-file" : null,
-    beneficiaryCount: s.beneficiaries.total,
-    activeBeneficiaryCount: s.beneficiaries.active + s.beneficiaries.pending,
-    planFinalized: s.plan.finalized,
-    deadManSwitch: dms.data ?? null,
-    emergencyContactCount: s.emergency.contacts,
-    encryptedFieldCount: 0,
-  });
-  const score = securityScore(checks);
+  const { checks, score } = kpiSecurityScore(
+    state,
+    dms.data,
+    Boolean(profile.data?.hasIdentificationDetails),
+  );
   const tone = score >= 80 ? "success" : score >= 60 ? "warning" : "danger";
   const weak = checks.filter((check) => check.status !== "good");
   return (

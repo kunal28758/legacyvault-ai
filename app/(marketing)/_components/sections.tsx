@@ -120,30 +120,43 @@ export function Capabilities() {
           explicit confirmation for anything authoritative, and a complete audit trail.
         </p>
       </Reveal>
-      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {capabilities.map(({ icon: Icon, title, description, ...rest }, index) => (
-          <Reveal key={title} delay={index * 0.05}>
-            <Card
-              className={cn(
-                "group glass-highlight h-full surface-interactive glass",
-                "ai" in rest && "border-gradient-ai",
-              )}
+      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+        {capabilities.map(({ icon: Icon, title, description, ...rest }, index) => {
+          const flagship = index < 2;
+          return (
+            <Reveal
+              key={title}
+              delay={index * 0.05}
+              className={flagship ? "lg:col-span-3" : "lg:col-span-2"}
             >
-              <CardHeader>
-                <span
-                  className={cn(
-                    "mb-2 icon-tile size-11 rounded-xl transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-105",
-                    "ai" in rest ? "text-brand-purple" : "text-primary",
-                  )}
-                >
-                  <Icon className="size-5" aria-hidden />
-                </span>
-                <CardTitle className="text-base">{title}</CardTitle>
-                <CardDescription className="leading-6">{description}</CardDescription>
-              </CardHeader>
-            </Card>
-          </Reveal>
-        ))}
+              <Card
+                className={cn(
+                  "group glass-highlight h-full surface-interactive glass",
+                  flagship && "border-primary/20 bg-card/85",
+                  "ai" in rest && "border-gradient-ai",
+                )}
+              >
+                <CardHeader className="gap-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={cn(
+                        "icon-tile size-11 rounded-xl transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-105",
+                        "ai" in rest ? "text-brand-purple" : "text-primary",
+                      )}
+                    >
+                      <Icon className="size-5" aria-hidden />
+                    </span>
+                    <span className="font-mono text-[11px] font-medium tracking-wider text-muted-foreground/80">
+                      0{index + 1}
+                    </span>
+                  </div>
+                  <CardTitle className="text-base">{title}</CardTitle>
+                  <CardDescription className="leading-6">{description}</CardDescription>
+                </CardHeader>
+              </Card>
+            </Reveal>
+          );
+        })}
       </div>
     </section>
   );

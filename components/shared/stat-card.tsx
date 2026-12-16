@@ -72,7 +72,7 @@ export function StatCard({
             />
           )}
         </div>
-        {hint && <p className="text-xs leading-5 text-muted-foreground">{hint}</p>}
+        {hint && <div className="text-xs leading-5 text-muted-foreground">{hint}</div>}
       </div>
     </CardContent>
   );

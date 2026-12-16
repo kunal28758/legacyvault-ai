@@ -92,7 +92,15 @@ export interface BeneficiaryFormValues {
 
 function useInvalidateBeneficiaries() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: queryKeys.beneficiaries.all() });
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.beneficiaries.all() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.assets.all() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.deadManSwitch.all() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.activity.all() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all() }),
+    ]);
 }
 
 export function useCreateBeneficiary() {

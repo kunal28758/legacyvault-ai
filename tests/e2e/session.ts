@@ -41,7 +41,7 @@ export async function signInAndSettle(
   email: string,
   totpSecret?: string | null,
 ): Promise<void> {
-  await page.goto("/");
+  await page.goto("/sign-in");
   if (!totpSecret) {
     await clerk.signIn({ page, emailAddress: email });
   } else {

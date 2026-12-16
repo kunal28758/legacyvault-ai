@@ -170,10 +170,11 @@ export function DocumentsView() {
   const debouncedQuery = useDebouncedValue(query.trim(), 250);
   const filtering = (folderId !== "all" && folderId !== "root") || Boolean(debouncedQuery);
   const listQuery = useDocuments({
+    limit: 100,
     ...(folderId === "all" || folderId === "root" ? {} : { folderId }),
     ...(debouncedQuery ? { q: debouncedQuery } : {}),
   });
-  const everything = useDocuments({}, { enabled: filtering });
+  const everything = useDocuments({ limit: 100 }, { enabled: filtering });
   const vaultSource = filtering ? everything : listQuery;
   const foldersQuery = useFolders();
   const detailQuery = useDocument(detailId);

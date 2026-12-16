@@ -83,8 +83,11 @@ function useInvalidateDocuments() {
   return async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.documents.all() }),
-      // Attachments feed the plan's document section.
+      // Documents affect plan completeness, DMS release scope, and audit activity.
       queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.deadManSwitch.all() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.activity.all() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all() }),
     ]);
   };
 }
@@ -179,6 +182,7 @@ export function useUnlinkDocument() {
 
 export function useDeleteDocument() {
   const invalidate = useInvalidateDocuments();
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
       const { data } = await apiClient.delete<{ id: string }>(`/documents/${id}`, {
@@ -186,7 +190,12 @@ export function useDeleteDocument() {
       });
       return data;
     },
-    onSuccess: invalidate,
+    onSuccess: async () => {
+      await Promise.all([
+        invalidate(),
+        queryClient.invalidateQueries({ queryKey: queryKeys.assets.all() }),
+      ]);
+    },
   });
 }
 
@@ -477,8 +486,11 @@ export function useUpload() {
     },
     onSuccess: async (outcome) => {
       if (outcome.status !== "PROMOTED") return;
-      await invalidate();
-      await queryClient.invalidateQueries({ queryKey: queryKeys.videos.all() });
+      await Promise.all([
+        invalidate(),
+        queryClient.invalidateQueries({ queryKey: queryKeys.videos.all() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.users.securityStatus() }),
+      ]);
     },
   });
 }
@@ -499,8 +511,11 @@ export function useRetryUpload() {
     }) => completeUploadRequest(uploadId, completion, signal),
     onSuccess: async (outcome) => {
       if (outcome.status !== "PROMOTED") return;
-      await invalidate();
-      await queryClient.invalidateQueries({ queryKey: queryKeys.videos.all() });
+      await Promise.all([
+        invalidate(),
+        queryClient.invalidateQueries({ queryKey: queryKeys.videos.all() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.users.securityStatus() }),
+      ]);
     },
   });
 }

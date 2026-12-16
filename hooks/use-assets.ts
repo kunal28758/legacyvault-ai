@@ -98,11 +98,13 @@ export interface AssetFormValues {
 function useInvalidateAssets() {
   const queryClient = useQueryClient();
   return async () => {
-    // A change to an asset moves the plan's completeness and its review, so the
-    // plan subtree is invalidated with it.
+    // Asset mutations affect plan completeness, beneficiary assignments, DMS scope, and activity.
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.assets.all() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.beneficiaries.all() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.deadManSwitch.all() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.activity.all() }),
     ]);
   };
 }

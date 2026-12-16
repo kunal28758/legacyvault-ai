@@ -12,47 +12,69 @@ import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/prog
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
+const INITIAL_WILL_SECTIONS = [
+  { id: "personal", label: "Personal Information", done: true },
+  { id: "family", label: "Family & Dependents", done: true },
+  { id: "beneficiaries", label: "Beneficiaries", done: true },
+  { id: "assets", label: "Financial, Physical & Digital Assets", done: true },
+  { id: "wishes", label: "Special Wishes & Healthcare", done: false },
+  { id: "witnesses", label: "Witness & Executor Contacts", done: false },
+  { id: "documents", label: "Document Attachments", done: false },
+];
+
 function WillPreview() {
-  const sections = [
-    { label: "Personal Details", done: true },
-    { label: "Family Information", done: true },
-    { label: "Beneficiaries", done: true },
-    { label: "Financial Assets", done: true },
-    { label: "Physical Assets", done: true },
-    { label: "Digital Assets", done: false },
-    { label: "Witness Details", done: false },
-    { label: "Special Wishes", done: false },
-    { label: "Document Attachments", done: false },
-  ];
+  const [sections, setSections] = useState(INITIAL_WILL_SECTIONS);
+  const doneCount = sections.filter((section) => section.done).length;
+  const percent = Math.round((doneCount / sections.length) * 100);
+
+  const toggleSection = (id: string) => {
+    setSections((prev) =>
+      prev.map((section) => (section.id === id ? { ...section, done: !section.done } : section)),
+    );
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-sm font-medium">Legacy plan · draft v1</p>
-          <p className="text-xs text-muted-foreground">Auto-saved 2 minutes ago</p>
+          <p className="text-sm font-medium">Seven-step Legacy Plan · sample preview</p>
+          <p className="text-xs text-muted-foreground">
+            Click any section below to test dynamic completion calculation
+          </p>
         </div>
-        <StatusBadge tone="info">Step 6 of 11</StatusBadge>
+        <StatusBadge tone={percent === 100 ? "success" : "info"}>
+          {doneCount} of {sections.length} steps ({percent}%)
+        </StatusBadge>
       </div>
-      <Progress value={56} aria-label="Plan completion 56%">
+      <Progress value={percent} aria-label={`Sample plan completion ${percent}%`}>
         <ProgressTrack className="h-2">
           <ProgressIndicator className="rounded-full bg-gradient-brand" />
         </ProgressTrack>
       </Progress>
-      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {sections.map((section) => (
-          <li
-            key={section.label}
-            className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs"
-          >
-            {section.done ? (
-              <CheckCircle2 className="size-3.5 shrink-0 text-success" aria-hidden />
-            ) : (
-              <span
-                className="size-3.5 shrink-0 rounded-full border border-muted-foreground/50"
-                aria-hidden
-              />
-            )}
-            <span className={cn(!section.done && "text-muted-foreground")}>{section.label}</span>
+          <li key={section.id}>
+            <button
+              type="button"
+              onClick={() => toggleSection(section.id)}
+              aria-pressed={section.done}
+              className={cn(
+                "flex min-h-10 w-full items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                section.done
+                  ? "border-success/35 bg-success/8 text-foreground"
+                  : "border-border bg-surface/40 text-muted-foreground hover:border-primary/35",
+              )}
+            >
+              {section.done ? (
+                <CheckCircle2 className="size-3.5 shrink-0 text-success" aria-hidden />
+              ) : (
+                <span
+                  className="size-3.5 shrink-0 rounded-full border border-muted-foreground/50"
+                  aria-hidden
+                />
+              )}
+              <span className="truncate">{section.label}</span>
+            </button>
           </li>
         ))}
       </ul>
@@ -60,41 +82,80 @@ function WillPreview() {
   );
 }
 
+const DMS_STAGES = [
+  {
+    label: "Active",
+    detail: "Monitoring active · check-in reminders arrive before your window closes.",
+  },
+  {
+    label: "Check-in due",
+    detail: "A check-in window opened — one re-verified check-in resets the schedule.",
+  },
+  {
+    label: "Grace period",
+    detail: "Extra buffer after a missed check-in; recovery stays instant with 2FA.",
+  },
+  {
+    label: "Escalating",
+    detail: "Warning delivered to your email; nothing is released while you can check in.",
+  },
+  {
+    label: "Release ready",
+    detail: "Only reached after confirmed delivery and zero recovery response.",
+  },
+];
+
 function SwitchPreview() {
-  const stages = ["Active", "Check-in due", "Grace period", "Escalating", "Release ready"];
+  const [selectedStage, setSelectedStage] = useState(0);
+  const current = DMS_STAGES[selectedStage] ?? DMS_STAGES[0];
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-sm font-medium">Dead Man’s Switch</p>
+          <p className="text-sm font-medium">Dead Man’s Switch · stage lifecycle</p>
           <p className="text-xs text-muted-foreground">
-            Next check-in in 3 days · 2 trusted contacts
+            Select a stage to inspect safeguard behavior
           </p>
         </div>
-        <StatusBadge tone="success" pulse>
-          Active
-        </StatusBadge>
+        <StatusBadge tone={selectedStage >= 3 ? "warning" : "success"}>{current.label}</StatusBadge>
       </div>
-      <ol className="grid grid-cols-3 gap-3 sm:flex sm:items-center sm:gap-2">
-        {stages.map((stage, index) => (
-          <li key={stage} className="flex flex-1 flex-col items-center gap-1.5 text-center">
-            <span
-              className={cn(
-                "flex size-8 items-center justify-center rounded-full border text-xs font-semibold",
-                index === 0
-                  ? "border-success bg-success/15 text-success"
-                  : "border-border text-muted-foreground",
-              )}
-            >
-              {index + 1}
-            </span>
-            <span className="text-[11px] leading-tight text-muted-foreground">{stage}</span>
-          </li>
-        ))}
+      <ol className="grid grid-cols-3 gap-2.5 sm:flex sm:items-center sm:gap-2">
+        {DMS_STAGES.map((stage, index) => {
+          const active = index === selectedStage;
+          return (
+            <li key={stage.label} className="flex-1">
+              <button
+                type="button"
+                onClick={() => setSelectedStage(index)}
+                className="flex w-full flex-col items-center gap-1.5 rounded-lg p-1.5 text-center transition-colors outline-none hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span
+                  className={cn(
+                    "flex size-8 items-center justify-center rounded-full border text-xs font-semibold transition-colors",
+                    active
+                      ? "border-primary bg-primary/15 text-primary"
+                      : index < selectedStage
+                        ? "border-success/50 bg-success/10 text-success"
+                        : "border-border text-muted-foreground",
+                  )}
+                >
+                  {index + 1}
+                </span>
+                <span
+                  className={cn(
+                    "text-[11px] leading-tight",
+                    active ? "font-medium text-foreground" : "text-muted-foreground",
+                  )}
+                >
+                  {stage.label}
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ol>
       <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs leading-5 text-muted-foreground">
-        You can recover at every stage — with re-verification — and nothing is released until the
-        final step.
+        {current.detail}
       </p>
     </div>
   );
@@ -104,27 +165,27 @@ function VaultPreview() {
   const files = [
     {
       name: "Will_Draft_v2.pdf",
-      meta: "482 KB · 2 versions",
+      meta: "Versioned · Server-verified PDF",
       tone: "success" as const,
-      label: "Stored",
+      label: "Private bucket",
     },
     {
-      name: "Palm_Residency_Sale_Deed.pdf",
-      meta: "6.3 MB · shared with 1",
-      tone: "success" as const,
-      label: "Shared",
-    },
-    {
-      name: "Identity_Documents.pdf",
-      meta: "2.0 MB · just uploaded",
+      name: "Property_Deed.lvzk.enc",
+      meta: "Zero-knowledge encrypted before upload",
       tone: "info" as const,
-      label: "Uploading",
+      label: "AES-GCM ZK",
+    },
+    {
+      name: "Identity_Records.pdf",
+      meta: "Scoped sharing · signed URL expiry",
+      tone: "success" as const,
+      label: "Audited",
     },
   ];
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium">Secure Document Vault</p>
+        <p className="text-sm font-medium">Secure Document Vault · architecture preview</p>
         <span className="flex items-center gap-1 text-xs text-muted-foreground">
           <Lock className="size-3.5 text-success" aria-hidden /> Private bucket
         </span>
@@ -144,9 +205,7 @@ function VaultPreview() {
                 <p className="truncate text-xs text-muted-foreground">{file.meta}</p>
               </div>
             </div>
-            <StatusBadge tone={file.tone} className="shrink-0">
-              {file.label}
-            </StatusBadge>
+            <StatusBadge tone={file.tone}>{file.label}</StatusBadge>
           </li>
         ))}
       </ul>
@@ -156,93 +215,73 @@ function VaultPreview() {
 
 export function FeatureShowcase() {
   const [tab, setTab] = useState("will");
-  const copy: Record<string, { title: string; body: string; bullets: string[] }> = {
-    will: {
-      title: "A guided will, not a giant form",
-      body: "Eleven focused steps with auto-save, completion indicators and a review that lists exactly what is missing before you finalize.",
-      bullets: [
-        "Drafts stay drafts until you confirm",
-        "Every finalized version is preserved",
-        "Acknowledge gaps instead of being blocked",
-      ],
-    },
-    switch: {
-      title: "Release only when it should happen",
-      body: "A data-driven schedule with staged escalation, a health check on the scheduler itself and recovery at every stage.",
-      bullets: [
-        "Scoped release to trusted contacts",
-        "Reminder → grace → escalation → release",
-        "Re-verified recovery, always audited",
-      ],
-    },
-    vault: {
-      title: "Documents nobody else can reach",
-      body: "Files go straight to private storage, are checked for size and type before they join your vault, and are served only through short-lived signed links.",
-      bullets: [
-        "Type, size and magic-byte validation",
-        "Version history and folders",
-        "Per-document sharing with beneficiaries",
-      ],
-    },
-  };
   return (
-    <section
-      id="showcase"
-      className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 py-16 cv-auto sm:px-6 sm:py-20"
-    >
-      <Reveal className="max-w-2xl">
-        <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-          Feature showcase
-        </p>
-        <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Designed to feel calm while doing serious work
-        </h2>
-      </Reveal>
-      <Tabs value={tab} onValueChange={(value) => setTab(String(value))} className="mt-10 gap-6">
-        <TabsList className="h-auto flex-wrap p-1 glass">
-          <TabsTrigger value="will" className="min-h-10 px-4 sm:min-h-9">
-            <ScrollText /> Digital Will
-          </TabsTrigger>
-          <TabsTrigger value="switch" className="min-h-10 px-4 sm:min-h-9">
-            <TimerReset /> Dead Man’s Switch
-          </TabsTrigger>
-          <TabsTrigger value="vault" className="min-h-10 px-4 sm:min-h-9">
-            <FileLock2 /> Document Vault
-          </TabsTrigger>
-        </TabsList>
-        {(["will", "switch", "vault"] as const).map((key) => (
-          <TabsContent key={key} value={key}>
-            <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-              <div className="space-y-5">
-                <h3 className="text-2xl font-semibold tracking-tight">{copy[key].title}</h3>
-                <p className="text-muted-foreground">{copy[key].body}</p>
-                <ul className="space-y-2">
-                  {copy[key].bullets.map((bullet) => (
-                    <li key={bullet} className="flex items-start gap-2 text-sm">
-                      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
-                      {bullet}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href="/sign-up"
-                  className={cn(buttonVariants({ variant: "outline" }), "glass")}
-                >
-                  Try it in your workspace
-                  <ArrowRight className="size-4" aria-hidden />
-                </Link>
+    <section className="mx-auto w-full max-w-6xl px-6 py-20 cv-auto">
+      <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
+        <Reveal>
+          <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+            Built for clarity
+          </p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+            Every protection made legible
+          </h2>
+          <p className="mt-4 leading-7 text-muted-foreground">
+            Your progress across documents, assets, beneficiaries, your Will and emergency rules is
+            measured transparently — nothing hidden, nothing guessed.
+          </p>
+          <Link
+            href="/sign-up"
+            className={cn(buttonVariants({ variant: "outline" }), "group mt-8")}
+          >
+            Open your own vault
+            <ArrowRight
+              className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none"
+              aria-hidden
+            />
+          </Link>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <Card className="glass-highlight overflow-hidden py-0 glass">
+            <div className="flex items-center justify-between border-b border-glass-border bg-surface/70 px-4 py-2.5">
+              <div className="flex items-center gap-1.5" aria-hidden>
+                <span className="size-2.5 rounded-full bg-destructive/60" />
+                <span className="size-2.5 rounded-full bg-warning/60" />
+                <span className="size-2.5 rounded-full bg-success/60" />
               </div>
-              <Card className="glass-highlight glass-strong">
-                <CardContent className="p-4 sm:p-6">
-                  {key === "will" && <WillPreview />}
-                  {key === "switch" && <SwitchPreview />}
-                  {key === "vault" && <VaultPreview />}
-                </CardContent>
-              </Card>
+              <span className="font-mono text-[11px] text-muted-foreground">
+                LegacyVault · Interactive preview
+              </span>
             </div>
-          </TabsContent>
-        ))}
-      </Tabs>
+            <CardContent className="p-4 sm:p-6">
+              <Tabs value={tab} onValueChange={setTab} className="gap-5">
+                <TabsList className="grid h-auto w-full grid-cols-1 gap-1 sm:grid-cols-3">
+                  <TabsTrigger value="will" className="min-h-10 gap-1.5">
+                    <ScrollText className="size-3.5" aria-hidden />
+                    Will plan
+                  </TabsTrigger>
+                  <TabsTrigger value="switch" className="min-h-10 gap-1.5">
+                    <TimerReset className="size-3.5" aria-hidden />
+                    Dead Man’s Switch
+                  </TabsTrigger>
+                  <TabsTrigger value="vault" className="min-h-10 gap-1.5">
+                    <FileLock2 className="size-3.5" aria-hidden />
+                    Document vault
+                  </TabsTrigger>
+                </TabsList>
+                <TabsContent value="will">
+                  <WillPreview />
+                </TabsContent>
+                <TabsContent value="switch">
+                  <SwitchPreview />
+                </TabsContent>
+                <TabsContent value="vault">
+                  <VaultPreview />
+                </TabsContent>
+              </Tabs>
+            </CardContent>
+          </Card>
+        </Reveal>
+      </div>
     </section>
   );
 }

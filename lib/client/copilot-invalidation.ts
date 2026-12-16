@@ -11,6 +11,7 @@ import type { CopilotCommandKind } from "@/lib/types/ai";
  */
 export function invalidateCopilotQueries(queryClient: QueryClient, kind: CopilotCommandKind): void {
   void queryClient.invalidateQueries({ queryKey: queryKeys.ai.interactions() });
+  void queryClient.invalidateQueries({ queryKey: queryKeys.activity.all() });
 
   switch (kind) {
     case "generate_will_draft":

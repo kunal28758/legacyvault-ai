@@ -6,9 +6,15 @@ import { DashboardView } from "./_components/dashboard-view";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
+/** Returns a clean greeting name, never a raw email address. */
+function cleanFirstName(raw: string | null | undefined): string | null {
+  const trimmed = raw?.trim();
+  if (!trimmed || trimmed.includes("@")) return null;
+  return trimmed.split(/\s+/)[0] || null;
+}
+
 /** Dashboard (task T051). Every figure comes from the versioned API. */
 export default async function DashboardPage() {
   const user = await getOptionalUser();
-  const firstName = user?.name?.split(" ")[0] || null;
-  return <DashboardView firstName={firstName} />;
+  return <DashboardView firstName={cleanFirstName(user?.name)} />;
 }

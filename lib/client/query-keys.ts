@@ -10,6 +10,10 @@ export const queryKeys = {
     me: () => ["users", "me"] as const,
     securityStatus: () => ["users", "security-status"] as const,
   },
+  activity: {
+    all: () => ["activity"] as const,
+    list: (filters: Record<string, unknown>) => ["activity", filters] as const,
+  },
   beneficiaries: {
     all: () => ["beneficiaries"] as const,
     lists: () => ["beneficiaries", "list"] as const,

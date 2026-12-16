@@ -33,6 +33,7 @@ export function useProfile(options: { enabled?: boolean } = {}): UseQueryResult<
   return useQuery({
     queryKey: queryKeys.users.me(),
     enabled: options.enabled ?? true,
+    refetchOnWindowFocus: true,
     queryFn: async ({ signal }) => {
       const { data } = await apiClient.get<UserProfile>("/users/me", { signal });
       return data;
@@ -57,6 +58,8 @@ export function useRefreshProfile() {
     onSuccess: (profile) => {
       queryClient.setQueryData(queryKeys.users.me(), profile);
       void queryClient.invalidateQueries({ queryKey: queryKeys.users.securityStatus() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.activity.all() });
     },
   });
 }
@@ -79,6 +82,7 @@ export function useSecurityStatus(enabled = true): UseQueryResult<SecurityStatus
     queryKey: queryKeys.users.securityStatus(),
     enabled,
     retry: false,
+    refetchOnWindowFocus: true,
     queryFn: async ({ signal }) => {
       const { data } = await apiClient.get<SecurityStatus>("/users/me/security-status", { signal });
       return data;
@@ -112,7 +116,11 @@ export function useUpdateProfile() {
       return data;
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.users.me() });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.users.me() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.activity.all() }),
+      ]);
     },
   });
 }
@@ -129,7 +137,11 @@ export function useUpdatePreferences() {
       return data;
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.users.me() });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.users.me() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.activity.all() }),
+      ]);
     },
   });
 }
@@ -142,7 +154,11 @@ export function useCompleteOnboarding() {
       return data;
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.users.me() });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.users.me() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.activity.all() }),
+      ]);
     },
   });
 }
@@ -181,7 +197,11 @@ export function useRequestAccountDeletion() {
       return data;
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.users.me() });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.users.me() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.activity.all() }),
+      ]);
     },
   });
 }
@@ -210,7 +230,11 @@ export function useCancelAccountDeletion() {
       return data;
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.users.me() });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.users.me() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.activity.all() }),
+      ]);
     },
   });
 }

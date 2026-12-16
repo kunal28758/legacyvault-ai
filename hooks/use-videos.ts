@@ -35,6 +35,9 @@ function useInvalidateVideos() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.videos.all() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.beneficiaries.all() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.deadManSwitch.all() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.activity.all() }),
     ]);
   };
 }

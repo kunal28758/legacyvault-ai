@@ -41,6 +41,7 @@ import { useNow } from "@/hooks/use-now";
 import { useProfile } from "@/hooks/use-profile";
 import { securityChecks, securityScore } from "@/lib/client/security-checks";
 import { formatRelative } from "@/lib/format";
+import { isZeroKnowledgeFileName } from "@/lib/client/zk-crypto";
 
 /** Sessions listed before "Show all" — long-lived accounts can have dozens. */
 const SESSIONS_SHOWN = 6;
@@ -93,7 +94,12 @@ export function SecurityCenterView() {
     planFinalized: (plan.data?.versions.length ?? 0) > 0,
     deadManSwitch: dms.data ?? null,
     emergencyContactCount: emergency.data?.contacts.length ?? 0,
-    encryptedFieldCount: profile.data?.hasIdentificationDetails ? 1 : 0,
+    encryptedFieldCount:
+      (profile.data?.hasIdentificationDetails ? 1 : 0) +
+      (legacy.state
+        ? legacy.state.records.assets.length +
+          legacy.state.records.documents.filter((d) => isZeroKnowledgeFileName(d.name)).length
+        : 0),
   });
   const score = securityScore(checks);
   const recommendations = checks.filter((c) => c.status !== "good");

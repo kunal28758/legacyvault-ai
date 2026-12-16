@@ -33,8 +33,11 @@ function useInvalidateDms() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.deadManSwitch.all() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all() }),
-      // Disabling or recovering revokes release links.
+      // Disabling or recovering revokes release links and updates readiness/activity.
       queryClient.invalidateQueries({ queryKey: queryKeys.accessTokens.all() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.securityStatus() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.activity.all() }),
     ]);
   };
 }

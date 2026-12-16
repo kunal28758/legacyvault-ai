@@ -131,9 +131,9 @@ export function useSavePlanStep(planId: string | null) {
       return result.data;
     },
     onSuccess: () => {
-      // The saved section changes completeness, so the review is stale. The
-      // plan itself is not refetched on every keystroke — the wizard already
-      // holds the authoritative lockVersion returned above.
+      // Saving any section changes completeness, overview percentage, and activity.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.overview() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.activity.all() });
       if (planId) {
         void queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.review(planId) });
       }
@@ -163,7 +163,11 @@ export function useFinalizePlan(planId: string | null) {
       return data;
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.deadManSwitch.all() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.activity.all() }),
+      ]);
     },
   });
 }
@@ -178,7 +182,11 @@ export function useCreateNewDraft() {
       return data;
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.deadManSwitch.all() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.activity.all() }),
+      ]);
     },
   });
 }

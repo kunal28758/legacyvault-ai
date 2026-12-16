@@ -25,7 +25,13 @@ export function useEmergencyAccess(
 
 function useInvalidateEmergencyAccess() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: queryKeys.emergencyAccess.all() });
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.emergencyAccess.all() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.activity.all() }),
+    ]);
 }
 
 export interface EmergencyContactInput {
