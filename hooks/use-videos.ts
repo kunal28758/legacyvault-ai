@@ -31,14 +31,12 @@ export function useVideos(
 
 function useInvalidateVideos() {
   const queryClient = useQueryClient();
-  return async () => {
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: queryKeys.videos.all() }),
-      queryClient.invalidateQueries({ queryKey: queryKeys.beneficiaries.all() }),
-      queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() }),
-      queryClient.invalidateQueries({ queryKey: queryKeys.deadManSwitch.all() }),
-      queryClient.invalidateQueries({ queryKey: queryKeys.activity.all() }),
-    ]);
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: queryKeys.videos.all() });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.beneficiaries.all() });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.deadManSwitch.all() });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.activity.all() });
   };
 }
 

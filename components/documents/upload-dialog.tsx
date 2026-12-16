@@ -334,7 +334,7 @@ function UploadForm({
         </div>
         <DialogDescription>
           {dialogDescription ??
-            "Files are checked for type and size, uploaded directly to private storage and then added to your vault."}
+            "Files are checked for size and type before being added to your private vault."}
         </DialogDescription>
       </DialogHeader>
 

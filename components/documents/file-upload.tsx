@@ -186,24 +186,23 @@ export function FileDropZone({
 
 type StepState = "done" | "active" | "failed" | "pending";
 
-const STAGE_FOR_STEP: Record<UploadStep, UploadItemStage> = {
-  validate: "validating",
-  upload: "uploading",
-  check: "saving",
-  store: "saving", // promotion happens in the same server call as the checks
-};
-
 function stepState(item: UploadItem, step: UploadStep): StepState {
   if (item.failedAt === step || (step === "check" && item.failedAt === "validate")) {
     return "failed";
   }
-  if (item.stage === STAGE_FOR_STEP[step] && step !== "store") return "active";
+  if (step === "check" && (item.stage === "validating" || item.stage === "saving")) {
+    return "active";
+  }
+  if (step === "store" && (item.stage === "uploading" || item.stage === "saving")) {
+    return "active";
+  }
   switch (step) {
     case "validate":
       return item.uploadId ? "done" : "pending";
     case "upload":
       return item.uploaded ? "done" : "pending";
     case "check":
+      return item.uploaded || item.stage === "done" ? "done" : "pending";
     case "store":
       return item.stage === "done" ? "done" : "pending";
   }
@@ -233,8 +232,8 @@ interface UploadItemCardProps {
 const STATUS_TEXT: Record<UploadItemStage, string> = {
   ready: "Ready to upload",
   invalid: "Not accepted",
-  validating: "Validating…",
-  uploading: "Uploading to private storage…",
+  validating: "Checking file size and type…",
+  uploading: "Adding to your private vault…",
   saving: "Checking and saving…",
   done: "Stored privately",
   rejected: "Rejected",
@@ -295,7 +294,20 @@ export function UploadItemCard({ item, onCancel, onRetry, onRemove }: UploadItem
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{item.file.name}</p>
           <p className="text-xs text-muted-foreground">
-            {formatBytes(item.file.size)} · <span role="status">{STATUS_TEXT[item.stage]}</span>
+            {formatBytes(item.file.size)}
+            {/* While the card below narrates the live stage, showing it again next
+                to the name just looks like the removed steps came back. Keep the
+                one live region for screen readers; sighted users see the card. */}
+            {busy ? (
+              <span role="status" className="sr-only">
+                {STATUS_TEXT[item.stage]}
+              </span>
+            ) : (
+              <>
+                {" · "}
+                <span role="status">{STATUS_TEXT[item.stage]}</span>
+              </>
+            )}
           </p>
         </div>
         {busy ? (
