@@ -28,6 +28,17 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
+  experimental: {
+    optimizePackageImports: [
+      "@base-ui/react",
+      "framer-motion",
+      "lucide-react",
+      "@tanstack/react-query",
+    ],
+  },
   serverExternalPackages: ["@react-pdf/renderer"],
   async headers() {
     return [

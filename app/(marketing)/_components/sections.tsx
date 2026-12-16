@@ -194,7 +194,7 @@ export function HowItWorks() {
   return (
     <section
       id="how-it-works"
-      className="scroll-mt-24 border-y border-glass-border bg-surface/30 py-20"
+      className="scroll-mt-24 border-y border-glass-border bg-surface/30 py-20 cv-auto"
     >
       <div className="mx-auto w-full max-w-6xl px-6">
         <Reveal className="max-w-2xl">
@@ -414,7 +414,7 @@ export function FeatureShowcase() {
     },
   };
   return (
-    <section id="showcase" className="mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-20">
+    <section id="showcase" className="mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-20 cv-auto">
       <Reveal className="max-w-2xl">
         <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
           Feature showcase
@@ -501,7 +501,7 @@ export function SecurityLayers() {
   return (
     <section
       id="security"
-      className="scroll-mt-24 border-y border-glass-border bg-surface/30 py-20"
+      className="scroll-mt-24 border-y border-glass-border bg-surface/30 py-20 cv-auto"
     >
       <div className="mx-auto grid w-full max-w-6xl gap-12 px-6 lg:grid-cols-2 lg:items-center">
         <Reveal>
@@ -597,7 +597,7 @@ export function SecurityLayers() {
 
 export function CtaSection() {
   return (
-    <section className="mx-auto w-full max-w-6xl px-6 py-20">
+    <section className="mx-auto w-full max-w-6xl px-6 py-20 cv-auto">
       <Reveal>
         <div className="glass-highlight relative overflow-hidden rounded-3xl p-10 glass-strong sm:p-14">
           <div className="relative grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
@@ -687,7 +687,7 @@ const faqs = [
 
 export function Faq() {
   return (
-    <section id="faq" className="mx-auto w-full max-w-3xl scroll-mt-24 px-6 py-20">
+    <section id="faq" className="mx-auto w-full max-w-3xl scroll-mt-24 px-6 py-20 cv-auto">
       <Reveal>
         <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
           Questions

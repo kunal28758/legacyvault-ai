@@ -1,17 +1,35 @@
 "use client";
 
-import { useReducedMotion as useFramerReducedMotion } from "framer-motion";
+import { useSyncExternalStore } from "react";
+
+const QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribe(onChange: () => void): () => void {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return () => {};
+  }
+  const mql = window.matchMedia(QUERY);
+  mql.addEventListener("change", onChange);
+  return () => mql.removeEventListener("change", onChange);
+}
+
+function getSnapshot(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false;
+  }
+  return window.matchMedia(QUERY).matches;
+}
 
 /**
  * Single source of truth for `prefers-reduced-motion` (task T168, constitution
- * XIV / UX-009). Framer Motion components read it through this hook; GSAP and
- * three.js visuals must check it before starting any loop.
+ * XIV / UX-009). Backed by native `matchMedia` so light components never drag in
+ * a JS animation runtime just to check the user's motion preference.
  */
 export function useReducedMotion(): boolean {
-  return useFramerReducedMotion() ?? false;
+  return useSyncExternalStore(subscribe, getSnapshot, () => false);
 }
 
-/** Framer Motion variants that collapse to opacity-only when motion is reduced. */
+/** Motion variants that collapse to opacity-only when motion is reduced. */
 export function fadeUp(reduced: boolean, distance = 12) {
   return {
     hidden: { opacity: 0, y: reduced ? 0 : distance },

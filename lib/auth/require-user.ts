@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { auth } from "@clerk/nextjs/server";
 
 import { ApiError } from "@/lib/api/errors";
@@ -39,12 +40,16 @@ export async function requireUser(): Promise<AppUser> {
   return user;
 }
 
-/** Null instead of throwing — for Server Components that render a signed-out view. */
-export async function getOptionalUser(): Promise<AppUser | null> {
+/**
+ * Null instead of throwing — for Server Components that render a signed-out view.
+ * Memoized per request with `cache()` so DashboardLayout and nested Server Pages
+ * share one database lookup.
+ */
+export const getOptionalUser = cache(async (): Promise<AppUser | null> => {
   const { userId } = await auth();
   if (!userId) return null;
   return ensureAppUserFromSession();
-}
+});
 
 /**
  * Role check against the database (never against a Clerk claim): `users.role`

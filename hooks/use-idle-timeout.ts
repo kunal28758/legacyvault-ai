@@ -26,8 +26,10 @@ export function useIdleTimeout(): void {
   const profile = useProfile();
   const minutes = readMinutes(profile.data?.securityPreferences);
 
-  // Kept in a ref so restarting the countdown never re-runs the effect.
+  // Kept in refs so restarting the countdown never re-runs the effect, and
+  // frequent pointer/scroll events are throttled to at most once per second.
   const timers = useRef<{ warn?: number; out?: number }>({});
+  const lastActivityRef = useRef(0);
 
   useEffect(() => {
     if (!minutes) return;
@@ -39,6 +41,7 @@ export function useIdleTimeout(): void {
     };
 
     const start = () => {
+      lastActivityRef.current = Date.now();
       clear();
       if (timeoutMs > WARNING_MS) {
         timers.current.warn = window.setTimeout(() => {
@@ -56,6 +59,8 @@ export function useIdleTimeout(): void {
     const onActivity = () => {
       // A tab going to the background is not activity; coming back is.
       if (document.visibilityState === "hidden") return;
+      const now = Date.now();
+      if (now - lastActivityRef.current < 1000) return;
       start();
     };
 

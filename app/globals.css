@@ -250,11 +250,13 @@
     @apply font-sans antialiased;
     scroll-behavior: smooth;
     text-rendering: optimizeLegibility;
+    overflow-x: clip;
   }
 
   body {
     @apply bg-background text-foreground;
     min-height: 100dvh;
+    overflow-x: clip;
   }
 
   /* Grids that only declare columns from a breakpoint up (`sm:grid-cols-2`)
@@ -283,6 +285,18 @@
 
   ::selection {
     background: color-mix(in oklch, var(--brand-blue) 40%, transparent);
+  }
+
+  /* Zero-delay touch taps and clean mobile interaction without browser highlight flicker. */
+  a,
+  button,
+  [role="button"],
+  summary,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* Interactive elements announce themselves to the pointer. */

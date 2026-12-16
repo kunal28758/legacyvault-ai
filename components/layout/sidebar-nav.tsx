@@ -2,12 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ADMIN_NAV_GROUP, NAV_GROUPS, isActivePath } from "@/components/layout/nav-config";
 import { useProfile } from "@/hooks/use-profile";
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
 interface SidebarNavProps {
@@ -23,7 +21,6 @@ interface SidebarNavProps {
  */
 export function SidebarNav({ collapsed = false, onNavigate, badges = {} }: SidebarNavProps) {
   const pathname = usePathname();
-  const reduced = useReducedMotion();
   // The operator section appears only for an operator; the route and every
   // endpoint behind it check the role again on the server.
   const profile = useProfile();
@@ -61,13 +58,10 @@ export function SidebarNav({ collapsed = false, onNavigate, badges = {} }: Sideb
                   )}
                 >
                   {active && (
-                    <motion.span
-                      layoutId="sidebar-active"
+                    <span
                       aria-hidden
-                      transition={
-                        reduced ? { duration: 0 } : { type: "spring", stiffness: 480, damping: 38 }
-                      }
                       className={cn(
+                        "animate-in duration-150 fade-in-0 motion-reduce:animate-none",
                         "absolute inset-0 rounded-lg border",
                         item.ai
                           ? "border-brand-purple/25 bg-brand-purple/10"
@@ -82,7 +76,7 @@ export function SidebarNav({ collapsed = false, onNavigate, badges = {} }: Sideb
                             : "bg-primary shadow-glow-blue",
                         )}
                       />
-                    </motion.span>
+                    </span>
                   )}
                   <item.icon
                     className={cn(

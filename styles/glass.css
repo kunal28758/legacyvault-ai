@@ -45,20 +45,22 @@
   pointer-events: none;
 }
 
-/* Interactive card: lifts slightly and its border picks up the brand blue.
+/* Interactive card: lifts slightly on pointer hover and gives crisp tactile tap feedback.
    Only transform/box-shadow/border-colour animate (no layout shift). */
 @utility surface-interactive {
   transition:
-    transform 200ms var(--ease-out-expo),
-    box-shadow 200ms var(--ease-out-expo),
-    border-color 200ms ease;
-  &:hover {
-    transform: translateY(-2px);
-    border-color: color-mix(in oklch, var(--brand-blue) 35%, var(--glass-border));
-    box-shadow: var(--elevation-raised);
+    transform 180ms var(--ease-out-expo),
+    box-shadow 180ms var(--ease-out-expo),
+    border-color 180ms ease;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in oklch, var(--brand-blue) 35%, var(--glass-border));
+      box-shadow: var(--elevation-raised);
+    }
   }
   &:active {
-    transform: translateY(0);
+    transform: translateY(0) scale(0.992);
   }
 }
 

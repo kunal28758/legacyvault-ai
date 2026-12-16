@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { UserButton, useClerk } from "@clerk/nextjs";
@@ -19,8 +20,12 @@ import {
   UserRound,
 } from "lucide-react";
 
-import { GlobalVoiceCopilot } from "@/components/ai/global-voice-copilot";
 import { GlobalSearch } from "@/components/layout/global-search";
+
+const GlobalVoiceCopilot = dynamic(
+  () => import("@/components/ai/global-voice-copilot").then((m) => m.GlobalVoiceCopilot),
+  { ssr: false },
+);
 import { PAGE_TITLES, breadcrumbsFor } from "@/components/layout/nav-config";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { SystemStatusIndicator } from "@/components/layout/system-status-indicator";

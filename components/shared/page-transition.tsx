@@ -1,12 +1,15 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
-import { easeOut, useReducedMotion } from "@/hooks/use-reduced-motion";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
-/** Route transition wrapper (task T164, UX-010): fade + slight rise, keyed by pathname. */
+/**
+ * GPU-composited route transition wrapper (task T164, UX-010): crisp fade + slight
+ * rise keyed by pathname without hiding SSR content or shipping JS animation overhead.
+ */
 export function PageTransition({
   children,
   className,
@@ -15,21 +18,19 @@ export function PageTransition({
   className?: string;
 }) {
   const pathname = usePathname();
-  const reduced = useReducedMotion();
   return (
-    <motion.div
-      key={pathname}
-      initial={{ opacity: 0, y: reduced ? 0 : 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reduced ? 0 : 0.28, ease: easeOut }}
-      className={cn("flex-1", className)}
-    >
+    <div key={pathname} className={cn("flex-1 animate-page-enter", className)}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
-/** Stagger container + item for card grids. */
+/**
+ * Lightweight IntersectionObserver reveal for offscreen marketing sections.
+ * Above-the-fold and reduced-motion views stay immediately visible; sections
+ * scrolled into view reveal smoothly on GPU transform/opacity without React
+ * re-renders or heavy JS animation runtimes.
+ */
 export function Reveal({
   children,
   className,
@@ -39,40 +40,52 @@ export function Reveal({
   className?: string;
   delay?: number;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
+
+  useEffect(() => {
+    const el = ref.current;
+    if (reduced || !el || typeof IntersectionObserver !== "function") return;
+    if (el.getBoundingClientRect().top <= window.innerHeight + 60) return;
+
+    el.dataset.revealPending = "true";
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          delete el.dataset.revealPending;
+          el.classList.add("animate-fade-up");
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "120px 0px", threshold: 0.01 },
+    );
+    observer.observe(el);
+    return () => {
+      delete el.dataset.revealPending;
+      observer.disconnect();
+    };
+  }, [reduced]);
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: reduced ? 0 : 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: reduced ? 0 : 0.5, delay: reduced ? 0 : delay, ease: easeOut }}
+    <div
+      ref={ref}
+      style={delay && !reduced ? { animationDelay: `${Math.min(delay, 0.35)}s` } : undefined}
       className={className}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 
 export function StaggerGrid({
   children,
   className,
-  stagger = 0.06,
 }: {
   children: React.ReactNode;
   className?: string;
   stagger?: number;
 }) {
-  const reduced = useReducedMotion();
-  return (
-    <motion.div
-      initial="hidden"
-      animate="visible"
-      variants={{ hidden: {}, visible: { transition: { staggerChildren: reduced ? 0 : stagger } } }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={cn("stagger", className)}>{children}</div>;
 }
 
 export function StaggerItem({
@@ -82,16 +95,5 @@ export function StaggerItem({
   children: React.ReactNode;
   className?: string;
 }) {
-  const reduced = useReducedMotion();
-  return (
-    <motion.div
-      variants={{
-        hidden: { opacity: 0, y: reduced ? 0 : 12 },
-        visible: { opacity: 1, y: 0, transition: { duration: reduced ? 0 : 0.45, ease: easeOut } },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }

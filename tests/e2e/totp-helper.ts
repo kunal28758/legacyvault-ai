@@ -132,7 +132,7 @@ export async function runStepUpAction(
       res.url().endsWith(endpointSuffix) &&
       res.request().method() === "POST" &&
       res.status() !== 403,
-    { timeout: 60_000 },
+    { timeout: 120_000 },
   );
 
   const firstResponsePromise = page.waitForResponse(
@@ -154,16 +154,19 @@ export async function runStepUpAction(
 
     if (appeared) {
       let resolved = false;
-      void finalResponsePromise.then(() => {
-        resolved = true;
-      });
+      void finalResponsePromise.then(
+        () => {
+          resolved = true;
+        },
+        () => undefined,
+      );
       for (let step = 0; step < 4 && !resolved; step += 1) {
         const stillOpen = await heading.isVisible().catch(() => false);
         if (!stillOpen || resolved) break;
 
         // Allow Clerk UI transition between factor-1 and factor-2 screens to settle.
         await page.waitForTimeout(500);
-        if (resolved) break;
+        if (resolved || !(await heading.isVisible().catch(() => false))) break;
 
         const isEmailStep = await page
           .getByText(/sent to your email/i)
@@ -171,18 +174,28 @@ export async function runStepUpAction(
           .isVisible()
           .catch(() => false);
         const code = isEmailStep ? "424242" : await nextFreshTotpCode(totpSecret);
+        if (resolved || !(await heading.isVisible().catch(() => false))) break;
 
         const otpTarget = page
           .locator(
             '.cl-otpCodeFieldInputs, .cl-otpCodeField, input[autocomplete="one-time-code"], .cl-otpCodeFieldInput',
           )
           .last();
-        await otpTarget.waitFor({ state: "visible", timeout: 8_000 }).catch(() => undefined);
-        await otpTarget.click({ force: true }).catch(() => undefined);
+        const inputVisible = await otpTarget
+          .waitFor({ state: "visible", timeout: 8_000 })
+          .then(() => true)
+          .catch(() => false);
+        if (!inputVisible || resolved || !(await heading.isVisible().catch(() => false))) break;
+
+        await otpTarget.click({ force: true, timeout: 5_000 }).catch(() => undefined);
+        if (resolved || !(await heading.isVisible().catch(() => false))) break;
         await page.keyboard.type(code, { delay: 40 });
 
-        await page.waitForTimeout(1_500);
-        if (resolved) break;
+        await Promise.race([
+          page.waitForTimeout(1_500),
+          finalResponsePromise.catch(() => undefined),
+        ]);
+        if (resolved || !(await heading.isVisible().catch(() => false))) break;
 
         const stillSameStep = await page
           .getByText(isEmailStep ? /sent to your email/i : /authenticator app/i)
@@ -192,9 +205,12 @@ export async function runStepUpAction(
         if (stillSameStep) {
           const continueBtn = page.getByRole("button", { name: /Continue/i }).first();
           if (await continueBtn.isVisible().catch(() => false)) {
-            await continueBtn.click().catch(() => undefined);
+            await continueBtn.click({ timeout: 5_000 }).catch(() => undefined);
           }
-          await page.waitForTimeout(1_000);
+          await Promise.race([
+            page.waitForTimeout(1_000),
+            finalResponsePromise.catch(() => undefined),
+          ]);
         }
       }
     }

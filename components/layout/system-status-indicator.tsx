@@ -62,6 +62,15 @@ function StatusDot({
   );
 }
 
+function LastCheckedAt({ checkedAt }: { checkedAt: string }) {
+  const now = useNow(15_000);
+  return (
+    <p className="mt-3 border-t border-border/60 pt-2.5 text-[11px] text-muted-foreground">
+      Last checked {formatRelative(checkedAt, Math.max(now, Date.parse(checkedAt)))}
+    </p>
+  );
+}
+
 /**
  * The persistent "● System online" indicator.
  *
@@ -77,7 +86,6 @@ export function SystemStatusIndicator({
   compact?: boolean;
 }) {
   const query = useSystemStatus();
-  const now = useNow(15_000);
   // An answer in an unexpected shape is treated like no answer, never as green.
   const data = query.data && query.data.overall in OVERALL ? query.data : undefined;
   const unreadable = query.isError || (query.data !== undefined && data === undefined);
@@ -171,11 +179,7 @@ export function SystemStatusIndicator({
           </p>
         ) : null}
 
-        {data && (
-          <p className="mt-3 border-t border-border/60 pt-2.5 text-[11px] text-muted-foreground">
-            Last checked {formatRelative(data.checkedAt, Math.max(now, Date.parse(data.checkedAt)))}
-          </p>
-        )}
+        {data && <LastCheckedAt checkedAt={data.checkedAt} />}
       </PopoverContent>
     </Popover>
   );

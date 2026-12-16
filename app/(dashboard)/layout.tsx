@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { auth } from "@clerk/nextjs/server";
 
 import { AppShell, type ShellUser } from "@/components/layout/app-shell";
 import { getOptionalUser } from "@/lib/auth/require-user";
@@ -37,20 +37,13 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   if (!appUser) redirect("/account-deleted");
   if (!appUser.onboardingCompletedAt) redirect("/onboarding");
 
-  // Clerk has the avatar and the freshest display name, but it is a network
-  // call: when it fails, the stored profile is enough to render the shell. A
-  // provider blip must not take the whole dashboard down.
-  const clerkUser = await currentUser().catch(() => null);
+  // Use our cached DB mirror for instant route transitions instead of blocking
+  // every dashboard navigation on a Clerk Backend API round-trip; `<UserButton />`
+  // hydrates the live Clerk avatar directly on the client.
   const user: ShellUser = {
-    name:
-      clerkUser?.fullName ||
-      clerkUser?.firstName ||
-      clerkUser?.username ||
-      clerkUser?.primaryEmailAddress?.emailAddress ||
-      appUser?.name ||
-      "Account",
-    email: clerkUser?.primaryEmailAddress?.emailAddress ?? appUser?.email ?? null,
-    imageUrl: clerkUser?.hasImage ? clerkUser.imageUrl : null,
+    name: appUser.name || appUser.email || "Account",
+    email: appUser.email ?? null,
+    imageUrl: null,
   };
 
   return (
