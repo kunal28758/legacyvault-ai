@@ -3,10 +3,12 @@ import { connection } from "next/server";
 import { Hero } from "./_components/hero";
 import { FeatureShowcase } from "./_components/feature-showcase";
 import {
+  AccessRoles,
   Capabilities,
   CtaSection,
   Faq,
   HowItWorks,
+  ProblemSolution,
   SecurityLayers,
   TrustStrip,
 } from "./_components/sections";
@@ -22,10 +24,12 @@ export default async function HomePage() {
     <>
       <Hero />
       <TrustStrip />
+      <ProblemSolution />
       <Capabilities />
       <HowItWorks />
       <FeatureShowcase />
       <SecurityLayers />
+      <AccessRoles />
       <Faq />
       <CtaSection />
     </>

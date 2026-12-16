@@ -19,6 +19,10 @@ const TRUST = [
  * any client JavaScript. The headline and image are visible from the first
  * frame — only the supporting lines fade in, and `prefers-reduced-motion`
  * turns that off (styles/animations.css).
+ *
+ * The backdrop is three faint washes in the same hues as the page gradient
+ * (blue = trust, violet = the AI assist, green = protection) so the section
+ * reads as depth rather than a flat panel.
  */
 export function Hero() {
   let fadeIndex = 0;
@@ -26,21 +30,29 @@ export function Hero() {
 
   return (
     <section className="relative isolate overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 bg-grid opacity-75" aria-hidden />
+      <div className="pointer-events-none absolute inset-0 bg-grid opacity-70" aria-hidden />
       <div
-        className="pointer-events-none absolute -top-28 left-1/2 h-80 w-[min(46rem,95vw)] -translate-x-1/2 rounded-full bg-brand-blue/12 blur-3xl"
+        className="pointer-events-none absolute -top-40 left-1/2 h-[30rem] w-[min(64rem,115vw)] -translate-x-1/2 rounded-full bg-brand-blue/15 blur-[120px]"
         aria-hidden
       />
-      <div className="relative mx-auto grid w-full max-w-6xl gap-10 px-4 pt-10 pb-16 sm:px-6 sm:pt-14 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-14 lg:pt-20 lg:pb-24">
+      <div
+        className="pointer-events-none absolute top-6 -right-32 h-[22rem] w-[22rem] rounded-full bg-brand-purple/12 blur-[110px]"
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute -bottom-40 -left-28 h-[22rem] w-[22rem] rounded-full bg-success/10 blur-[120px]"
+        aria-hidden
+      />
+      <div className="relative mx-auto grid w-full max-w-6xl gap-10 px-4 pt-12 pb-16 sm:px-6 sm:pt-16 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-14 lg:pt-24 lg:pb-28">
         <div className="flex flex-col gap-6">
           <span
-            className="inline-flex w-fit hero-fade items-center gap-2 rounded-full border border-brand-purple/35 bg-brand-purple/10 px-3.5 py-1 text-xs font-medium shadow-[0_0_24px_-10px_var(--brand-purple)]"
+            className="inline-flex w-fit hero-fade items-center gap-2 rounded-full border border-brand-purple/30 bg-brand-purple/10 px-3.5 py-1.5 text-xs font-medium shadow-[0_0_24px_-10px_var(--brand-purple)] backdrop-blur-sm"
             style={fadeDelay()}
           >
             <Sparkles className="size-3.5 text-brand-purple" aria-hidden />
             AI-assisted digital legacy planning
           </span>
-          <h1 className="text-[2.4rem] leading-[1.06] font-semibold tracking-[-0.03em] sm:text-5xl lg:text-[3.65rem]">
+          <h1 className="text-[2.5rem] leading-[1.04] font-semibold tracking-[-0.035em] sm:text-[3.25rem] lg:text-[3.9rem]">
             Secure your legacy.{" "}
             <span className="mt-1 block text-gradient-brand">Pass it on with care.</span>
           </h1>
@@ -55,7 +67,10 @@ export function Hero() {
           <div className="flex hero-fade flex-col gap-3 sm:flex-row" style={fadeDelay()}>
             <Link
               href="/sign-up"
-              className={cn(buttonVariants({ size: "lg" }), "group h-12 px-6 text-base")}
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "group h-12 bg-gradient-brand px-6 text-base",
+              )}
             >
               Start your legacy plan
               <ArrowRight
@@ -78,15 +93,16 @@ export function Hero() {
             </Link>
           </div>
           <ul
-            className="flex hero-fade flex-wrap gap-x-5 gap-y-2.5 pt-1"
+            className="flex hero-fade flex-wrap gap-2 pt-1"
             style={fadeDelay()}
             aria-label="Security"
           >
             {TRUST.map(({ icon: Icon, label }) => (
-              <li key={label} className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span className="flex size-7 items-center justify-center rounded-lg border border-success/25 bg-success/10">
-                  <Icon className="size-3.5 text-success" aria-hidden />
-                </span>
+              <li
+                key={label}
+                className="flex items-center gap-2 rounded-full border border-glass-border bg-surface/50 px-3 py-1.5 text-sm text-muted-foreground backdrop-blur-sm"
+              >
+                <Icon className="size-3.5 text-success" aria-hidden />
                 {label}
               </li>
             ))}
@@ -101,9 +117,9 @@ export function Hero() {
           </p>
         </div>
 
-        <figure className="relative mx-auto w-full max-w-md sm:max-w-lg lg:max-w-none">
+        <figure className="relative mx-auto w-full max-w-md hero-visual sm:max-w-lg lg:max-w-none">
           <div
-            className="pointer-events-none absolute -inset-4 rounded-[2.25rem] bg-[radial-gradient(60%_60%_at_50%_40%,color-mix(in_oklch,var(--brand-blue)_18%,transparent),transparent)] blur-2xl"
+            className="pointer-events-none absolute -inset-6 rounded-[2.5rem] bg-[radial-gradient(60%_60%_at_50%_40%,color-mix(in_oklch,var(--brand-blue)_22%,transparent),transparent)] blur-2xl"
             aria-hidden
           />
           <div className="glass-highlight relative rounded-[1.85rem] border border-glass-border bg-card/70 p-2 shadow-elevated backdrop-blur-md">

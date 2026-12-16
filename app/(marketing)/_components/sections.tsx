@@ -1,9 +1,12 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  Briefcase,
   CheckCircle2,
   ChevronDown,
+  CircleX,
   Coins,
+  Crown,
   FileLock2,
   Fingerprint,
   HeartHandshake,
@@ -26,27 +29,138 @@ import { cn } from "@/lib/utils";
 
 /* ── Trust strip ───────────────────────────────────────────────────────────── */
 
+/** Verifiable product facts only — no invented numbers and no customer claims. */
+const metrics = [
+  { value: "7", suffix: "", label: "guided steps in the legacy plan" },
+  { value: "256", suffix: "-bit", label: "AES-GCM field encryption" },
+  { value: "5", suffix: "", label: "independent layers of defence" },
+  { value: "0", suffix: "", label: "accounts your beneficiaries need" },
+];
+
+const securityPrinciples = [
+  { icon: Lock, label: "AES-256-GCM field encryption" },
+  { icon: Fingerprint, label: "Step-up re-verification" },
+  { icon: Server, label: "Private storage · signed URLs" },
+  { icon: ShieldCheck, label: "Append-only audit trail" },
+  { icon: KeyRound, label: "Scoped, expiring access links" },
+];
+
 export function TrustStrip() {
-  const items = [
-    { icon: Lock, label: "AES-256-GCM field encryption" },
-    { icon: Fingerprint, label: "Step-up re-verification" },
-    { icon: Server, label: "Private storage · signed URLs" },
-    { icon: ShieldCheck, label: "Append-only audit trail" },
-    { icon: KeyRound, label: "Scoped, expiring access links" },
-  ];
   return (
     <section
-      aria-label="Security principles"
-      className="border-y border-glass-border bg-surface/40"
+      aria-label="Product facts and security principles"
+      className="relative border-y border-glass-border bg-surface/40"
     >
-      <ul className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-3 px-6 py-5 text-sm text-muted-foreground">
-        {items.map(({ icon: Icon, label }) => (
-          <li key={label} className="flex items-center gap-2">
-            <Icon className="size-4 text-success" aria-hidden />
-            {label}
-          </li>
-        ))}
-      </ul>
+      <div className="mx-auto w-full max-w-6xl px-6 py-12">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
+          {metrics.map(({ value, suffix, label }) => (
+            <div key={label}>
+              <p className="font-heading text-4xl leading-none font-semibold tracking-tight tabular-nums sm:text-[2.75rem]">
+                {value}
+                {suffix && <span className="text-xl text-muted-foreground">{suffix}</span>}
+              </p>
+              <p className="mt-2 text-sm leading-5 text-muted-foreground">{label}</p>
+            </div>
+          ))}
+        </div>
+        <ul className="mt-10 flex flex-wrap gap-x-7 gap-y-3 border-t border-glass-border pt-8 text-sm text-muted-foreground sm:justify-center">
+          {securityPrinciples.map(({ icon: Icon, label }) => (
+            <li key={label} className="flex items-center gap-2">
+              <Icon className="size-4 text-success" aria-hidden />
+              {label}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/* ── Problem → solution ────────────────────────────────────────────────────── */
+
+/**
+ * The left column is the default state of an unplanned estate; the right column
+ * restates product behaviour described elsewhere on this page. No invented
+ * statistics and no customer claims.
+ */
+const friction = [
+  "Passwords, deeds and policy numbers live across notes, inboxes and memory.",
+  "Nobody is quite sure which documents exist — or where the originals are kept.",
+  "Access depends on someone finding the right file at the worst possible moment.",
+  "Sharing a sensitive detail means trusting an inbox or a group chat.",
+];
+
+const resolution = [
+  "One encrypted vault for documents, assets, credentials and final wishes.",
+  "A guided plan that shows exactly what is complete and what is still missing.",
+  "Time-limited, revocable links — your beneficiaries never need an account.",
+  "Every share, view and release is logged, scoped to one person, and reversible.",
+];
+
+export function ProblemSolution() {
+  return (
+    <section
+      id="why"
+      aria-label="Why a plan matters"
+      className="mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-20 cv-auto"
+    >
+      <Reveal className="mx-auto max-w-2xl text-center">
+        <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+          Why it matters
+        </p>
+        <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+          Most legacies are not lost in court — they are lost in a drawer
+        </h2>
+        <p className="mt-4 text-muted-foreground">
+          A will nobody can find, an account nobody knows exists, a password only you knew.
+          LegacyVault turns scattered details into one organized, protected record.
+        </p>
+      </Reveal>
+      <div className="mt-12 grid gap-4 lg:grid-cols-2">
+        <Reveal>
+          <div className="h-full rounded-2xl border border-glass-border bg-surface/40 p-6 sm:p-8">
+            <div className="flex items-center gap-3">
+              <span className="icon-tile size-10 rounded-xl text-muted-foreground">
+                <CircleX className="size-5" aria-hidden />
+              </span>
+              <h3 className="text-lg font-semibold">Without a plan</h3>
+            </div>
+            <ul className="mt-6 space-y-4 text-sm leading-6 text-muted-foreground">
+              {friction.map((item) => (
+                <li key={item} className="flex gap-3">
+                  <span
+                    className="mt-2.5 size-1.5 shrink-0 rounded-full bg-muted-foreground/45"
+                    aria-hidden
+                  />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <div className="glass-highlight relative h-full overflow-hidden rounded-2xl border border-primary/25 bg-card/70 p-6 glass sm:p-8">
+            <div
+              className="pointer-events-none absolute -top-24 -right-16 h-56 w-56 rounded-full bg-brand-blue/15 blur-[90px]"
+              aria-hidden
+            />
+            <div className="relative flex items-center gap-3">
+              <span className="icon-tile size-10 rounded-xl text-primary">
+                <ShieldCheck className="size-5" aria-hidden />
+              </span>
+              <h3 className="text-lg font-semibold">With LegacyVault</h3>
+            </div>
+            <ul className="relative mt-6 space-y-4 text-sm leading-6">
+              {resolution.map((item) => (
+                <li key={item} className="flex gap-3">
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
+                  <span className="text-foreground/90">{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
+      </div>
     </section>
   );
 }
@@ -131,23 +245,29 @@ export function Capabilities() {
             >
               <Card
                 className={cn(
-                  "group glass-highlight h-full surface-interactive glass",
+                  "group glass-highlight h-full surface-interactive overflow-hidden glass",
                   flagship && "border-primary/20 bg-card/85",
                   "ai" in rest && "border-gradient-ai",
                 )}
               >
-                <CardHeader className="gap-2.5">
+                {/* On hover a cool wash rises from the top edge — the only moving
+                    decoration, and it is skipped entirely by reduced motion. */}
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(130%_90%_at_50%_-10%,color-mix(in_oklch,var(--brand-blue)_16%,transparent),transparent_70%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100 motion-reduce:transition-none"
+                />
+                <CardHeader className="relative gap-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={cn(
-                        "icon-tile size-11 rounded-xl transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-105",
+                        "icon-tile size-11 rounded-xl transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-105 motion-reduce:transition-none",
                         "ai" in rest ? "text-brand-purple" : "text-primary",
                       )}
                     >
                       <Icon className="size-5" aria-hidden />
                     </span>
-                    <span className="font-mono text-[11px] font-medium tracking-wider text-muted-foreground/80">
-                      0{index + 1}
+                    <span className="rounded-md border border-glass-border/70 px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wider text-muted-foreground/80 tabular-nums">
+                      {String(index + 1).padStart(2, "0")}
                     </span>
                   </div>
                   <CardTitle className="text-base">{title}</CardTitle>
@@ -217,7 +337,7 @@ export function HowItWorks() {
             {steps.map((step, index) => (
               <li
                 key={step.title}
-                className="group relative flex h-full flex-col gap-4 rounded-2xl border border-glass-border bg-background/40 p-5 transition-colors duration-300 hover:border-primary/35"
+                className="group glass-highlight relative flex h-full surface-interactive flex-col gap-4 rounded-2xl p-5 glass"
               >
                 <div className="flex items-center justify-between">
                   <span
@@ -228,7 +348,7 @@ export function HowItWorks() {
                   >
                     <step.icon className="size-5" aria-hidden />
                   </span>
-                  <span className="font-heading text-3xl font-semibold text-foreground/10 tabular-nums">
+                  <span className="font-heading text-2xl font-semibold text-foreground/15 tabular-nums">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                 </div>
@@ -292,7 +412,7 @@ export function SecurityLayers() {
           <ul className="mt-8 space-y-4">
             {layers.map((layer, index) => (
               <li key={layer.title} className="flex gap-4">
-                <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-xs font-semibold text-primary">
+                <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-xs font-semibold text-primary tabular-nums">
                   {index + 1}
                 </span>
                 <div>
@@ -304,6 +424,10 @@ export function SecurityLayers() {
           </ul>
         </Reveal>
         <Reveal delay={0.1} className="relative mx-auto aspect-square w-full max-w-md">
+          <div
+            className="pointer-events-none absolute inset-8 rounded-full bg-brand-blue/10 blur-3xl"
+            aria-hidden
+          />
           <svg
             viewBox="0 0 400 400"
             className="relative size-full"
@@ -342,7 +466,7 @@ export function SecurityLayers() {
               stroke="var(--success)"
               strokeWidth="1.5"
             />
-            <g transform="translate(184 184)">
+            <g transform="translate(184 184)" className="animate-shield-glow">
               <path
                 d="M16 3 6 7v7c0 5.5 4.3 10.6 10 12 5.7-1.4 10-6.5 10-12V7l-10-4Z"
                 fill="none"
@@ -366,6 +490,104 @@ export function SecurityLayers() {
   );
 }
 
+/* ── Access & roles ────────────────────────────────────────────────────────── */
+
+/**
+ * Each entry describes a real access boundary in the product: ownership,
+ * beneficiary shares, emergency-access contacts and the advisor review portal.
+ */
+const roles = [
+  {
+    icon: Crown,
+    name: "You (the owner)",
+    scope: "Full control of your vault",
+    points: [
+      "Create, edit and finalize your plan.",
+      "See every asset, document and audit entry.",
+      "Approve, deny or revoke any release.",
+    ],
+  },
+  {
+    icon: Users,
+    name: "Beneficiaries",
+    scope: "Only the items you assign",
+    points: [
+      "Open assigned items through a scoped link.",
+      "No account or password required.",
+      "Access is time-limited and revocable.",
+    ],
+  },
+  {
+    icon: Siren,
+    name: "Emergency contacts",
+    scope: "Access only on request",
+    points: [
+      "Verify identity with a one-time code.",
+      "Request time-boxed access — you decide.",
+      "Expires automatically under your rule.",
+    ],
+  },
+  {
+    icon: Briefcase,
+    name: "Advisors",
+    scope: "Review and comment only",
+    points: [
+      "See only what you share to their portal.",
+      "Review and comment in a separate workspace.",
+      "No access to anything else in your vault.",
+    ],
+  },
+];
+
+export function AccessRoles() {
+  return (
+    <section id="roles" className="mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-20 cv-auto">
+      <Reveal className="mx-auto max-w-2xl text-center">
+        <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+          Access &amp; roles
+        </p>
+        <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+          Who sees what — and nothing more
+        </h2>
+        <p className="mt-4 text-muted-foreground">
+          There is no “anyone with the link” mode. Every view is scoped to one person, one item and
+          a window of time — and it can be revoked until the moment it is truly needed.
+        </p>
+      </Reveal>
+      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {roles.map(({ icon: Icon, name, scope, points }, index) => (
+          <Reveal key={name} delay={index * 0.06}>
+            <div className="glass-highlight flex h-full surface-interactive flex-col gap-4 rounded-2xl p-5 glass">
+              <div className="flex items-center justify-between">
+                <span className="icon-tile size-11 rounded-xl text-primary">
+                  <Icon className="size-5" aria-hidden />
+                </span>
+                <span className="rounded-md border border-glass-border/70 px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wider text-muted-foreground/80 tabular-nums">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+              </div>
+              <div>
+                <h3 className="text-base font-semibold">{name}</h3>
+                <p className="mt-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  {scope}
+                </p>
+              </div>
+              <ul className="mt-auto space-y-2 text-sm leading-6 text-muted-foreground">
+                {points.map((point) => (
+                  <li key={point} className="flex gap-2">
+                    <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-success" aria-hidden />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /* ── CTA ───────────────────────────────────────────────────────────────────── */
 
 export function CtaSection() {
@@ -373,6 +595,14 @@ export function CtaSection() {
     <section className="mx-auto w-full max-w-6xl px-6 py-20 cv-auto">
       <Reveal>
         <div className="glass-highlight relative overflow-hidden rounded-3xl p-10 glass-strong sm:p-14">
+          <div
+            className="pointer-events-none absolute -top-28 -right-16 h-72 w-72 rounded-full bg-brand-blue/20 blur-[100px]"
+            aria-hidden
+          />
+          <div
+            className="pointer-events-none absolute -bottom-32 left-0 h-72 w-72 rounded-full bg-brand-purple/14 blur-[110px]"
+            aria-hidden
+          />
           <div className="relative grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
             <div>
               <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -385,10 +615,16 @@ export function CtaSection() {
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
                   href="/sign-up"
-                  className={cn(buttonVariants({ size: "lg" }), "h-12 px-6 text-base")}
+                  className={cn(
+                    buttonVariants({ size: "lg" }),
+                    "group h-12 bg-gradient-brand px-6 text-base",
+                  )}
                 >
                   Create Your Legacy Plan
-                  <ArrowRight className="size-4" aria-hidden />
+                  <ArrowRight
+                    className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none"
+                    aria-hidden
+                  />
                 </Link>
                 <Link
                   href="/sign-in"
@@ -409,7 +645,7 @@ export function CtaSection() {
               ].map((item) => (
                 <li
                   key={item}
-                  className="flex items-center gap-2 rounded-lg border border-glass-border bg-background/40 px-4 py-3"
+                  className="flex items-center gap-2 rounded-lg border border-glass-border bg-background/40 px-4 py-3 backdrop-blur-sm"
                 >
                   <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden />
                   {item}
@@ -469,20 +705,23 @@ export function Faq() {
           Frequently asked questions
         </h2>
       </Reveal>
-      <div className="mt-10 divide-y divide-border border-y border-border">
+      <Reveal delay={0.05} className="mt-10 space-y-3">
         {faqs.map((faq) => (
-          <details key={faq.question} className="group py-1">
-            <summary className="flex list-none items-center justify-between gap-4 rounded-md py-4 font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+          <details
+            key={faq.question}
+            className="group glass-highlight rounded-2xl border border-glass-border bg-surface/40 px-5 transition-colors duration-300 open:border-primary/25 open:bg-surface/70"
+          >
+            <summary className="flex list-none items-center justify-between gap-4 rounded-xl py-4 font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/45 [&::-webkit-details-marker]:hidden">
               {faq.question}
               <ChevronDown
-                className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                className="size-4 shrink-0 text-muted-foreground transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none"
                 aria-hidden
               />
             </summary>
-            <p className="pb-5 text-sm leading-6 text-muted-foreground">{faq.answer}</p>
+            <p className="pr-8 pb-5 text-sm leading-6 text-muted-foreground">{faq.answer}</p>
           </details>
         ))}
-      </div>
+      </Reveal>
     </section>
   );
 }

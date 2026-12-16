@@ -6,9 +6,11 @@ const columns = [
   {
     title: "Product",
     links: [
+      { label: "Why LegacyVault", href: "/#why" },
       { label: "Capabilities", href: "/#capabilities" },
       { label: "How it works", href: "/#how-it-works" },
       { label: "Security", href: "/#security" },
+      { label: "Access & roles", href: "/#roles" },
       { label: "FAQ", href: "/#faq" },
     ],
   },
@@ -24,7 +26,13 @@ const columns = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-glass-border">
+    <footer className="relative border-t border-glass-border">
+      {/* A single blue hairline ties the footer to the rest of the page without
+          adding a heavy divider. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent"
+      />
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-6 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
         <div className="space-y-4">
           <BrandLogo />
