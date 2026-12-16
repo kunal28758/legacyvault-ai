@@ -122,6 +122,36 @@ describe("UploadItemCard progress", () => {
     );
   });
 
+  it("shows only the final two status steps and hides the removed top two", () => {
+    card({ stage: "done", progress: 100, uploaded: true });
+
+    expect(screen.queryByText("Validated")).not.toBeInTheDocument();
+    expect(screen.queryByText("Uploaded to private storage")).not.toBeInTheDocument();
+    expect(screen.getByText("File size and type checked")).toBeVisible();
+    expect(screen.getByText("Added to your private vault")).toBeVisible();
+  });
+
+  it("allows cancelling in the middle across validating, uploading, and saving", () => {
+    for (const stage of ["validating", "uploading", "saving"] as const) {
+      const onCancel = vi.fn();
+      const { unmount } = render(
+        <ul>
+          <UploadItemCard
+            item={{ ...newUploadItem(file, null), stage, progress: stage === "uploading" ? 40 : 0 }}
+            onCancel={onCancel}
+            onRetry={vi.fn()}
+            onRemove={vi.fn()}
+          />
+        </ul>,
+      );
+      const cancelBtn = screen.getByRole("button", { name: "Cancel" });
+      expect(cancelBtn).toBeEnabled();
+      fireEvent.click(cancelBtn);
+      expect(onCancel).toHaveBeenCalledTimes(1);
+      unmount();
+    }
+  });
+
   it("shows processing as indeterminate after the transfer — never 100% early", () => {
     card({ stage: "saving", progress: 100, uploaded: true });
 

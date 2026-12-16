@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { UploadOutcome } from "@/lib/types/document";
 
 type Request = {
+  signal?: AbortSignal;
   onPhase?: (phase: "validating" | "uploading" | "saving", uploadId?: string) => void;
   onProgress?: (percent: number) => void;
 };
@@ -16,23 +17,29 @@ const run = vi.hoisted(() => ({
 const toast = vi.hoisted(() => ({ success: vi.fn(), info: vi.fn(), error: vi.fn() }));
 
 vi.mock("sonner", () => ({ toast }));
-vi.mock("@/hooks/use-documents", () => ({
-  UploadCancelledError: class UploadCancelledError extends Error {},
-  useFolders: () => ({ data: { items: [] } }),
-  useRetryUpload: () => ({ mutateAsync: vi.fn() }),
-  // The real hook reports phases and progress through these callbacks, from
-  // the XMLHttpRequest that carries the bytes; the test drives them the same way.
-  useUpload: () => ({
-    mutateAsync: (request: Request) => {
-      run.request = request;
-      request.onPhase?.("validating");
-      return new Promise<UploadOutcome>((resolve, reject) => {
-        run.settle = resolve;
-        run.fail = reject;
-      });
-    },
-  }),
-}));
+vi.mock("@/hooks/use-documents", () => {
+  class UploadCancelledError extends Error {}
+  return {
+    UploadCancelledError,
+    useFolders: () => ({ data: { items: [] } }),
+    useRetryUpload: () => ({ mutateAsync: vi.fn() }),
+    // The real hook reports phases and progress through these callbacks, from
+    // the XMLHttpRequest that carries the bytes; the test drives them the same way.
+    useUpload: () => ({
+      mutateAsync: (request: Request) => {
+        run.request = request;
+        request.onPhase?.("validating");
+        return new Promise<UploadOutcome>((resolve, reject) => {
+          run.settle = resolve;
+          run.fail = reject;
+          request.signal?.addEventListener("abort", () => reject(new UploadCancelledError()), {
+            once: true,
+          });
+        });
+      },
+    }),
+  };
+});
 
 import { UploadDialog } from "@/components/documents/upload-dialog";
 
@@ -131,5 +138,41 @@ describe("UploadDialog progress, as the owner sees it", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("The upload was interrupted.");
     expect(screen.getByRole("button", { name: "Retry" })).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent("Upload failed");
+  });
+
+  it("lets the user cancel mid-upload via both the card Cancel and footer Cancel upload buttons", async () => {
+    startUpload();
+
+    act(() => run.request!.onPhase!("uploading", "u1"));
+    act(() => run.request!.onProgress!(55));
+
+    const footerCancel = screen.getByRole("button", { name: "Cancel upload" });
+    expect(footerCancel).toBeEnabled();
+
+    await act(async () => {
+      fireEvent.click(footerCancel);
+    });
+
+    expect(run.request!.signal?.aborted).toBe(true);
+    expect(screen.getByRole("status")).toHaveTextContent("Cancelled");
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Close" })[0]).toBeEnabled();
+  });
+
+  it("lets the user cancel via the card Cancel button even during saving", async () => {
+    startUpload();
+
+    act(() => run.request!.onPhase!("saving", "u1"));
+
+    const cardCancel = screen.getByRole("button", { name: "Cancel" });
+    expect(cardCancel).toBeEnabled();
+
+    await act(async () => {
+      fireEvent.click(cardCancel);
+    });
+
+    expect(run.request!.signal?.aborted).toBe(true);
+    expect(screen.getByRole("status")).toHaveTextContent("Cancelled");
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
 });

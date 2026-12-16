@@ -109,7 +109,8 @@ function describeError(error: unknown): string {
 function isCancel(error: unknown): boolean {
   return (
     error instanceof UploadCancelledError ||
-    (error instanceof DOMException && error.name === "AbortError")
+    (error instanceof DOMException && error.name === "AbortError") ||
+    (error instanceof Error && error.name === "AbortError")
   );
 }
 
@@ -135,6 +136,7 @@ function UploadForm({
   const [zkPassphrase, setZkPassphrase] = useState("");
   const [zkConfirm, setZkConfirm] = useState("");
   const controllers = useRef(new Map<string, AbortController>());
+  const batchCancelledRef = useRef(false);
 
   const folders = foldersQuery.data?.items ?? [];
   const multiple = kind === "document";
@@ -198,6 +200,10 @@ function UploadForm({
         kind === "document" && zkEnabled
           ? await encryptFileZeroKnowledge(item.file, zkPassphrase)
           : item.file;
+      if (controller.signal.aborted) {
+        patch(item.id, { stage: "cancelled", error: null });
+        return false;
+      }
       const outcome = await upload.mutateAsync({
         kind: kind === "video" ? "VIDEO" : "DOCUMENT",
         file: fileToUpload,
@@ -238,9 +244,11 @@ function UploadForm({
   const startAll = async () => {
     const queue = items.filter((item) => item.stage === "ready");
     if (queue.length === 0) return;
+    batchCancelledRef.current = false;
     setRunning(true);
     let stored = 0;
     for (const item of queue) {
+      if (batchCancelledRef.current) break;
       if (await processItem(item)) stored += 1;
     }
     setRunning(false);
@@ -269,7 +277,7 @@ function UploadForm({
       });
       if (settle(item, outcome)) toast.success("Stored privately");
     } catch (error) {
-      if (isCancel(error)) patch(item.id, { stage: "cancelled" });
+      if (isCancel(error)) patch(item.id, { stage: "cancelled", error: null });
       else {
         patch(item.id, {
           stage: "failed",
@@ -285,6 +293,21 @@ function UploadForm({
   };
 
   const cancelItem = (item: UploadItem) => controllers.current.get(item.id)?.abort();
+  const cancelAll = () => {
+    batchCancelledRef.current = true;
+    controllers.current.forEach((controller) => controller.abort());
+    setItems((current) =>
+      current.map((entry) =>
+        entry.stage === "ready" ||
+        entry.stage === "validating" ||
+        entry.stage === "uploading" ||
+        entry.stage === "saving"
+          ? { ...entry, stage: "cancelled", error: null }
+          : entry,
+      ),
+    );
+    toast.info("Upload cancelled");
+  };
   const removeItem = (item: UploadItem) =>
     setItems((current) => current.filter((entry) => entry.id !== item.id));
 
@@ -460,8 +483,8 @@ function UploadForm({
       </div>
 
       <DialogFooter>
-        <Button variant="outline" onClick={() => onOpenChange(false)} disabled={running}>
-          {anyDone || allSettled ? "Close" : "Cancel"}
+        <Button variant="outline" onClick={() => (running ? cancelAll() : onOpenChange(false))}>
+          {running ? "Cancel upload" : anyDone || allSettled ? "Close" : "Cancel"}
         </Button>
         {ready.length > 0 && (
           <Button

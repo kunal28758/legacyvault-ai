@@ -22,7 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useUpload, type UploadPhase } from "@/hooks/use-documents";
+import { UploadCancelledError, useUpload, type UploadPhase } from "@/hooks/use-documents";
 import { ApiError } from "@/lib/client/api-client";
 import { formatBytes } from "@/lib/format";
 import type { DeliveryCondition } from "@/lib/types/video";
@@ -83,6 +83,7 @@ export function RecordVideoDialog({ open, onOpenChange }: RecordVideoDialogProps
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<number | null>(null);
+  const uploadControllerRef = useRef<AbortController | null>(null);
 
   function stopTracks() {
     if (timerRef.current !== null) {
@@ -94,6 +95,8 @@ export function RecordVideoDialog({ open, onOpenChange }: RecordVideoDialogProps
   }
 
   function resetState() {
+    uploadControllerRef.current?.abort();
+    uploadControllerRef.current = null;
     stopTracks();
     if (recordedUrl) URL.revokeObjectURL(recordedUrl);
     setRecordedBlob(null);
@@ -105,7 +108,10 @@ export function RecordVideoDialog({ open, onOpenChange }: RecordVideoDialogProps
   }
 
   useEffect(() => {
-    return () => stopTracks();
+    return () => {
+      uploadControllerRef.current?.abort();
+      stopTracks();
+    };
   }, []);
 
   async function startRecording() {
@@ -161,6 +167,8 @@ export function RecordVideoDialog({ open, onOpenChange }: RecordVideoDialogProps
       type: recordedType.mimeType,
     });
 
+    const controller = new AbortController();
+    uploadControllerRef.current = controller;
     setStage("uploading");
     try {
       await upload.mutateAsync({
@@ -168,6 +176,7 @@ export function RecordVideoDialog({ open, onOpenChange }: RecordVideoDialogProps
         file,
         title: title.trim() || "Recorded video message",
         deliveryCondition: delivery,
+        signal: controller.signal,
         onProgress: setUploadPercent,
         onPhase: setUploadPhase,
       });
@@ -175,7 +184,17 @@ export function RecordVideoDialog({ open, onOpenChange }: RecordVideoDialogProps
       onOpenChange(false);
     } catch (error) {
       setStage("recorded");
-      toast.error(error instanceof ApiError ? error.message : "Could not upload recording.");
+      if (
+        error instanceof UploadCancelledError ||
+        (error instanceof DOMException && error.name === "AbortError") ||
+        (error instanceof Error && error.name === "AbortError")
+      ) {
+        toast.info("Upload cancelled");
+      } else {
+        toast.error(error instanceof ApiError ? error.message : "Could not upload recording.");
+      }
+    } finally {
+      uploadControllerRef.current = null;
     }
   }
 
@@ -298,10 +317,16 @@ export function RecordVideoDialog({ open, onOpenChange }: RecordVideoDialogProps
             <Button
               type="button"
               variant="ghost"
-              disabled={stage === "recording" || stage === "uploading"}
-              onClick={() => onOpenChange(false)}
+              disabled={stage === "recording"}
+              onClick={() => {
+                if (stage === "uploading") {
+                  uploadControllerRef.current?.abort();
+                } else {
+                  onOpenChange(false);
+                }
+              }}
             >
-              Cancel
+              {stage === "uploading" ? "Cancel upload" : "Cancel"}
             </Button>
             <Button
               type="button"

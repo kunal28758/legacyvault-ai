@@ -194,7 +194,9 @@ const STAGE_FOR_STEP: Record<UploadStep, UploadItemStage> = {
 };
 
 function stepState(item: UploadItem, step: UploadStep): StepState {
-  if (item.failedAt === step) return "failed";
+  if (item.failedAt === step || (step === "check" && item.failedAt === "validate")) {
+    return "failed";
+  }
   if (item.stage === STAGE_FOR_STEP[step] && step !== "store") return "active";
   switch (step) {
     case "validate":
@@ -240,11 +242,9 @@ const STATUS_TEXT: Record<UploadItemStage, string> = {
   cancelled: "Cancelled",
 };
 
-/** One file's journey: validated → uploaded → checked → stored, or why not. */
+/** One file's journey: file checks → stored in vault (or cancelled / failed). */
 export function UploadItemCard({ item, onCancel, onRetry, onRemove }: UploadItemCardProps) {
   const steps = {
-    validate: stepState(item, "validate"),
-    upload: stepState(item, "upload"),
     check: stepState(item, "check"),
     store: stepState(item, "store"),
   };
@@ -298,11 +298,11 @@ export function UploadItemCard({ item, onCancel, onRetry, onRemove }: UploadItem
             {formatBytes(item.file.size)} · <span role="status">{STATUS_TEXT[item.stage]}</span>
           </p>
         </div>
-        {busy && item.stage !== "saving" ? (
+        {busy ? (
           <Button variant="ghost" size="sm" onClick={onCancel}>
             Cancel
           </Button>
-        ) : !busy ? (
+        ) : (
           <Button
             variant="ghost"
             size="icon-sm"
@@ -311,7 +311,7 @@ export function UploadItemCard({ item, onCancel, onRetry, onRemove }: UploadItem
           >
             <X />
           </Button>
-        ) : null}
+        )}
       </div>
 
       {/* Bytes in transit have a real percentage; the work before and after
@@ -335,14 +335,6 @@ export function UploadItemCard({ item, onCancel, onRetry, onRemove }: UploadItem
           className="grid gap-1.5 rounded-xl border border-border/60 bg-background/30 p-3 sm:grid-cols-2"
           aria-label={`Progress for ${item.file.name}`}
         >
-          <li className="flex items-center gap-2 text-sm">
-            <StepIcon state={steps.validate} />
-            <span>Validated</span>
-          </li>
-          <li className="flex items-center gap-2 text-sm">
-            <StepIcon state={steps.upload} />
-            <span>Uploaded to private storage</span>
-          </li>
           <li className="flex items-center gap-2 text-sm">
             <StepIcon state={steps.check} />
             <span className={cn(steps.check === "active" && "font-medium")}>
