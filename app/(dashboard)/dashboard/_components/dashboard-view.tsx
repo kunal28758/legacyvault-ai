@@ -208,12 +208,16 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={new Intl.DateTimeFormat("en-GB", {
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-        }).format(now)}
-        title={`${greeting(now)}${displayFirstName ? `, ${displayFirstName}` : ""}.`}
+        eyebrow={
+          now
+            ? new Intl.DateTimeFormat("en-GB", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+              }).format(now)
+            : "\u00A0"
+        }
+        title={`${now ? greeting(now) : "Welcome back"}${displayFirstName ? `, ${displayFirstName}` : ""}.`}
         description={
           attention === null
             ? "Checking your legacy…"
