@@ -213,7 +213,7 @@ export function NotificationsView() {
                       <span className={cn("text-sm", unreadItem ? "font-semibold" : "font-medium")}>
                         {notification.title}
                       </span>
-                      <span className="rounded-full border border-border px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                      <span className="rounded-md border border-border px-1.5 py-0.5 text-xs font-normal text-muted-foreground">
                         {meta.label}
                       </span>
                       {notification.channel !== "IN_APP" && (
@@ -241,10 +241,7 @@ export function NotificationsView() {
                     </time>
                   </span>
                   {unreadItem && (
-                    <span
-                      className="mt-2 size-2 shrink-0 rounded-full bg-primary shadow-glow-blue"
-                      aria-hidden
-                    />
+                    <span className="mt-2 size-2 shrink-0 rounded-full bg-primary" aria-hidden />
                   )}
                 </button>
               );

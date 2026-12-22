@@ -173,7 +173,7 @@ export function AssetListView({ kind }: { kind: AssetKind }) {
         title={copy.title}
         description={copy.description}
         actions={
-          <Button className="shadow-glow-blue" onClick={() => openForm(null)}>
+          <Button onClick={() => openForm(null)}>
             <Plus data-icon="inline-start" />
             Add asset
           </Button>

@@ -246,10 +246,10 @@ export function ActivityView() {
         <div className="space-y-6" aria-busy={query.isFetching}>
           {groupBy(auditItems, (item) => dayLabel(item.createdAt, now)).map((day) => (
             <section key={day.label} aria-label={day.label} className="space-y-2">
-              <h2 className="sticky top-16 z-10 -mx-1 bg-background/80 px-1 py-1.5 text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase backdrop-blur">
+              <h2 className="sticky top-16 z-10 -mx-1 bg-background/90 px-1 py-1.5 text-xs font-medium text-muted-foreground backdrop-blur-sm">
                 {day.label}
               </h2>
-              <Card className="py-0 glass">
+              <Card className="glass py-0">
                 <CardContent className="p-0">
                   <ol className="divide-y divide-border/60">
                     {day.entries.map((item) => (
@@ -367,9 +367,7 @@ function Timeline({ items, now }: { items: ActivityEntry[]; now: number }) {
     <div className="space-y-6">
       {groupBy(items, (item) => dayLabel(item.createdAt, now, true)).map((month) => (
         <section key={month.label} aria-label={month.label} className="space-y-3">
-          <h2 className="text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-            {month.label}
-          </h2>
+          <h2 className="text-xs font-medium text-muted-foreground">{month.label}</h2>
           <ol className="relative space-y-3 border-l border-border pl-6">
             {month.entries.map((item) => {
               const milestone = MILESTONES[item.action];

@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { CheckCircle2, FileText, MessageSquarePlus, Scale, ScrollText, Users } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import {
@@ -100,12 +102,15 @@ export function AdvisorPortal() {
 
   if (state === "refused" || !data) {
     return (
-      <Card className="glass">
+      <Card>
         <CardHeader>
-          <h1 className="font-heading text-xl font-semibold">Advisor review link unavailable</h1>
+          <h1 className="font-heading text-xl font-medium">Advisor review link unavailable</h1>
         </CardHeader>
-        <CardContent className="text-sm text-muted-foreground">
-          {message ?? "This review link may have expired or been revoked by the owner."}
+        <CardContent className="space-y-4 text-sm text-muted-foreground">
+          <p>{message ?? "This review link may have expired or been revoked by the owner."}</p>
+          <Link href="/" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
+            Back to home page
+          </Link>
         </CardContent>
       </Card>
     );

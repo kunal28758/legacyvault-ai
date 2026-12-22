@@ -418,14 +418,8 @@ export function AIChat({
       >
         {messages.length === 0 ? (
           <div className="flex min-h-full flex-col items-center justify-center gap-4 px-2 py-4 text-center">
-            <span className="relative flex size-16 items-center justify-center">
-              <span
-                aria-hidden
-                className="absolute inset-0 animate-ai-breathe rounded-3xl bg-gradient-ai opacity-60 blur-xl"
-              />
-              <span className="relative flex size-14 items-center justify-center rounded-2xl bg-gradient-ai text-white shadow-glow-purple ring-1 ring-white/20">
-                <Sparkles className="size-7" aria-hidden />
-              </span>
+            <span className="icon-tile size-12 rounded-xl text-brand-purple">
+              <Sparkles className="size-6" aria-hidden />
             </span>
             <div className="space-y-1.5">
               <p className="font-heading text-lg font-semibold tracking-tight">{emptyTitle}</p>
@@ -465,7 +459,7 @@ export function AIChat({
                     "flex size-8 shrink-0 items-center justify-center rounded-xl",
                     message.role === "user"
                       ? "border border-border bg-muted text-muted-foreground"
-                      : "bg-gradient-ai text-white shadow-[0_6px_18px_-8px_var(--brand-purple)]",
+                      : "border border-brand-purple/25 bg-brand-purple/10 text-brand-purple",
                   )}
                   aria-hidden
                 >

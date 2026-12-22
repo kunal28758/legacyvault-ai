@@ -167,7 +167,7 @@ export function ReviewStep() {
                 <p className="text-sm font-medium">
                   {section.title}
                   {section.required && (
-                    <span className="ml-1.5 text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
+                    <span className="ml-1.5 text-xs font-normal text-muted-foreground">
                       Required
                     </span>
                   )}

@@ -12,12 +12,14 @@ import { Button } from "@/components/ui/button";
  */
 export default function NotFound() {
   return (
-    <div className="flex min-h-[70vh] flex-1 flex-col items-center justify-center gap-5 bg-gradient-surface px-4 text-center">
-      <span className="flex size-14 items-center justify-center rounded-2xl bg-brand-purple/15 text-brand-purple">
-        <Compass className="size-7" aria-hidden />
+    <div className="flex min-h-[70vh] flex-1 flex-col items-center justify-center gap-5 bg-background px-4 text-center">
+      <span className="icon-tile size-12 rounded-xl text-muted-foreground">
+        <Compass className="size-6" aria-hidden />
       </span>
       <div className="space-y-2">
-        <h1 className="font-heading text-2xl font-semibold">This page does not exist</h1>
+        <h1 className="font-heading text-2xl font-medium tracking-tight">
+          This page does not exist
+        </h1>
         <p className="max-w-md text-sm text-muted-foreground">
           The link may be out of date, or it may never have been yours to open. Nothing was changed.
         </p>

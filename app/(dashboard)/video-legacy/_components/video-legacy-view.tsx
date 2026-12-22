@@ -227,7 +227,7 @@ export function VideoLegacyView() {
                       ))}
                     </span>
                     <span className="absolute inset-0 flex items-center justify-center">
-                      <span className="flex size-14 items-center justify-center rounded-full bg-background/70 text-foreground shadow-glow-purple backdrop-blur-md transition-transform group-hover:scale-105">
+                      <span className="flex size-12 items-center justify-center rounded-full border border-border bg-background/85 text-foreground transition-colors group-hover:bg-background">
                         <Play className="ml-0.5 size-6" aria-hidden />
                       </span>
                     </span>

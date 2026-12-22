@@ -1,9 +1,8 @@
-/* Animation base classes (task T011) with prefers-reduced-motion guards
-   (constitution XIII/XIV, UX-003/AC-UX3). Framer Motion / GSAP build on these. */
+/* Motion utilities (Unslop pass: single easing curve, no looping glows or hidden sections). */
 @keyframes lv-fade-up {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -20,13 +19,14 @@
   }
 }
 
-@keyframes lv-float {
-  0%,
-  100% {
-    transform: translateY(0);
+@keyframes lv-page-enter {
+  from {
+    opacity: 0.94;
+    transform: translate3d(0, 4px, 0);
   }
-  50% {
-    transform: translateY(-10px);
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -40,40 +40,29 @@
 }
 
 @utility animate-fade-up {
-  animation: lv-fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: lv-fade-up 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @utility animate-fade-in {
-  animation: lv-fade-in 0.5s ease-out both;
-}
-
-@keyframes lv-page-enter {
-  from {
-    opacity: 0.92;
-    transform: translate3d(0, 5px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
+  animation: lv-fade-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @utility animate-page-enter {
-  animation: lv-page-enter 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: lv-page-enter 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @utility cv-auto {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 520px;
+  content-visibility: visible;
 }
 
+/* Never trap offscreen content invisible during fast scrolls, print, or full-page capture. */
 [data-reveal-pending="true"] {
-  opacity: 0;
-  transform: translate3d(0, 12px, 0);
+  opacity: 1;
+  transform: none;
 }
 
 @utility animate-float {
-  animation: lv-float 7s ease-in-out infinite;
+  animation: none;
 }
 
 @utility animate-shimmer {
@@ -81,24 +70,10 @@
   animation: lv-shimmer 1.6s linear infinite;
 }
 
-/* A slow, soft halo for live status dots — noticeable, never distracting. */
-@keyframes lv-status-halo {
-  0% {
-    transform: scale(1);
-    opacity: 0.55;
-  }
-  70%,
-  100% {
-    transform: scale(2.6);
-    opacity: 0;
-  }
-}
-
 @utility animate-status-halo {
-  animation: lv-status-halo 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: none;
 }
 
-/* Scanning sweep across a progress track (upload security scan). */
 @keyframes lv-sweep {
   from {
     transform: translateX(-100%);
@@ -112,28 +87,15 @@
   animation: lv-sweep 1.4s ease-in-out infinite;
 }
 
-/* Subtle drifting gradient for hero accents. */
-@keyframes lv-gradient-drift {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
 @utility animate-gradient-drift {
-  background-size: 200% 200%;
-  animation: lv-gradient-drift 12s ease-in-out infinite;
+  animation: none;
 }
 
-/* Skeleton shimmer: a soft blue-tinted light passing over the placeholder. */
 @utility skeleton-shimmer {
   background-image: linear-gradient(
     90deg,
     transparent 0%,
-    color-mix(in oklch, var(--brand-blue) 10%, oklch(1 0 0 / 0.06)) 50%,
+    color-mix(in oklch, var(--foreground) 6%, transparent) 50%,
     transparent 100%
   );
   background-size: 200% 100%;
@@ -141,24 +103,10 @@
   animation: lv-shimmer 1.8s ease-in-out infinite;
 }
 
-/* AI presence: a slow breathing halo around the assistant mark. */
-@keyframes lv-ai-breathe {
-  0%,
-  100% {
-    opacity: 0.45;
-    transform: scale(0.96);
-  }
-  50% {
-    opacity: 0.85;
-    transform: scale(1.04);
-  }
-}
-
 @utility animate-ai-breathe {
-  animation: lv-ai-breathe 3.2s ease-in-out infinite;
+  animation: none;
 }
 
-/* Typing indicator: three dots rising in sequence. */
 @keyframes lv-typing {
   0%,
   60%,
@@ -176,84 +124,47 @@
   animation: lv-typing 1.2s ease-in-out infinite;
 }
 
-/* Shield glow for security visuals: a gentle pulse of the drop-shadow. */
-@keyframes lv-shield-glow {
-  0%,
-  100% {
-    filter: drop-shadow(0 0 6px color-mix(in oklch, var(--brand-blue) 35%, transparent));
-  }
-  50% {
-    filter: drop-shadow(0 0 14px color-mix(in oklch, var(--brand-blue) 60%, transparent));
-  }
-}
-
 @utility animate-shield-glow {
-  animation: lv-shield-glow 4s ease-in-out infinite;
-}
-
-/* Landing hero entrance: CSS only, so it starts with the first paint and
-   ships no animation library. Delays are set inline per element. */
-@keyframes lv-word-rise {
-  from {
-    opacity: 0;
-    transform: translateY(110%);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes lv-visual-in {
-  from {
-    opacity: 0;
-    transform: scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+  animation: none;
 }
 
 @utility hero-word {
-  animation: lv-word-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: lv-fade-up 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @utility hero-fade {
-  animation: lv-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: lv-fade-up 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @utility hero-visual {
-  animation: lv-visual-in 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: lv-fade-up 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Staggered entrance helpers */
 .stagger > * {
-  animation: lv-fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: lv-fade-up 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .stagger > *:nth-child(2) {
-  animation-delay: 80ms;
+  animation-delay: 45ms;
 }
 .stagger > *:nth-child(3) {
-  animation-delay: 160ms;
+  animation-delay: 90ms;
 }
 .stagger > *:nth-child(4) {
-  animation-delay: 240ms;
+  animation-delay: 135ms;
 }
 .stagger > *:nth-child(5) {
-  animation-delay: 320ms;
+  animation-delay: 180ms;
 }
 
 .motion-safe-transition {
   transition:
-    transform 200ms ease,
-    box-shadow 200ms ease,
-    background-color 200ms ease,
-    border-color 200ms ease,
-    opacity 200ms ease;
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Reduced motion: disable non-essential motion everywhere (AC-UX3). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -263,21 +174,12 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .animate-float,
   .animate-shimmer,
-  .animate-status-halo,
   .animate-sweep,
-  .animate-gradient-drift,
   .skeleton-shimmer,
-  .animate-ai-breathe,
-  .animate-typing,
-  .animate-shield-glow {
+  .animate-typing {
     animation: none !important;
   }
-  .surface-interactive:hover {
-    transform: none;
-  }
-  /* No entrance at all: content is simply there (delays included). */
   .hero-word,
   .hero-fade,
   .hero-visual,

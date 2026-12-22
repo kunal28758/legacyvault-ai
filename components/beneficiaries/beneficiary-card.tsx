@@ -68,7 +68,7 @@ export function BeneficiaryCard({
 }: BeneficiaryCardProps) {
   const status = toneForBeneficiaryStatus(beneficiary.status);
   return (
-    <Card className="glass-highlight surface-interactive py-0 glass">
+    <Card className="glass-highlight surface-interactive glass py-0">
       <CardContent className="space-y-3 p-4">
         <div className="flex items-start gap-3">
           <Avatar size="lg">

@@ -201,9 +201,7 @@ function Section({
 }) {
   return (
     <section className="space-y-2">
-      <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-        {title}
-      </h3>
+      <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
       {empty ? (
         <p className="text-sm text-muted-foreground">None found in the document.</p>
       ) : (
@@ -690,11 +688,7 @@ function ViewerBody({
             <p className="text-sm text-muted-foreground">
               No {noun} yet for this version of the document.
             </p>
-            <Button
-              disabled={!configured || pending !== null}
-              onClick={() => void run(action)}
-              className="shadow-glow-blue"
-            >
+            <Button disabled={!configured || pending !== null} onClick={() => void run(action)}>
               <Sparkles data-icon="inline-start" /> {label}
             </Button>
           </div>

@@ -2,17 +2,14 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* LegacyVault AI design foundation (tasks T010/T011, constitution XIII/XIV, UX-002).
-   Dark-first: `:root` holds the dark palette; `[data-theme="light"]` overrides it.
-   Colour tokens use oklch, and every colour has one job — chosen by meaning,
-   never for decoration, and never the only signal (pair it with an icon/label):
-     blue   (#0EA5FF) trust, navigation, primary actions, security infrastructure
-     green  (#14D38F) protected / verified / completed / success
-     violet (#9D7CFF) AI features and selected highlights only
-     amber  pending / warning      red  destructive / irreversible / error
-     neutrals (slate)  text, surfaces, hierarchy — most of every page
-   Surfaces are deep navy (dark) or near-white (light); glow is reserved for a
-   few state cues, not resting decoration. */
+/* LegacyVault AI design foundation (Unslop archival ink-slate pass).
+   Dark-first: `:root` holds the dark ink-slate palette; `[data-theme="light"]`
+   overrides it. Every colour has one job, paired with an icon or label:
+     cobalt (#2596EA dark / #0369A1 light) trust, primary actions, active states
+     emerald (#39B982 dark / #15803D light) protected, verified, success
+     violet (#9D7CFF dark / #6D28D9 light) AI features only
+     amber pending / warning      red destructive / irreversible / error
+     ink-slate neutrals for surfaces, hairlines, and hierarchy. */
 @import "../styles/glass.css";
 @import "../styles/gradients.css";
 @import "../styles/animations.css";
@@ -97,19 +94,16 @@
   --spacing-22: 5.5rem;
   --spacing-30: 7.5rem;
 
-  /* Elevation. Glow is a state cue (primary CTA, active nav, selection),
-     never a resting decoration on every card. */
-  --shadow-glow-blue: 0 0 32px -8px color-mix(in oklch, var(--brand-blue) 70%, transparent);
-  --shadow-glow-purple: 0 0 32px -8px color-mix(in oklch, var(--brand-purple) 70%, transparent);
-  --shadow-glow-success: 0 0 28px -8px color-mix(in oklch, var(--success) 65%, transparent);
+  /* Elevation: calm surface steps and subtle neutral shadows (no neon glows). */
+  --shadow-glow-blue: var(--elevation-glass);
+  --shadow-glow-purple: var(--elevation-glass);
+  --shadow-glow-success: var(--elevation-glass);
   --shadow-glass: var(--elevation-glass);
   --shadow-elevated: var(--elevation-raised);
-  --shadow-cta:
-    inset 0 1px 0 0 oklch(1 0 0 / 0.28),
-    0 8px 24px -10px color-mix(in oklch, var(--brand-blue) 85%, transparent);
+  --shadow-cta: inset 0 1px 0 0 oklch(1 0 0 / 0.14), 0 1px 2px 0 oklch(0 0 0 / 0.24);
 
-  /* Motion presets: expo-out entrances; exits run faster than entrances. */
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Single easing curve across the interface (Unslop tokens). */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Motion: an indeterminate bar slides, so it never reads as a full one */
   --animate-progress-indeterminate: progress-indeterminate 1.4s ease-in-out infinite;
@@ -129,37 +123,38 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --brand-blue: oklch(0.697 0.171 244.6); /* #0EA5FF electric blue */
-  --brand-blue-strong: oklch(0.546 0.215 262.9); /* #2563EB */
-  --brand-purple: oklch(0.678 0.187 292.3); /* #9D7CFF AI violet */
-  --brand-purple-strong: oklch(0.541 0.247 293); /* #7C3AED */
-  --brand-cyan: oklch(0.797 0.134 211.5); /* #22D3EE */
-  --success: oklch(0.767 0.168 160.8); /* #14D38F emerald */
-  --warning: oklch(0.813 0.145 78); /* #F5B544 amber */
+  --brand-blue: oklch(0.67 0.155 245); /* calm cobalt accent */
+  --brand-blue-strong: oklch(0.56 0.175 255);
+  --brand-purple: oklch(0.68 0.15 292); /* restrained violet — AI only */
+  --brand-purple-strong: oklch(0.54 0.18 292);
+  --brand-cyan: oklch(0.72 0.11 215);
+  --success: oklch(0.72 0.14 158);
+  --warning: oklch(0.79 0.13 78);
   --info: var(--brand-blue);
 
-  --background: oklch(0.159 0.03 260.6); /* #060D1A deep navy */
-  --foreground: oklch(0.956 0.015 257.2); /* #EAF1FB */
-  --surface: oklch(0.185 0.035 261);
-  --surface-raised: oklch(0.223 0.045 261); /* #0F1B30 */
-  --glass: oklch(0.24 0.05 258 / 0.4);
-  --glass-border: oklch(0.78 0.06 250 / 0.13);
+  /* Archival dark ink-slate neutral ramp (matches legacy-hero.webp edges) */
+  --background: oklch(0.165 0.014 258); /* #0b0e14 */
+  --foreground: oklch(0.945 0.008 255); /* #eaedf2 */
+  --surface: oklch(0.192 0.015 258); /* #11151d */
+  --surface-raised: oklch(0.228 0.017 258); /* #181d27 */
+  --glass: oklch(0.205 0.016 258 / 0.88);
+  --glass-border: oklch(0.94 0.008 255 / 0.09);
 
-  --card: oklch(0.201 0.039 261.5); /* #0C1628 */
+  --card: oklch(0.198 0.016 258); /* #12161f */
   --card-foreground: var(--foreground);
-  --popover: oklch(0.21 0.042 261);
+  --popover: oklch(0.215 0.017 258); /* #151a24 */
   --popover-foreground: var(--foreground);
   --primary: var(--brand-blue);
-  --primary-foreground: oklch(0.177 0.034 246.5); /* #04121F, 7:1 on primary */
-  --secondary: oklch(0.249 0.052 261.3); /* #13213A */
+  --primary-foreground: oklch(0.15 0.02 252); /* >7:1 contrast on primary */
+  --secondary: oklch(0.24 0.018 258);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.24 0.045 261);
-  --muted-foreground: oklch(0.71 0.047 256.8); /* #8FA3BF, 7.5:1 on background */
-  --accent: oklch(0.27 0.06 252);
-  --accent-foreground: oklch(0.97 0.012 255);
-  --destructive: oklch(0.663 0.193 22.3); /* #F2555A */
-  --border: oklch(0.78 0.06 250 / 0.14);
-  --input: oklch(0.78 0.06 250 / 0.34);
+  --muted: oklch(0.228 0.016 258);
+  --muted-foreground: oklch(0.72 0.02 256); /* #9aa4b5, >6.8:1 on background */
+  --accent: oklch(0.255 0.022 256);
+  --accent-foreground: oklch(0.96 0.008 255);
+  --destructive: oklch(0.65 0.175 24);
+  --border: oklch(0.94 0.008 255 / 0.1);
+  --input: oklch(0.94 0.008 255 / 0.2);
   --ring: var(--brand-blue);
 
   --chart-1: var(--brand-blue);
@@ -167,21 +162,21 @@
   --chart-3: var(--brand-cyan);
   --chart-4: var(--success);
   --chart-5: var(--warning);
-  --viz-1: oklch(0.6 0.17 250);
-  --viz-2: oklch(0.66 0.13 195);
-  --viz-3: oklch(0.58 0.19 300);
+  --viz-1: oklch(0.62 0.15 248);
+  --viz-2: oklch(0.66 0.11 198);
+  --viz-3: oklch(0.6 0.15 295);
 
-  --sidebar: oklch(0.145 0.026 261.8); /* #050A15 */
-  --sidebar-foreground: oklch(0.94 0.015 257);
+  --sidebar: oklch(0.145 0.012 258); /* #080b10 */
+  --sidebar-foreground: oklch(0.935 0.008 255);
   --sidebar-primary: var(--brand-blue);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.22 0.045 258);
+  --sidebar-accent: oklch(0.22 0.016 258);
   --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: oklch(0.78 0.06 250 / 0.09);
+  --sidebar-border: oklch(0.94 0.008 255 / 0.08);
   --sidebar-ring: var(--brand-blue);
 
-  --elevation-glass: inset 0 1px 0 0 oklch(1 0 0 / 0.04), 0 12px 32px -16px oklch(0 0 0 / 0.6);
-  --elevation-raised: inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 24px 48px -20px oklch(0 0 0 / 0.7);
+  --elevation-glass: 0 1px 0 0 oklch(1 0 0 / 0.03) inset;
+  --elevation-raised: 0 1px 0 0 oklch(1 0 0 / 0.04) inset, 0 16px 36px -16px oklch(0 0 0 / 0.55);
 
   --radius: 0.75rem;
 }
@@ -199,46 +194,45 @@
   --warning: oklch(0.46 0.14 60); /* >= 5.0:1 on light tints (WCAG AA) */
   --info: var(--brand-blue);
 
-  --background: oklch(0.982 0.006 255);
-  --foreground: oklch(0.2 0.035 262);
+  --background: oklch(0.976 0.004 250); /* #f6f7f9 quiet ink-tinted light */
+  --foreground: oklch(0.19 0.018 258);
   --surface: oklch(1 0 0);
-  --surface-raised: oklch(0.97 0.008 255);
-  --glass: oklch(1 0 0 / 0.72);
-  --glass-border: oklch(0.3 0.04 262 / 0.1);
+  --surface-raised: oklch(0.958 0.005 250);
+  --glass: oklch(1 0 0 / 0.92);
+  --glass-border: oklch(0.2 0.02 258 / 0.09);
 
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.035 262);
+  --card-foreground: oklch(0.19 0.018 258);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.035 262);
+  --popover-foreground: oklch(0.19 0.018 258);
   --primary: var(--brand-blue);
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.95 0.01 255);
-  --secondary-foreground: oklch(0.24 0.035 262);
-  --muted: oklch(0.95 0.01 255);
-  --muted-foreground: oklch(0.47 0.03 260);
-  --accent: oklch(0.94 0.025 250);
-  --accent-foreground: oklch(0.24 0.04 262);
+  --secondary: oklch(0.948 0.006 250);
+  --secondary-foreground: oklch(0.22 0.02 258);
+  --muted: oklch(0.948 0.006 250);
+  --muted-foreground: oklch(0.45 0.02 258);
+  --accent: oklch(0.935 0.01 250);
+  --accent-foreground: oklch(0.2 0.02 258);
   --destructive: oklch(0.49 0.21 27);
-  --border: oklch(0.32 0.04 262 / 0.16);
-  --input: oklch(0.32 0.04 262 / 0.38);
+  --border: oklch(0.2 0.02 258 / 0.12);
+  --input: oklch(0.2 0.02 258 / 0.26);
   --ring: var(--brand-blue);
-  --viz-1: oklch(0.55 0.18 252);
-  --viz-2: oklch(0.6 0.12 210);
-  --viz-3: oklch(0.52 0.22 293);
+  --viz-1: oklch(0.55 0.16 252);
+  --viz-2: oklch(0.58 0.11 210);
+  --viz-3: oklch(0.52 0.18 293);
 
-  --sidebar: oklch(0.975 0.007 255);
-  --sidebar-foreground: oklch(0.22 0.035 262);
+  --sidebar: oklch(0.962 0.004 250);
+  --sidebar-foreground: oklch(0.2 0.02 258);
   --sidebar-primary: var(--brand-blue);
   --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.935 0.02 250);
-  --sidebar-accent-foreground: oklch(0.22 0.035 262);
-  --sidebar-border: oklch(0.3 0.04 262 / 0.08);
+  --sidebar-accent: oklch(0.925 0.008 250);
+  --sidebar-accent-foreground: oklch(0.19 0.018 258);
+  --sidebar-border: oklch(0.2 0.02 258 / 0.08);
   --sidebar-ring: var(--brand-blue);
 
-  --elevation-glass:
-    0 1px 2px oklch(0.3 0.04 262 / 0.06), 0 8px 24px -12px oklch(0.3 0.04 262 / 0.12);
+  --elevation-glass: 0 1px 2px oklch(0.2 0.02 258 / 0.04);
   --elevation-raised:
-    0 2px 4px oklch(0.3 0.04 262 / 0.06), 0 20px 40px -18px oklch(0.3 0.04 262 / 0.2);
+    0 1px 2px oklch(0.2 0.02 258 / 0.05), 0 8px 24px -10px oklch(0.2 0.02 258 / 0.09);
 }
 
 @layer base {
@@ -334,4 +328,40 @@
    (real verification emails are not delivered). */
 [data-clerk-dev-mode-notice] {
   display: none !important;
+}
+
+/* Archival print stylesheet: clean ink-on-paper output when printing a plan,
+   readiness summary, or audit view without navigation chrome. */
+@media print {
+  :root,
+  [data-theme="dark"],
+  [data-theme="light"] {
+    color-scheme: light;
+    --background: #ffffff;
+    --foreground: #111827;
+    --card: #ffffff;
+    --surface: #ffffff;
+    --surface-raised: #f8fafc;
+    --muted: #f1f5f9;
+    --muted-foreground: #475569;
+    --border: #d1d5db;
+    --glass-border: #d1d5db;
+  }
+
+  aside,
+  header,
+  footer,
+  [aria-label="Open Voice Copilot"],
+  [aria-label="Close Voice Copilot"],
+  .no-print {
+    display: none !important;
+  }
+
+  body,
+  main {
+    background: #ffffff !important;
+    color: #111827 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
 }

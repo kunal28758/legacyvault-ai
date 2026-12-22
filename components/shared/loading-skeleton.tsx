@@ -109,7 +109,7 @@ export function GridSkeleton({ items = 6, className }: { items?: number; classNa
       className={cn("grid gap-4 sm:grid-cols-2 xl:grid-cols-3", className)}
     >
       {Array.from({ length: items }).map((_, i) => (
-        <Card key={i} className="py-0 glass" aria-hidden>
+        <Card key={i} className="glass py-0" aria-hidden>
           <CardContent className="space-y-4 p-5">
             <div className="flex items-center gap-3">
               <Skeleton className="size-10 rounded-xl" />

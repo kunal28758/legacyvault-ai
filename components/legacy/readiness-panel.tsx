@@ -119,9 +119,7 @@ export function ReadinessPanel({
 
       {showMissing && breakdown.missing.length > 0 && (
         <div className="space-y-2">
-          <p className="text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-            What’s missing
-          </p>
+          <p className="text-xs font-medium text-muted-foreground">What’s missing</p>
           <ul className="space-y-1.5">
             {breakdown.missing.slice(0, 4).map((item) => (
               <li key={item.id}>

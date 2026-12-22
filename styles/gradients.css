@@ -1,102 +1,51 @@
-/* Gradient utilities (task T011). Blue carries trust and action; violet appears
-   only in the `-ai` gradients, which mark AI features. */
+/* Surface & tone utilities (Unslop pass: quiet solid ink tones, no rainbow washes). */
 @utility text-gradient-brand {
-  background-image: linear-gradient(
-    100deg,
-    var(--foreground) 0%,
-    color-mix(in oklch, var(--brand-blue) 70%, var(--foreground)) 45%,
-    var(--brand-cyan) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--foreground);
 }
 
 @utility text-gradient-ai {
-  background-image: linear-gradient(100deg, var(--brand-blue), var(--brand-purple));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--brand-purple);
 }
 
 @utility bg-gradient-brand {
-  background-image: linear-gradient(135deg, var(--brand-blue), var(--brand-blue-strong));
+  background-color: var(--primary);
 }
 
 @utility bg-gradient-ai {
-  background-image: linear-gradient(135deg, var(--brand-blue-strong), var(--brand-purple-strong));
+  background-color: var(--brand-purple-strong);
 }
 
-/* Page wash: three faint washes — blue (trust) at the top, purple (AI) to the
-   right, green (protection) low on the left — so no single hue dominates. */
+/* Quiet archival canvas — no multi-hue radial blobs. */
 @utility bg-gradient-surface {
-  background-image:
-    radial-gradient(
-      70% 50% at 30% -14%,
-      color-mix(in oklch, var(--brand-blue) 10%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      40% 40% at 94% 8%,
-      color-mix(in oklch, var(--brand-purple) 8%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      45% 35% at 0% 70%,
-      color-mix(in oklch, var(--success) 5%, transparent),
-      transparent 70%
-    ),
-    linear-gradient(180deg, var(--background), var(--background));
+  background-color: var(--background);
 }
 
-/* Faint blueprint grid for hero / vault backdrops; fades out at the edges. */
+/* Reserved for subtle structural backdrops only (kept neutral). */
 @utility bg-grid {
   background-image:
     linear-gradient(
       to right,
-      color-mix(in oklch, var(--brand-blue) 9%, transparent) 1px,
+      color-mix(in oklch, var(--foreground) 4%, transparent) 1px,
       transparent 1px
     ),
     linear-gradient(
       to bottom,
-      color-mix(in oklch, var(--brand-blue) 9%, transparent) 1px,
+      color-mix(in oklch, var(--foreground) 4%, transparent) 1px,
       transparent 1px
     );
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black 30%, transparent 75%);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 25%, black 20%, transparent 75%);
 }
 
 @utility border-gradient-brand {
-  border: 1px solid transparent;
-  background:
-    linear-gradient(var(--card), var(--card)) padding-box,
-    linear-gradient(
-        120deg,
-        color-mix(in oklch, var(--brand-blue) 80%, transparent),
-        var(--glass-border),
-        color-mix(in oklch, var(--brand-cyan) 60%, transparent)
-      )
-      border-box;
+  border: 1px solid color-mix(in oklch, var(--brand-blue) 32%, var(--border));
 }
 
 @utility border-gradient-ai {
-  border: 1px solid transparent;
-  background:
-    linear-gradient(var(--card), var(--card)) padding-box,
-    linear-gradient(
-        120deg,
-        color-mix(in oklch, var(--brand-blue) 70%, transparent),
-        var(--glass-border),
-        color-mix(in oklch, var(--brand-purple) 70%, transparent)
-      )
-      border-box;
+  border: 1px solid color-mix(in oklch, var(--brand-purple) 32%, var(--border));
 }
 
-/* Decorative blurred orbs used behind hero sections */
+/* Deprecated decorative orbs kept inert so no glowing blobs render. */
 @utility orb {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(80px);
-  opacity: 0.35;
-  pointer-events: none;
+  display: none;
 }

@@ -195,7 +195,7 @@ export function IntelligenceView() {
               <section key={kind} aria-labelledby={`findings-${kind}`} className="space-y-2.5">
                 <h2
                   id={`findings-${kind}`}
-                  className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase"
+                  className="flex items-center gap-2 text-xs font-medium text-muted-foreground"
                 >
                   {FINDING_TYPE_LABELS[kind]}
                   <span className="rounded-full bg-muted px-1.5 text-[10px] tabular-nums">
@@ -235,7 +235,7 @@ export function IntelligenceView() {
             type="button"
             aria-expanded={showDismissed}
             onClick={() => setShowDismissed((value) => !value)}
-            className="flex items-center gap-2 rounded-md text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="flex items-center gap-2 rounded-md text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
           >
             Dismissed · {hiddenDismissed.length}
             <ChevronDown
