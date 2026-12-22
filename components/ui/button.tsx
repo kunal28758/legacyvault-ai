@@ -17,23 +17,23 @@ import { cn } from "cn";
  * and is removed under `prefers-reduced-motion` by styles/animations.css.
  */
 const buttonVariants = cva(
-  "group/button relative inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform,filter] duration-200 ease-out outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/45 focus-visible:ring-offset-0 active:not-aria-[haspopup]:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button relative inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,transform] duration-150 ease-out outline-none select-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-0 active:not-aria-[haspopup]:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-cta hover:-translate-y-px hover:shadow-glow-blue hover:brightness-110 focus-visible:ring-primary/50",
+          "bg-primary text-primary-foreground shadow-cta hover:bg-[color-mix(in_oklch,var(--primary),var(--foreground)_10%)] focus-visible:ring-primary/60",
         secondary:
-          "border-border bg-secondary text-secondary-foreground shadow-glass hover:border-primary/35 hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_6%)] aria-expanded:bg-secondary",
+          "border-border bg-secondary text-secondary-foreground hover:border-foreground/20 hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_6%)] aria-expanded:bg-secondary",
         outline:
-          "border-input bg-transparent hover:border-primary/40 hover:bg-primary/8 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
+          "border-input bg-transparent hover:border-foreground/25 hover:bg-muted/60 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
         ghost:
           "text-foreground/85 hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/70",
         success:
-          "bg-success text-primary-foreground shadow-[inset_0_1px_0_0_oklch(1_0_0/0.25)] hover:-translate-y-px hover:shadow-glow-success hover:brightness-110 focus-visible:ring-success/45 light:text-white",
+          "bg-success text-primary-foreground hover:brightness-105 focus-visible:ring-success/50 light:text-white",
         destructive:
-          "border-destructive/25 bg-destructive/10 text-destructive hover:border-destructive/45 hover:bg-destructive/18 focus-visible:border-destructive/40 focus-visible:ring-destructive/25 dark:bg-destructive/15 dark:hover:bg-destructive/25",
-        ai: "border-brand-purple/30 bg-brand-purple/12 text-[color-mix(in_oklch,var(--brand-purple),var(--foreground)_25%)] hover:border-brand-purple/55 hover:bg-brand-purple/20 hover:shadow-glow-purple focus-visible:ring-brand-purple/40",
+          "border-destructive/25 bg-destructive/10 text-destructive hover:border-destructive/40 hover:bg-destructive/16 focus-visible:border-destructive/40 focus-visible:ring-destructive/25 dark:bg-destructive/15 dark:hover:bg-destructive/25",
+        ai: "border-brand-purple/25 bg-brand-purple/10 text-[color-mix(in_oklch,var(--brand-purple),var(--foreground)_25%)] hover:border-brand-purple/45 hover:bg-brand-purple/16 focus-visible:ring-brand-purple/45",
         link: "h-auto! px-0! text-primary underline-offset-4 hover:underline active:scale-100!",
       },
       size: {

@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, FileLock2, Lock, ScrollText, TimerReset } from "lucide-react";
 
-import { Reveal } from "@/components/shared/page-transition";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -48,7 +47,7 @@ function WillPreview() {
       </div>
       <Progress value={percent} aria-label={`Sample plan completion ${percent}%`}>
         <ProgressTrack className="h-2">
-          <ProgressIndicator className="rounded-full bg-gradient-brand" />
+          <ProgressIndicator className="rounded-full bg-primary" />
         </ProgressTrack>
       </Progress>
       <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -216,71 +215,55 @@ function VaultPreview() {
 export function FeatureShowcase() {
   const [tab, setTab] = useState("will");
   return (
-    <section className="mx-auto w-full max-w-7xl px-6 py-20 cv-auto">
+    <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
       <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
-        <Reveal>
-          <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-            Built for clarity
-          </p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <div>
+          <p className="text-xs font-medium text-muted-foreground">Built for clarity</p>
+          <h2 className="mt-2 text-2xl font-medium tracking-tight sm:text-3xl">
             Every protection made legible
           </h2>
-          <p className="mt-4 leading-7 text-muted-foreground">
+          <p className="mt-3 leading-7 text-muted-foreground">
             Your progress across documents, assets, beneficiaries, your Will and emergency rules is
             measured transparently — nothing hidden, nothing guessed.
           </p>
-          <Link
-            href="/sign-up"
-            className={cn(buttonVariants({ variant: "outline" }), "group mt-8")}
-          >
+          <Link href="/sign-up" className={cn(buttonVariants({ variant: "outline" }), "mt-7")}>
             Open your own vault
-            <ArrowRight
-              className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none"
-              aria-hidden
-            />
+            <ArrowRight className="size-4" aria-hidden />
           </Link>
-        </Reveal>
-        <Reveal delay={0.1}>
-          <Card className="glass-highlight overflow-hidden py-0 glass">
-            <div className="flex items-center justify-between border-b border-glass-border bg-surface/70 px-4 py-2.5">
-              <div className="flex items-center gap-1.5" aria-hidden>
-                <span className="size-2.5 rounded-full bg-destructive/60" />
-                <span className="size-2.5 rounded-full bg-warning/60" />
-                <span className="size-2.5 rounded-full bg-success/60" />
-              </div>
-              <span className="font-mono text-[11px] text-muted-foreground">
-                LegacyVault · Interactive preview
-              </span>
-            </div>
-            <CardContent className="p-4 sm:p-6">
-              <Tabs value={tab} onValueChange={setTab} className="gap-5">
-                <TabsList className="grid h-auto w-full grid-cols-1 gap-1 sm:grid-cols-3">
-                  <TabsTrigger value="will" className="min-h-10 gap-1.5">
-                    <ScrollText className="size-3.5" aria-hidden />
-                    Will plan
-                  </TabsTrigger>
-                  <TabsTrigger value="switch" className="min-h-10 gap-1.5">
-                    <TimerReset className="size-3.5" aria-hidden />
-                    Dead Man’s Switch
-                  </TabsTrigger>
-                  <TabsTrigger value="vault" className="min-h-10 gap-1.5">
-                    <FileLock2 className="size-3.5" aria-hidden />
-                    Document vault
-                  </TabsTrigger>
-                </TabsList>
-                <TabsContent value="will">
-                  <WillPreview />
-                </TabsContent>
-                <TabsContent value="switch">
-                  <SwitchPreview />
-                </TabsContent>
-                <TabsContent value="vault">
-                  <VaultPreview />
-                </TabsContent>
-              </Tabs>
-            </CardContent>
-          </Card>
-        </Reveal>
+        </div>
+        <Card className="overflow-hidden py-0">
+          <div className="flex items-center justify-between border-b border-border bg-surface px-4 py-2.5">
+            <span className="font-mono text-xs text-muted-foreground">Interactive preview</span>
+            <span className="text-xs text-muted-foreground">Sample data</span>
+          </div>
+          <CardContent className="p-4 sm:p-6">
+            <Tabs value={tab} onValueChange={setTab} className="gap-5">
+              <TabsList className="grid h-auto w-full grid-cols-1 gap-1 sm:grid-cols-3">
+                <TabsTrigger value="will" className="min-h-10 gap-1.5">
+                  <ScrollText className="size-3.5" aria-hidden />
+                  Will plan
+                </TabsTrigger>
+                <TabsTrigger value="switch" className="min-h-10 gap-1.5">
+                  <TimerReset className="size-3.5" aria-hidden />
+                  Dead Man’s Switch
+                </TabsTrigger>
+                <TabsTrigger value="vault" className="min-h-10 gap-1.5">
+                  <FileLock2 className="size-3.5" aria-hidden />
+                  Document vault
+                </TabsTrigger>
+              </TabsList>
+              <TabsContent value="will">
+                <WillPreview />
+              </TabsContent>
+              <TabsContent value="switch">
+                <SwitchPreview />
+              </TabsContent>
+              <TabsContent value="vault">
+                <VaultPreview />
+              </TabsContent>
+            </Tabs>
+          </CardContent>
+        </Card>
       </div>
     </section>
   );

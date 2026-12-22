@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowUp } from "lucide-react";
 
 import { BrandLogo } from "@/components/shared/brand-logo";
 
@@ -28,14 +29,8 @@ const columns = [
 
 export function SiteFooter() {
   return (
-    <footer className="relative border-t border-glass-border">
-      {/* A single blue hairline ties the footer to the rest of the page without
-          adding a heavy divider. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent"
-      />
-      <div className="mx-auto grid w-full max-w-7xl gap-10 px-6 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
+    <footer className="border-t border-border bg-background">
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
         <div className="space-y-4">
           <BrandLogo />
           <p className="max-w-sm text-sm leading-6 text-muted-foreground">
@@ -45,11 +40,14 @@ export function SiteFooter() {
         </div>
         {columns.map((column) => (
           <div key={column.title}>
-            <p className="text-sm font-semibold">{column.title}</p>
-            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+            <p className="text-sm font-medium text-foreground">{column.title}</p>
+            <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
               {column.links.map((link) => (
                 <li key={link.label}>
-                  <Link href={link.href} className="inline-block py-1 hover:text-foreground">
+                  <Link
+                    href={link.href}
+                    className="inline-block py-1 transition-colors hover:text-foreground"
+                  >
                     {link.label}
                   </Link>
                 </li>
@@ -58,10 +56,19 @@ export function SiteFooter() {
           </div>
         ))}
       </div>
-      <div className="border-t border-glass-border">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-6 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} LegacyVault AI · Baseline in development</p>
-          <p className="max-w-xl">
+      <div className="border-t border-border">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex flex-wrap items-center gap-4">
+            <p>© {new Date().getFullYear()} LegacyVault AI</p>
+            <a
+              href="#"
+              className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
+            >
+              Back to top
+              <ArrowUp className="size-3" aria-hidden />
+            </a>
+          </div>
+          <p className="max-w-xl leading-5">
             LegacyVault AI provides informational assistance and secure organization. It is not a
             law firm, does not provide legal advice, and does not guarantee the legal validity of
             any document or outcome.

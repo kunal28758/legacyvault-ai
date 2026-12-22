@@ -82,7 +82,7 @@ export function ActionCentreView() {
         {PRIORITY_ORDER.map((priority) => {
           const count = state.open.filter((action) => action.priority === priority).length;
           return (
-            <Card key={priority} className="py-0 glass">
+            <Card key={priority} className="glass py-0">
               <CardContent className="space-y-2 p-4">
                 <PriorityBadge tone={priority} />
                 <p className="font-heading text-2xl font-semibold tabular-nums">{count}</p>
@@ -133,7 +133,7 @@ export function ActionCentreView() {
               <section key={priority} aria-labelledby={`group-${priority}`} className="space-y-2.5">
                 <h2
                   id={`group-${priority}`}
-                  className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase"
+                  className="flex items-center gap-2 text-xs font-medium text-muted-foreground"
                 >
                   {PRIORITY_LABELS[priority]}
                   <span className="rounded-full bg-muted px-1.5 text-[10px] tabular-nums">
@@ -153,7 +153,7 @@ export function ActionCentreView() {
             type="button"
             aria-expanded={showCompleted}
             onClick={() => setShowCompleted((value) => !value)}
-            className="flex min-h-9 items-center gap-2 rounded-md px-1 text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="flex min-h-9 items-center gap-2 rounded-md px-1 text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
           >
             <ListChecks className="size-3.5" aria-hidden />
             Completed · {completed.length}

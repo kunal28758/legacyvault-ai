@@ -195,12 +195,8 @@ export function AssistantView() {
       <p className="-mt-3 text-sm text-muted-foreground">{MODES[mode].blurb}</p>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <Card className="relative overflow-hidden shadow-elevated border-gradient-ai">
-          <span
-            aria-hidden
-            className="pointer-events-none absolute -top-24 left-1/2 h-48 w-2/3 -translate-x-1/2 rounded-full bg-brand-purple/15 blur-3xl"
-          />
-          <CardContent className="relative flex h-[min(72vh,44rem)] flex-col p-4 sm:p-5">
+        <Card className="overflow-hidden">
+          <CardContent className="flex h-[min(72vh,44rem)] flex-col p-4 sm:p-5">
             <AIChat
               className="min-h-0 flex-1"
               endpoint="/ai/assistant/message"

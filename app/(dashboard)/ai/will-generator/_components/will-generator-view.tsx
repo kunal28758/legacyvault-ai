@@ -251,7 +251,7 @@ export function WillGeneratorView() {
 
       <div className="grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <div className="space-y-4">
-          <Card className="glass border-gradient-ai">
+          <Card>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
                 <Sparkles className="size-4 text-brand-purple" aria-hidden />

@@ -237,7 +237,7 @@ function AttentionGroup({ needle, onGo }: { needle: string; onGo: (href: string)
     <>
       {items.length > 0 && (
         <li>
-          <p className="px-3 pt-1 pb-1.5 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+          <p className="px-3 pt-1 pb-1.5 text-xs font-medium text-muted-foreground">
             Needs attention
           </p>
           <ul>
@@ -260,7 +260,7 @@ function AttentionGroup({ needle, onGo }: { needle: string; onGo: (href: string)
       )}
       {findings.length > 0 && (
         <li>
-          <p className="px-3 pt-1 pb-1.5 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+          <p className="px-3 pt-1 pb-1.5 text-xs font-medium text-muted-foreground">
             System detected
           </p>
           <ul>
@@ -430,9 +430,7 @@ export function GlobalSearch() {
 
   const renderGroup = (group: { heading: string; items: Result[] }) => (
     <li key={group.heading}>
-      <p className="px-3 pt-1 pb-1.5 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
-        {group.heading}
-      </p>
+      <p className="px-3 pt-1 pb-1.5 text-xs font-medium text-muted-foreground">{group.heading}</p>
       <ul>
         {group.items.map((item) => (
           <li key={item.id}>

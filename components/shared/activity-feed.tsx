@@ -74,9 +74,7 @@ export function ActivityFeed({
       items={visible.map((item) => ({
         id: item.id,
         title: humanize(item.action),
-        description: (
-          <span className="font-mono text-[11px] tracking-wide uppercase">{item.action}</span>
-        ),
+        description: <span className="font-mono text-xs text-muted-foreground">{item.action}</span>,
         timestamp: item.createdAt,
         icon: iconFor(item.action),
         tone: toneFor(item),

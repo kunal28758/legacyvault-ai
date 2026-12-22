@@ -62,7 +62,7 @@ export function PriorityBadge({ tone, className }: { tone: Tone; className?: str
   return (
     <span
       className={cn(
-        "inline-flex h-5 items-center gap-1 rounded-full border px-2 text-[10.5px] font-semibold tracking-wide uppercase",
+        "inline-flex h-5 items-center gap-1 rounded-md border px-2 text-xs font-medium",
         chip,
         className,
       )}

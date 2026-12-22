@@ -16,8 +16,7 @@ interface SidebarNavProps {
 
 /**
  * Grouped navigation list shared by the desktop sidebar and the mobile sheet.
- * The active item gets a tinted surface, a glowing indicator rail and a bright
- * icon; the surface glides between items (shared layout) unless motion is reduced.
+ * Quiet surface step + crisp hairline rail marks the active route without glows.
  */
 export function SidebarNav({ collapsed = false, onNavigate, badges = {} }: SidebarNavProps) {
   const pathname = usePathname();
@@ -28,13 +27,11 @@ export function SidebarNav({ collapsed = false, onNavigate, badges = {} }: Sideb
     profile.data?.role === "SUPER_ADMIN" ? [...NAV_GROUPS, ADMIN_NAV_GROUP] : NAV_GROUPS;
 
   return (
-    <nav aria-label="Primary" className="flex flex-col gap-3">
+    <nav aria-label="Primary" className="flex flex-col gap-5">
       {groups.map((group) => (
         <div key={group.label ?? "root"} className="space-y-1">
           {group.label && !collapsed && (
-            <p className="px-3 pb-1 text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-              {group.label}
-            </p>
+            <p className="px-2.5 pb-1 text-xs font-medium text-muted-foreground">{group.label}</p>
           )}
           {group.label && collapsed && (
             <div className="mx-3 mb-2 h-px bg-sidebar-border" aria-hidden />
@@ -49,11 +46,11 @@ export function SidebarNav({ collapsed = false, onNavigate, badges = {} }: Sideb
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group relative flex h-8 items-center gap-3 rounded-lg px-2.5 text-[13px] font-medium transition-colors duration-150 outline-none",
-                    "focus-visible:ring-3 focus-visible:ring-sidebar-ring/50",
+                    "group relative flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium transition-colors duration-150 outline-none",
+                    "focus-visible:ring-2 focus-visible:ring-sidebar-ring/60",
                     active
-                      ? "text-sidebar-foreground"
-                      : "text-muted-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground",
+                      ? "bg-sidebar-accent text-sidebar-foreground"
+                      : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
                     collapsed && "justify-center px-0",
                   )}
                 >
@@ -61,42 +58,32 @@ export function SidebarNav({ collapsed = false, onNavigate, badges = {} }: Sideb
                     <span
                       aria-hidden
                       className={cn(
-                        "animate-in duration-150 fade-in-0 motion-reduce:animate-none",
-                        "absolute inset-0 rounded-lg border",
-                        item.ai
-                          ? "border-brand-purple/25 bg-brand-purple/10"
-                          : "border-primary/25 bg-primary/10 shadow-[0_0_24px_-10px_var(--brand-blue)]",
+                        "absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full",
+                        item.ai ? "bg-brand-purple" : "bg-primary",
                       )}
-                    >
-                      <span
-                        className={cn(
-                          "absolute top-2 bottom-2 -left-px w-[3px] rounded-full",
-                          item.ai
-                            ? "bg-brand-purple shadow-glow-purple"
-                            : "bg-primary shadow-glow-blue",
-                        )}
-                      />
-                    </span>
+                    />
                   )}
                   <item.icon
                     className={cn(
-                      "relative size-[18px] shrink-0 transition-[color,transform] duration-200 group-hover:scale-105",
+                      "size-4 shrink-0 transition-colors duration-150",
                       active
                         ? item.ai
                           ? "text-brand-purple"
-                          : "text-primary"
+                          : "text-foreground"
                         : item.ai
                           ? "text-brand-purple/80"
                           : "text-muted-foreground group-hover:text-foreground",
                     )}
+                    strokeWidth={1.75}
                     aria-hidden
                   />
-                  {!collapsed && <span className="relative flex-1 truncate">{item.label}</span>}
+                  {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
                   {badge ? (
                     <span
                       className={cn(
-                        "relative flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground",
-                        collapsed && "absolute top-0.5 right-1 h-4 min-w-4 px-1 text-[10px]",
+                        "font-mono text-xs font-medium text-primary tabular-nums",
+                        collapsed &&
+                          "absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] text-primary-foreground",
                       )}
                       aria-label={`${badge} unread`}
                     >

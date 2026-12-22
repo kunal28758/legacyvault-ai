@@ -13,11 +13,11 @@ const geistSans = Geist({
   display: "swap",
 });
 
-// Display face for headings and headline numbers (docs/ui/DESIGN_SYSTEM.md § 2).
+// Display face for headings and headline numbers (weights kept restrained: 400–600).
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -41,8 +41,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#060d1a" },
-    { media: "(prefers-color-scheme: light)", color: "#f8fafd" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0e14" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f7f9" },
   ],
   colorScheme: "dark light",
   width: "device-width",

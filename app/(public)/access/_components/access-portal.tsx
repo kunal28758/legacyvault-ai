@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import {
   Download,
   FileText,
@@ -19,7 +20,8 @@ const ZkDecryptDialog = dynamic(
   () => import("@/components/documents/zk-decrypt-dialog").then((m) => m.ZkDecryptDialog),
   { ssr: false },
 );
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -253,8 +255,14 @@ export function AccessPortal() {
           key={codeKey}
           type="button"
           size="sm"
-          variant={locale === codeKey ? "default" : "outline"}
+          variant={locale === codeKey ? "secondary" : "ghost"}
+          aria-pressed={locale === codeKey}
           onClick={() => chooseLocale(codeKey)}
+          className={
+            locale === codeKey
+              ? "border-foreground/20 font-medium text-foreground"
+              : "text-muted-foreground"
+          }
         >
           {PORTAL_LOCALE_LABELS[codeKey]}
         </Button>
@@ -340,13 +348,18 @@ export function AccessPortal() {
     return (
       <div className="space-y-4">
         {languageBar}
-        <Card className="glass">
+        <Card>
           <CardHeader>
-            <h1 className="font-heading text-xl font-semibold">{t.refusedTitle}</h1>
+            <h1 className="font-heading text-xl font-medium">{t.refusedTitle}</h1>
           </CardHeader>
-          <CardContent className="space-y-2 text-sm text-muted-foreground">
-            <p>{message ?? t.refusedFallback}</p>
-            <p>{t.refusedHint}</p>
+          <CardContent className="space-y-4 text-sm text-muted-foreground">
+            <div className="space-y-1.5">
+              <p>{message ?? t.refusedFallback}</p>
+              <p>{t.refusedHint}</p>
+            </div>
+            <Link href="/" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
+              Back to home page
+            </Link>
           </CardContent>
         </Card>
       </div>
