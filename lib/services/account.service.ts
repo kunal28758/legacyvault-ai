@@ -665,13 +665,18 @@ async function removeAccountObjects(
   const bucketOf = new Map((documents.data ?? []).map((doc) => [doc.id, doc.storage_bucket]));
   for (const doc of documents.data ?? []) add(doc.storage_bucket, doc.storage_key);
   for (const video of videos.data ?? []) add(video.storage_bucket, video.storage_key);
-  // Chunked: every id travels in the request URL, which has a length limit.
+  // Chunked in parallel: every id travels in the request URL, which has a length limit.
   const documentIds = [...bucketOf.keys()];
+  const versionChunks: string[][] = [];
   for (let index = 0; index < documentIds.length; index += ID_CHUNK) {
-    const { data: versions, error } = await db
-      .from("document_versions")
-      .select("document_id, storage_key")
-      .in("document_id", documentIds.slice(index, index + ID_CHUNK));
+    versionChunks.push(documentIds.slice(index, index + ID_CHUNK));
+  }
+  const versionResults = await Promise.all(
+    versionChunks.map((ids) =>
+      db.from("document_versions").select("document_id, storage_key").in("document_id", ids),
+    ),
+  );
+  for (const { data: versions, error } of versionResults) {
     if (error) throw error;
     for (const version of versions ?? []) {
       add(bucketOf.get(version.document_id) ?? "documents", version.storage_key);
@@ -679,30 +684,50 @@ async function removeAccountObjects(
   }
 
   const prefixes = [userId, clerkUserId];
-  for (const bucket of PURGE_BUCKETS) {
-    for (const prefix of prefixes) {
-      for (const key of await listObjects(db, bucket, prefix)) add(bucket, key);
-    }
+  const listed = await Promise.all(
+    PURGE_BUCKETS.flatMap((bucket) =>
+      prefixes.map(async (prefix) => ({
+        bucket,
+        keys: await listObjects(db, bucket, prefix),
+      })),
+    ),
+  );
+  for (const entry of listed) {
+    for (const key of entry.keys) add(entry.bucket, key);
   }
 
-  let removed = 0;
-  for (const [bucket, set] of keys) {
-    const list = [...set];
-    for (let index = 0; index < list.length; index += REMOVE_BATCH) {
-      const { data, error } = await db.storage
-        .from(bucket)
-        .remove(list.slice(index, index + REMOVE_BATCH));
-      if (error) throw error;
-      removed += data?.length ?? 0;
-    }
-  }
-
-  for (const bucket of PURGE_BUCKETS) {
-    for (const prefix of prefixes) {
-      if ((await listObjects(db, bucket, prefix)).length > 0) {
-        throw new Error(`storage objects remain in ${bucket} after the purge`);
+  const bucketCounts = await Promise.all(
+    [...keys.entries()].map(async ([bucket, set]) => {
+      const list = [...set];
+      if (list.length === 0) return 0;
+      const batches: string[][] = [];
+      for (let index = 0; index < list.length; index += REMOVE_BATCH) {
+        batches.push(list.slice(index, index + REMOVE_BATCH));
       }
-    }
+      const results = await Promise.all(
+        batches.map((batch) => db.storage.from(bucket).remove(batch)),
+      );
+      let count = 0;
+      for (const { data, error } of results) {
+        if (error) throw error;
+        count += data?.length ?? 0;
+      }
+      return count;
+    }),
+  );
+  const removed = bucketCounts.reduce((sum, n) => sum + n, 0);
+
+  const remaining = await Promise.all(
+    PURGE_BUCKETS.flatMap((bucket) =>
+      prefixes.map(async (prefix) => ({
+        bucket,
+        count: (await listObjects(db, bucket, prefix)).length,
+      })),
+    ),
+  );
+  const leftover = remaining.find((entry) => entry.count > 0);
+  if (leftover) {
+    throw new Error(`storage objects remain in ${leftover.bucket} after the purge`);
   }
   return removed;
 }

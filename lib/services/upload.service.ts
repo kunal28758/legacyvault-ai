@@ -65,20 +65,21 @@ export async function createUploadSession(
     throw ApiError.validation({ [validated.failure.field]: [validated.failure.reason] });
   }
 
-  // Both optional references must belong to the caller before a URL is minted.
-  if (body.folderId) {
-    const folder = await folderRepository.findById(db, user.id, body.folderId);
-    if (!folder) throw ApiError.notFound("That folder does not exist.");
+  // Validate optional ownership references in parallel before minting a URL.
+  if (kind === "DOCUMENT_VERSION" && !body.documentId) {
+    throw ApiError.validation({ documentId: ["Choose the document this version replaces."] });
   }
-  let targetDocumentId: string | null = null;
-  if (kind === "DOCUMENT_VERSION") {
-    if (!body.documentId) {
-      throw ApiError.validation({ documentId: ["Choose the document this version replaces."] });
-    }
-    const target = await documentRepository.findById(db, user.id, body.documentId);
-    if (!target) throw ApiError.notFound("That document does not exist.");
-    targetDocumentId = target.id;
+  const [folder, target] = await Promise.all([
+    body.folderId ? folderRepository.findById(db, user.id, body.folderId) : Promise.resolve(null),
+    kind === "DOCUMENT_VERSION" && body.documentId
+      ? documentRepository.findById(db, user.id, body.documentId)
+      : Promise.resolve(null),
+  ]);
+  if (body.folderId && !folder) throw ApiError.notFound("That folder does not exist.");
+  if (kind === "DOCUMENT_VERSION" && !target) {
+    throw ApiError.notFound("That document does not exist.");
   }
+  const targetDocumentId = target?.id ?? null;
 
   const expiresAt = new Date(Date.now() + SESSION_TTL_MINUTES * 60_000).toISOString();
   const session = await uploadRepository.insert(createServiceClient(), {
@@ -247,7 +248,11 @@ export async function completeUpload(
   }
 
   async function runPipeline(): Promise<UploadOutcome> {
-    const stat = await statObject(object.bucket, object.key);
+    // Measure size and inspect leading bytes in parallel to save a Storage round-trip.
+    const [stat, head] = await Promise.all([
+      statObject(object.bucket, object.key),
+      readObjectHead(object.bucket, object.key).catch(() => null),
+    ]);
     if (!stat || stat.sizeBytes <= 0) {
       return await reject("No file was uploaded.");
     }
@@ -257,8 +262,8 @@ export async function completeUpload(
 
     // The declared type has to match the bytes that arrived — a renamed
     // executable is caught here, not by trusting the browser's Content-Type.
-    const head = await readObjectHead(object.bucket, object.key);
-    if (!magicBytesMatch(kind, row.declared_mime_type, head)) {
+    const checkedHead = head ?? (await readObjectHead(object.bucket, object.key));
+    if (!magicBytesMatch(kind, row.declared_mime_type, checkedHead)) {
       return await reject("The file contents do not match the declared file type.");
     }
 
