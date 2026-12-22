@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarClock, Sparkles, Tag } from "lucide-react";
+import { Bot, CalendarClock, Tag } from "lucide-react";
 import { toast } from "sonner";
 
 import { FormField } from "@/components/shared/form-field";
@@ -33,7 +33,7 @@ type Field = "category" | "expiresOn" | "reviewOn";
 function AiTag({ show }: { show: boolean }) {
   return show ? (
     <span className="inline-flex items-center gap-1 text-[11px] font-normal text-brand-purple">
-      <Sparkles className="size-3" aria-hidden /> AI-suggested · confirm or correct
+      <Bot className="size-3" aria-hidden /> AI-suggested · confirm or correct
     </span>
   ) : null;
 }
@@ -175,7 +175,7 @@ export function DocumentProfileEditor({ document }: { document: DocumentSummary 
       {summaryData && (suggestedCategory || suggestedDates.length > 0) && (
         <div className="space-y-2 rounded-lg border border-brand-purple/25 bg-brand-purple/5 p-3">
           <p className="flex items-center gap-1.5 text-xs font-medium text-brand-purple">
-            <Sparkles className="size-3.5" aria-hidden />
+            <Bot className="size-3.5" aria-hidden />
             AI suggestions from your saved summary — not legally authoritative
           </p>
           <ul className="space-y-1.5 text-xs">

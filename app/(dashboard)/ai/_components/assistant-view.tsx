@@ -14,7 +14,6 @@ import {
   Lock,
   ScanSearch,
   ShieldCheck,
-  Sparkles,
   UserRound,
 } from "lucide-react";
 
@@ -150,7 +149,7 @@ export function AssistantView() {
         description="Understand documents, analyze gaps and plan your next steps. Copilot answers are AI suggestions; the panel on the right is verified from your account."
         actions={
           availability.isPending ? null : configured ? (
-            <StatusBadge tone="ai" icon={Sparkles}>
+            <StatusBadge tone="ai" icon={Bot}>
               {PROVIDER_LABEL[availability.data?.provider ?? ""] ?? "AI"} connected
               {availability.data?.fallbacks?.length
                 ? ` · fallback: ${availability.data.fallbacks.map((name) => PROVIDER_LABEL[name]).join(", ")}`
@@ -185,7 +184,7 @@ export function AssistantView() {
             <ScanSearch className="size-3" aria-hidden /> System detected
           </li>
           <li className="inline-flex items-center gap-1 rounded-full border border-brand-purple/25 bg-brand-purple/10 px-2 py-0.5 text-brand-purple">
-            <Sparkles className="size-3" aria-hidden /> AI suggestion
+            <Bot className="size-3" aria-hidden /> AI suggestion
           </li>
           <li className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/40 px-2 py-0.5 text-muted-foreground">
             <UserRound className="size-3" aria-hidden /> Your input
@@ -304,7 +303,7 @@ export function AssistantView() {
                         onClick={() => setViewing(document)}
                         className="group flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition-colors outline-none hover:bg-brand-purple/10 focus-visible:ring-3 focus-visible:ring-brand-purple/35"
                       >
-                        <Sparkles className="size-3.5 shrink-0 text-brand-purple" aria-hidden />
+                        <Bot className="size-3.5 shrink-0 text-brand-purple" aria-hidden />
                         <span className="truncate">{document.name}</span>
                       </button>
                     </li>
@@ -368,7 +367,7 @@ export function AssistantView() {
             nativeButton={false}
             render={<Link href="/ai/will-generator" />}
           >
-            <Sparkles data-icon="inline-start" className="text-brand-purple" /> Open AI Will Studio
+            <Bot data-icon="inline-start" className="text-brand-purple" /> Open AI Will Studio
           </Button>
           <Button
             variant="outline"

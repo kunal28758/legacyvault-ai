@@ -47,12 +47,7 @@ export function AssetCard({ asset, allocation, onOpen, menu, className }: AssetC
   const Icon = kindIcon[asset.kind];
   const total = allocation.reduce((s, a) => s + a.value, 0);
   return (
-    <Card
-      className={cn(
-        "motion-safe-transition glass-highlight h-full glass hover:-translate-y-0.5",
-        className,
-      )}
-    >
+    <Card className={cn("h-full surface-interactive glass", className)}>
       <CardContent className="flex h-full flex-col gap-4 p-5">
         <div className="flex items-start gap-3">
           <span

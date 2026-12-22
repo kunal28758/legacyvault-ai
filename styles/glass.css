@@ -16,11 +16,6 @@
   border: 1px solid var(--glass-border);
 }
 
-/* Kept as a clean hairline hook without glowing top edge beams. */
-@utility glass-highlight {
-  position: relative;
-}
-
 /* Interactive card: crisp border and surface shift without jumpy hover lifts. */
 @utility surface-interactive {
   transition:

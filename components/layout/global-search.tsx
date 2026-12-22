@@ -16,7 +16,7 @@ import {
   Settings,
   Share2,
   ShieldCheck,
-  Sparkles,
+  Bot,
   TimerReset,
   Upload,
   UserPlus,
@@ -211,7 +211,7 @@ const COMMANDS: (Result & { keywords: string })[] = [
     label: "Ask Copilot what I’m missing",
     hint: "AI suggestion",
     href: "/ai?mode=analyze",
-    icon: Sparkles,
+    icon: Bot,
     keywords: "ai copilot assistant missing gaps help",
   },
 ];

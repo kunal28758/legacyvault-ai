@@ -289,7 +289,7 @@ export function SettingsView({
             <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center">
               <Avatar size="lg" className="size-16">
                 {user.imageUrl && <AvatarImage src={user.imageUrl} alt="" />}
-                <AvatarFallback className="bg-gradient-brand text-lg text-primary-foreground">
+                <AvatarFallback className="bg-primary text-lg text-primary-foreground">
                   {initials(user.name)}
                 </AvatarFallback>
               </Avatar>

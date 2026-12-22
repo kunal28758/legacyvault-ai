@@ -14,7 +14,7 @@ import {
   RefreshCw,
   Save,
   ShieldAlert,
-  Sparkles,
+  Bot,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -254,7 +254,7 @@ export function WillGeneratorView() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
-                <Sparkles className="size-4 text-brand-purple" aria-hidden />
+                <Bot className="size-4 text-brand-purple" aria-hidden />
                 Generate a new draft
               </CardTitle>
             </CardHeader>
@@ -298,7 +298,7 @@ export function WillGeneratorView() {
                   className="w-full"
                   disabled={!configured || generateDraft.isPending}
                 >
-                  <Sparkles data-icon="inline-start" />
+                  <Bot data-icon="inline-start" />
                   {generateDraft.isPending ? "Drafting your will…" : "Generate AI draft"}
                 </Button>
               </form>
@@ -368,7 +368,7 @@ export function WillGeneratorView() {
         <div className="space-y-4">
           {!detail || !currentEditor || !currentContent ? (
             <EmptyState
-              icon={Sparkles}
+              icon={Bot}
               title="No AI will draft selected"
               description="Describe your wishes on the left and click Generate AI draft. Your beneficiaries, asset titles, and legacy plan details are combined automatically."
             />

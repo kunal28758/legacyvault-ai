@@ -4,7 +4,7 @@ import {
   CircleDashed,
   Info,
   PauseCircle,
-  Sparkles,
+  Bot,
   XCircle,
   type LucideIcon,
 } from "lucide-react";
@@ -30,7 +30,7 @@ const toneIcons: Record<StatusTone, LucideIcon> = {
   warning: AlertTriangle,
   danger: XCircle,
   info: Info,
-  ai: Sparkles,
+  ai: Bot,
 };
 
 interface StatusBadgeProps {
