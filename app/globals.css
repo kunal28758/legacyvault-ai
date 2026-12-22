@@ -99,14 +99,15 @@
 
   /* Elevation. Glow is a state cue (primary CTA, active nav, selection),
      never a resting decoration on every card. */
-  --shadow-glow-blue: 0 0 32px -8px color-mix(in oklch, var(--brand-blue) 70%, transparent);
-  --shadow-glow-purple: 0 0 32px -8px color-mix(in oklch, var(--brand-purple) 70%, transparent);
-  --shadow-glow-success: 0 0 28px -8px color-mix(in oklch, var(--success) 65%, transparent);
+  --shadow-glow-blue: 0 0 36px -8px color-mix(in oklch, var(--brand-blue) 78%, transparent);
+  --shadow-glow-purple: 0 0 36px -8px color-mix(in oklch, var(--brand-purple) 78%, transparent);
+  --shadow-glow-success: 0 0 30px -8px color-mix(in oklch, var(--success) 70%, transparent);
   --shadow-glass: var(--elevation-glass);
   --shadow-elevated: var(--elevation-raised);
   --shadow-cta:
-    inset 0 1px 0 0 oklch(1 0 0 / 0.28),
-    0 8px 24px -10px color-mix(in oklch, var(--brand-blue) 85%, transparent);
+    inset 0 1px 0 0 oklch(1 0 0 / 0.42), inset 0 -1px 0 0 oklch(0 0 0 / 0.14),
+    0 10px 28px -10px color-mix(in oklch, var(--brand-blue) 90%, transparent),
+    0 0 18px -6px color-mix(in oklch, var(--brand-cyan) 45%, transparent);
 
   /* Motion presets: expo-out entrances; exits run faster than entrances. */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -142,8 +143,10 @@
   --foreground: oklch(0.956 0.015 257.2); /* #EAF1FB */
   --surface: oklch(0.185 0.035 261);
   --surface-raised: oklch(0.223 0.045 261); /* #0F1B30 */
-  --glass: oklch(0.24 0.05 258 / 0.4);
-  --glass-border: oklch(0.78 0.06 250 / 0.13);
+  --glass: oklch(0.24 0.05 258 / 0.48);
+  --glass-border: oklch(0.88 0.04 245 / 0.18);
+  --glass-specular: oklch(1 0 0 / 0.22);
+  --glass-tint: oklch(0.95 0.03 240 / 0.07);
 
   --card: oklch(0.201 0.039 261.5); /* #0C1628 */
   --card-foreground: var(--foreground);
@@ -180,8 +183,13 @@
   --sidebar-border: oklch(0.78 0.06 250 / 0.09);
   --sidebar-ring: var(--brand-blue);
 
-  --elevation-glass: inset 0 1px 0 0 oklch(1 0 0 / 0.04), 0 12px 32px -16px oklch(0 0 0 / 0.6);
-  --elevation-raised: inset 0 1px 0 0 oklch(1 0 0 / 0.05), 0 24px 48px -20px oklch(0 0 0 / 0.7);
+  --elevation-glass:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.14), inset 0 -1px 0 0 oklch(1 0 0 / 0.03),
+    0 14px 36px -14px oklch(0 0 0 / 0.65), 0 2px 6px oklch(0 0 0 / 0.28);
+  --elevation-raised:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.22), inset 0 -1px 0 0 oklch(1 0 0 / 0.04),
+    0 26px 56px -18px oklch(0 0 0 / 0.78),
+    0 0 28px -12px color-mix(in oklch, var(--brand-blue) 28%, transparent);
 
   --radius: 0.75rem;
 }
@@ -203,8 +211,10 @@
   --foreground: oklch(0.2 0.035 262);
   --surface: oklch(1 0 0);
   --surface-raised: oklch(0.97 0.008 255);
-  --glass: oklch(1 0 0 / 0.72);
-  --glass-border: oklch(0.3 0.04 262 / 0.1);
+  --glass: oklch(1 0 0 / 0.68);
+  --glass-border: oklch(1 0 0 / 0.72);
+  --glass-specular: oklch(1 0 0 / 0.92);
+  --glass-tint: oklch(0.65 0.08 245 / 0.05);
 
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.2 0.035 262);
@@ -236,9 +246,13 @@
   --sidebar-ring: var(--brand-blue);
 
   --elevation-glass:
-    0 1px 2px oklch(0.3 0.04 262 / 0.06), 0 8px 24px -12px oklch(0.3 0.04 262 / 0.12);
+    inset 0 1px 0 0 oklch(1 0 0 / 0.92), inset 0 -1px 0 0 oklch(0.3 0.04 262 / 0.06),
+    0 0 0 1px oklch(0.3 0.04 262 / 0.08), 0 12px 32px -12px oklch(0.3 0.06 255 / 0.18),
+    0 2px 6px oklch(0.3 0.04 262 / 0.06);
   --elevation-raised:
-    0 2px 4px oklch(0.3 0.04 262 / 0.06), 0 20px 40px -18px oklch(0.3 0.04 262 / 0.2);
+    inset 0 1px 0 0 oklch(1 0 0 / 0.96), 0 0 0 1px oklch(0.3 0.04 262 / 0.09),
+    0 24px 48px -16px oklch(0.3 0.07 255 / 0.24),
+    0 0 24px -10px color-mix(in oklch, var(--brand-blue) 18%, transparent);
 }
 
 @layer base {

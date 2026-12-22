@@ -1,33 +1,71 @@
-/* Glass surfaces (task T011, constitution XIII). Consumed via app/globals.css.
-   Readability first: the fill stays mostly opaque navy, the blur is modest, and
-   `prefers-reduced-transparency` falls back to a solid surface. */
+/* Apple Liquid Glass surfaces (macOS Tahoe / visionOS feel). Consumed via app/globals.css.
+   Multi-layer translucency with high-saturation blur, specular top/inner rim light,
+   subtle diagonal sheen, and full WCAG contrast + reduced-transparency fallbacks. */
 @utility glass {
   background: linear-gradient(
-    180deg,
-    color-mix(in oklch, var(--surface-raised) 72%, transparent),
-    color-mix(in oklch, var(--card) 64%, transparent)
+    145deg,
+    color-mix(
+        in oklch,
+        var(--glass-specular) 14%,
+        color-mix(in oklch, var(--surface-raised) 66%, transparent)
+      )
+      0%,
+    color-mix(in oklch, var(--card) 58%, transparent) 55%,
+    color-mix(in oklch, var(--glass-tint) 60%, color-mix(in oklch, var(--card) 64%, transparent))
+      100%
   );
   border: 1px solid var(--glass-border);
   box-shadow: var(--elevation-glass);
-  backdrop-filter: blur(14px) saturate(130%);
-  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
 }
 
 @utility glass-strong {
-  background: color-mix(in oklch, var(--popover) 92%, transparent);
+  background: linear-gradient(
+    155deg,
+    color-mix(
+        in oklch,
+        var(--glass-specular) 16%,
+        color-mix(in oklch, var(--popover) 82%, transparent)
+      )
+      0%,
+    color-mix(in oklch, var(--popover) 78%, transparent) 100%
+  );
   border: 1px solid var(--glass-border);
   box-shadow: var(--elevation-raised);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+}
+
+/* Floating Apple Liquid Glass capsule / pill (navbars, badges, hero chips). */
+@utility liquid-pill {
+  background: linear-gradient(
+    160deg,
+    color-mix(
+        in oklch,
+        var(--glass-specular) 18%,
+        color-mix(in oklch, var(--surface-raised) 62%, transparent)
+      )
+      0%,
+    color-mix(in oklch, var(--surface) 50%, transparent) 100%
+  );
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-specular),
+    inset 0 -1px 0 0 color-mix(in oklch, var(--foreground) 4%, transparent),
+    0 10px 28px -12px oklch(0 0 0 / 0.28);
+  backdrop-filter: blur(20px) saturate(185%);
+  -webkit-backdrop-filter: blur(20px) saturate(185%);
 }
 
 @utility glass-border {
   border: 1px solid var(--glass-border);
 }
 
-/* Subtle top highlight line for glass cards */
+/* Curved-glass specular top edge + subtle diagonal sheen. */
 @utility glass-highlight {
   position: relative;
+  overflow: hidden;
 }
 .glass-highlight::before {
   content: "";
@@ -37,75 +75,143 @@
   border-radius: inherit;
   background: linear-gradient(
     90deg,
-    transparent,
-    color-mix(in oklch, var(--brand-blue) 45%, oklch(1 0 0 / 0.4)),
-    transparent
+    transparent 4%,
+    color-mix(in oklch, var(--brand-cyan) 45%, var(--glass-specular)) 32%,
+    var(--glass-specular) 52%,
+    color-mix(in oklch, var(--brand-purple) 35%, var(--glass-specular)) 72%,
+    transparent 96%
   );
-  opacity: 0.55;
+  opacity: 0.9;
   pointer-events: none;
+  z-index: 1;
+}
+.glass-highlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    125deg,
+    color-mix(in oklch, var(--glass-specular) 12%, transparent) 0%,
+    transparent 38%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 0;
 }
 
-/* Interactive card: lifts slightly on pointer hover and gives crisp tactile tap feedback.
-   Only transform/box-shadow/border-colour animate (no layout shift). */
+/* Tasteful "chamak dhamak" specular light sweep on hover (GPU transform-only). */
+@utility glass-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.glass-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 20%, oklch(1 0 0 / 0.34) 48%, transparent 76%);
+  transform: translate3d(-130%, 0, 0);
+  pointer-events: none;
+  z-index: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .glass-shine:hover::after {
+    animation: lv-shine-sweep 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+}
+
+/* Interactive card: lifts on pointer hover with luminous edge highlight & crisp tap. */
 @utility surface-interactive {
   transition:
-    transform 180ms var(--ease-out-expo),
-    box-shadow 180ms var(--ease-out-expo),
-    border-color 180ms ease;
+    transform 200ms var(--ease-out-expo),
+    box-shadow 200ms var(--ease-out-expo),
+    border-color 200ms ease;
   @media (hover: hover) and (pointer: fine) {
     &:hover {
       transform: translateY(-2px);
-      border-color: color-mix(in oklch, var(--brand-blue) 35%, var(--glass-border));
-      box-shadow: var(--elevation-raised);
+      border-color: color-mix(in oklch, var(--brand-cyan) 38%, var(--glass-specular));
+      box-shadow:
+        var(--elevation-raised),
+        0 0 26px -12px color-mix(in oklch, var(--brand-blue) 42%, transparent);
     }
   }
   &:active {
-    transform: translateY(0) scale(0.992);
+    transform: translateY(0) scale(0.99);
   }
 }
 
-/* Selected card: blue border plus a restrained glow. */
+/* Selected card: electric-blue border plus a bright halo. */
 @utility surface-selected {
-  border-color: color-mix(in oklch, var(--brand-blue) 60%, transparent);
+  border-color: color-mix(in oklch, var(--brand-blue) 68%, var(--glass-specular));
   box-shadow:
-    0 0 0 1px color-mix(in oklch, var(--brand-blue) 35%, transparent),
+    inset 0 1px 0 0 var(--glass-specular),
+    0 0 0 1px color-mix(in oklch, var(--brand-blue) 40%, transparent),
     var(--shadow-glow-blue);
 }
 
-/* Icon medallion: a tinted square that carries a semantic accent colour. */
+/* Icon medallion: frosted tinted square with inner highlight. */
 @utility icon-tile {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border-radius: calc(var(--radius) * 0.85);
-  border: 1px solid color-mix(in oklch, currentColor 22%, transparent);
-  background: color-mix(in oklch, currentColor 12%, transparent);
+  border-radius: calc(var(--radius) * 0.9);
+  border: 1px solid color-mix(in oklch, currentColor 28%, var(--glass-specular));
+  background: linear-gradient(
+    145deg,
+    color-mix(in oklch, currentColor 20%, transparent),
+    color-mix(in oklch, currentColor 9%, transparent)
+  );
+  box-shadow: inset 0 1px 0 0 color-mix(in oklch, var(--glass-specular) 38%, transparent);
 }
 
-/* Without blur a translucent surface lets busy content show through: the same
-   solid fallback covers browsers that cannot blur and people who ask for it. */
+/* Light-mode frosted pearl glass overrides for crisp bright readability. */
+[data-theme="light"] .glass {
+  background: linear-gradient(
+    145deg,
+    oklch(1 0 0 / 0.86) 0%,
+    oklch(0.985 0.008 250 / 0.72) 55%,
+    oklch(0.97 0.015 245 / 0.76) 100%
+  );
+}
+[data-theme="light"] .glass-strong {
+  background: linear-gradient(155deg, oklch(1 0 0 / 0.94) 0%, oklch(0.985 0.008 250 / 0.86) 100%);
+}
+[data-theme="light"] .liquid-pill {
+  background: linear-gradient(160deg, oklch(1 0 0 / 0.88) 0%, oklch(0.98 0.01 250 / 0.68) 100%);
+  box-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.96),
+    0 0 0 1px oklch(0.3 0.04 262 / 0.08),
+    0 10px 26px -12px oklch(0.3 0.06 255 / 0.18);
+}
+
+/* Solid fallback for browsers without backdrop-filter. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass,
-  .glass-strong {
+  .glass-strong,
+  .liquid-pill {
     background: var(--surface-raised);
   }
 }
 
+/* Tuned blur on mobile for silky 60fps scrolling. */
 @media (max-width: 767px) {
-  .glass {
-    backdrop-filter: blur(6px) saturate(115%);
-    -webkit-backdrop-filter: blur(6px) saturate(115%);
+  .glass,
+  .liquid-pill {
+    backdrop-filter: blur(12px) saturate(145%);
+    -webkit-backdrop-filter: blur(12px) saturate(145%);
   }
   .glass-strong {
-    backdrop-filter: blur(10px) saturate(120%);
-    -webkit-backdrop-filter: blur(10px) saturate(120%);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
   .glass,
-  .glass-strong {
+  .glass-strong,
+  .liquid-pill {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     background: var(--surface-raised);
