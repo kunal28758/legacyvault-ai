@@ -3,9 +3,11 @@ import {
   Bell,
   Building2,
   FileText,
+  Globe,
   HeartHandshake,
   LayoutDashboard,
   ListChecks,
+  Printer,
   ScanSearch,
   ScrollText,
   Settings,
@@ -60,6 +62,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: "My Will", href: "/legacy-plan", icon: ScrollText },
       { label: "Life Events", href: "/life-events", icon: HeartHandshake },
+      { label: "Digital Playbook", href: "/playbook", icon: Globe },
     ],
   },
   {
@@ -71,6 +74,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: "Dead Man's Switch", href: "/dead-man-switch", icon: ShieldAlert },
       { label: "Emergency Access", href: "/emergency-access", icon: Siren },
+      { label: "Emergency Packet", href: "/emergency-packet", icon: Printer },
     ],
   },
   {
@@ -113,6 +117,7 @@ export const PAGE_TITLES: Record<string, string> = {
   "/dashboard": "Dashboard",
   "/actions": "Action Centre",
   "/life-events": "Life Events",
+  "/playbook": "Digital Playbook & Review",
   "/legacy-plan": "My Will",
   "/legacy-plan/wizard": "Create Will",
   "/beneficiaries": "Beneficiaries",
@@ -124,6 +129,7 @@ export const PAGE_TITLES: Record<string, string> = {
   "/video-legacy": "Video Legacy",
   "/dead-man-switch": "Dead Man's Switch",
   "/emergency-access": "Emergency Access",
+  "/emergency-packet": "Emergency Packet",
   "/security-center": "Security Centre",
   "/intelligence": "Legacy Intelligence",
   "/ai": "AI Copilot",

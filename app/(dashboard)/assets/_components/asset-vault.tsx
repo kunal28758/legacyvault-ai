@@ -20,6 +20,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { EstateBreakdown } from "@/components/assets/estate-breakdown";
 import { PriorityBadge } from "@/components/legacy/action-list";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -470,6 +471,12 @@ export function AssetVault() {
           </p>
         )}
       </div>
+
+      <EstateBreakdown
+        items={held.map(({ item }) => item)}
+        onSelectKind={(selected) => setKind(selected)}
+        onSelectUnassigned={() => setAttention("ASSET-BEN-001")}
+      />
 
       <div className="space-y-3">
         <Tabs value={kind} onValueChange={(value) => setKind(value as AssetKind | "all")}>
