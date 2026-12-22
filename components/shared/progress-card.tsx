@@ -26,7 +26,7 @@ export function ProgressCard({
   className,
 }: ProgressCardProps) {
   return (
-    <Card className={cn("glass", className)}>
+    <Card className={cn("glass-highlight glass", className)}>
       <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
         <div className="space-y-1">
           <CardTitle className="text-base">{title}</CardTitle>
@@ -44,7 +44,7 @@ export function ProgressCard({
           </div>
           <Progress value={value} aria-label={`${title}: ${Math.round(value)}%`}>
             <ProgressTrack className="h-2">
-              <ProgressIndicator className="rounded-full bg-primary" />
+              <ProgressIndicator className="rounded-full bg-gradient-brand" />
             </ProgressTrack>
           </Progress>
         </div>
@@ -149,14 +149,17 @@ export function ProgressRing({
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
-          className="transition-[stroke-dashoffset] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          style={{ filter: `drop-shadow(0 0 6px color-mix(in oklch, ${from} 45%, transparent))` }}
+          className="transition-[stroke-dashoffset] duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-heading text-3xl font-medium tracking-tight tabular-nums">
+        <span className="font-heading text-3xl font-semibold tracking-tight tabular-nums">
           {Math.round(clamped)}
         </span>
-        <span className="text-xs text-muted-foreground">{caption}</span>
+        <span className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+          {caption}
+        </span>
       </div>
     </div>
   );

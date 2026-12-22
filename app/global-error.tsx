@@ -29,27 +29,23 @@ export default function GlobalError({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#0b0e14",
-          color: "#eaedf2",
-          fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
+          backgroundColor: "#0b1020",
+          color: "#e2e8f0",
+          fontFamily: "Segoe UI, system-ui, sans-serif",
           padding: "24px",
         }}
       >
         <main style={{ maxWidth: "32rem", textAlign: "center" }}>
-          <p style={{ fontSize: "13px", color: "#9aa4b5", margin: 0 }}>LegacyVault AI</p>
-          <h1 style={{ fontSize: "24px", fontWeight: 500, margin: "12px 0" }}>
-            Something went wrong
-          </h1>
-          <p style={{ fontSize: "15px", lineHeight: "24px", color: "#9aa4b5" }}>
+          <p style={{ fontSize: "13px", letterSpacing: "0.08em", color: "#818cf8", margin: 0 }}>
+            LEGACYVAULT AI
+          </p>
+          <h1 style={{ fontSize: "24px", margin: "12px 0" }}>Something went wrong</h1>
+          <p style={{ fontSize: "15px", lineHeight: "24px", color: "#94a3b8" }}>
             Nothing in your vault was changed. Reloading usually resolves it; if it does not, the
             reference below identifies this exact failure.
           </p>
           {error.digest && (
-            <p
-              style={{ fontSize: "12px", color: "#9aa4b5", fontFamily: "ui-monospace, monospace" }}
-            >
-              Reference: {error.digest}
-            </p>
+            <p style={{ fontSize: "12px", color: "#64748b" }}>Reference: {error.digest}</p>
           )}
           <button
             type="button"
@@ -57,12 +53,11 @@ export default function GlobalError({
             style={{
               marginTop: "16px",
               padding: "10px 20px",
-              borderRadius: "8px",
-              border: "1px solid rgba(234, 237, 242, 0.16)",
-              background: "#181d27",
-              color: "#eaedf2",
+              borderRadius: "10px",
+              border: "1px solid #334155",
+              background: "#1e293b",
+              color: "#e2e8f0",
               fontSize: "14px",
-              fontWeight: 500,
               cursor: "pointer",
             }}
           >

@@ -20,7 +20,7 @@ import {
   Pencil,
   Search,
   Share2,
-  Bot,
+  Sparkles,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -240,7 +240,7 @@ export function DocumentsView() {
           </DropdownMenuItem>
         ) : (
           <DropdownMenuItem onClick={() => setAiFor(doc)}>
-            <Bot /> Open in AI viewer
+            <Sparkles /> Open in AI viewer
           </DropdownMenuItem>
         )}
         <DropdownMenuItem onClick={() => setDetailId(doc.id)}>
@@ -393,7 +393,9 @@ export function DocumentsView() {
 
       <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
         <aside className="min-w-0 space-y-1.5">
-          <p className="px-2 text-xs font-medium text-muted-foreground">Folders</p>
+          <p className="px-2 text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+            Folders
+          </p>
           <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:block lg:space-y-1 lg:overflow-visible lg:px-0 lg:pb-0">
             {[
               { id: "all" as const, name: "All documents", count: allDocuments.length },
@@ -736,7 +738,7 @@ export function DocumentsView() {
                       setDetailId(null);
                     }}
                   >
-                    <Bot data-icon="inline-start" />
+                    <Sparkles data-icon="inline-start" />
                     AI insights
                   </Button>
                   <Tooltip>

@@ -126,7 +126,7 @@ export function SecurityCenterView() {
       />
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="glass-strong lg:col-span-1">
+        <Card className="glass-highlight glass-strong lg:col-span-1">
           <CardContent className="flex flex-col items-center gap-5 p-5 sm:flex-row sm:gap-6 sm:p-6">
             <ProgressRing
               value={score}

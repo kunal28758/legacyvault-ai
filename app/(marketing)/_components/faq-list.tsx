@@ -52,7 +52,7 @@ export function FaqList({ items }: { items: FaqItem[] }) {
           {allExpanded ? "Collapse all" : "Expand all"}
         </Button>
       </div>
-      <div className="divide-y divide-border rounded-xl border border-border bg-card">
+      <div className="divide-y divide-glass-border rounded-2xl border border-glass-border bg-surface/50 glass">
         {items.map((faq) => {
           const isOpen = openIds.includes(faq.id);
           return (

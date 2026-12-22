@@ -129,7 +129,11 @@ export function WizardStep({
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
-          {eyebrow && <p className="text-xs font-medium text-muted-foreground">{eyebrow}</p>}
+          {eyebrow && (
+            <p className="text-[11px] font-semibold tracking-[0.14em] text-primary uppercase">
+              {eyebrow}
+            </p>
+          )}
           <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h2>
           {description && (
             <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>

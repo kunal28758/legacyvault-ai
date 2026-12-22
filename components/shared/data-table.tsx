@@ -74,7 +74,7 @@ export function DataTable<T>({
                   <TableHead
                     key={col.id}
                     className={cn(
-                      "h-10 px-4 text-xs font-medium text-muted-foreground",
+                      "h-10 px-4 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase",
                       col.hideBelowLg && "hidden lg:table-cell",
                       col.align === "right" && "text-right",
                       col.headerClassName,

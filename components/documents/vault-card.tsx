@@ -8,7 +8,7 @@ import {
   Lock,
   MoreHorizontal,
   ShieldCheck,
-  Bot,
+  Sparkles,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -104,7 +104,7 @@ export function DocumentProfileChips({
       {profile.category && (
         <span className="inline-flex h-6 items-center gap-1 rounded-full border border-primary/25 bg-primary/10 px-2.5 text-[11px] font-medium text-primary">
           {profile.aiSuggested?.includes("category") && (
-            <Bot className="size-3 text-brand-purple" aria-label="AI-suggested" />
+            <Sparkles className="size-3 text-brand-purple" aria-label="AI-suggested" />
           )}
           {DOCUMENT_CATEGORY_LABELS[profile.category]}
         </span>
@@ -148,7 +148,7 @@ export function VaultCard({
 }: VaultCardProps) {
   const now = useNow();
   return (
-    <Card className={cn("group h-full surface-interactive glass py-0", className)}>
+    <Card className={cn("group glass-highlight h-full surface-interactive py-0 glass", className)}>
       <CardContent className="flex h-full flex-col gap-4 p-4">
         <div className="flex items-start gap-3">
           <span className="relative icon-tile size-11 rounded-xl text-primary">

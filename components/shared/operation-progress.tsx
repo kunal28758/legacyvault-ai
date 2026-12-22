@@ -29,7 +29,7 @@ export function ProgressLine({
       <ProgressTrack className="h-1.5">
         {/* Indeterminate: a third of the track sliding across — never a full bar,
             which would read as finished. Reduced motion: still, and faded. */}
-        <ProgressIndicator className="bg-primary data-[indeterminate]:w-1/3 data-[indeterminate]:animate-progress-indeterminate data-[indeterminate]:transition-none motion-reduce:data-[indeterminate]:w-full motion-reduce:data-[indeterminate]:animate-none motion-reduce:data-[indeterminate]:opacity-40" />
+        <ProgressIndicator className="bg-gradient-brand data-[indeterminate]:w-1/3 data-[indeterminate]:animate-progress-indeterminate data-[indeterminate]:transition-none motion-reduce:data-[indeterminate]:w-full motion-reduce:data-[indeterminate]:animate-none motion-reduce:data-[indeterminate]:opacity-40" />
       </ProgressTrack>
     </Progress>
   );

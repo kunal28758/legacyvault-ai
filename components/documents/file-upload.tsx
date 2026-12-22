@@ -132,14 +132,21 @@ export function FileDropZone({
       className={cn(
         "group relative flex cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl border-2 border-dashed px-6 py-9 text-center transition-[border-color,background-color,box-shadow,transform] duration-200 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         dragging
-          ? "border-primary bg-primary/10"
-          : "border-border bg-surface/50 hover:border-foreground/25 hover:bg-surface",
+          ? "scale-[1.01] border-primary bg-primary/10 shadow-glow-blue"
+          : "border-glass-border bg-surface/40 hover:border-primary/50 hover:bg-primary/5",
         disabled && "cursor-not-allowed opacity-60 hover:border-border hover:bg-transparent",
         className,
       )}
     >
-      <span className="icon-tile size-12 rounded-xl text-primary">
-        <UploadCloud className="size-6" aria-hidden />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[radial-gradient(50%_100%_at_50%_0%,color-mix(in_oklch,var(--brand-blue)_14%,transparent),transparent)]"
+      />
+      <span className="relative flex size-14 items-center justify-center rounded-2xl bg-gradient-brand text-primary-foreground shadow-cta transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-105 motion-reduce:transition-none">
+        <UploadCloud
+          className={cn("size-7 transition-transform duration-300", dragging && "-translate-y-0.5")}
+          aria-hidden
+        />
       </span>
       <div className="relative">
         <p className="text-sm font-medium">

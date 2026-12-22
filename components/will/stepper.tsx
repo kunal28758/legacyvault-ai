@@ -41,7 +41,7 @@ export function Stepper({ steps, current, percent, onSelect, locked, className }
       <div className="relative h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
         <div
           className={cn(
-            "h-full w-full origin-left rounded-full bg-primary ease-[cubic-bezier(0.22,1,0.36,1)]",
+            "h-full w-full origin-left rounded-full bg-gradient-brand shadow-[0_0_12px_var(--brand-blue)] ease-[cubic-bezier(0.16,1,0.3,1)]",
             reduced ? "transition-none" : "transition-transform duration-700",
           )}
           style={{ transform: `scaleX(${percent / 100})` }}
@@ -92,7 +92,7 @@ export function Stepper({ steps, current, percent, onSelect, locked, className }
                     "flex size-8 items-center justify-center rounded-full border bg-background text-xs font-semibold transition-[color,background-color,border-color,box-shadow,transform] duration-300",
                     clickable && "group-hover:scale-105",
                     state === "current" &&
-                      "border-primary bg-primary text-primary-foreground ring-4 ring-primary/15",
+                      "border-transparent bg-gradient-ai text-white shadow-glow-blue ring-4 ring-primary/15",
                     state === "complete" && "border-success bg-success text-primary-foreground",
                     state === "visited" && "border-warning/50 bg-warning/10 text-warning",
                     state === "skipped" &&
@@ -160,7 +160,8 @@ export function Stepper({ steps, current, percent, onSelect, locked, className }
                 aria-label={`Step ${step.step}: ${step.title}${state === "skipped" ? " (skipped)" : ""}`}
                 className={cn(
                   "flex h-9 items-center gap-2 rounded-full border px-3 text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                  state === "current" && "border-primary bg-primary text-primary-foreground",
+                  state === "current" &&
+                    "border-transparent bg-gradient-ai text-white shadow-glow-blue",
                   state === "complete" && "border-success/40 bg-success/10 text-success",
                   state === "visited" && "border-warning/40 bg-warning/10 text-warning",
                   state === "skipped" &&

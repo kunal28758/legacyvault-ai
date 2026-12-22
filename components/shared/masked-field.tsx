@@ -90,7 +90,9 @@ export function MaskedField({
       )}
     >
       <div className="min-w-0">
-        <p className="text-xs font-medium text-muted-foreground">{label}</p>
+        <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+          {label}
+        </p>
         <p className="flex items-center gap-1.5 font-mono text-sm">
           <Lock className="size-3.5 text-success" aria-hidden />
           {present ? (

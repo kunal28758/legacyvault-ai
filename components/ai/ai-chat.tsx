@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   ArrowUp,
-  Bot,
+  Sparkles,
   Copy,
   Paperclip,
   RotateCcw,
@@ -418,8 +418,14 @@ export function AIChat({
       >
         {messages.length === 0 ? (
           <div className="flex min-h-full flex-col items-center justify-center gap-4 px-2 py-4 text-center">
-            <span className="icon-tile size-12 rounded-xl text-brand-purple">
-              <Bot className="size-6" aria-hidden />
+            <span className="relative flex size-16 items-center justify-center">
+              <span
+                aria-hidden
+                className="absolute inset-0 animate-ai-breathe rounded-3xl bg-gradient-ai opacity-60 blur-xl"
+              />
+              <span className="relative flex size-14 items-center justify-center rounded-2xl bg-gradient-ai text-white shadow-glow-purple ring-1 ring-white/20">
+                <Sparkles className="size-7" aria-hidden />
+              </span>
             </span>
             <div className="space-y-1.5">
               <p className="font-heading text-lg font-semibold tracking-tight">{emptyTitle}</p>
@@ -434,7 +440,7 @@ export function AIChat({
                   onClick={() => void send(suggestion, messagesRef.current)}
                   className="group/suggestion flex items-center gap-2 rounded-xl border border-border bg-surface/60 px-3.5 py-2.5 text-left text-xs transition-[border-color,background-color,transform] duration-200 outline-none hover:-translate-y-px hover:border-brand-purple/45 hover:bg-brand-purple/10 focus-visible:ring-3 focus-visible:ring-brand-purple/35 disabled:pointer-events-none disabled:opacity-50"
                 >
-                  <Bot
+                  <Sparkles
                     className="size-3.5 shrink-0 text-brand-purple opacity-70 transition-opacity group-hover/suggestion:opacity-100"
                     aria-hidden
                   />
@@ -459,14 +465,14 @@ export function AIChat({
                     "flex size-8 shrink-0 items-center justify-center rounded-xl",
                     message.role === "user"
                       ? "border border-border bg-muted text-muted-foreground"
-                      : "border border-brand-purple/25 bg-brand-purple/10 text-brand-purple",
+                      : "bg-gradient-ai text-white shadow-[0_6px_18px_-8px_var(--brand-purple)]",
                   )}
                   aria-hidden
                 >
                   {message.role === "user" ? (
                     <UserRound className="size-4" />
                   ) : (
-                    <Bot className="size-4" />
+                    <Sparkles className="size-4" />
                   )}
                 </span>
                 <div
@@ -633,7 +639,7 @@ export function AIChat({
                       : "border-border bg-muted/40 text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  <Bot className="size-3 text-brand-purple" aria-hidden />
+                  <Sparkles className="size-3 text-brand-purple" aria-hidden />
                   Voice &amp; Actions: {actionMode ? "On" : "Off"}
                 </button>
               )}

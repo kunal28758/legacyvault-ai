@@ -49,20 +49,25 @@ export function StatCard({
       <div className="flex items-start justify-between gap-3">
         <p className="text-[13px] font-medium text-muted-foreground">{label}</p>
         {Icon && (
-          <span className={cn("icon-tile size-8", accentText[accent])}>
-            <Icon className="size-4" aria-hidden />
+          <span
+            className={cn(
+              "icon-tile size-9 transition-transform duration-300 ease-out group-hover:scale-105",
+              accentText[accent],
+            )}
+          >
+            <Icon className="size-[18px]" aria-hidden />
           </span>
         )}
       </div>
       <div className="mt-auto space-y-1.5">
         <div className="flex items-end justify-between gap-3">
-          <p className="font-heading text-2xl leading-tight font-medium tracking-tight tabular-nums sm:text-[28px]">
+          <p className="font-heading text-2xl leading-tight font-semibold tracking-tight tabular-nums sm:text-3xl">
             {typeof value === "number" ? <CountUp value={value} /> : value}
           </p>
           {trailing}
           {href && (
             <ArrowUpRight
-              className="size-4 shrink-0 text-muted-foreground opacity-65 transition-[opacity,transform] duration-150 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5 [@media(hover:hover)]:group-hover:text-foreground [@media(hover:hover)]:group-hover:opacity-100"
+              className="size-4 shrink-0 text-muted-foreground opacity-65 transition-[opacity,transform] duration-200 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5 [@media(hover:hover)]:group-hover:text-primary [@media(hover:hover)]:group-hover:opacity-100"
               aria-hidden
             />
           )}
@@ -72,7 +77,11 @@ export function StatCard({
     </CardContent>
   );
 
-  const cardClass = cn("glass h-full py-0", href && "group surface-interactive", className);
+  const cardClass = cn(
+    "glass glass-highlight h-full py-0",
+    href && "group surface-interactive",
+    className,
+  );
 
   if (href) {
     return (
@@ -89,7 +98,7 @@ export function StatCard({
 
 export function StatCardSkeleton({ className }: { className?: string }) {
   return (
-    <Card className={cn("h-full glass py-0", className)}>
+    <Card className={cn("h-full py-0 glass", className)}>
       <CardContent className="flex flex-col gap-4 p-5">
         <div className="flex items-start justify-between">
           <Skeleton className="h-4 w-24" />

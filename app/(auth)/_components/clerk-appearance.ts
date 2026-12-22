@@ -7,53 +7,53 @@ export type ClerkThemeMode = "dark" | "light";
 
 const VARIABLES: Record<ClerkThemeMode, NonNullable<Appearance["variables"]>> = {
   dark: {
-    colorPrimary: "#2596ea",
-    colorPrimaryForeground: "#0b0e14",
-    colorBackground: "#12161f",
-    colorForeground: "#eaedf2",
-    colorMutedForeground: "#b4bece",
-    colorInput: "#0b0e14",
-    colorInputForeground: "#eaedf2",
-    colorBorder: "rgba(234, 237, 242, 0.16)",
-    borderRadius: "0.5rem",
+    colorPrimary: "#0ea5ff",
+    colorPrimaryForeground: "#04121f",
+    colorBackground: "#0c1628",
+    colorForeground: "#eaf1fb",
+    colorMutedForeground: "#9cb0cc",
+    colorInput: "#0f1b30",
+    colorInputForeground: "#eaf1fb",
+    colorBorder: "rgba(160, 190, 230, 0.24)",
+    borderRadius: "0.75rem",
     fontFamily: "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif",
   },
   light: {
     colorPrimary: "#0369a1",
     colorPrimaryForeground: "#ffffff",
     colorBackground: "#ffffff",
-    colorForeground: "#111827",
-    colorMutedForeground: "#4b5563",
-    colorInput: "#f6f7f9",
-    colorInputForeground: "#111827",
-    colorBorder: "rgba(17, 24, 39, 0.18)",
-    borderRadius: "0.5rem",
+    colorForeground: "#0f172a",
+    colorMutedForeground: "#475569",
+    colorInput: "#f8fafc",
+    colorInputForeground: "#0f172a",
+    colorBorder: "#94a3b8",
+    borderRadius: "0.75rem",
     fontFamily: "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif",
   },
 };
 
-/** Archival surface appearance for Clerk auth cards in dark and light themes. */
+/** Adaptive glassmorphism appearance for Clerk auth cards in dark & light themes. */
 export function clerkAuthAppearanceFor(mode: ClerkThemeMode): Appearance {
   return {
     variables: VARIABLES[mode],
     elements: {
       rootBox: "w-full",
       cardBox: "w-full shadow-none",
-      card: "rounded-xl border border-border bg-card p-6 sm:p-8 shadow-none",
-      headerTitle: "text-xl font-medium tracking-tight text-foreground",
+      card: "glass-highlight rounded-2xl border border-glass-border p-6 sm:p-8 shadow-elevated",
+      headerTitle: "text-xl font-semibold tracking-tight",
       headerSubtitle: "text-muted-foreground",
-      formButtonPrimary: "transition-colors hover:brightness-105 shadow-none",
+      formButtonPrimary:
+        "shadow-cta transition-[filter,box-shadow] hover:brightness-110 hover:shadow-glow-blue",
       socialButtonsBlockButton:
-        "border border-border bg-surface text-foreground hover:bg-surface-raised shadow-none",
+        "border border-glass-border bg-surface text-foreground hover:bg-surface/80",
       socialButtonsBlockButtonText: "font-medium text-foreground",
       dividerLine: "bg-border",
       dividerText: "text-muted-foreground",
       formFieldLabel: "text-foreground",
       formFieldInput:
-        "border-input bg-background text-foreground placeholder:text-muted-foreground",
+        "border-border bg-background text-foreground placeholder:text-muted-foreground",
       footerActionText: "text-muted-foreground",
-      footerActionLink: "text-primary hover:underline",
-      footerPagesLink: "text-muted-foreground hover:text-foreground",
+      footerActionLink: "text-primary hover:text-primary/80",
     },
   };
 }
@@ -62,7 +62,7 @@ export function clerkUserButtonAppearanceFor(mode: ClerkThemeMode): UserButtonAp
   return {
     variables: VARIABLES[mode],
     elements: {
-      userButtonAvatarBox: "size-8 ring-1 ring-border ring-offset-0",
+      userButtonAvatarBox: "size-8 ring-2 ring-primary/30 ring-offset-0",
     },
   };
 }

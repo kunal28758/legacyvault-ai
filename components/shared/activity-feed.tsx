@@ -9,7 +9,7 @@ import {
   ShieldAlert,
   Siren,
   TimerReset,
-  Bot,
+  Sparkles,
   Users,
   Wallet,
   type LucideIcon,
@@ -35,7 +35,7 @@ export function iconFor(action: string): LucideIcon {
   if (action.startsWith("document.") || action.startsWith("video.")) return FileText;
   if (action.startsWith("beneficiary.") || action.startsWith("assignment.")) return Users;
   if (action.startsWith("access.") || action.includes("credential")) return KeyRound;
-  if (action.startsWith("ai.")) return Bot;
+  if (action.startsWith("ai.")) return Sparkles;
   if (action.startsWith("asset.")) return Wallet;
   return Activity;
 }
@@ -74,7 +74,9 @@ export function ActivityFeed({
       items={visible.map((item) => ({
         id: item.id,
         title: humanize(item.action),
-        description: <span className="font-mono text-xs text-muted-foreground">{item.action}</span>,
+        description: (
+          <span className="font-mono text-[11px] tracking-wide uppercase">{item.action}</span>
+        ),
         timestamp: item.createdAt,
         icon: iconFor(item.action),
         tone: toneFor(item),

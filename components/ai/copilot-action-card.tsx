@@ -20,7 +20,7 @@ import {
   Share2,
   ShieldAlert,
   ShieldCheck,
-  Bot,
+  Sparkles,
   UserPlus,
   Video,
   Volume2,
@@ -229,7 +229,7 @@ function renderHeaderIcon(kind: CopilotCommandKind): ReactNode {
   switch (kind) {
     case "generate_will_draft":
     case "will_action":
-      return <Bot className="size-3.5 text-brand-purple" aria-hidden />;
+      return <Sparkles className="size-3.5 text-brand-purple" aria-hidden />;
     case "create_beneficiary":
       return <UserPlus className="size-3.5 text-primary" aria-hidden />;
     case "invite_beneficiary":

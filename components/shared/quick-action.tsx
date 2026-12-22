@@ -37,8 +37,10 @@ export function QuickAction({
 }: QuickActionProps) {
   const content = (
     <>
-      <span className={cn("icon-tile size-9", accentClasses[accent])}>
-        <Icon className="size-4" aria-hidden />
+      <span
+        className={cn("icon-tile size-10 transition-colors duration-200", accentClasses[accent])}
+      >
+        <Icon className="size-5" aria-hidden />
       </span>
       <span className="min-w-0 flex-1 text-left">
         <span className="block text-sm font-medium">{label}</span>
@@ -47,13 +49,13 @@ export function QuickAction({
         )}
       </span>
       <ArrowRight
-        className="size-4 shrink-0 text-muted-foreground transition-[transform,color] duration-150 group-hover:translate-x-0.5 group-hover:text-foreground"
+        className="size-4 shrink-0 text-muted-foreground transition-[transform,color] duration-200 group-hover:translate-x-0.5 group-hover:text-primary"
         aria-hidden
       />
     </>
   );
   const classes = cn(
-    "group surface-interactive flex w-full items-center gap-3 rounded-xl border border-glass-border bg-card p-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-50",
+    "group glass-highlight surface-interactive flex w-full items-center gap-3 rounded-xl p-3 text-left glass outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
     className,
   );
   if (href && !disabled) {

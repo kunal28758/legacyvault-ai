@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Bot, ChevronDown, Link2, ScanSearch, ShieldCheck } from "lucide-react";
+import { ChevronDown, Link2, ScanSearch, ShieldCheck, Sparkles } from "lucide-react";
 
 import { LinkDocumentDialog } from "@/components/assets/link-document-dialog";
 import { FindingItem, SystemDetectedBadge } from "@/components/legacy/finding-list";
@@ -59,7 +59,7 @@ export function IntelligenceView() {
       description="What is missing, expiring, out of date or inconsistent — detected from your own records by deterministic rules. Not AI, and not legal advice."
       actions={
         <Button variant="outline" nativeButton={false} render={<Link href="/ai?mode=analyze" />}>
-          <Bot data-icon="inline-start" className="text-brand-purple" />
+          <Sparkles data-icon="inline-start" className="text-brand-purple" />
           Ask Copilot to explain
         </Button>
       }
@@ -195,7 +195,7 @@ export function IntelligenceView() {
               <section key={kind} aria-labelledby={`findings-${kind}`} className="space-y-2.5">
                 <h2
                   id={`findings-${kind}`}
-                  className="flex items-center gap-2 text-xs font-medium text-muted-foreground"
+                  className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase"
                 >
                   {FINDING_TYPE_LABELS[kind]}
                   <span className="rounded-full bg-muted px-1.5 text-[10px] tabular-nums">
@@ -235,7 +235,7 @@ export function IntelligenceView() {
             type="button"
             aria-expanded={showDismissed}
             onClick={() => setShowDismissed((value) => !value)}
-            className="flex items-center gap-2 rounded-md text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+            className="flex items-center gap-2 rounded-md text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             Dismissed · {hiddenDismissed.length}
             <ChevronDown
