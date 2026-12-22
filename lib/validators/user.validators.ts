@@ -2,6 +2,11 @@ import { z } from "zod";
 
 import { ACCOUNT_DELETION_GRACE_DAYS, DELETE_NOW_PHRASE } from "@/lib/client/user-constants";
 import { lifeEventsSchema } from "@/lib/validators/life-event.validators";
+import {
+  digitalWishesSchema,
+  emergencyPacketSchema,
+  reviewScheduleSchema,
+} from "@/lib/validators/legacy-tools.validators";
 
 export { ACCOUNT_DELETION_GRACE_DAYS, DELETE_NOW_PHRASE };
 
@@ -159,6 +164,12 @@ export const preferencesSchema = z
       .optional(),
     /** Secondary backup reminder channels for DMS & critical security alerts. */
     reminderChannels: reminderChannelsSchema.optional(),
+    /** Non-secret family emergency instructions ("First 48 hours" ICE packet). */
+    emergencyPacket: emergencyPacketSchema.optional(),
+    /** Digital account closure & memorialization wishes (no passwords). */
+    digitalWishes: digitalWishesSchema.optional(),
+    /** Periodic legacy review cadence and last completion timestamp. */
+    reviewSchedule: reviewScheduleSchema.optional(),
   })
   .strict();
 

@@ -6,6 +6,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   Eye,
   KeyRound,
+  LayoutGrid,
+  List,
   Mail,
   MoreHorizontal,
   Plus,
@@ -31,6 +33,10 @@ const BeneficiarySimulatorDialog = dynamic(
     import("@/components/beneficiaries/beneficiary-simulator-dialog").then(
       (m) => m.BeneficiarySimulatorDialog,
     ),
+  { ssr: false },
+);
+const CoverageMatrix = dynamic(
+  () => import("@/components/beneficiaries/coverage-matrix").then((m) => m.CoverageMatrix),
   { ssr: false },
 );
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -99,6 +105,7 @@ export function BeneficiariesView() {
 
   const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
   const [filter, setFilter] = useState<Filter>("all");
+  const [viewMode, setViewMode] = useState<"directory" | "matrix">("directory");
   const [formOpen, setFormOpen] = useState(() => searchParams.get("new") === "1");
   const [editing, setEditing] = useState<BeneficiaryWithRoles | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
@@ -366,30 +373,50 @@ export function BeneficiariesView() {
       </ol>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-xs">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by name, email or relationship"
-            className="pl-8"
-            aria-label="Search beneficiaries"
-          />
+        <div className="flex flex-wrap items-center gap-2">
+          <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as "directory" | "matrix")}>
+            <TabsList aria-label="View mode">
+              <TabsTrigger value="directory" className="gap-1.5">
+                <List className="size-3.5" aria-hidden />
+                Directory
+              </TabsTrigger>
+              <TabsTrigger value="matrix" className="gap-1.5">
+                <LayoutGrid className="size-3.5" aria-hidden />
+                Coverage matrix
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+          {viewMode === "directory" && (
+            <div className="relative w-full sm:w-64">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden
+              />
+              <Input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search by name, email or relationship"
+                className="pl-8"
+                aria-label="Search beneficiaries"
+              />
+            </div>
+          )}
         </div>
-        <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
-          <TabsList>
-            <TabsTrigger value="all">All</TabsTrigger>
-            <TabsTrigger value="ACTIVE">Active</TabsTrigger>
-            <TabsTrigger value="PENDING">Pending</TabsTrigger>
-            <TabsTrigger value="INACTIVE">Inactive</TabsTrigger>
-          </TabsList>
-        </Tabs>
+        {viewMode === "directory" && (
+          <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
+            <TabsList>
+              <TabsTrigger value="all">All</TabsTrigger>
+              <TabsTrigger value="ACTIVE">Active</TabsTrigger>
+              <TabsTrigger value="PENDING">Pending</TabsTrigger>
+              <TabsTrigger value="INACTIVE">Inactive</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        )}
       </div>
 
-      {list.isError ? (
+      {viewMode === "matrix" ? (
+        <CoverageMatrix beneficiaries={all} />
+      ) : list.isError ? (
         <ErrorState
           title="Could not load your beneficiaries"
           description={messageFor(list.error, "Please try again in a moment.")}
