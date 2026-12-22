@@ -188,7 +188,7 @@ export function EmergencyAccessView() {
               const contact = contactOf(request.configId);
               return (
                 <li key={request.id}>
-                  <Card className="glass-highlight border-warning/30 glass-strong">
+                  <Card className="border-warning/30 glass-strong">
                     <CardContent className="flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between">
                       <div className="flex items-start gap-3">
                         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-warning/15 text-warning">

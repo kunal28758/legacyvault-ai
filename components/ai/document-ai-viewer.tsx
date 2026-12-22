@@ -17,7 +17,6 @@ import {
   Loader2,
   RefreshCw,
   ScanText,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -512,7 +511,7 @@ function Generating({ label }: { label: string }) {
       role="status"
     >
       <span className="relative flex size-10 items-center justify-center rounded-full bg-brand-purple/10 ring-1 ring-brand-purple/25">
-        <Sparkles className="size-5 text-brand-purple" aria-hidden />
+        <Bot className="size-5 text-brand-purple" aria-hidden />
       </span>
       <p className="text-sm font-medium">{label}</p>
       <p className="max-w-xs text-xs text-muted-foreground">
@@ -689,7 +688,7 @@ function ViewerBody({
               No {noun} yet for this version of the document.
             </p>
             <Button disabled={!configured || pending !== null} onClick={() => void run(action)}>
-              <Sparkles data-icon="inline-start" /> {label}
+              <Bot data-icon="inline-start" /> {label}
             </Button>
           </div>
         )}
@@ -722,7 +721,7 @@ function ViewerBody({
 
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
         <div className="flex flex-wrap gap-2" role="toolbar" aria-label="Document actions">
-          {actionButton("summary", <Sparkles data-icon="inline-start" />, "Summarize")}
+          {actionButton("summary", <Bot data-icon="inline-start" />, "Summarize")}
           {actionButton("ask", <Bot data-icon="inline-start" />, "Ask AI")}
           {actionButton("extract", <ListChecks data-icon="inline-start" />, "Extract information")}
           {actionButton("ocr", <ScanText data-icon="inline-start" />, "Text / OCR")}

@@ -13,7 +13,7 @@ import {
   Share2,
   ShieldCheck,
   SkipForward,
-  Sparkles,
+  Bot,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -360,7 +360,7 @@ export function ConfirmationStep() {
       hideNavigation
     >
       <div className="grid gap-4 md:grid-cols-[1.1fr_0.9fr]">
-        <Card className="glass-highlight glass-strong">
+        <Card className="glass-strong">
           <CardContent className="space-y-5 p-6">
             <div className="flex items-center gap-3">
               <span className="flex size-12 items-center justify-center rounded-2xl bg-success/15 text-success">
@@ -451,7 +451,7 @@ export function ConfirmationStep() {
             nativeButton={false}
             render={<Link href="/ai" />}
           >
-            <Sparkles data-icon="inline-start" />
+            <Bot data-icon="inline-start" />
             Ask AI to review the plan
           </Button>
           <Button

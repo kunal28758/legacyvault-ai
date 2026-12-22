@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   ArrowUp,
-  Sparkles,
+  Bot,
   Copy,
   Paperclip,
   RotateCcw,
@@ -419,7 +419,7 @@ export function AIChat({
         {messages.length === 0 ? (
           <div className="flex min-h-full flex-col items-center justify-center gap-4 px-2 py-4 text-center">
             <span className="icon-tile size-12 rounded-xl text-brand-purple">
-              <Sparkles className="size-6" aria-hidden />
+              <Bot className="size-6" aria-hidden />
             </span>
             <div className="space-y-1.5">
               <p className="font-heading text-lg font-semibold tracking-tight">{emptyTitle}</p>
@@ -434,7 +434,7 @@ export function AIChat({
                   onClick={() => void send(suggestion, messagesRef.current)}
                   className="group/suggestion flex items-center gap-2 rounded-xl border border-border bg-surface/60 px-3.5 py-2.5 text-left text-xs transition-[border-color,background-color,transform] duration-200 outline-none hover:-translate-y-px hover:border-brand-purple/45 hover:bg-brand-purple/10 focus-visible:ring-3 focus-visible:ring-brand-purple/35 disabled:pointer-events-none disabled:opacity-50"
                 >
-                  <Sparkles
+                  <Bot
                     className="size-3.5 shrink-0 text-brand-purple opacity-70 transition-opacity group-hover/suggestion:opacity-100"
                     aria-hidden
                   />
@@ -466,7 +466,7 @@ export function AIChat({
                   {message.role === "user" ? (
                     <UserRound className="size-4" />
                   ) : (
-                    <Sparkles className="size-4" />
+                    <Bot className="size-4" />
                   )}
                 </span>
                 <div
@@ -633,7 +633,7 @@ export function AIChat({
                       : "border-border bg-muted/40 text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  <Sparkles className="size-3 text-brand-purple" aria-hidden />
+                  <Bot className="size-3 text-brand-purple" aria-hidden />
                   Voice &amp; Actions: {actionMode ? "On" : "Off"}
                 </button>
               )}

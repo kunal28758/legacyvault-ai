@@ -203,7 +203,7 @@ export function VideoLegacyView() {
             const names = recipients(video);
             return (
               <StaggerItem key={video.id}>
-                <Card className="motion-safe-transition glass-highlight h-full overflow-hidden glass hover:-translate-y-0.5">
+                <Card className="h-full surface-interactive overflow-hidden glass">
                   <button
                     type="button"
                     onClick={() => void play(video)}

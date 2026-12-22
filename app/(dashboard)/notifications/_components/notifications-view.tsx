@@ -12,7 +12,7 @@ import {
   Mail,
   Settings2,
   ShieldAlert,
-  Sparkles,
+  Bot,
   type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -40,7 +40,7 @@ const categoryMeta: Record<Category, { label: string; icon: LucideIcon; classNam
   access: { label: "Access", icon: KeyRound, className: "text-primary" },
   document: { label: "Document", icon: FileText, className: "text-brand-cyan" },
   system: { label: "System", icon: Bell, className: "text-muted-foreground" },
-  ai: { label: "AI", icon: Sparkles, className: "text-brand-purple" },
+  ai: { label: "AI", icon: Bot, className: "text-brand-purple" },
 };
 
 /**

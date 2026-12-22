@@ -20,7 +20,7 @@ import {
   Pencil,
   Search,
   Share2,
-  Sparkles,
+  Bot,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -240,7 +240,7 @@ export function DocumentsView() {
           </DropdownMenuItem>
         ) : (
           <DropdownMenuItem onClick={() => setAiFor(doc)}>
-            <Sparkles /> Open in AI viewer
+            <Bot /> Open in AI viewer
           </DropdownMenuItem>
         )}
         <DropdownMenuItem onClick={() => setDetailId(doc.id)}>
@@ -736,7 +736,7 @@ export function DocumentsView() {
                       setDetailId(null);
                     }}
                   >
-                    <Sparkles data-icon="inline-start" />
+                    <Bot data-icon="inline-start" />
                     AI insights
                   </Button>
                   <Tooltip>

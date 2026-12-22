@@ -9,7 +9,7 @@ import {
   ShieldAlert,
   Siren,
   TimerReset,
-  Sparkles,
+  Bot,
   Users,
   Wallet,
   type LucideIcon,
@@ -35,7 +35,7 @@ export function iconFor(action: string): LucideIcon {
   if (action.startsWith("document.") || action.startsWith("video.")) return FileText;
   if (action.startsWith("beneficiary.") || action.startsWith("assignment.")) return Users;
   if (action.startsWith("access.") || action.includes("credential")) return KeyRound;
-  if (action.startsWith("ai.")) return Sparkles;
+  if (action.startsWith("ai.")) return Bot;
   if (action.startsWith("asset.")) return Wallet;
   return Activity;
 }

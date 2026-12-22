@@ -79,7 +79,7 @@ function WizardBody() {
           </>
         }
       />
-      <Card className="glass-highlight glass">
+      <Card className="glass">
         <CardContent className="p-5 sm:p-6">
           <Stepper
             steps={steps}

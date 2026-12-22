@@ -313,7 +313,7 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
 
       {/* Action Centre + Legacy Readiness */}
       <div className="grid gap-4 lg:grid-cols-5">
-        <Card className="glass-highlight glass lg:col-span-3">
+        <Card className="glass lg:col-span-3">
           <PanelHeader
             icon={ListChecks}
             tone={
@@ -359,7 +359,7 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
           </CardContent>
         </Card>
 
-        <Card className="glass-highlight glass lg:col-span-2">
+        <Card className="glass lg:col-span-2">
           <PanelHeader
             icon={Gauge}
             title="Legacy Readiness"

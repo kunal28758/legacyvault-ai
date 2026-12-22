@@ -12,7 +12,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Siren,
-  Sparkles,
+  Bot,
   Users,
   Video,
   Wallet,
@@ -77,7 +77,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Intelligence",
     items: [
       { label: "Legacy Intelligence", href: "/intelligence", icon: ScanSearch },
-      { label: "AI Copilot", href: "/ai", icon: Sparkles, ai: true },
+      { label: "AI Copilot", href: "/ai", icon: Bot, ai: true },
       { label: "AI Will Studio", href: "/ai/will-generator", icon: ScrollText, ai: true },
     ],
   },

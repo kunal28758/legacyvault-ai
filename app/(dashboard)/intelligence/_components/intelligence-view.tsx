@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ChevronDown, Link2, ScanSearch, ShieldCheck, Sparkles } from "lucide-react";
+import { Bot, ChevronDown, Link2, ScanSearch, ShieldCheck } from "lucide-react";
 
 import { LinkDocumentDialog } from "@/components/assets/link-document-dialog";
 import { FindingItem, SystemDetectedBadge } from "@/components/legacy/finding-list";
@@ -59,7 +59,7 @@ export function IntelligenceView() {
       description="What is missing, expiring, out of date or inconsistent — detected from your own records by deterministic rules. Not AI, and not legal advice."
       actions={
         <Button variant="outline" nativeButton={false} render={<Link href="/ai?mode=analyze" />}>
-          <Sparkles data-icon="inline-start" className="text-brand-purple" />
+          <Bot data-icon="inline-start" className="text-brand-purple" />
           Ask Copilot to explain
         </Button>
       }
