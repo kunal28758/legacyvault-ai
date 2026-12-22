@@ -148,7 +148,7 @@ export function VaultCard({
 }: VaultCardProps) {
   const now = useNow();
   return (
-    <Card className={cn("group glass-highlight h-full surface-interactive py-0 glass", className)}>
+    <Card className={cn("group glass-highlight h-full surface-interactive glass py-0", className)}>
       <CardContent className="flex h-full flex-col gap-4 p-4">
         <div className="flex items-start gap-3">
           <span className="relative icon-tile size-11 rounded-xl text-primary">

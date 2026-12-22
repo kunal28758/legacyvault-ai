@@ -141,7 +141,7 @@ export function LifeEventsView() {
               key={type}
               type="button"
               onClick={() => setAdding(type)}
-              className="group flex surface-interactive flex-col items-start gap-1 rounded-xl p-3 text-left glass outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="group flex surface-interactive flex-col items-start gap-1 rounded-xl glass p-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <span className="flex w-full items-center justify-between gap-2 text-sm font-medium">
                 {LIFE_EVENT_CATALOGUE[type].label}
