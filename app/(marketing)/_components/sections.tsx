@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  Bot,
   Briefcase,
   CheckCircle2,
   CircleX,
@@ -17,29 +16,32 @@ import {
   Server,
   ShieldCheck,
   Siren,
+  Sparkles,
   TimerReset,
   Users,
   Video,
 } from "lucide-react";
 
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Reveal } from "@/components/shared/page-transition";
 import { FaqList, type FaqItem } from "./faq-list";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 /* ── Trust strip ───────────────────────────────────────────────────────────── */
 
 /** Verifiable product facts only — no invented numbers and no customer claims. */
 const metrics = [
-  { value: "7", suffix: "", label: "Guided steps in the legacy plan" },
+  { value: "7", suffix: "", label: "guided steps in the legacy plan" },
   { value: "256", suffix: "-bit", label: "AES-GCM field encryption" },
-  { value: "5", suffix: "", label: "Independent layers of defense" },
-  { value: "0", suffix: "", label: "Accounts your beneficiaries need" },
+  { value: "5", suffix: "", label: "independent layers of defence" },
+  { value: "0", suffix: "", label: "accounts your beneficiaries need" },
 ];
 
 const securityPrinciples = [
   { icon: Lock, label: "AES-256-GCM field encryption" },
   { icon: Fingerprint, label: "Step-up re-verification" },
-  { icon: Server, label: "Private storage, signed URLs" },
+  { icon: Server, label: "Private storage · signed URLs" },
   { icon: ShieldCheck, label: "Append-only audit trail" },
   { icon: KeyRound, label: "Scoped, expiring access links" },
 ];
@@ -48,10 +50,10 @@ export function TrustStrip() {
   return (
     <section
       aria-label="Product facts and security principles"
-      className="border-y border-border bg-surface/50"
+      className="relative border-y border-glass-border bg-surface/60"
     >
-      <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
-        <div className="grid grid-cols-2 gap-y-8 sm:grid-cols-4 sm:gap-y-0 sm:divide-x sm:divide-border">
+      <div className="mx-auto w-full max-w-7xl px-6 py-14">
+        <div className="grid grid-cols-2 gap-y-8 sm:grid-cols-4 sm:gap-y-0 sm:divide-x sm:divide-glass-border">
           {metrics.map(({ value, suffix, label }, index) => (
             <div
               key={label}
@@ -61,15 +63,15 @@ export function TrustStrip() {
                 index === metrics.length - 1 && "sm:pr-0",
               )}
             >
-              <p className="font-heading text-3xl leading-none font-medium tracking-tight tabular-nums sm:text-4xl">
+              <p className="font-heading text-4xl leading-none font-semibold tracking-tight tabular-nums sm:text-[3rem]">
                 {value}
-                {suffix && <span className="text-lg text-muted-foreground">{suffix}</span>}
+                {suffix && <span className="text-xl text-muted-foreground">{suffix}</span>}
               </p>
-              <p className="mt-2 text-sm leading-5 text-muted-foreground">{label}</p>
+              <p className="mt-2.5 text-sm leading-5 text-muted-foreground">{label}</p>
             </div>
           ))}
         </div>
-        <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2.5 border-t border-border pt-6 text-xs text-muted-foreground sm:justify-center sm:text-sm">
+        <ul className="mt-10 flex flex-wrap gap-x-7 gap-y-3 border-t border-glass-border pt-8 text-sm text-muted-foreground sm:justify-center">
           {securityPrinciples.map(({ icon: Icon, label }) => (
             <li key={label} className="flex items-center gap-2">
               <Icon className="size-4 text-success" aria-hidden />
@@ -84,9 +86,14 @@ export function TrustStrip() {
 
 /* ── Problem → solution ────────────────────────────────────────────────────── */
 
+/**
+ * The left column is the default state of an unplanned estate; the right column
+ * restates product behaviour described elsewhere on this page. No invented
+ * statistics and no customer claims.
+ */
 const friction = [
   "Passwords, deeds and policy numbers live across notes, inboxes and memory.",
-  "Nobody is quite sure which documents exist or where the originals are kept.",
+  "Nobody is quite sure which documents exist — or where the originals are kept.",
   "Access depends on someone finding the right file at the worst possible moment.",
   "Sharing a sensitive detail means trusting an inbox or a group chat.",
 ];
@@ -95,7 +102,7 @@ const resolution = [
   "One encrypted vault for documents, assets, credentials and final wishes.",
   "A guided plan that shows exactly what is complete and what is still missing.",
   "Time-limited, revocable links — your beneficiaries never need an account.",
-  "Every share, view and release is logged, scoped to one person and reversible.",
+  "Every share, view and release is logged, scoped to one person, and reversible.",
 ];
 
 export function ProblemSolution() {
@@ -103,54 +110,64 @@ export function ProblemSolution() {
     <section
       id="why"
       aria-label="Why a plan matters"
-      className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 py-20 sm:px-6"
+      className="mx-auto w-full max-w-7xl scroll-mt-24 px-6 py-20 cv-auto"
     >
-      <div className="max-w-2xl">
-        <p className="text-xs font-medium text-muted-foreground">Why it matters</p>
-        <h2 className="mt-2 text-2xl font-medium tracking-tight sm:text-3xl">
+      <Reveal className="mx-auto max-w-2xl text-center">
+        <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
+          Why it matters
+        </p>
+        <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
           Most legacies are not lost in court — they are lost in a drawer
         </h2>
-        <p className="mt-3 text-base leading-7 text-muted-foreground">
+        <p className="mt-4 text-muted-foreground">
           A will nobody can find, an account nobody knows exists, a password only you knew.
           LegacyVault turns scattered details into one organized, protected record.
         </p>
-      </div>
-      <div className="mt-10 grid gap-4 lg:grid-cols-2">
-        <div className="rounded-xl border border-border bg-card p-6 sm:p-8">
-          <div className="flex items-center gap-3">
-            <span className="icon-tile size-9 text-muted-foreground">
-              <CircleX className="size-4" aria-hidden />
-            </span>
-            <h3 className="text-base font-medium">Without a plan</h3>
+      </Reveal>
+      <div className="mt-12 grid gap-4 lg:grid-cols-2">
+        <Reveal>
+          <div className="h-full rounded-2xl border border-glass-border bg-surface/40 p-6 sm:p-8">
+            <div className="flex items-center gap-3">
+              <span className="icon-tile size-10 rounded-xl text-muted-foreground">
+                <CircleX className="size-5" aria-hidden />
+              </span>
+              <h3 className="text-lg font-semibold">Without a plan</h3>
+            </div>
+            <ul className="mt-6 space-y-4 text-sm leading-6 text-muted-foreground">
+              {friction.map((item) => (
+                <li key={item} className="flex gap-3">
+                  <span
+                    className="mt-2.5 size-1.5 shrink-0 rounded-full bg-muted-foreground/45"
+                    aria-hidden
+                  />
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="mt-6 space-y-3.5 text-sm leading-6 text-muted-foreground">
-            {friction.map((item) => (
-              <li key={item} className="flex gap-3">
-                <span
-                  className="mt-2.5 size-1.5 shrink-0 rounded-full bg-muted-foreground/45"
-                  aria-hidden
-                />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="rounded-xl border border-border bg-card p-6 sm:p-8">
-          <div className="flex items-center gap-3">
-            <span className="icon-tile size-9 text-primary">
-              <ShieldCheck className="size-4" aria-hidden />
-            </span>
-            <h3 className="text-base font-medium">With LegacyVault</h3>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <div className="glass-highlight relative h-full overflow-hidden rounded-2xl border border-primary/25 bg-card/70 p-6 glass sm:p-8">
+            <div
+              className="pointer-events-none absolute -top-24 -right-16 h-56 w-56 rounded-full bg-brand-blue/15 blur-[90px]"
+              aria-hidden
+            />
+            <div className="relative flex items-center gap-3">
+              <span className="icon-tile size-10 rounded-xl text-primary">
+                <ShieldCheck className="size-5" aria-hidden />
+              </span>
+              <h3 className="text-lg font-semibold">With LegacyVault</h3>
+            </div>
+            <ul className="relative mt-6 space-y-4 text-sm leading-6">
+              {resolution.map((item) => (
+                <li key={item} className="flex gap-3">
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
+                  <span className="text-foreground/90">{item}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="mt-6 space-y-3.5 text-sm leading-6">
-            {resolution.map((item) => (
-              <li key={item} className="flex gap-3">
-                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
-                <span className="text-foreground/90">{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -161,7 +178,7 @@ export function ProblemSolution() {
 const capabilities = [
   {
     icon: ScrollText,
-    title: "Digital will & legacy plan",
+    title: "Digital Will & Legacy Plan",
     description:
       "A seven-step guided plan that auto-saves, stays a draft until you confirm it, and keeps every finalized version.",
   },
@@ -179,9 +196,9 @@ const capabilities = [
   },
   {
     icon: FileLock2,
-    title: "Secure document vault",
+    title: "Secure Document Vault",
     description:
-      "Direct-to-private-storage uploads, size and file-type checks before acceptance, folders and version history.",
+      "Direct-to-private-storage uploads, size and file-type checks before anything is accepted, folders and version history.",
   },
   {
     icon: TimerReset,
@@ -191,20 +208,20 @@ const capabilities = [
   },
   {
     icon: Siren,
-    title: "Emergency access",
+    title: "Emergency Access",
     description:
       "Designated contacts verify by one-time code; you approve, deny or set a timeout rule. Access is time-limited.",
   },
   {
     icon: Video,
-    title: "Video legacy",
+    title: "Video Legacy",
     description:
       "Personal messages delivered on the condition you choose — immediately, on release, or in an emergency.",
   },
   {
-    icon: Bot,
+    icon: Sparkles,
     ai: true,
-    title: "AI assistance, clearly labeled",
+    title: "AI assistance, clearly labelled",
     description:
       "Organize, review and draft with an assistant that flags uncertainty and never saves anything without you.",
   },
@@ -212,105 +229,62 @@ const capabilities = [
 
 export function Capabilities() {
   return (
-    <section id="capabilities" className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 py-20 sm:px-6">
-      <div className="max-w-2xl">
-        <p className="text-xs font-medium text-muted-foreground">Key capabilities</p>
-        <h2 className="mt-2 text-2xl font-medium tracking-tight sm:text-3xl">
+    <section id="capabilities" className="mx-auto w-full max-w-7xl scroll-mt-24 px-6 py-20">
+      <Reveal className="mx-auto max-w-2xl text-center">
+        <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
+          Key capabilities
+        </p>
+        <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
           Everything a legacy needs, behind one secure door
         </h2>
-        <p className="mt-3 text-base leading-7 text-muted-foreground">
-          Every module follows the same rules: server-side authorization, encryption at rest,
+        <p className="mt-4 text-muted-foreground">
+          Every module is built on the same rules: server-side authorization, encryption at rest,
           explicit confirmation for anything authoritative, and a complete audit trail.
         </p>
-      </div>
-      <div className="mt-10 grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
-        {capabilities.map(({ icon: Icon, title, description, ...rest }) => (
-          <div key={title} className="flex flex-col gap-3 bg-card p-6">
-            <span
-              className={cn(
-                "icon-tile size-9",
-                "ai" in rest ? "text-brand-purple" : "text-muted-foreground",
-              )}
+      </Reveal>
+      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+        {capabilities.map(({ icon: Icon, title, description, ...rest }, index) => {
+          const flagship = index < 2;
+          return (
+            <Reveal
+              key={title}
+              delay={index * 0.05}
+              className={flagship ? "lg:col-span-3" : "lg:col-span-2"}
             >
-              <Icon className="size-4" aria-hidden />
-            </span>
-            <h3 className="text-[15px] font-medium text-foreground">{title}</h3>
-            <p className="text-sm leading-6 text-muted-foreground">{description}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/* ── Document lifecycle ────────────────────────────────────────────────────── */
-
-const flowSteps = [
-  {
-    icon: FileUp,
-    title: "Upload",
-    detail: "File type and size are checked before anything is accepted into private storage.",
-  },
-  {
-    icon: Lock,
-    title: "Encrypt",
-    detail: "Sensitive fields are sealed with AES-256-GCM before storage.",
-  },
-  {
-    icon: Users,
-    title: "Assign",
-    detail: "Attach items to specific people with allocation rules enforced on the server.",
-  },
-  {
-    icon: Fingerprint,
-    title: "Verify",
-    detail: "Every release asks for step-up re-verification before anything opens.",
-  },
-  {
-    icon: KeyRound,
-    title: "Release",
-    detail: "A scoped, expiring link reaches one person and joins your audit trail.",
-  },
-];
-
-export function DocumentFlow() {
-  return (
-    <section id="flow" className="scroll-mt-24 border-y border-border bg-surface/50 py-20">
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <div className="max-w-2xl">
-          <p className="text-xs font-medium text-muted-foreground">Document lifecycle</p>
-          <h2 className="mt-2 text-2xl font-medium tracking-tight sm:text-3xl">
-            Follow one document from upload to release
-          </h2>
-          <p className="mt-3 text-base leading-7 text-muted-foreground">
-            Every file travels the same guarded path. Nothing is shared until you decide, and each
-            step leaves a record you can read back.
-          </p>
-        </div>
-        <div className="relative mt-12">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute top-5 right-[8%] left-[8%] hidden h-px bg-border lg:block"
-          />
-          <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
-            {flowSteps.map(({ icon: Icon, title, detail }, index) => (
-              <li key={title} className="relative flex flex-col gap-3">
-                <div className="flex items-center gap-3">
-                  <span className="relative z-10 inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground">
-                    <Icon className="size-4" aria-hidden />
-                  </span>
-                  <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                </div>
-                <div>
-                  <h3 className="text-sm font-medium">{title}</h3>
-                  <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{detail}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
+              <Card
+                className={cn(
+                  "group glass-highlight h-full surface-interactive overflow-hidden glass",
+                  flagship && "border-primary/20 bg-card/85",
+                  "ai" in rest && "border-gradient-ai",
+                )}
+              >
+                {/* On hover a cool wash rises from the top edge — the only moving
+                    decoration, and it is skipped entirely by reduced motion. */}
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(130%_90%_at_50%_-10%,color-mix(in_oklch,var(--brand-blue)_16%,transparent),transparent_70%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100 motion-reduce:transition-none"
+                />
+                <CardHeader className="relative gap-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={cn(
+                        "icon-tile size-11 rounded-xl transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-105 motion-reduce:transition-none",
+                        "ai" in rest ? "text-brand-purple" : "text-primary",
+                      )}
+                    >
+                      <Icon className="size-5" aria-hidden />
+                    </span>
+                    <span className="rounded-md border border-glass-border/70 px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wider text-muted-foreground/80 tabular-nums">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <CardTitle className="text-base">{title}</CardTitle>
+                  <CardDescription className="leading-6">{description}</CardDescription>
+                </CardHeader>
+              </Card>
+            </Reveal>
+          );
+        })}
       </div>
     </section>
   );
@@ -353,31 +327,47 @@ const steps = [
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 py-20 sm:px-6">
-      <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
-        <div className="lg:sticky lg:top-24">
-          <p className="text-xs font-medium text-muted-foreground">How it works</p>
-          <h2 className="mt-2 text-2xl font-medium tracking-tight sm:text-3xl">
+    <section
+      id="how-it-works"
+      className="scroll-mt-24 border-y border-glass-border bg-surface/50 py-20 cv-auto"
+    >
+      <div className="mx-auto w-full max-w-7xl px-6">
+        <Reveal className="max-w-2xl">
+          <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
+            How LegacyVault works
+          </p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
             Five steps from scattered information to a protected legacy
           </h2>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Work at your own pace. Every change stays a draft until you confirm it, and nothing is
-            shared without your authorization.
-          </p>
-        </div>
-        <ol className="divide-y divide-border border-y border-border">
-          {steps.map((step, index) => (
-            <li key={step.title} className="flex gap-4 py-5 sm:gap-6">
-              <span className="mt-0.5 font-mono text-xs text-muted-foreground tabular-nums">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <div className="space-y-1">
-                <h3 className="text-[15px] font-medium">{step.title}</h3>
-                <p className="text-sm leading-6 text-muted-foreground">{step.description}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        </Reveal>
+        <Reveal>
+          <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {steps.map((step, index) => (
+              <li
+                key={step.title}
+                className="group glass-highlight relative flex h-full surface-interactive flex-col gap-4 rounded-2xl p-5 glass"
+              >
+                <div className="flex items-center justify-between">
+                  <span
+                    className={cn(
+                      "icon-tile size-11 rounded-xl",
+                      index === steps.length - 1 ? "text-success" : "text-primary",
+                    )}
+                  >
+                    <step.icon className="size-5" aria-hidden />
+                  </span>
+                  <span className="font-heading text-2xl font-semibold text-foreground/15 tabular-nums">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                </div>
+                <div>
+                  <h3 className="text-base font-semibold">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{step.description}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
       </div>
     </section>
   );
@@ -404,42 +394,51 @@ const layers = [
   },
   {
     title: "Audit",
-    detail: "Append-only log of who did what, when, to which resource and the outcome.",
+    detail: "Append-only log of who did what, when, to which resource — and the outcome.",
   },
 ];
 
 export function SecurityLayers() {
   return (
-    <section id="security" className="scroll-mt-24 border-y border-border bg-surface/50 py-20">
-      <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:items-center">
-        <div>
-          <p className="text-xs font-medium text-muted-foreground">Security &amp; trust</p>
-          <h2 className="mt-2 text-2xl font-medium tracking-tight sm:text-3xl">
+    <section
+      id="security"
+      className="scroll-mt-24 border-y border-glass-border bg-surface/50 py-20 cv-auto"
+    >
+      <div className="mx-auto grid w-full max-w-7xl gap-12 px-6 lg:grid-cols-2 lg:items-center">
+        <Reveal>
+          <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
+            Security & trust
+          </p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
             Defense in depth — no single control is the only barrier
           </h2>
-          <p className="mt-3 text-base leading-7 text-muted-foreground">
+          <p className="mt-4 text-muted-foreground">
             Security and privacy come first in every trade-off. Your legacy data is never exposed to
             another user, sensitive values are encrypted before they are stored, and nothing
             authoritative changes without your explicit confirmation.
           </p>
-          <ul className="mt-8 divide-y divide-border border-y border-border">
+          <ul className="mt-8 space-y-4">
             {layers.map((layer, index) => (
-              <li key={layer.title} className="flex gap-4 py-3.5">
-                <span className="mt-0.5 font-mono text-xs text-muted-foreground tabular-nums">
-                  {String(index + 1).padStart(2, "0")}
+              <li key={layer.title} className="flex gap-4">
+                <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-xs font-semibold text-primary tabular-nums">
+                  {index + 1}
                 </span>
                 <div>
-                  <p className="text-sm font-medium">{layer.title}</p>
+                  <p className="font-medium">{layer.title}</p>
                   <p className="text-sm leading-6 text-muted-foreground">{layer.detail}</p>
                 </div>
               </li>
             ))}
           </ul>
-        </div>
-        <div className="mx-auto aspect-square w-full max-w-sm">
+        </Reveal>
+        <Reveal delay={0.1} className="relative mx-auto aspect-square w-full max-w-md">
+          <div
+            className="pointer-events-none absolute inset-8 rounded-full bg-brand-blue/10 blur-3xl"
+            aria-hidden
+          />
           <svg
             viewBox="0 0 400 400"
-            className="size-full"
+            className="relative size-full"
             role="img"
             aria-label="Five concentric layers of protection around your legacy data"
           >
@@ -450,10 +449,10 @@ export function SecurityLayers() {
                   cy="200"
                   r={r}
                   fill="none"
-                  stroke={index === 4 ? "var(--success)" : "var(--border)"}
-                  strokeOpacity={index === 4 ? 0.9 : 1}
-                  strokeWidth={index === 4 ? 1.5 : 1}
-                  strokeDasharray={index % 2 === 0 ? "4 6" : undefined}
+                  stroke={index === 4 ? "var(--success)" : "var(--brand-blue)"}
+                  strokeOpacity={0.3 + index * 0.12}
+                  strokeWidth={index === 4 ? 2 : 1.25}
+                  strokeDasharray={index % 2 === 0 ? "6 8" : undefined}
                 />
                 <text
                   x="200"
@@ -461,7 +460,7 @@ export function SecurityLayers() {
                   textAnchor="middle"
                   fontSize="11"
                   fill="var(--muted-foreground)"
-                  className="font-mono"
+                  className="font-medium"
                 >
                   {layers[index].title}
                 </text>
@@ -470,30 +469,30 @@ export function SecurityLayers() {
             <circle
               cx="200"
               cy="200"
-              r="32"
+              r="34"
               fill="var(--card)"
               stroke="var(--success)"
               strokeWidth="1.5"
             />
-            <g transform="translate(184 184)">
+            <g transform="translate(184 184)" className="animate-shield-glow">
               <path
                 d="M16 3 6 7v7c0 5.5 4.3 10.6 10 12 5.7-1.4 10-6.5 10-12V7l-10-4Z"
                 fill="none"
                 stroke="var(--foreground)"
-                strokeWidth="1.5"
+                strokeWidth="1.8"
                 strokeLinejoin="round"
               />
               <path
                 d="m12 16 3 3 5-6"
                 fill="none"
                 stroke="var(--success)"
-                strokeWidth="1.5"
+                strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
             </g>
           </svg>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -501,15 +500,19 @@ export function SecurityLayers() {
 
 /* ── Access & roles ────────────────────────────────────────────────────────── */
 
+/**
+ * Each entry describes a real access boundary in the product: ownership,
+ * beneficiary shares, emergency-access contacts and the advisor review portal.
+ */
 const roles = [
   {
     icon: Crown,
     name: "You (the owner)",
     scope: "Full control of your vault",
     points: [
-      "Create, edit and finalize your plan",
-      "See every asset, document and audit entry",
-      "Approve, deny or revoke any release",
+      "Create, edit and finalize your plan.",
+      "See every asset, document and audit entry.",
+      "Approve, deny or revoke any release.",
     ],
   },
   {
@@ -517,9 +520,9 @@ const roles = [
     name: "Beneficiaries",
     scope: "Only the items you assign",
     points: [
-      "Open assigned items through a scoped link",
-      "No account or password required",
-      "Access is time-limited and revocable",
+      "Open assigned items through a scoped link.",
+      "No account or password required.",
+      "Access is time-limited and revocable.",
     ],
   },
   {
@@ -527,9 +530,9 @@ const roles = [
     name: "Emergency contacts",
     scope: "Access only on request",
     points: [
-      "Verify identity with a one-time code",
-      "Request time-boxed access — you decide",
-      "Expires automatically under your rule",
+      "Verify identity with a one-time code.",
+      "Request time-boxed access — you decide.",
+      "Expires automatically under your rule.",
     ],
   },
   {
@@ -537,49 +540,146 @@ const roles = [
     name: "Advisors",
     scope: "Review and comment only",
     points: [
-      "See only what you share to their portal",
-      "Review and comment in a separate workspace",
-      "No access to anything else in your vault",
+      "See only what you share to their portal.",
+      "Review and comment in a separate workspace.",
+      "No access to anything else in your vault.",
     ],
   },
 ];
 
 export function AccessRoles() {
   return (
-    <section id="roles" className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 py-20 sm:px-6">
-      <div className="max-w-2xl">
-        <p className="text-xs font-medium text-muted-foreground">Access &amp; roles</p>
-        <h2 className="mt-2 text-2xl font-medium tracking-tight sm:text-3xl">
+    <section id="roles" className="mx-auto w-full max-w-7xl scroll-mt-24 px-6 py-20 cv-auto">
+      <Reveal className="mx-auto max-w-2xl text-center">
+        <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
+          Access &amp; roles
+        </p>
+        <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
           Who sees what — and nothing more
         </h2>
-        <p className="mt-3 text-base leading-7 text-muted-foreground">
+        <p className="mt-4 text-muted-foreground">
           There is no “anyone with the link” mode. Every view is scoped to one person, one item and
           a window of time — and it can be revoked until the moment it is truly needed.
         </p>
-      </div>
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {roles.map(({ icon: Icon, name, scope, points }) => (
-          <div
-            key={name}
-            className="flex h-full flex-col gap-4 rounded-xl border border-border bg-card p-5"
-          >
-            <span className="icon-tile size-9 text-muted-foreground">
-              <Icon className="size-4" aria-hidden />
-            </span>
-            <div>
-              <h3 className="text-[15px] font-medium">{name}</h3>
-              <p className="mt-1 text-xs text-muted-foreground">{scope}</p>
+      </Reveal>
+      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {roles.map(({ icon: Icon, name, scope, points }, index) => (
+          <Reveal key={name} delay={index * 0.06}>
+            <div className="glass-highlight flex h-full surface-interactive flex-col gap-4 rounded-2xl p-5 glass">
+              <div className="flex items-center justify-between">
+                <span className="icon-tile size-11 rounded-xl text-primary">
+                  <Icon className="size-5" aria-hidden />
+                </span>
+                <span className="rounded-md border border-glass-border/70 px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wider text-muted-foreground/80 tabular-nums">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+              </div>
+              <div>
+                <h3 className="text-base font-semibold">{name}</h3>
+                <p className="mt-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  {scope}
+                </p>
+              </div>
+              <ul className="mt-auto space-y-2 text-sm leading-6 text-muted-foreground">
+                {points.map((point) => (
+                  <li key={point} className="flex gap-2">
+                    <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-success" aria-hidden />
+                    {point}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul className="mt-auto space-y-2 text-sm leading-5 text-muted-foreground">
-              {points.map((point) => (
-                <li key={point} className="flex gap-2">
-                  <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-success" aria-hidden />
-                  {point}
-                </li>
-              ))}
-            </ul>
-          </div>
+          </Reveal>
         ))}
+      </div>
+    </section>
+  );
+}
+
+/* ── Document lifecycle ────────────────────────────────────────────────────── */
+
+/** The guarded path every stored item follows, drawn from the security model. */
+const flowSteps = [
+  {
+    icon: FileUp,
+    title: "Upload",
+    detail:
+      "Add a document or let the guided plan draft one. File type and size are checked before anything is accepted.",
+  },
+  {
+    icon: Lock,
+    title: "Encrypt",
+    detail:
+      "Sensitive fields are sealed with AES-256-GCM before storage; files stay in private buckets.",
+  },
+  {
+    icon: Users,
+    title: "Assign",
+    detail:
+      "Attach it to an asset and to specific people, with allocation rules enforced on the server.",
+  },
+  {
+    icon: Fingerprint,
+    title: "Verify",
+    detail: "Any release asks for step-up re-verification, so a borrowed session cannot open it.",
+  },
+  {
+    icon: KeyRound,
+    title: "Release",
+    detail:
+      "A scoped, expiring link reaches exactly one person — and every view joins your audit trail.",
+  },
+];
+
+export function DocumentFlow() {
+  return (
+    <section id="flow" className="relative scroll-mt-24 overflow-hidden py-24 cv-auto">
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid opacity-60" />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 left-1/2 h-[26rem] w-[min(70rem,120vw)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-blue/8 blur-[130px]"
+      />
+      <div className="relative mx-auto w-full max-w-7xl px-6">
+        <Reveal className="mx-auto max-w-2xl text-center">
+          <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
+            Document lifecycle
+          </p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+            Follow one document from upload to release
+          </h2>
+          <p className="mt-4 text-muted-foreground">
+            Every file travels the same guarded path. Nothing is shared until you decide, and each
+            step leaves a record you can read back.
+          </p>
+        </Reveal>
+        <div className="relative mt-16">
+          {/* The connector only exists where the steps sit on one row. */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute top-6 right-[10%] left-[10%] hidden h-px bg-gradient-to-r from-transparent via-primary/45 to-transparent lg:block"
+          />
+          <ol className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
+            {flowSteps.map(({ icon: Icon, title, detail }, index) => (
+              <li key={title} className="relative">
+                <Reveal
+                  delay={index * 0.08}
+                  className="flex flex-col items-center gap-4 text-center"
+                >
+                  <span className="relative z-10 icon-tile size-12 rounded-full text-primary shadow-glass">
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  <div>
+                    <p className="font-mono text-[10px] font-medium tracking-wider text-muted-foreground/80 tabular-nums">
+                      STEP {String(index + 1).padStart(2, "0")}
+                    </p>
+                    <h3 className="mt-1.5 text-base font-semibold">{title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{detail}</p>
+                  </div>
+                </Reveal>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );
@@ -587,11 +687,16 @@ export function AccessRoles() {
 
 /* ── Plans ─────────────────────────────────────────────────────────────────── */
 
+/**
+ * LegacyVault AI ships as a single account — `specs/001-baseline-product-spec`
+ * defers billing entirely — so this section shows what a plan contains rather
+ * than inventing prices or tiers.
+ */
 const planParts = [
   {
     icon: ScrollText,
-    name: "Organize",
-    summary: "Capture everything in one guided record",
+    name: "Organise",
+    summary: "Capture everything in one guided record.",
     items: [
       "Seven-step legacy plan with auto-save",
       "Encrypted document vault with version history",
@@ -601,7 +706,7 @@ const planParts = [
   {
     icon: TimerReset,
     name: "Protect",
-    summary: "Decide who gets in, and when",
+    summary: "Decide who gets in, and when.",
     items: [
       "Dead Man’s Switch with staged escalation",
       "Emergency access for trusted contacts",
@@ -611,7 +716,7 @@ const planParts = [
   {
     icon: HeartHandshake,
     name: "Pass on",
-    summary: "Hand it over calmly and completely",
+    summary: "Hand it over calmly and completely.",
     items: [
       "Beneficiary allocations enforced server-side",
       "Video legacy messages",
@@ -622,54 +727,69 @@ const planParts = [
 
 export function Plans() {
   return (
-    <section id="plans" className="scroll-mt-24 border-y border-border bg-surface/50 py-20">
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <div className="max-w-2xl">
-          <p className="text-xs font-medium text-muted-foreground">Plans</p>
-          <h2 className="mt-2 text-2xl font-medium tracking-tight sm:text-3xl">
+    <section
+      id="plans"
+      className="scroll-mt-24 border-y border-glass-border bg-surface/50 py-20 cv-auto"
+    >
+      <div className="mx-auto w-full max-w-7xl px-6">
+        <Reveal className="mx-auto max-w-2xl text-center">
+          <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">Plans</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
             Everything, in one account
           </h2>
-          <p className="mt-3 text-base leading-7 text-muted-foreground">
+          <p className="mt-4 text-muted-foreground">
             LegacyVault AI is not sold in slices. A single account covers the whole journey — from
             recording your first asset to releasing it to the right person.
           </p>
-        </div>
-        <div className="mt-10 grid gap-4 lg:grid-cols-3">
-          {planParts.map(({ icon: Icon, name, summary, items }) => (
-            <div
-              key={name}
-              className="flex h-full flex-col gap-4 rounded-xl border border-border bg-card p-6"
-            >
-              <span className="icon-tile size-9 text-muted-foreground">
-                <Icon className="size-4" aria-hidden />
-              </span>
-              <div>
-                <h3 className="text-base font-medium">{name}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{summary}</p>
+        </Reveal>
+        <div className="mt-12 grid gap-4 lg:grid-cols-3">
+          {planParts.map(({ icon: Icon, name, summary, items }, index) => (
+            <Reveal key={name} delay={index * 0.07}>
+              <div className="glass-highlight flex h-full surface-interactive flex-col gap-5 rounded-2xl p-6 glass">
+                <div className="flex items-center justify-between">
+                  <span className="icon-tile size-11 rounded-xl text-primary">
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  <span className="font-heading text-2xl font-semibold text-foreground/15 tabular-nums">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold">{name}</h3>
+                  <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{summary}</p>
+                </div>
+                <ul className="mt-auto space-y-2.5 text-sm leading-6">
+                  {items.map((item) => (
+                    <li key={item} className="flex gap-2.5">
+                      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
+                      <span className="text-foreground/90">{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="mt-auto space-y-2.5 text-sm leading-6">
-                {items.map((item) => (
-                  <li key={item} className="flex gap-2.5">
-                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
-                    <span className="text-foreground/90">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            </Reveal>
           ))}
         </div>
-        <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-xl border border-border bg-card px-6 py-5 sm:flex-row sm:items-center">
-          <p className="text-sm text-muted-foreground">
-            One account, no tiers — every capability above ships with LegacyVault AI.
-          </p>
-          <Link
-            href="/sign-up"
-            className={cn(buttonVariants({ size: "lg" }), "h-11 shrink-0 px-5")}
-          >
-            Create your legacy plan
-            <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </div>
+        <Reveal delay={0.1}>
+          <div className="mt-6 flex flex-col items-start justify-between gap-5 rounded-2xl border border-glass-border bg-background/40 px-6 py-5 sm:flex-row sm:items-center">
+            <p className="text-sm leading-6 text-muted-foreground">
+              One account, no tiers — every capability above ships with LegacyVault AI.
+            </p>
+            <Link
+              href="/sign-up"
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "group h-11 shrink-0 bg-gradient-brand px-5",
+              )}
+            >
+              Create your legacy plan
+              <ArrowRight
+                className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none"
+                aria-hidden
+              />
+            </Link>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -679,44 +799,69 @@ export function Plans() {
 
 export function CtaSection() {
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
-      <div className="rounded-2xl border border-border bg-card p-8 sm:p-12">
-        <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
-          <div>
-            <h2 className="text-2xl font-medium tracking-tight sm:text-3xl">
-              Start your legacy plan today
-            </h2>
-            <p className="mt-3 max-w-xl text-base leading-7 text-muted-foreground">
-              Start with the essentials and finish at your own pace. Drafts save automatically, and
-              nothing is final until you confirm it.
-            </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <Link href="/sign-up" className={cn(buttonVariants({ size: "lg" }), "h-11 px-5")}>
-                Create your legacy plan
-                <ArrowRight className="size-4" aria-hidden />
-              </Link>
-              <Link
-                href="/sign-in"
-                className={cn(buttonVariants({ size: "lg", variant: "outline" }), "h-11 px-5")}
-              >
-                Sign in
-              </Link>
+    <section className="mx-auto w-full max-w-7xl px-6 py-20 cv-auto">
+      <Reveal>
+        <div className="glass-highlight relative overflow-hidden rounded-3xl p-10 glass-strong sm:p-14">
+          <div
+            className="pointer-events-none absolute -top-28 -right-16 h-72 w-72 rounded-full bg-brand-blue/20 blur-[100px]"
+            aria-hidden
+          />
+          <div
+            className="pointer-events-none absolute -bottom-32 left-0 h-72 w-72 rounded-full bg-brand-purple/14 blur-[110px]"
+            aria-hidden
+          />
+          <div className="relative grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+            <div>
+              <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+                Start your legacy plan today
+              </h2>
+              <p className="mt-4 max-w-xl text-muted-foreground">
+                Start with the essentials and finish at your own pace. Drafts save automatically,
+                and nothing is final until you confirm it.
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Link
+                  href="/sign-up"
+                  className={cn(
+                    buttonVariants({ size: "lg" }),
+                    "group h-12 bg-gradient-brand px-6 text-base",
+                  )}
+                >
+                  Create Your Legacy Plan
+                  <ArrowRight
+                    className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none"
+                    aria-hidden
+                  />
+                </Link>
+                <Link
+                  href="/sign-in"
+                  className={cn(
+                    buttonVariants({ size: "lg", variant: "outline" }),
+                    "h-12 px-6 text-base",
+                  )}
+                >
+                  Sign in
+                </Link>
+              </div>
             </div>
+            <ul className="space-y-3 text-sm">
+              {[
+                "Beneficiaries never need an account",
+                "Re-verification before every sensitive action",
+                "Export your data, or delete your account, at any time",
+              ].map((item) => (
+                <li
+                  key={item}
+                  className="flex items-center gap-2 rounded-lg border border-glass-border bg-background/40 px-4 py-3 backdrop-blur-sm"
+                >
+                  <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden />
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="space-y-3 text-sm text-muted-foreground">
-            {[
-              "Beneficiaries never need an account",
-              "Re-verification before every sensitive action",
-              "Export your data or delete your account at any time",
-            ].map((item) => (
-              <li key={item} className="flex items-start gap-2.5">
-                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
-                <span className="text-foreground/90">{item}</span>
-              </li>
-            ))}
-          </ul>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }
@@ -746,7 +891,7 @@ const faqs: FaqItem[] = [
     id: "faq-ai",
     question: "Does the AI change my plan on its own?",
     answer:
-      "No. AI suggestions are labeled as such and nothing it drafts is saved to your plan, assets or beneficiaries until you review and confirm it.",
+      "No. AI suggestions are labelled as such and nothing it drafts is saved to your plan, assets or beneficiaries until you review and confirm it.",
   },
   {
     id: "faq-deletion",
@@ -764,10 +909,10 @@ const faqs: FaqItem[] = [
 
 export function Faq() {
   return (
-    <section id="faq" className="mx-auto w-full max-w-3xl scroll-mt-24 px-4 py-20 sm:px-6">
+    <section id="faq" className="mx-auto w-full max-w-3xl scroll-mt-24 px-6 py-20 cv-auto">
       <div className="mb-8">
-        <p className="text-xs font-medium text-muted-foreground">Questions</p>
-        <h2 className="mt-2 text-2xl font-medium tracking-tight sm:text-3xl">
+        <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">Questions</p>
+        <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
           Frequently asked questions
         </h2>
       </div>

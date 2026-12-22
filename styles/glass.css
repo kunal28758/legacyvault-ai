@@ -1,50 +1,113 @@
-/* Surface utilities (Unslop pass: quiet raised surfaces with hairline borders).
-   Avoids heavy per-card backdrop blur for crisp visual calm and mobile GPU speed. */
+/* Glass surfaces (task T011, constitution XIII). Consumed via app/globals.css.
+   Readability first: the fill stays mostly opaque navy, the blur is modest, and
+   `prefers-reduced-transparency` falls back to a solid surface. */
 @utility glass {
-  background-color: var(--card);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--surface-raised) 72%, transparent),
+    color-mix(in oklch, var(--card) 64%, transparent)
+  );
   border: 1px solid var(--glass-border);
   box-shadow: var(--elevation-glass);
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
 }
 
 @utility glass-strong {
-  background-color: var(--popover);
-  border: 1px solid var(--border);
+  background: color-mix(in oklch, var(--popover) 92%, transparent);
+  border: 1px solid var(--glass-border);
   box-shadow: var(--elevation-raised);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
 }
 
 @utility glass-border {
   border: 1px solid var(--glass-border);
 }
 
-/* Interactive card: crisp border and surface shift without jumpy hover lifts. */
+/* Subtle top highlight line for glass cards */
+@utility glass-highlight {
+  position: relative;
+}
+.glass-highlight::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklch, var(--brand-blue) 45%, oklch(1 0 0 / 0.4)),
+    transparent
+  );
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* Interactive card: lifts slightly on pointer hover and gives crisp tactile tap feedback.
+   Only transform/box-shadow/border-colour animate (no layout shift). */
 @utility surface-interactive {
   transition:
-    background-color 160ms var(--ease-out-expo),
-    border-color 160ms var(--ease-out-expo);
+    transform 180ms var(--ease-out-expo),
+    box-shadow 180ms var(--ease-out-expo),
+    border-color 180ms ease;
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      border-color: color-mix(in oklch, var(--foreground) 18%, transparent);
-      background-color: var(--surface-raised);
+      transform: translateY(-2px);
+      border-color: color-mix(in oklch, var(--brand-blue) 35%, var(--glass-border));
+      box-shadow: var(--elevation-raised);
     }
   }
   &:active {
-    transform: scale(0.995);
+    transform: translateY(0) scale(0.992);
   }
 }
 
-/* Selected card: crisp accent hairline, no neon glow. */
+/* Selected card: blue border plus a restrained glow. */
 @utility surface-selected {
-  border-color: color-mix(in oklch, var(--brand-blue) 55%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in oklch, var(--brand-blue) 28%, transparent);
+  border-color: color-mix(in oklch, var(--brand-blue) 60%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--brand-blue) 35%, transparent),
+    var(--shadow-glow-blue);
 }
 
-/* Icon tile: quiet tinted square carrying a semantic role color. */
+/* Icon medallion: a tinted square that carries a semantic accent colour. */
 @utility icon-tile {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border-radius: calc(var(--radius) * 0.75);
-  border: 1px solid color-mix(in oklch, currentColor 16%, transparent);
-  background: color-mix(in oklch, currentColor 8%, transparent);
+  border-radius: calc(var(--radius) * 0.85);
+  border: 1px solid color-mix(in oklch, currentColor 22%, transparent);
+  background: color-mix(in oklch, currentColor 12%, transparent);
+}
+
+/* Without blur a translucent surface lets busy content show through: the same
+   solid fallback covers browsers that cannot blur and people who ask for it. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-strong {
+    background: var(--surface-raised);
+  }
+}
+
+@media (max-width: 767px) {
+  .glass {
+    backdrop-filter: blur(6px) saturate(115%);
+    -webkit-backdrop-filter: blur(6px) saturate(115%);
+  }
+  .glass-strong {
+    backdrop-filter: blur(10px) saturate(120%);
+    -webkit-backdrop-filter: blur(10px) saturate(120%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--surface-raised);
+  }
 }

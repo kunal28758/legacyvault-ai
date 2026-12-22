@@ -16,7 +16,7 @@ import {
   Settings,
   Share2,
   ShieldCheck,
-  Bot,
+  Sparkles,
   TimerReset,
   Upload,
   UserPlus,
@@ -211,7 +211,7 @@ const COMMANDS: (Result & { keywords: string })[] = [
     label: "Ask Copilot what I’m missing",
     hint: "AI suggestion",
     href: "/ai?mode=analyze",
-    icon: Bot,
+    icon: Sparkles,
     keywords: "ai copilot assistant missing gaps help",
   },
 ];
@@ -237,7 +237,7 @@ function AttentionGroup({ needle, onGo }: { needle: string; onGo: (href: string)
     <>
       {items.length > 0 && (
         <li>
-          <p className="px-3 pt-1 pb-1.5 text-xs font-medium text-muted-foreground">
+          <p className="px-3 pt-1 pb-1.5 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
             Needs attention
           </p>
           <ul>
@@ -260,7 +260,7 @@ function AttentionGroup({ needle, onGo }: { needle: string; onGo: (href: string)
       )}
       {findings.length > 0 && (
         <li>
-          <p className="px-3 pt-1 pb-1.5 text-xs font-medium text-muted-foreground">
+          <p className="px-3 pt-1 pb-1.5 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
             System detected
           </p>
           <ul>
@@ -430,7 +430,9 @@ export function GlobalSearch() {
 
   const renderGroup = (group: { heading: string; items: Result[] }) => (
     <li key={group.heading}>
-      <p className="px-3 pt-1 pb-1.5 text-xs font-medium text-muted-foreground">{group.heading}</p>
+      <p className="px-3 pt-1 pb-1.5 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+        {group.heading}
+      </p>
       <ul>
         {group.items.map((item) => (
           <li key={item.id}>

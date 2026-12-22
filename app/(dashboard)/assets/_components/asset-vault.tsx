@@ -233,7 +233,7 @@ export function AssetVault() {
 
   const addMenu = (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button />}>
+      <DropdownMenuTrigger render={<Button className="shadow-glow-blue" />}>
         <Plus data-icon="inline-start" />
         Add asset
         <ChevronDown data-icon="inline-end" />
@@ -691,7 +691,7 @@ function AttentionCell({ findings, checking }: { findings: Finding[] | null; che
 function MobileAssetCard({ row, checking }: { row: Row; checking: boolean }) {
   const { item, documents, findings } = row;
   return (
-    <div className="space-y-3 rounded-xl glass p-4">
+    <div className="space-y-3 rounded-xl p-4 glass">
       <AssetName item={item} />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
         <span className="font-medium text-foreground tabular-nums">

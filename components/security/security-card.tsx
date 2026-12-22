@@ -49,7 +49,7 @@ export function SecurityCard({
   const meta = statusMeta[check.status];
   const StatusIcon = meta.icon;
   return (
-    <Card className={cn("h-full glass", className)}>
+    <Card className={cn("glass-highlight h-full glass", className)}>
       <CardContent className="flex h-full flex-col gap-4 p-5">
         <div className="flex items-start justify-between gap-3">
           <span className="flex size-10 items-center justify-center rounded-xl bg-accent text-accent-foreground">

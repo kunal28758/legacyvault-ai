@@ -12,7 +12,7 @@ import {
   History,
   Pencil,
   ScrollText,
-  Bot,
+  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -162,7 +162,7 @@ export function LegacyPlanView() {
               nativeButton={false}
               render={<Link href="/ai/will-generator" />}
             >
-              <Bot data-icon="inline-start" className="text-brand-purple" />
+              <Sparkles data-icon="inline-start" className="text-brand-purple" />
               AI Will Studio
             </Button>
             {finalized ? (
@@ -196,7 +196,7 @@ export function LegacyPlanView() {
       />
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="glass lg:col-span-1">
+        <Card className="glass-highlight glass lg:col-span-1">
           <CardHeader className="flex flex-row items-start justify-between space-y-0">
             <div>
               <CardTitle className="text-base">

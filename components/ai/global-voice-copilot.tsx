@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowUpRight, Bot, Mic, X } from "lucide-react";
+import { ArrowUpRight, Mic, Sparkles, X } from "lucide-react";
 
 import { AIChat } from "@/components/ai/ai-chat";
 import { Button } from "@/components/ui/button";
@@ -170,12 +170,12 @@ export function GlobalVoiceCopilot({
           role="dialog"
           aria-modal="true"
           aria-label="Global Voice Copilot"
-          className="fixed inset-x-0 bottom-0 z-50 flex h-[min(82dvh,calc(100dvh-1rem))] flex-col overflow-hidden rounded-t-2xl border-t border-border bg-background/95 shadow-elevated backdrop-blur-xl sm:inset-x-auto sm:right-4 sm:bottom-20 sm:h-[min(74dvh,36rem)] sm:w-[min(92vw,28rem)] sm:rounded-2xl sm:border"
+          className="fixed inset-x-0 bottom-0 z-50 flex h-[min(82dvh,calc(100dvh-1rem))] flex-col overflow-hidden rounded-t-2xl border-t border-brand-purple/35 bg-background/95 shadow-elevated backdrop-blur-xl sm:inset-x-auto sm:right-4 sm:bottom-20 sm:h-[min(74dvh,36rem)] sm:w-[min(92vw,28rem)] sm:rounded-2xl sm:border"
         >
-          <header className="flex items-center justify-between gap-2 border-b border-border bg-surface px-4 py-2.5">
+          <header className="flex items-center justify-between gap-2 border-b border-border/80 bg-surface/70 px-4 py-2.5">
             <div className="flex min-w-0 items-center gap-2">
-              <span className="icon-tile size-7 text-brand-purple">
-                <Bot className="size-3.5" aria-hidden />
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-gradient-ai text-white shadow-glow-purple">
+                <Sparkles className="size-3.5" aria-hidden />
               </span>
               <div className="min-w-0">
                 <p className="truncate font-heading text-sm font-semibold">Voice Copilot</p>
@@ -243,10 +243,10 @@ export function GlobalVoiceCopilot({
           aria-expanded={open}
           aria-label={open ? "Close Voice Copilot" : "Open Voice Copilot"}
           title="Voice Copilot (Ctrl+. / Cmd+.)"
-          className="h-10 gap-2 rounded-full border border-border bg-card px-3.5 text-foreground shadow-elevated transition-colors hover:bg-surface-raised"
+          className="h-11 gap-2 rounded-full bg-gradient-ai px-4 text-white shadow-glow-purple ring-1 ring-white/20 transition-transform hover:-translate-y-0.5 hover:brightness-110"
         >
-          <Mic className="size-4 text-brand-purple" aria-hidden />
-          <span className="text-xs font-medium">Voice Copilot</span>
+          <Mic className="size-4" aria-hidden />
+          <span className="text-xs font-semibold">Speak AI</span>
         </Button>
       </div>
     </>

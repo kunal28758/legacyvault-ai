@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
  */
 export function AuthNotConfigured({ mode }: { mode: "sign-in" | "sign-up" }) {
   return (
-    <Card className="glass-strong">
+    <Card className="glass-highlight glass-strong">
       <CardHeader>
         <CardTitle className="text-xl">
           {mode === "sign-in" ? "Sign in" : "Create your account"}

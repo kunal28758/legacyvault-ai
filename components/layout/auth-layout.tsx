@@ -1,29 +1,37 @@
 import Link from "next/link";
-import { ArrowLeft, Bot, Lock, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Lock, ShieldCheck, Sparkles } from "lucide-react";
 
 import { BrandLogo } from "@/components/shared/brand-logo";
 
-/** Shared auth page layout: calm archival split panel + centered card. */
+/** Shared auth page layout (task T045): brand panel + centered glass card. */
 export function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-x-clip bg-background lg:flex-row">
-      <aside className="flex flex-col justify-between gap-6 border-b border-border bg-surface/40 px-4 py-6 sm:px-6 sm:py-8 lg:w-[44%] lg:gap-10 lg:border-r lg:border-b-0 lg:px-14 lg:py-12">
+    <div className="relative flex min-h-dvh flex-col overflow-x-clip bg-gradient-surface lg:flex-row">
+      <div
+        aria-hidden
+        className="orb -top-32 -left-24 h-[28rem] w-[28rem] bg-brand-blue opacity-30"
+      />
+      <div
+        aria-hidden
+        className="orb right-[-6rem] bottom-0 h-80 w-80 bg-brand-blue-strong opacity-30"
+      />
+
+      <aside className="relative z-10 flex flex-col justify-between gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:w-[44%] lg:gap-10 lg:px-14 lg:py-12">
         <div className="flex items-center justify-between gap-3">
           <BrandLogo />
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground transition-colors hover:text-foreground lg:hidden"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground hover:text-foreground lg:hidden"
           >
             <ArrowLeft className="size-4" aria-hidden /> Back
           </Link>
         </div>
         <div className="hidden space-y-8 lg:block">
-          <div className="space-y-3">
-            <h2 className="font-heading text-3xl leading-[1.12] font-medium tracking-tight text-foreground xl:text-4xl">
-              Secure your legacy.
-              <span className="mt-1 block text-muted-foreground">Built for tomorrow.</span>
+          <div className="space-y-4">
+            <h2 className="font-heading text-4xl leading-[1.1] font-semibold tracking-tight">
+              Secure your legacy. <span className="text-gradient-brand">Built for tomorrow.</span>
             </h2>
-            <p className="max-w-md text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
+            <p className="max-w-md text-muted-foreground">
               One encrypted place for your will, assets, documents and final wishes — handed over
               only on the conditions you set.
             </p>
@@ -36,29 +44,29 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
                 text: "Multi-factor sign-in and re-verification for sensitive actions",
               },
               {
-                icon: Bot,
+                icon: Sparkles,
                 text: "AI assistance that never saves anything without your confirmation",
               },
             ].map(({ icon: Icon, text }) => (
               <li
                 key={text}
-                className="flex items-start gap-3 rounded-lg border border-border bg-card px-4 py-3"
+                className="flex items-start gap-3 rounded-xl border border-glass-border bg-background/40 px-4 py-3"
               >
                 <Icon className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
-                <span className="text-foreground/90">{text}</span>
+                <span>{text}</span>
               </li>
             ))}
           </ul>
         </div>
         <Link
           href="/"
-          className="hidden w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground lg:flex"
+          className="hidden items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground lg:flex"
         >
           <ArrowLeft className="size-4" aria-hidden /> Back to home
         </Link>
       </aside>
 
-      <main className="flex flex-1 items-center justify-center px-4 py-10 lg:px-10">
+      <main className="relative z-10 flex flex-1 items-center justify-center px-4 pb-12 lg:px-10">
         <div className="clerk-auth-card w-full max-w-md">{children}</div>
       </main>
     </div>

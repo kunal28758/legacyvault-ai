@@ -5,7 +5,6 @@ import {
   Activity,
   AlertTriangle,
   ArrowRight,
-  Bot,
   CalendarClock,
   CheckCircle2,
   Coins,
@@ -16,6 +15,7 @@ import {
   ScanSearch,
   ScrollText,
   ShieldCheck,
+  Sparkles,
   TimerReset,
   Upload,
   UserPlus,
@@ -54,6 +54,14 @@ import { securityChecks, securityScore, type SecurityCheck } from "@/lib/client/
 import { isZeroKnowledgeFileName } from "@/lib/client/zk-crypto";
 import { formatDate, formatRelative, pluralize } from "@/lib/format";
 import { cn } from "@/lib/utils";
+
+function greeting(now: number): string {
+  const hour = new Date(now).getHours();
+  if (hour < 5) return "Working late";
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
 
 const TONE_TILE: Record<StatusTone, string> = {
   neutral: "text-muted-foreground",
@@ -209,7 +217,7 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
               }).format(now)
             : "\u00A0"
         }
-        title={`Legacy overview${displayFirstName ? ` · ${displayFirstName}` : ""}`}
+        title={`${now ? greeting(now) : "Welcome back"}${displayFirstName ? `, ${displayFirstName}` : ""}.`}
         description={
           attention === null
             ? "Checking your legacy…"
@@ -220,7 +228,7 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
         actions={
           <>
             <Button variant="ai" nativeButton={false} render={<Link href="/ai" />}>
-              <Bot data-icon="inline-start" />
+              <Sparkles data-icon="inline-start" />
               Ask Copilot
             </Button>
             <Button nativeButton={false} render={<Link href="/documents?upload=1" />}>
@@ -252,7 +260,7 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
               <span className="block space-y-1.5">
                 <Progress value={readinessScore ?? 0} aria-label="Readiness percentage">
                   <ProgressTrack className="h-1.5">
-                    <ProgressIndicator className="rounded-full bg-primary" />
+                    <ProgressIndicator className="rounded-full bg-gradient-brand" />
                   </ProgressTrack>
                 </Progress>
                 <span>
@@ -313,7 +321,7 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
 
       {/* Action Centre + Legacy Readiness */}
       <div className="grid gap-4 lg:grid-cols-5">
-        <Card className="glass lg:col-span-3">
+        <Card className="glass-highlight glass lg:col-span-3">
           <PanelHeader
             icon={ListChecks}
             tone={
@@ -359,7 +367,7 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
           </CardContent>
         </Card>
 
-        <Card className="glass lg:col-span-2">
+        <Card className="glass-highlight glass lg:col-span-2">
           <PanelHeader
             icon={Gauge}
             title="Legacy Readiness"
@@ -391,7 +399,10 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
         <RecentActivityCard />
         <div className="space-y-4 lg:col-span-2">
           <section aria-labelledby="quick-actions" className="space-y-2.5">
-            <h2 id="quick-actions" className="text-xs font-medium text-muted-foreground">
+            <h2
+              id="quick-actions"
+              className="text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase"
+            >
               Quick actions
             </h2>
             <QuickActions willLabel={willLabel} checkInAvailable={canCheckIn(state)} />
@@ -866,11 +877,15 @@ function CopilotCard({ state }: { state: LegacyState | null }) {
   const availability = useAIAvailability();
   const top = state?.open[0];
   return (
-    <Card className="py-0">
-      <CardContent className="space-y-3 p-5">
+    <Card className="relative overflow-hidden py-0 border-gradient-ai">
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -top-16 -right-16 size-40 rounded-full bg-brand-purple/15 blur-3xl"
+      />
+      <CardContent className="relative space-y-3 p-5">
         <div className="flex items-center justify-between gap-2">
-          <p className="flex items-center gap-2 font-heading text-[15px] font-medium">
-            <Bot className="size-4 text-brand-purple" aria-hidden />
+          <p className="flex items-center gap-2 font-heading text-[15px] font-semibold">
+            <Sparkles className="size-4 text-brand-purple" aria-hidden />
             LegacyVault Copilot
           </p>
           {availability.data &&

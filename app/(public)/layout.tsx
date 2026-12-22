@@ -11,7 +11,7 @@ import { BrandMark } from "@/components/shared/brand-logo";
  */
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-1 flex-col bg-background">
+    <div className="relative flex flex-1 flex-col bg-gradient-surface">
       <div className="mx-auto flex w-full max-w-3xl items-center gap-2.5 px-4 pt-8 sm:pt-10">
         <BrandMark className="size-6 shrink-0" />
         <span className="font-heading text-sm font-medium tracking-tight text-foreground">

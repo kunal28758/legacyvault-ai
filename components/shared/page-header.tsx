@@ -9,7 +9,7 @@ interface PageHeaderProps {
   className?: string;
 }
 
-/** Page-level heading block: calm context label, h1, description and actions. */
+/** Page-level heading block: eyebrow, h1, description and right-aligned actions. */
 export function PageHeader({
   title,
   description,
@@ -21,11 +21,14 @@ export function PageHeader({
   return (
     <header className={cn("flex flex-col gap-4", className)}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
-        <div className="min-w-0 flex-1 space-y-1.5">
+        <div className="min-w-0 flex-1 space-y-2">
           {eyebrow && (
-            <p className="font-mono text-xs font-normal text-muted-foreground">{eyebrow}</p>
+            <div className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-primary uppercase">
+              <span aria-hidden className="h-px w-5 bg-gradient-to-r from-primary to-transparent" />
+              {eyebrow}
+            </div>
           )}
-          <h1 className="text-[1.65rem] leading-tight font-medium tracking-tight [overflow-wrap:anywhere] break-words sm:text-[2rem]">
+          <h1 className="text-[1.65rem] leading-tight font-semibold tracking-tight [overflow-wrap:anywhere] break-words sm:text-[2rem]">
             {title}
           </h1>
           {description && (
@@ -59,7 +62,7 @@ export function SectionHeading({
   return (
     <div className={cn("flex flex-wrap items-end justify-between gap-3", className)}>
       <div className="space-y-1">
-        <Tag className={cn("font-medium tracking-tight", Tag === "h2" ? "text-lg" : "text-base")}>
+        <Tag className={cn("font-semibold tracking-tight", Tag === "h2" ? "text-lg" : "text-base")}>
           {title}
         </Tag>
         {description && <p className="text-sm text-muted-foreground">{description}</p>}

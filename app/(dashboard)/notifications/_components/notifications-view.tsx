@@ -12,7 +12,7 @@ import {
   Mail,
   Settings2,
   ShieldAlert,
-  Bot,
+  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -40,7 +40,7 @@ const categoryMeta: Record<Category, { label: string; icon: LucideIcon; classNam
   access: { label: "Access", icon: KeyRound, className: "text-primary" },
   document: { label: "Document", icon: FileText, className: "text-brand-cyan" },
   system: { label: "System", icon: Bell, className: "text-muted-foreground" },
-  ai: { label: "AI", icon: Bot, className: "text-brand-purple" },
+  ai: { label: "AI", icon: Sparkles, className: "text-brand-purple" },
 };
 
 /**
@@ -213,7 +213,7 @@ export function NotificationsView() {
                       <span className={cn("text-sm", unreadItem ? "font-semibold" : "font-medium")}>
                         {notification.title}
                       </span>
-                      <span className="rounded-md border border-border px-1.5 py-0.5 text-xs font-normal text-muted-foreground">
+                      <span className="rounded-full border border-border px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
                         {meta.label}
                       </span>
                       {notification.channel !== "IN_APP" && (
@@ -241,7 +241,10 @@ export function NotificationsView() {
                     </time>
                   </span>
                   {unreadItem && (
-                    <span className="mt-2 size-2 shrink-0 rounded-full bg-primary" aria-hidden />
+                    <span
+                      className="mt-2 size-2 shrink-0 rounded-full bg-primary shadow-glow-blue"
+                      aria-hidden
+                    />
                   )}
                 </button>
               );

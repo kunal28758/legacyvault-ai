@@ -440,14 +440,27 @@ export function DeadManSwitchView() {
       )}
 
       {/* State machine */}
-      <Card>
-        <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0">
+      <Card className="glass-highlight relative overflow-hidden glass-strong">
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute -top-20 -left-20 size-64 rounded-full blur-3xl",
+            view.tone === "success"
+              ? "bg-success/12"
+              : view.tone === "danger"
+                ? "bg-destructive/12"
+                : view.tone === "warning"
+                  ? "bg-warning/10"
+                  : "bg-primary/8",
+          )}
+        />
+        <CardHeader className="relative flex flex-row flex-wrap items-start justify-between gap-3 space-y-0">
           <div className="flex min-w-0 items-center gap-4">
             <span
               className={cn(
-                "icon-tile size-12 shrink-0 rounded-xl",
+                "icon-tile size-14 shrink-0 rounded-2xl",
                 view.tone === "success"
-                  ? "text-success"
+                  ? "text-success shadow-glow-success"
                   : view.tone === "danger"
                     ? "text-destructive"
                     : view.tone === "warning"
@@ -455,10 +468,12 @@ export function DeadManSwitchView() {
                       : "text-muted-foreground",
               )}
             >
-              <TimerReset className="size-6" aria-hidden />
+              <TimerReset className="size-7" aria-hidden />
             </span>
             <div className="min-w-0">
-              <p className="text-xs font-medium text-muted-foreground">Current state</p>
+              <p className="text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+                Current state
+              </p>
               <CardTitle
                 className="font-heading text-2xl font-semibold tracking-tight"
                 data-testid="dms-state"
@@ -530,7 +545,7 @@ export function DeadManSwitchView() {
                     {stage.description}
                   </span>
                   {state === "current" && (
-                    <span className="rounded-md bg-foreground/10 px-1.5 text-xs font-medium text-foreground">
+                    <span className="rounded-full bg-foreground/10 px-1.5 text-[10px] font-semibold tracking-wide text-foreground uppercase">
                       Now
                     </span>
                   )}

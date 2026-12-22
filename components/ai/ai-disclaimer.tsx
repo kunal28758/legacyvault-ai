@@ -1,4 +1,4 @@
-import { Bot, Scale } from "lucide-react";
+import { Scale, Sparkles } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -31,7 +31,7 @@ export function AiGeneratedLabel({ className }: { className?: string }) {
         className,
       )}
     >
-      <Bot className="size-3" aria-hidden />
+      <Sparkles className="size-3" aria-hidden />
       AI-generated
     </span>
   );

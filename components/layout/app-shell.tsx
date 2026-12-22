@@ -131,7 +131,8 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
       >
         Skip to main content
       </a>
-      {/* Solid archival canvas */}
+      {/* Ambient light: a faint blue wash from the top of the workspace. */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 bg-gradient-surface" />
 
       {/* Desktop sidebar */}
       <aside
@@ -313,10 +314,10 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
                 aria-expanded={false}
                 aria-label="Open Voice Copilot"
                 title="Voice Copilot (Ctrl+. / Cmd+.)"
-                className="h-10 gap-2 rounded-full border border-border bg-card px-3.5 text-foreground shadow-elevated transition-colors hover:bg-surface-raised"
+                className="h-11 gap-2 rounded-full bg-gradient-ai px-4 text-white shadow-glow-purple ring-1 ring-white/20 transition-transform hover:-translate-y-0.5 hover:brightness-110"
               >
-                <Mic className="size-4 text-brand-purple" aria-hidden />
-                <span className="text-xs font-medium">Voice Copilot</span>
+                <Mic className="size-4" aria-hidden />
+                <span className="text-xs font-semibold">Speak AI</span>
               </Button>
             </div>
           )
@@ -363,7 +364,7 @@ function SecurityChip({ mfaEnabled }: { mfaEnabled: boolean | undefined }) {
     return (
       <span
         aria-hidden
-        className="hidden h-8 w-[74px] rounded-full border border-border/60 bg-surface/60 xl:flex"
+        className="hidden h-8 w-[74px] animate-pulse rounded-full border border-border/60 bg-surface/40 xl:flex"
       />
     );
   }
