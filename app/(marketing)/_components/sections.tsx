@@ -253,7 +253,7 @@ export function Capabilities() {
             >
               <Card
                 className={cn(
-                  "group glass-highlight h-full surface-interactive overflow-hidden glass",
+                  "group glass-highlight h-full overflow-hidden surface-interactive glass",
                   flagship && "border-primary/20 bg-card/85",
                   "ai" in rest && "border-gradient-ai",
                 )}
@@ -345,7 +345,7 @@ export function HowItWorks() {
             {steps.map((step, index) => (
               <li
                 key={step.title}
-                className="group glass-highlight relative flex h-full surface-interactive flex-col gap-4 rounded-2xl p-5 glass"
+                className="group glass-highlight relative flex h-full flex-col gap-4 rounded-2xl surface-interactive p-5 glass"
               >
                 <div className="flex items-center justify-between">
                   <span
@@ -565,7 +565,7 @@ export function AccessRoles() {
       <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {roles.map(({ icon: Icon, name, scope, points }, index) => (
           <Reveal key={name} delay={index * 0.06}>
-            <div className="glass-highlight flex h-full surface-interactive flex-col gap-4 rounded-2xl p-5 glass">
+            <div className="glass-highlight flex h-full flex-col gap-4 rounded-2xl surface-interactive p-5 glass">
               <div className="flex items-center justify-between">
                 <span className="icon-tile size-11 rounded-xl text-primary">
                   <Icon className="size-5" aria-hidden />
@@ -745,7 +745,7 @@ export function Plans() {
         <div className="mt-12 grid gap-4 lg:grid-cols-3">
           {planParts.map(({ icon: Icon, name, summary, items }, index) => (
             <Reveal key={name} delay={index * 0.07}>
-              <div className="glass-highlight flex h-full surface-interactive flex-col gap-5 rounded-2xl p-6 glass">
+              <div className="glass-highlight flex h-full flex-col gap-5 rounded-2xl surface-interactive p-6 glass">
                 <div className="flex items-center justify-between">
                   <span className="icon-tile size-11 rounded-xl text-primary">
                     <Icon className="size-5" aria-hidden />

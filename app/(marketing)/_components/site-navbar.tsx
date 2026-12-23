@@ -69,9 +69,9 @@ export function SiteNavbar({ isSignedIn }: { isSignedIn: boolean }) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 transition-[background-color,border-color,box-shadow] duration-300",
+        "sticky top-0 z-40 transition-[background-color,border-color] duration-300",
         scrolled
-          ? "border-b border-glass-border bg-background/72 backdrop-blur-xl backdrop-saturate-[150%]"
+          ? "border-b border-glass-border bg-background/45 backdrop-blur-3xl backdrop-saturate-[200%]"
           : "border-b border-transparent bg-transparent",
       )}
     >
@@ -80,7 +80,7 @@ export function SiteNavbar({ isSignedIn }: { isSignedIn: boolean }) {
         <nav
           aria-label="Site"
           className={cn(
-            "hidden items-center gap-0.5 rounded-full p-1 lg:flex",
+            "hidden items-center gap-0.5 rounded-lg p-1 lg:flex",
             !scrolled && "liquid-pill",
           )}
         >
@@ -88,7 +88,7 @@ export function SiteNavbar({ isSignedIn }: { isSignedIn: boolean }) {
             <Link
               key={link.href}
               href={link.href}
-              className="rounded-full px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors outline-none hover:bg-background/55 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded-md px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors outline-none hover:bg-background/45 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
               {link.label}
             </Link>

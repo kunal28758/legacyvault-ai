@@ -52,7 +52,7 @@ export function Hero() {
       <div className="relative mx-auto grid w-full max-w-7xl gap-10 px-4 pt-12 pb-16 sm:px-6 sm:pt-16 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-14 lg:py-24">
         <div className="flex flex-col gap-6">
           <span
-            className="glass-shine inline-flex w-fit hero-fade items-center gap-2 rounded-full border-brand-purple/25 px-3.5 py-1.5 text-xs font-medium liquid-pill"
+            className="glass-shine inline-flex w-fit hero-fade items-center gap-2 rounded-md border-brand-purple/20 px-3 py-1.5 text-xs font-medium liquid-pill"
             style={fadeDelay()}
           >
             <Sparkles className="size-3.5 text-brand-purple" aria-hidden />
@@ -77,7 +77,7 @@ export function Hero() {
               href="/sign-up"
               className={cn(
                 buttonVariants({ size: "lg" }),
-                "group glass-shine h-12 rounded-xl bg-gradient-brand px-6 text-base",
+                "group glass-shine h-12 rounded-lg bg-gradient-brand px-6 text-base",
               )}
             >
               Start your legacy plan
@@ -90,7 +90,7 @@ export function Hero() {
               href="#how-it-works"
               className={cn(
                 buttonVariants({ size: "lg", variant: "outline" }),
-                "group h-12 rounded-xl px-6 text-base liquid-pill",
+                "group h-12 rounded-lg px-6 text-base liquid-pill",
               )}
             >
               See how it works
@@ -108,7 +108,7 @@ export function Hero() {
             {TRUST.map(({ icon: Icon, label }) => (
               <li
                 key={label}
-                className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm text-muted-foreground liquid-pill"
+                className="flex items-center gap-2 rounded-md px-3 py-1.5 text-sm text-muted-foreground liquid-pill"
               >
                 <Icon className="size-3.5 text-success" aria-hidden />
                 {label}
@@ -130,8 +130,8 @@ export function Hero() {
             className="pointer-events-none absolute -inset-8 animate-orb-drift rounded-[3rem] bg-[radial-gradient(58%_58%_at_35%_30%,color-mix(in_oklch,var(--brand-blue)_32%,transparent),color-mix(in_oklch,var(--brand-purple)_16%,transparent)_55%,transparent_80%)] blur-2xl"
             aria-hidden
           />
-          <div className="glass-highlight relative rounded-[1.75rem] p-2 glass">
-            <div className="glass-shine relative z-10 overflow-hidden rounded-[1.25rem] border border-glass-border">
+          <div className="glass-highlight relative rounded-xl p-1.5 glass">
+            <div className="glass-shine relative z-10 overflow-hidden rounded-lg border border-glass-border">
               <Image
                 src={heroImage}
                 alt="Illustration: a signed legacy plan with a green verified seal, a family photograph and a brass key resting on a navy portfolio."
@@ -142,7 +142,7 @@ export function Hero() {
                 className="h-auto w-full"
               />
             </div>
-            <div className="relative z-10 mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-xs liquid-pill">
+            <div className="relative z-10 mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-md px-3.5 py-2 text-xs liquid-pill">
               <span className="flex items-center gap-1.5 font-medium text-foreground">
                 <Lock className="size-3.5 text-success" aria-hidden />
                 AES-256-GCM encrypted vault
