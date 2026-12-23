@@ -599,7 +599,7 @@ test.describe("legacy execution engine", () => {
     const banner = page.getByTestId("dms-release-held");
     await expect(banner).toContainText("Release on hold: nothing has been released.");
     await expect(banner).toContainText("Held since");
-    await expect(banner).toContainText("Checking in cancels it.");
+    await expect(banner).toContainText("Check in to cancel.");
     // A bounce or a failed send is never counted as the owner having been warned.
     await expect(banner).toContainText(
       mail ? "Latest warning bounced" : "Latest warning could not be sent",
@@ -609,7 +609,9 @@ test.describe("legacy execution engine", () => {
       timeout: 60_000,
     });
     await page.goto("/security-center");
-    await expect(page.getByText(/Release on hold: no warning email/).first()).toBeVisible({
+    await expect(
+      page.getByText(/Release paused — warning email not confirmed/).first(),
+    ).toBeVisible({
       timeout: 60_000,
     });
     const { data: tokens } = await service
