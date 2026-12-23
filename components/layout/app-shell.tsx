@@ -147,7 +147,7 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
             compact && "justify-center px-0",
           )}
         >
-          <BrandLogo href="/dashboard" compact={compact} />
+          <BrandLogo href="/" compact={compact} />
           {!compact && (
             <CollapseButton compact={compact} onToggle={toggleCompact} className="-mr-1" />
           )}
@@ -182,7 +182,7 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
               className="w-[86vw] max-w-[300px] gap-0 border-sidebar-border bg-sidebar p-0"
             >
               <SheetHeader className="h-16 justify-center px-4">
-                <BrandLogo href="/dashboard" />
+                <BrandLogo href="/" />
                 <SheetTitle className="sr-only">Navigation</SheetTitle>
                 <SheetDescription className="sr-only">Primary product navigation</SheetDescription>
               </SheetHeader>
@@ -204,7 +204,7 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
               aria-label="Breadcrumb"
               className="hidden items-center gap-1 text-xs text-muted-foreground md:flex"
             >
-              <Link href="/dashboard" className="transition-colors hover:text-foreground">
+              <Link href="/" className="transition-colors hover:text-foreground">
                 Home
               </Link>
               {crumbs.map((crumb, index) => (
