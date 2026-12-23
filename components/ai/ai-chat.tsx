@@ -36,11 +36,15 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { ApiError, apiClient } from "@/lib/client/api-client";
 import {
   VOICE_RATES,
+  VOICE_STYLES,
+  getVoicePreviewText,
+  getVoiceStylePreset,
   parseVoiceConfirmation,
   useVoicePreferences,
   useVoiceReply,
   writeVoicePreferences,
   type VoiceLang,
+  type VoiceStyle,
 } from "@/lib/client/speech";
 import type { CopilotCommandKind, CopilotCommandResult } from "@/lib/types/ai";
 import { MAX_DOCUMENT_BYTES } from "@/lib/uploads/file-types";
@@ -165,11 +169,12 @@ export function AIChat({
   const {
     lang: voiceLang,
     rate: voiceRate,
+    style: voiceStyle,
     voiceURI,
     autoSendVoice,
     speakReplies,
   } = useVoicePreferences();
-  const voiceReply = useVoiceReply(voiceLang, voiceRate, voiceURI);
+  const voiceReply = useVoiceReply(voiceLang, voiceRate, voiceURI, voiceStyle);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [interimVoice, setInterimVoice] = useState("");
@@ -206,6 +211,21 @@ export function AIChat({
     const idx = VOICE_RATES.findIndex((item) => item.value === voiceRate);
     const next = VOICE_RATES[(idx + 1) % VOICE_RATES.length]!.value;
     writeVoicePreferences({ rate: next });
+  };
+
+  const cycleVoiceStyle = () => {
+    const idx = VOICE_STYLES.findIndex((item) => item.value === voiceStyle);
+    const next: VoiceStyle = VOICE_STYLES[(idx + 1) % VOICE_STYLES.length]!.value;
+    writeVoicePreferences({ style: next });
+    voiceReply.speak("voice-preview", getVoicePreviewText(voiceLang, next), voiceLang);
+  };
+
+  const previewVoice = () => {
+    if (voiceReply.speakingId === "voice-preview") {
+      voiceReply.stop();
+      return;
+    }
+    voiceReply.speak("voice-preview", getVoicePreviewText(voiceLang, voiceStyle), voiceLang);
   };
 
   const updateVoiceURI = (nextURI: string) => {
@@ -685,12 +705,32 @@ export function AIChat({
                       <button
                         type="button"
                         disabled={disabled}
+                        onClick={cycleVoiceStyle}
+                        aria-label={`Voice style ${getVoiceStylePreset(voiceStyle).label}`}
+                        title="Switch voice style (Cute, Warm, Natural, Calm)"
+                        className="rounded-full border border-brand-purple/35 bg-brand-purple/10 px-2 py-0.5 text-[10px] font-medium text-foreground transition-colors outline-none hover:bg-brand-purple/20 focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {getVoiceStylePreset(voiceStyle).label}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={disabled}
                         onClick={cycleVoiceRate}
                         aria-label={`Speech speed ${voiceRate}x`}
                         title="Change speech speed"
                         className="rounded-full border border-border bg-muted/40 px-2 py-0.5 text-[10px] font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         {voiceRate}x
+                      </button>
+                      <button
+                        type="button"
+                        disabled={disabled}
+                        onClick={previewVoice}
+                        aria-label="Preview voice"
+                        title="Test how this voice sounds"
+                        className="rounded-full border border-border bg-muted/40 px-2 py-0.5 text-[10px] font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {voiceReply.speakingId === "voice-preview" ? "Stop" : "Test"}
                       </button>
                       {voiceReply.voices.length > 0 && (
                         <select
@@ -699,7 +739,7 @@ export function AIChat({
                           onChange={(e) => updateVoiceURI(e.target.value)}
                           className="h-8 max-w-44 rounded-full border border-border bg-background px-2.5 text-base text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-6 md:max-w-36 md:text-[10px]"
                         >
-                          <option value="">Auto voice ({voiceLang})</option>
+                          <option value="">Auto best ({voiceLang})</option>
                           {voiceReply.voices.map((v) => (
                             <option key={v.voiceURI} value={v.voiceURI}>
                               {v.name} ({v.lang})
