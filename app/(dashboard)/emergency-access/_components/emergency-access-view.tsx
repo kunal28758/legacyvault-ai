@@ -140,7 +140,7 @@ export function EmergencyAccessView() {
       <PageHeader
         eyebrow="Protection"
         title="Emergency access"
-        description="OTP-verified emergency requests with your approval or timeout rules."
+        description="OTP-verified requests with approval or timeout rules."
         actions={
           <Button
             onClick={() => {
@@ -220,9 +220,8 @@ export function EmergencyAccessView() {
                           )}
                           {request.autoGrantHeldAt && (
                             <p className="text-xs text-warning" data-testid="ea-auto-grant-held">
-                              Automatic grant on hold: we have not confirmed that the alert about
-                              this request reached your inbox. Your timeout rule applies only once
-                              it has; until then nothing is granted unless you approve.
+                              Auto-grant held until alert email delivery is confirmed. Approve or
+                              deny anytime.
                             </p>
                           )}
                         </div>
@@ -390,22 +389,10 @@ export function EmergencyAccessView() {
           <Card className="glass">
             <CardContent className="space-y-3 p-5 text-sm">
               {[
-                {
-                  icon: Mail,
-                  text: "The contact requests access from their personal link; the email must match the one you designated.",
-                },
-                {
-                  icon: ShieldCheck,
-                  text: "A 6-digit one-time code (15 min, 3 attempts) proves they control that inbox.",
-                },
-                {
-                  icon: Clock,
-                  text: "You are notified immediately. Approve or deny with re-verification, or let your timeout rule decide.",
-                },
-                {
-                  icon: KeyRound,
-                  text: "Access is scoped to what you chose, time-limited, revocable and fully audited. Links are never stored in plaintext.",
-                },
+                { icon: Mail, text: "Personal link + email match." },
+                { icon: ShieldCheck, text: "6-digit OTP (15 min, 3 tries)." },
+                { icon: Clock, text: "Instant alert — approve, deny, or timeout." },
+                { icon: KeyRound, text: "Scoped, expiring, revocable & audited." },
               ].map(({ icon: Icon, text }, index) => (
                 <p key={index} className="flex items-start gap-3">
                   <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-cyan/15 text-brand-cyan">
@@ -628,10 +615,7 @@ function EmergencyContactForm({
         <SheetTitle>
           {editing ? "Edit emergency contact" : "Designate an emergency contact"}
         </SheetTitle>
-        <SheetDescription>
-          They receive a designation email with their personal request link. Only active
-          beneficiaries can be chosen.
-        </SheetDescription>
+        <SheetDescription>Active beneficiaries only. We email their request link.</SheetDescription>
       </SheetHeader>
       <div className="space-y-5 px-4">
         <FormField label="Beneficiary" required>

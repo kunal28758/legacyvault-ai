@@ -137,9 +137,7 @@ describe("MfaManagementCard", () => {
       "href",
       "/dead-man-switch",
     );
-    expect(
-      screen.getByText(/SMS text-message codes and hardware Passkeys are not enabled/i),
-    ).toBeVisible();
+    expect(screen.getByText(/SMS and Passkeys are unavailable/i)).toBeVisible();
 
     fireEvent.click(screen.getByRole("button", { name: /Set up authenticator app here/i }));
 

@@ -39,9 +39,13 @@ import { useLegacyPlanOverview } from "@/hooks/use-legacy-plan";
 import { useLegacyState } from "@/hooks/use-legacy-snapshot";
 import { useNow } from "@/hooks/use-now";
 import { useProfile } from "@/hooks/use-profile";
-import { securityChecks, securityScore } from "@/lib/client/security-checks";
+import {
+  countEncryptedFields,
+  securityBand,
+  securityChecks,
+  securityScore,
+} from "@/lib/client/security-checks";
 import { formatRelative } from "@/lib/format";
-import { isZeroKnowledgeFileName } from "@/lib/client/zk-crypto";
 
 /** Sessions listed before "Show all" — long-lived accounts can have dozens. */
 const SESSIONS_SHOWN = 6;
@@ -82,7 +86,7 @@ export function SecurityCenterView() {
       new Date(b.lastActiveAt).getTime() - new Date(a.lastActiveAt).getTime(),
   );
 
-  if (profile.isPending) return <PageSkeleton stats={0} />;
+  if (profile.isPending || (legacy.isPending && !legacy.state)) return <PageSkeleton stats={0} />;
 
   const beneficiaryItems = beneficiaries.data?.items ?? [];
   const checks = securityChecks({
@@ -90,19 +94,26 @@ export function SecurityCenterView() {
     emailVerified: profile.data?.emailVerified ?? false,
     alternateEmail: profile.data?.alternateEmail ?? null,
     beneficiaryCount: beneficiaryItems.length,
-    activeBeneficiaryCount: beneficiaryItems.filter((b) => b.status !== "INACTIVE").length,
-    planFinalized: (plan.data?.versions.length ?? 0) > 0,
-    deadManSwitch: dms.data ?? null,
+    activeBeneficiaryCount: beneficiaryItems.filter((b) => b.status === "ACTIVE").length,
+    pendingBeneficiaryCount: beneficiaryItems.filter((b) => b.status === "PENDING").length,
+    planFinalized:
+      Boolean(legacy.state?.snapshot.plan.finalized) || (plan.data?.versions.length ?? 0) > 0,
+    planHasDraft: Boolean(
+      legacy.state?.snapshot.plan.exists && !legacy.state.snapshot.plan.finalized,
+    ),
+    deadManSwitch: dms.data ?? legacy.state?.records.dms ?? null,
     emergencyContactCount: emergency.data?.contacts.length ?? 0,
-    encryptedFieldCount:
-      (profile.data?.hasIdentificationDetails ? 1 : 0) +
-      (legacy.state
-        ? legacy.state.records.assets.length +
-          legacy.state.records.documents.filter((d) => isZeroKnowledgeFileName(d.name)).length
-        : 0),
+    encryptedFieldCount: countEncryptedFields({
+      hasIdentificationDetails: Boolean(profile.data?.hasIdentificationDetails),
+      assets: legacy.state?.records.assets ?? [],
+      documents: legacy.state?.records.documents ?? [],
+    }),
   });
   const score = securityScore(checks);
-  const recommendations = checks.filter((c) => c.status !== "good");
+  const band = securityBand(score, checks);
+  const recommendations = checks
+    .filter((c) => c.status !== "good")
+    .sort((a, b) => b.weight - b.earned - (a.weight - a.earned));
   const securityEvents = (activity.data?.items ?? []).filter((entry) =>
     /^(auth|session|access|ea|dms|user)\.|credential|sensitive/.test(entry.action),
   );
@@ -130,23 +141,13 @@ export function SecurityCenterView() {
           <CardContent className="flex flex-col items-center gap-5 p-5 sm:flex-row sm:gap-6 sm:p-6">
             <ProgressRing
               value={score}
-              label="Security score"
-              tone={score >= 80 ? "success" : score >= 60 ? "warning" : "danger"}
+              label={`Security score ${score} out of 100`}
+              tone={band.tone}
             />
             <div className="space-y-2">
-              <p className="text-lg font-semibold">
-                {score >= 80
-                  ? "Strong protection"
-                  : score >= 60
-                    ? "Good — a few gaps"
-                    : "Needs attention"}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                {recommendations.length
-                  ? `${recommendations.length} recommendation${recommendations.length === 1 ? "" : "s"} below.`
-                  : "Every control is in a good state."}
-              </p>
-              <StatusBadge tone={score >= 80 ? "success" : score >= 60 ? "warning" : "danger"}>
+              <p className="text-lg font-semibold">{band.label}</p>
+              <p className="text-sm text-muted-foreground">{band.summary}</p>
+              <StatusBadge tone={band.tone}>
                 {profile.data?.mfaEnabled ? "2FA on" : "2FA off"}
               </StatusBadge>
             </div>
@@ -155,29 +156,15 @@ export function SecurityCenterView() {
         <Card className="glass lg:col-span-2">
           <CardHeader>
             <CardTitle className="text-base">Always on</CardTitle>
-            <p className="text-sm text-muted-foreground">
-              Platform controls that do not depend on your settings.
-            </p>
+            <p className="text-sm text-muted-foreground">Built-in platform protections.</p>
           </CardHeader>
           <CardContent>
             <ul className="grid gap-3 sm:grid-cols-2">
               {[
-                {
-                  icon: Lock,
-                  text: "Sensitive fields encrypted with AES-256-GCM before they are stored",
-                },
-                {
-                  icon: ShieldCheck,
-                  text: "Ownership and role checked server-side on every request, with row-level security as a second barrier",
-                },
-                {
-                  icon: KeyRound,
-                  text: "Access links are stored hash-only, expire within 30 days, can be revoked, and are exchanged for a short-lived secure session",
-                },
-                {
-                  icon: ActivityIcon,
-                  text: "An append-only audit log records who did what, when and with which outcome",
-                },
+                { icon: Lock, text: "AES-256-GCM encrypted fields" },
+                { icon: ShieldCheck, text: "Server-side auth + row-level security" },
+                { icon: KeyRound, text: "Hashed, expiring, revocable access links" },
+                { icon: ActivityIcon, text: "Append-only security audit log" },
               ].map(({ icon: Icon, text }) => (
                 <li
                   key={text}
@@ -193,10 +180,7 @@ export function SecurityCenterView() {
       </div>
 
       <div className="space-y-4">
-        <SectionHeading
-          title="Controls"
-          description="Each control shows its state, what it protects and the next step."
-        />
+        <SectionHeading title="Controls" description="Live status and point weight per control." />
         <StaggerGrid className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {checks.map((check) => (
             <StaggerItem key={check.id}>
@@ -224,8 +208,7 @@ export function SecurityCenterView() {
           <CardHeader>
             <CardTitle className="text-base">Active sessions</CardTitle>
             <p className="text-sm text-muted-foreground">
-              Devices signed in to your account. Sessions are managed by Clerk; revocation is
-              audited.
+              Signed-in devices. Revocation is logged.
             </p>
           </CardHeader>
           <CardContent>
@@ -317,7 +300,7 @@ export function SecurityCenterView() {
           <CardContent>
             {recommendations.length === 0 ? (
               <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
-                Nothing to recommend — keep checking in and reviewing periodically.
+                All controls active.
               </p>
             ) : (
               <ul className="space-y-2">
@@ -354,7 +337,7 @@ export function SecurityCenterView() {
       <div id="audit" className="scroll-mt-24 space-y-4">
         <SectionHeading
           title="Recent security events"
-          description="Sign-ins, re-verified reveals, access links, switch and emergency-access changes."
+          description="Sign-ins, reveals, links, and switch changes."
         />
         <Card className="glass">
           <CardContent className="p-5">

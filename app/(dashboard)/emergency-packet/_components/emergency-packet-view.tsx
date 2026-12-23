@@ -282,7 +282,7 @@ export function EmergencyPacketView() {
                   onChange={(e) => updateField("firstStepsNote", e.target.value)}
                   rows={4}
                   maxLength={1500}
-                  placeholder="e.g. Call my spouse first, then inform CA Ramesh and my brother. Open your LegacyVault access email link to see assigned records."
+                  placeholder="e.g. Call spouse first, then CA Ramesh and brother."
                   className="print:hidden"
                 />
                 <p className="hidden rounded-md border border-border p-3 text-sm whitespace-pre-wrap print:block">
@@ -304,7 +304,7 @@ export function EmergencyPacketView() {
                   onChange={(e) => updateField("documentLocationsNote", e.target.value)}
                   rows={4}
                   maxLength={1200}
-                  placeholder="e.g. Blue folder in bedroom cupboard (birth/marriage certs), signed will copy with lawyer, property deeds in home bank locker."
+                  placeholder="e.g. Blue folder in cupboard, signed will with lawyer, deeds in locker."
                   className="print:hidden"
                 />
                 <p className="hidden rounded-md border border-border p-3 text-sm whitespace-pre-wrap print:block">
@@ -345,7 +345,7 @@ export function EmergencyPacketView() {
                   onChange={(e) => updateField("executorNote", e.target.value)}
                   rows={3}
                   maxLength={1000}
-                  placeholder="e.g. Monthly EMIs and utility autopays run from primary salary bank. Check Documents → Insurance for policy claim instructions."
+                  placeholder="e.g. EMIs run from salary bank. Claim notes in Insurance folder."
                   className="print:hidden"
                 />
                 <p className="hidden rounded-md border border-border p-3 text-sm whitespace-pre-wrap print:block">
@@ -366,7 +366,7 @@ export function EmergencyPacketView() {
               Key people &amp; trusted contacts
             </CardTitle>
             <CardDescription>
-              Auto-listed from beneficiaries, Dead Man&apos;s Switch, and emergency contacts.
+              Synced from beneficiaries, switch, and emergency contacts.
             </CardDescription>
           </div>
           <Link
@@ -380,8 +380,7 @@ export function EmergencyPacketView() {
         <CardContent>
           {keyPeople.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No beneficiaries or trusted contacts added yet. Add them in Beneficiaries so they
-              appear here automatically.
+              Add people in Beneficiaries to show them here.
             </p>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">

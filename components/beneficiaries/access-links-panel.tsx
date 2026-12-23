@@ -148,12 +148,10 @@ export function AccessLinksPanel({
         <KeyRound className="size-4 text-primary" aria-hidden /> Access links
       </p>
       <p className="text-xs leading-5 text-muted-foreground">
-        A link covers only what this person is assigned, expires within 30 days and is exchanged
-        once for a secure session. Only its hash is stored — it cannot be shown again later.
+        Scoped to assigned items, expires in 30 days, hashed and shown only once.
       </p>
       <p className="text-xs leading-5 text-muted-foreground">
-        Sharing a document emails them a link automatically. Create one here only for assets,
-        videos, or to send a fresh link.
+        Docs send a link automatically. Generate one here for assets, videos, or a fresh link.
       </p>
 
       {issued && (
@@ -177,7 +175,7 @@ export function AccessLinksPanel({
 
       {shareable.length === 0 ? (
         <p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-xs text-muted-foreground">
-          Nothing is assigned to this person yet, so there is nothing a link could cover.
+          Nothing assigned yet.
         </p>
       ) : (
         <div className="space-y-2">

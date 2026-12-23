@@ -157,7 +157,7 @@ export const RULES: Record<RuleId, RuleDefinition> = {
     cta: "Link documents",
     listHref: "/assets?rule=ASSET-DOC-001",
     summary: (c) => `${n(c, "asset")} ${c === 1 ? "has" : "have"} no supporting document`,
-    why: "A statement, deed or policy linked to the asset helps your family find and claim it.",
+    why: "Helps family locate and claim the asset.",
   },
   "ASSET-INSTR-001": {
     type: "MISSING",
@@ -167,7 +167,7 @@ export const RULES: Record<RuleId, RuleDefinition> = {
     cta: "Add instructions",
     listHref: "/assets?rule=ASSET-INSTR-001",
     summary: (c) => `${n(c, "asset")} ${c === 1 ? "has" : "have"} no instructions`,
-    why: "Say what should happen to each asset and where its access details are kept — never the secret itself.",
+    why: "Say what to do and where details live — never secrets.",
   },
   "ASSET-REL-001": {
     type: "MISSING",
@@ -177,7 +177,7 @@ export const RULES: Record<RuleId, RuleDefinition> = {
     cta: "Review release scope",
     listHref: "/intelligence?rule=ASSET-REL-001",
     summary: (c) => `${n(c, "assigned asset")} outside your emergency release`,
-    why: "Your trusted contacts would not learn about these assets through a release. Add them to the release scope if they should — nothing is changed for you.",
+    why: "Trusted contacts won’t see these until added to release scope.",
   },
   "DOC-CAT-001": {
     type: "MISSING",
@@ -187,7 +187,7 @@ export const RULES: Record<RuleId, RuleDefinition> = {
     cta: "Categorize",
     listHref: "/documents",
     summary: (c) => `${n(c, "document")} ${c === 1 ? "has" : "have"} no category`,
-    why: "Categories let LegacyVault tell you what is missing and what is about to lapse.",
+    why: "Categories power expiry and gap checks.",
   },
   "EA-CONTACT-001": {
     type: "MISSING",
@@ -197,7 +197,7 @@ export const RULES: Record<RuleId, RuleDefinition> = {
     cta: "Designate",
     listHref: "/emergency-access",
     summary: () => "No emergency contact designated",
-    why: "No one can request access to your legacy if something happens suddenly.",
+    why: "No emergency contact is designated.",
   },
   "WILL-001": {
     type: "MISSING",
@@ -218,7 +218,7 @@ export const RULES: Record<RuleId, RuleDefinition> = {
     listHref: "/intelligence?rule=BEN-RES-001",
     summary: (c) =>
       `${n(c, "beneficiary", "beneficiaries")} ${c === 1 ? "has" : "have"} nothing assigned`,
-    why: "Assign something to each person, or review whether they still need access.",
+    why: "Assign items or review whether access is still needed.",
   },
   "DOC-EXP-001": {
     type: "EXPIRING",
@@ -292,7 +292,7 @@ export const RULES: Record<RuleId, RuleDefinition> = {
     cta: "Link documents",
     listHref: "/intelligence?rule=DOC-ASSET-001",
     summary: (c) => `${n(c, "document")} not linked to an asset`,
-    why: "Link property, insurance, financial and business documents to the asset they support.",
+    why: "Attach supporting policies or deeds to matching assets.",
   },
   "RULE-001": {
     type: "CONFLICT",

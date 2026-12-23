@@ -161,7 +161,7 @@ const OUTCOMES: Record<string, { icon: typeof Clock; tone: string; title: string
       icon: Clock,
       tone: "bg-brand-purple/15 text-brand-purple",
       title: "Verified — waiting for a decision",
-      body: "The account holder has been asked to approve. If they approve, your access link arrives by email. You can close this page; nothing is lost.",
+      body: "Approval requested. If approved, your access link arrives by email.",
     },
     APPROVED: {
       icon: CheckCircle2,

@@ -51,8 +51,7 @@ export function LiveAccessLinks() {
           Live access links
         </CardTitle>
         <p className="text-sm text-muted-foreground">
-          Every link that can still open something, scoped to what it was issued for. Revoking takes
-          effect on the next request.
+          Active scoped links. Revoking works immediately.
         </p>
       </CardHeader>
       <CardContent>

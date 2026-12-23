@@ -243,8 +243,7 @@ export function WillGeneratorView() {
           <ShieldAlert className="size-4" />
           <AlertTitle>AI provider not configured</AlertTitle>
           <AlertDescription>
-            Add an OpenAI, Gemini, or fallback AI key in your environment to generate new drafts.
-            Existing encrypted drafts remain viewable and exportable below.
+            Add an AI key in env to generate new drafts. Saved drafts stay viewable below.
           </AlertDescription>
         </Alert>
       )}
@@ -289,7 +288,7 @@ export function WillGeneratorView() {
                     maxLength={5000}
                     value={nlInput}
                     onChange={(e) => setNlInput(e.target.value)}
-                    placeholder="Describe how you want your assets distributed, guardianship preferences, or special requests. We automatically include your recorded beneficiaries and asset names."
+                    placeholder="Share distribution, guardianship, or special wishes — records are included automatically."
                     disabled={!configured || generateDraft.isPending}
                   />
                 </div>

@@ -229,7 +229,7 @@ export function GlobalVoiceCopilot({
               suggestions={suggestionsForPath(pathname)}
               placeholder="Speak or type: 'Meri will banao', 'Add beneficiary'…"
               emptyTitle="Speak or command anything"
-              emptyDescription="Draft a will, assign assets, add contacts, record life events, check notifications, or analyze documents — always with a confirm card first."
+              emptyDescription="Speak or type any command — always confirm before saving."
               unavailableReason={unavailableReason}
             />
           </div>

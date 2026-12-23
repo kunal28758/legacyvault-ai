@@ -663,9 +663,8 @@ export function DeadManSwitchView() {
                 Release on hold: nothing has been released.
               </p>
               <p className="text-muted-foreground">
-                The release point was reached, but no warning email to you has been confirmed
-                delivered, so LegacyVault will not release anything yet. It continues only once a
-                warning is confirmed delivered. Checking in cancels it.
+                No warning email was confirmed delivered yet, so release is held. Check in to
+                cancel.
               </p>
               <dl className="grid gap-x-4 gap-y-1 text-xs text-muted-foreground sm:grid-cols-3">
                 <div>
@@ -707,8 +706,7 @@ export function DeadManSwitchView() {
           <CardHeader>
             <CardTitle className="text-base">If you stop checking in</CardTitle>
             <p className="text-sm text-muted-foreground">
-              The earliest each step can happen. The scheduled check runs hourly, and release also
-              waits until a warning email to you has been sent.
+              Earliest timeline (checked hourly). Release waits for a delivered warning email.
             </p>
           </CardHeader>
           <CardContent>
@@ -752,8 +750,7 @@ export function DeadManSwitchView() {
             <div>
               <CardTitle className="text-base">Trusted contacts</CardTitle>
               <p className="text-sm text-muted-foreground">
-                Told when the workflow starts; receive release links, opened only with a code sent
-                to their own email.
+                Notified if release starts. Access requires email OTP.
               </p>
             </div>
             <Button variant="ghost" size="sm" onClick={() => setConfigOpen(true)}>
@@ -795,7 +792,7 @@ export function DeadManSwitchView() {
           <CardHeader>
             <CardTitle className="text-base">Release scope</CardTitle>
             <p className="text-sm text-muted-foreground">
-              These are the resources that may be released — nothing else in your vault.
+              Only these selected items can be released.
             </p>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -847,9 +844,7 @@ export function DeadManSwitchView() {
             ))}
             <p className="flex items-start gap-2 text-xs leading-5 text-muted-foreground">
               <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-success" aria-hidden />
-              Release links are stored as hashes, expire after 30 days, open only after the contact
-              confirms a code, and are revoked when you recover. Account numbers and credentials are
-              never part of a release.
+              Links are hashed, expire in 30 days, and require OTP. Credentials are never released.
             </p>
           </CardContent>
         </Card>
@@ -862,9 +857,7 @@ export function DeadManSwitchView() {
               <KeyRound className="size-4 text-primary" aria-hidden />
               Release access
             </CardTitle>
-            <p className="text-sm text-muted-foreground">
-              Every release link issued, what happened to it, and when it ends.
-            </p>
+            <p className="text-sm text-muted-foreground">Issued release links and their status.</p>
           </CardHeader>
           <CardContent>
             <ul className="space-y-2">
@@ -904,7 +897,7 @@ export function DeadManSwitchView() {
             compact
             icon={TimerReset}
             title="No switch activity yet"
-            description="Check-ins, reminders, pauses and every state change will be listed here."
+            description="Check-ins, reminders, and state changes appear here."
           />
         ) : (
           <Card className="glass">
@@ -1068,8 +1061,7 @@ function DmsConfigForm({
           {status === "INACTIVE" ? "Enable the Dead Man’s Switch" : "Configure the switch"}
         </SheetTitle>
         <SheetDescription>
-          Schedule, grace period, who is contacted and exactly what may be released. Saving asks you
-          to confirm it is you.
+          Schedule, contacts, and release scope. Re-verification required to save.
         </SheetDescription>
       </SheetHeader>
       <div className="space-y-5 px-4">
@@ -1082,9 +1074,7 @@ function DmsConfigForm({
               Two-factor authentication is required before saving
             </p>
             <p className="text-muted-foreground">
-              Enable two-factor authentication before activating your Dead Man&apos;s Switch. Your
-              schedule, contacts, and scope selections above are preserved as a draft when you
-              switch to setup.
+              Turn on 2FA to activate the switch. Your draft below is saved while you set it up.
             </p>
             <Button
               type="button"
@@ -1129,7 +1119,7 @@ function DmsConfigForm({
         </FormField>
         <FormField
           label="Inactivity threshold (days)"
-          hint="7–365 days without a check-in before the grace period starts. Longer than the check-in interval."
+          hint="7–365 days before grace period starts (must exceed check-in interval)."
         >
           {(props) => (
             <Input
@@ -1173,8 +1163,7 @@ function DmsConfigForm({
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">Trusted contacts</legend>
           <p className="text-xs text-muted-foreground">
-            Choose at least one active or invited beneficiary. Being a beneficiary alone releases
-            nothing — only the people chosen here receive the release.
+            Pick at least one beneficiary to receive release alerts.
           </p>
           <ul className="space-y-2">
             {beneficiaries
@@ -1206,8 +1195,7 @@ function DmsConfigForm({
         </fieldset>
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed border-border px-3 py-2.5">
           <p className="text-xs text-muted-foreground">
-            Need to add a document for release? Its size and type are checked before it can be
-            selected.
+            Need a document for release? Upload it here.
           </p>
           <Button size="sm" variant="outline" onClick={onOpenUpload}>
             <Upload data-icon="inline-start" />

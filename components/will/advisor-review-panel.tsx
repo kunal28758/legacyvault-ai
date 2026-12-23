@@ -86,7 +86,7 @@ export function AdvisorReviewPanel({ planId }: AdvisorReviewPanelProps) {
     <div className="space-y-4">
       <SectionHeading
         title="Advisor & executor review"
-        description="Share a revocable, read-only link with your lawyer or executor so they can review your plan sections and leave feedback comments. Encrypted asset fields and vault files stay hidden."
+        description="Read-only, revocable review link. Vault files and secrets stay hidden."
       />
 
       <div className="grid gap-4 lg:grid-cols-3">

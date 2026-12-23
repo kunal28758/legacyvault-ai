@@ -394,8 +394,7 @@ function UploadForm({
                       Zero-knowledge client encryption
                     </span>
                     <span className="block text-xs text-muted-foreground">
-                      Encrypts with AES-256-GCM in your browser before upload. The server and
-                      Document AI never see your passphrase or plaintext (max 35 MB).
+                      Encrypts in-browser (AES-256-GCM, max 35 MB). Server never sees plaintext.
                     </span>
                   </span>
                 </span>

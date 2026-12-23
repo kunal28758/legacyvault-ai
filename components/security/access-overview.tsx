@@ -104,10 +104,7 @@ export function AccessOverview({ snapshot }: { snapshot: LegacySnapshot | null }
     <Card className="glass">
       <CardHeader>
         <CardTitle className="text-base">Who has access</CardTitle>
-        <p className="text-sm text-muted-foreground">
-          Every way someone else can reach part of your legacy. Access is always scoped to what you
-          chose.
-        </p>
+        <p className="text-sm text-muted-foreground">Scoped paths into your vault.</p>
       </CardHeader>
       <CardContent>
         <ul className="divide-y divide-border/60">
@@ -188,9 +185,7 @@ export function AuthenticationCard({
     <Card className="glass">
       <CardHeader>
         <CardTitle className="text-base">Authentication & recovery</CardTitle>
-        <p className="text-sm text-muted-foreground">
-          How you sign in and get back in, as reported by your identity provider.
-        </p>
+        <p className="text-sm text-muted-foreground">Sign-in and recovery methods from Clerk.</p>
       </CardHeader>
       <CardContent className="space-y-4">
         {!isLoaded ? (

@@ -139,7 +139,7 @@ export function VideoLegacyView() {
       <PageHeader
         eyebrow="Vault"
         title="Video legacy"
-        description="Personal messages for the people you love, delivered exactly when you decide. Record directly in your browser or upload an existing file."
+        description="Record or upload personal messages delivered on your rules."
         actions={
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => setRecordOpen(true)}>

@@ -49,8 +49,7 @@ export function EmergencyRequestForm({ configId }: { configId: string }) {
             15 minutes.
           </p>
           <p>
-            After you enter the code, the account holder is asked to approve. If they approve, a
-            separate email brings your access link.
+            Once verified, the owner reviews your request and emails an access link if approved.
           </p>
         </CardContent>
       </Card>
@@ -76,8 +75,7 @@ export function EmergencyRequestForm({ configId }: { configId: string }) {
           }}
         >
           <p className="text-sm text-muted-foreground">
-            Someone named you as an emergency contact. Enter the email address this link was sent to
-            and we will send you a one-time code.
+            Enter your designated email to receive a one-time code.
           </p>
           <div className="space-y-2">
             <Label htmlFor="emergency-email">Your email address</Label>
@@ -105,8 +103,7 @@ export function EmergencyRequestForm({ configId }: { configId: string }) {
             {state === "sending" ? "Sending…" : "Send me a code"}
           </Button>
           <p className="text-xs text-muted-foreground">
-            Access is never automatic. The account holder decides, and only the parts they chose in
-            advance are ever shown.
+            Scoped access only — controlled by the owner.
           </p>
         </form>
       </CardContent>

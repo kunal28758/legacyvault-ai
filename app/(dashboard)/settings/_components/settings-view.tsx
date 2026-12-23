@@ -251,7 +251,7 @@ export function SettingsView({
       <PageHeader
         eyebrow="System"
         title="Settings"
-        description="Your profile, preferences, notifications, account security and data controls."
+        description="Profile, security, alerts, and data controls."
       />
 
       <Tabs
@@ -282,9 +282,7 @@ export function SettingsView({
           <Card className="glass">
             <CardHeader>
               <CardTitle className="text-base">Identity</CardTitle>
-              <CardDescription>
-                Name, email and avatar are managed by your sign-in provider and mirrored here.
-              </CardDescription>
+              <CardDescription>Managed by your sign-in provider.</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center">
               <Avatar size="lg" className="size-16">
@@ -311,8 +309,7 @@ export function SettingsView({
             <CardHeader>
               <CardTitle className="text-base">Personal details</CardTitle>
               <CardDescription>
-                Used in your legacy plan and for account recovery. Identity document numbers are
-                stored encrypted and set from the plan wizard.
+                Used in your plan and account recovery. ID numbers are encrypted.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -443,10 +440,7 @@ export function SettingsView({
           <Card className="glass">
             <CardHeader>
               <CardTitle className="text-base">Notification channels</CardTitle>
-              <CardDescription>
-                Security alerts cannot be fully disabled — you will always be told about new
-                sign-ins and emergency requests.
-              </CardDescription>
+              <CardDescription>Critical security alerts always stay on.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               {[
@@ -508,9 +502,7 @@ export function SettingsView({
                 Backup reminder channels (DMS &amp; Emergency)
               </CardTitle>
               <CardDescription>
-                Add a backup HTTPS webhook or phone number for Dead Man’s Switch and Emergency
-                Access alerts. SMS/WhatsApp dispatches automatically when Twilio credentials are set
-                on the server; backup webhooks fire immediately.
+                Optional HTTPS webhook or phone backup for switch and emergency alerts.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -618,10 +610,7 @@ export function SettingsView({
           <Card className="glass">
             <CardHeader>
               <CardTitle className="text-base">Authentication</CardTitle>
-              <CardDescription>
-                Password, two-factor authentication and backup codes are managed by Clerk with
-                re-verification.
-              </CardDescription>
+              <CardDescription>Password, 2FA, and backup codes managed by Clerk.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3">
@@ -792,11 +781,8 @@ export function SettingsView({
             <CardHeader>
               <CardTitle className="text-base">Your data</CardTitle>
               <CardDescription>
-                Download a copy of everything you have stored: profile, beneficiaries, assets,
-                document and video details, will plans, Dead Man’s Switch and check-in history,
-                emergency contacts and requests, access links, AI analyses, notifications, account
-                activity, and deleted items still being retained. You will be asked to re-verify
-                first.
+                Export your vault metadata, plans, contacts, and audit history. Re-verification
+                required.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -847,10 +833,8 @@ export function SettingsView({
               <p className="flex gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs leading-5">
                 <LockKeyhole className="mt-0.5 size-3.5 shrink-0 text-warning" aria-hidden />
                 <span>
-                  The export includes the account numbers, policy numbers, credentials, recovery
-                  details and AI document analyses you saved, unencrypted. Store it somewhere safe.
-                  Documents and videos are listed with their details; the files themselves are not
-                  included.
+                  Export contains unencrypted sensitive fields — store safely. Media files
+                  themselves are excluded.
                 </span>
               </p>
             </CardContent>
@@ -861,8 +845,8 @@ export function SettingsView({
                 <AlertTriangle className="size-4" aria-hidden /> Delete account
               </CardTitle>
               <CardDescription>
-                Two ways to leave: schedule deletion with time to change your mind, or delete
-                everything permanently now. Both ask you to re-verify your identity.
+                Schedule deletion with a grace period or delete immediately. Re-verification
+                required.
               </CardDescription>
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-sm text-muted-foreground">
                 Want a copy first?
@@ -923,9 +907,8 @@ export function SettingsView({
                 ) : (
                   <>
                     <p className="text-sm leading-6 text-muted-foreground">
-                      Starts a {ACCOUNT_DELETION_GRACE_DAYS}-day grace period. Sessions are signed
-                      out, the Dead Man’s Switch is paused and access links are revoked; the account
-                      is read-only and you can cancel until the deadline.
+                      {ACCOUNT_DELETION_GRACE_DAYS}-day grace period. Read-only until deleted;
+                      cancel anytime.
                     </p>
                     <Button
                       variant="outline"
@@ -950,8 +933,7 @@ export function SettingsView({
                   Delete account permanently now
                 </h3>
                 <p className="text-sm leading-6 text-muted-foreground">
-                  No grace period and no undo. Access ends immediately and your vault, documents,
-                  videos, beneficiaries, plans and sign-in are permanently removed.
+                  Immediate and permanent — no undo. All vault records and sign-in are deleted.
                 </p>
                 <Button
                   variant="destructive"
@@ -1006,7 +988,7 @@ export function SettingsView({
         open={deleteNowOpen}
         onOpenChange={setDeleteNowOpen}
         title="Delete your account permanently now?"
-        description="Permanent and irreversible. Access ends immediately and your vault, files, plans, beneficiaries, and login are deleted. Audit log is kept."
+        description="Permanent — ends access and deletes your vault, plans, and login. Audit log stays."
         confirmLabel="Delete permanently now"
         variant="destructive"
         requiresReverification
