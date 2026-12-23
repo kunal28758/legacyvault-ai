@@ -3,28 +3,28 @@
    through every panel, paired with barely-there borders, zero raised bevels,
    and crisp low-radius corners. */
 @utility glass {
-  background: color-mix(in oklch, var(--card) 42%, transparent);
+  background: color-mix(in oklch, var(--card) 46%, transparent);
   border: 1px solid var(--glass-border);
   box-shadow: none;
-  backdrop-filter: blur(28px) saturate(195%);
-  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  backdrop-filter: blur(14px) saturate(155%);
+  -webkit-backdrop-filter: blur(14px) saturate(155%);
 }
 
 @utility glass-strong {
-  background: color-mix(in oklch, var(--popover) 60%, transparent);
+  background: color-mix(in oklch, var(--popover) 66%, transparent);
   border: 1px solid var(--glass-border);
   box-shadow: var(--elevation-raised);
-  backdrop-filter: blur(36px) saturate(210%);
-  -webkit-backdrop-filter: blur(36px) saturate(210%);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
 }
 
 /* Flat heavy-frosted surface for nav groups, badges, and trust items. */
 @utility liquid-pill {
-  background: color-mix(in oklch, var(--surface-raised) 28%, transparent);
+  background: color-mix(in oklch, var(--surface-raised) 30%, transparent);
   border: 1px solid var(--glass-border);
   box-shadow: none;
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(10px) saturate(145%);
+  -webkit-backdrop-filter: blur(10px) saturate(145%);
 }
 
 @utility glass-border {
@@ -115,16 +115,16 @@
   }
 }
 
-/* Strong yet silky mobile blur. */
+/* Silky 60fps mobile blur. */
 @media (max-width: 767px) {
   .glass,
   .liquid-pill {
-    backdrop-filter: blur(18px) saturate(165%);
-    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    backdrop-filter: blur(8px) saturate(135%);
+    -webkit-backdrop-filter: blur(8px) saturate(135%);
   }
   .glass-strong {
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(12px) saturate(145%);
+    -webkit-backdrop-filter: blur(12px) saturate(145%);
   }
 }
 

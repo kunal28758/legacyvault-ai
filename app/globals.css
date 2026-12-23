@@ -183,7 +183,7 @@
   --elevation-glass: none;
   --elevation-raised: 0 6px 18px -12px oklch(0 0 0 / 0.28);
 
-  --radius: 0.45rem;
+  --radius: 0.56rem;
 }
 
 /* ── Light overrides (UX-002) ───────────────────────────────────────────────── */

@@ -32,22 +32,16 @@ export function Hero() {
     <section className="relative isolate overflow-hidden">
       <div className="pointer-events-none absolute inset-0 bg-grid opacity-70" aria-hidden />
       <div
-        className="pointer-events-none absolute -top-44 left-1/2 h-[34rem] w-[min(68rem,120vw)] -translate-x-1/2 animate-orb-drift rounded-full bg-brand-blue/25 blur-[120px]"
         aria-hidden
-      />
-      <div
-        className="pointer-events-none absolute top-4 -right-28 h-[26rem] w-[26rem] animate-orb-drift rounded-full bg-brand-purple/22 blur-[110px]"
-        style={{ animationDelay: "-4s" }}
-        aria-hidden
-      />
-      <div
-        className="pointer-events-none absolute -bottom-36 -left-24 h-[24rem] w-[24rem] animate-orb-drift rounded-full bg-brand-cyan/18 blur-[115px]"
-        style={{ animationDelay: "-7s" }}
-        aria-hidden
-      />
-      <div
-        className="pointer-events-none absolute right-1/4 -bottom-24 h-[18rem] w-[18rem] rounded-full bg-success/14 blur-[110px]"
-        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: [
+            "radial-gradient(52% 48% at 50% -8%, color-mix(in oklch, var(--brand-blue) 26%, transparent), transparent 70%)",
+            "radial-gradient(36% 40% at 96% 18%, color-mix(in oklch, var(--brand-purple) 22%, transparent), transparent 72%)",
+            "radial-gradient(38% 38% at 0% 88%, color-mix(in oklch, var(--brand-cyan) 18%, transparent), transparent 72%)",
+            "radial-gradient(32% 30% at 72% 96%, color-mix(in oklch, var(--success) 14%, transparent), transparent 72%)",
+          ].join(", "),
+        }}
       />
       <div className="relative mx-auto grid w-full max-w-7xl gap-10 px-4 pt-12 pb-16 sm:px-6 sm:pt-16 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-14 lg:py-24">
         <div className="flex flex-col gap-6">
@@ -60,9 +54,7 @@ export function Hero() {
           </span>
           <h1 className="text-[2.5rem] leading-[1.04] font-semibold tracking-[-0.035em] sm:text-[3.25rem] lg:text-[3.9rem] xl:text-[4.25rem]">
             Secure your legacy.{" "}
-            <span className="mt-1 block animate-gradient-drift text-gradient-brand">
-              Pass it on with care.
-            </span>
+            <span className="mt-1 block text-gradient-brand">Pass it on with care.</span>
           </h1>
           <p
             className="max-w-xl hero-fade text-lg leading-8 text-muted-foreground"
@@ -127,7 +119,11 @@ export function Hero() {
 
         <figure className="relative mx-auto w-full max-w-md hero-visual sm:max-w-lg lg:max-w-none">
           <div
-            className="pointer-events-none absolute -inset-8 animate-orb-drift rounded-[3rem] bg-[radial-gradient(58%_58%_at_35%_30%,color-mix(in_oklch,var(--brand-blue)_32%,transparent),color-mix(in_oklch,var(--brand-purple)_16%,transparent)_55%,transparent_80%)] blur-2xl"
+            className="pointer-events-none absolute -inset-6 rounded-2xl"
+            style={{
+              background:
+                "radial-gradient(60% 58% at 38% 32%, color-mix(in oklch, var(--brand-blue) 28%, transparent), color-mix(in oklch, var(--brand-purple) 14%, transparent) 55%, transparent 80%)",
+            }}
             aria-hidden
           />
           <div className="glass-highlight relative rounded-xl p-1.5 glass">
@@ -142,7 +138,7 @@ export function Hero() {
                 className="h-auto w-full"
               />
             </div>
-            <div className="relative z-10 mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-md px-3.5 py-2 text-xs liquid-pill">
+            <div className="relative z-10 mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-md border border-glass-border bg-surface/40 px-3.5 py-2 text-xs">
               <span className="flex items-center gap-1.5 font-medium text-foreground">
                 <Lock className="size-3.5 text-success" aria-hidden />
                 AES-256-GCM encrypted vault
