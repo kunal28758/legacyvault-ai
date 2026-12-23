@@ -69,18 +69,13 @@ export function SiteNavbar({ isSignedIn }: { isSignedIn: boolean }) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 transition-[background-color,border-color,box-shadow,padding] duration-300",
+        "sticky top-0 z-40 transition-[background-color,border-color,box-shadow] duration-300",
         scrolled
-          ? "border-b border-glass-border bg-background/65 shadow-[0_10px_36px_-18px_oklch(0_0_0/0.55)] backdrop-blur-2xl backdrop-saturate-[180%] lg:border-b-0 lg:bg-transparent lg:px-4 lg:pt-2.5 lg:pb-1 lg:shadow-none lg:backdrop-blur-none"
+          ? "border-b border-glass-border bg-background/72 backdrop-blur-xl backdrop-saturate-[150%]"
           : "border-b border-transparent bg-transparent",
       )}
     >
-      <div
-        className={cn(
-          "mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 transition-[border-radius,background-color,box-shadow,border-color] duration-300 sm:px-6",
-          scrolled && "lg:h-14 lg:rounded-full lg:px-5 lg:glass-strong",
-        )}
-      >
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <BrandLogo />
         <nav
           aria-label="Site"
@@ -93,7 +88,7 @@ export function SiteNavbar({ isSignedIn }: { isSignedIn: boolean }) {
             <Link
               key={link.href}
               href={link.href}
-              className="rounded-full px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-[color,background-color,box-shadow] outline-none hover:bg-background/70 hover:text-foreground hover:shadow-[inset_0_1px_0_0_var(--glass-specular)] focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded-full px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors outline-none hover:bg-background/55 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
               {link.label}
             </Link>
