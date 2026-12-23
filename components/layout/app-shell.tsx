@@ -137,7 +137,7 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "sticky top-0 z-20 hidden h-dvh shrink-0 flex-col border-r border-glass-border bg-sidebar/72 shadow-[inset_-1px_0_0_0_var(--glass-specular)] backdrop-blur-2xl backdrop-saturate-[175%] transition-[width] duration-200 ease-out motion-reduce:transition-none lg:flex",
+          "sticky top-0 z-20 hidden h-dvh shrink-0 flex-col border-r border-glass-border bg-sidebar/45 backdrop-blur-3xl backdrop-saturate-[200%] transition-[width] duration-200 ease-out motion-reduce:transition-none lg:flex",
           compact ? "w-[76px]" : "w-[264px]",
         )}
       >
@@ -163,7 +163,7 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
 
       <div className="relative flex min-w-0 flex-1 flex-col">
         {/* Header */}
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-glass-border bg-background/60 px-3 shadow-[inset_0_-1px_0_0_color-mix(in_oklch,var(--glass-specular)_35%,transparent)] backdrop-blur-2xl backdrop-saturate-[180%] sm:gap-3 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-glass-border bg-background/40 px-3 backdrop-blur-3xl backdrop-saturate-[200%] sm:gap-3 sm:px-6">
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger
               render={

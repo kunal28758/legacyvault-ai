@@ -34,23 +34,23 @@
 @utility bg-gradient-surface {
   background-image:
     radial-gradient(
-      68% 48% at 24% -10%,
-      color-mix(in oklch, var(--brand-blue) 18%, transparent),
+      68% 48% at 22% -8%,
+      color-mix(in oklch, var(--brand-blue) 24%, transparent),
       transparent 68%
     ),
     radial-gradient(
-      46% 42% at 92% 10%,
-      color-mix(in oklch, var(--brand-purple) 15%, transparent),
+      48% 44% at 92% 8%,
+      color-mix(in oklch, var(--brand-purple) 20%, transparent),
       transparent 68%
     ),
     radial-gradient(
-      42% 38% at 78% 68%,
-      color-mix(in oklch, var(--brand-cyan) 10%, transparent),
+      44% 40% at 78% 66%,
+      color-mix(in oklch, var(--brand-cyan) 14%, transparent),
       transparent 70%
     ),
     radial-gradient(
-      48% 36% at 4% 72%,
-      color-mix(in oklch, var(--success) 10%, transparent),
+      50% 38% at 4% 72%,
+      color-mix(in oklch, var(--success) 13%, transparent),
       transparent 70%
     ),
     linear-gradient(180deg, var(--background), var(--background));

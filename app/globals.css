@@ -104,7 +104,7 @@
   --shadow-glow-success: 0 0 30px -8px color-mix(in oklch, var(--success) 70%, transparent);
   --shadow-glass: var(--elevation-glass);
   --shadow-elevated: var(--elevation-raised);
-  --shadow-cta: 0 4px 14px -8px color-mix(in oklch, var(--brand-blue) 45%, transparent);
+  --shadow-cta: none;
 
   /* Motion presets: expo-out entrances; exits run faster than entrances. */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -140,10 +140,10 @@
   --foreground: oklch(0.956 0.015 257.2); /* #EAF1FB */
   --surface: oklch(0.185 0.035 261);
   --surface-raised: oklch(0.223 0.045 261); /* #0F1B30 */
-  --glass: oklch(0.2 0.04 258 / 0.36);
-  --glass-border: oklch(0.8 0.04 248 / 0.07);
-  --glass-specular: oklch(1 0 0 / 0.03);
-  --glass-tint: oklch(0.92 0.02 245 / 0.015);
+  --glass: oklch(0.2 0.04 258 / 0.32);
+  --glass-border: oklch(1 0 0 / 0.045);
+  --glass-specular: transparent;
+  --glass-tint: oklch(0.92 0.02 245 / 0.01);
 
   --card: oklch(0.201 0.039 261.5); /* #0C1628 */
   --card-foreground: var(--foreground);
@@ -180,10 +180,10 @@
   --sidebar-border: oklch(0.78 0.06 250 / 0.09);
   --sidebar-ring: var(--brand-blue);
 
-  --elevation-glass: 0 2px 12px -10px oklch(0 0 0 / 0.25);
-  --elevation-raised: 0 8px 24px -16px oklch(0 0 0 / 0.36);
+  --elevation-glass: none;
+  --elevation-raised: 0 6px 18px -12px oklch(0 0 0 / 0.28);
 
-  --radius: 0.75rem;
+  --radius: 0.45rem;
 }
 
 /* ── Light overrides (UX-002) ───────────────────────────────────────────────── */
@@ -203,9 +203,9 @@
   --foreground: oklch(0.2 0.035 262);
   --surface: oklch(1 0 0);
   --surface-raised: oklch(0.97 0.008 255);
-  --glass: oklch(1 0 0 / 0.52);
-  --glass-border: oklch(0.3 0.04 262 / 0.06);
-  --glass-specular: oklch(1 0 0 / 0.18);
+  --glass: oklch(1 0 0 / 0.46);
+  --glass-border: oklch(0.25 0.03 260 / 0.045);
+  --glass-specular: transparent;
   --glass-tint: oklch(0.65 0.05 248 / 0.01);
 
   --card: oklch(1 0 0);
@@ -237,8 +237,8 @@
   --sidebar-border: oklch(0.3 0.04 262 / 0.08);
   --sidebar-ring: var(--brand-blue);
 
-  --elevation-glass: 0 1px 6px -4px oklch(0.3 0.04 262 / 0.06);
-  --elevation-raised: 0 6px 18px -12px oklch(0.3 0.05 262 / 0.1);
+  --elevation-glass: none;
+  --elevation-raised: 0 4px 14px -10px oklch(0.3 0.05 262 / 0.1);
 }
 
 @layer base {
