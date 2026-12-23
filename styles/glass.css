@@ -1,40 +1,36 @@
-/* Subtle frosted Apple glass surfaces. Consumed via app/globals.css.
-   Low-profile translucency with soft hairline edges, gentle backdrop saturation,
-   and full WCAG contrast + reduced-transparency fallbacks — sleek, never puffy. */
+/* Ultra-subtle frosted glass surfaces. Consumed via app/globals.css.
+   Just a gentle hint of translucency — soft hairline edges, minimal lift,
+   and full WCAG contrast + reduced-transparency fallbacks. */
 @utility glass {
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklch, var(--surface-raised) 66%, transparent) 0%,
-    color-mix(in oklch, var(--card) 58%, transparent) 100%
-  );
+  background: color-mix(in oklch, var(--card) 72%, transparent);
   border: 1px solid var(--glass-border);
   box-shadow: var(--elevation-glass);
-  backdrop-filter: blur(16px) saturate(145%);
-  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(10px) saturate(118%);
+  -webkit-backdrop-filter: blur(10px) saturate(118%);
 }
 
 @utility glass-strong {
-  background: color-mix(in oklch, var(--popover) 84%, transparent);
+  background: color-mix(in oklch, var(--popover) 88%, transparent);
   border: 1px solid var(--glass-border);
   box-shadow: var(--elevation-raised);
-  backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(125%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
 }
 
-/* Flat frosted capsule (nav links, badges, trust chips) — no thick 3D bevel. */
+/* Barely-there flat frosted chip (nav links, badges, trust items). */
 @utility liquid-pill {
-  background: color-mix(in oklch, var(--surface-raised) 44%, transparent);
-  border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 0 color-mix(in oklch, var(--glass-specular) 50%, transparent);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  background: color-mix(in oklch, var(--surface-raised) 30%, transparent);
+  border: 1px solid color-mix(in oklch, var(--glass-border) 80%, transparent);
+  box-shadow: none;
+  backdrop-filter: blur(8px) saturate(115%);
+  -webkit-backdrop-filter: blur(8px) saturate(115%);
 }
 
 @utility glass-border {
   border: 1px solid var(--glass-border);
 }
 
-/* Subtle top hairline highlight for glass frames. */
+/* Whisper-soft top hairline for glass frames. */
 @utility glass-highlight {
   position: relative;
   overflow: hidden;
@@ -47,17 +43,16 @@
   border-radius: inherit;
   background: linear-gradient(
     90deg,
-    transparent 8%,
-    color-mix(in oklch, var(--brand-cyan) 28%, var(--glass-specular)) 40%,
-    color-mix(in oklch, var(--glass-specular) 70%, transparent) 55%,
-    transparent 92%
+    transparent 12%,
+    color-mix(in oklch, var(--glass-specular) 80%, transparent) 50%,
+    transparent 88%
   );
-  opacity: 0.55;
+  opacity: 0.22;
   pointer-events: none;
   z-index: 1;
 }
 
-/* Subtle diagonal light sweep on hover (GPU transform-only). */
+/* Faint diagonal light glint on hover (GPU transform-only). */
 @utility glass-shine {
   position: relative;
   overflow: hidden;
@@ -67,18 +62,18 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, transparent 24%, oklch(1 0 0 / 0.2) 50%, transparent 76%);
+  background: linear-gradient(115deg, transparent 26%, oklch(1 0 0 / 0.1) 50%, transparent 74%);
   transform: translate3d(-130%, 0, 0);
   pointer-events: none;
   z-index: 1;
 }
 @media (hover: hover) and (pointer: fine) {
   .glass-shine:hover::after {
-    animation: lv-shine-sweep 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: lv-shine-sweep 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 }
 
-/* Interactive card: gentle lift and hairline border tint on hover. */
+/* Interactive card: subtle border tint on hover, minimal vertical shift. */
 @utility surface-interactive {
   transition:
     transform 180ms var(--ease-out-expo),
@@ -86,45 +81,43 @@
     border-color 180ms ease;
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      transform: translateY(-1.5px);
-      border-color: color-mix(in oklch, var(--brand-blue) 28%, var(--glass-border));
+      transform: translateY(-1px);
+      border-color: color-mix(in oklch, var(--brand-blue) 22%, var(--glass-border));
       box-shadow: var(--elevation-raised);
     }
   }
   &:active {
-    transform: translateY(0) scale(0.992);
+    transform: translateY(0) scale(0.995);
   }
 }
 
 /* Selected card: crisp blue hairline plus a soft halo. */
 @utility surface-selected {
-  border-color: color-mix(in oklch, var(--brand-blue) 55%, transparent);
-  box-shadow:
-    0 0 0 1px color-mix(in oklch, var(--brand-blue) 28%, transparent),
-    var(--shadow-glow-blue);
+  border-color: color-mix(in oklch, var(--brand-blue) 48%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--brand-blue) 22%, transparent);
 }
 
-/* Icon medallion: flat frosted tinted square. */
+/* Icon medallion: flat lightly-tinted square. */
 @utility icon-tile {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   border-radius: calc(var(--radius) * 0.85);
-  border: 1px solid color-mix(in oklch, currentColor 20%, transparent);
-  background: color-mix(in oklch, currentColor 11%, transparent);
+  border: 1px solid color-mix(in oklch, currentColor 16%, transparent);
+  background: color-mix(in oklch, currentColor 9%, transparent);
 }
 
-/* Light-mode flat frosted pearl surfaces. */
+/* Light-mode ultra-subtle frosted surfaces. */
 [data-theme="light"] .glass {
-  background: color-mix(in oklch, oklch(1 0 0) 76%, transparent);
+  background: oklch(1 0 0 / 0.78);
 }
 [data-theme="light"] .glass-strong {
-  background: color-mix(in oklch, oklch(1 0 0) 88%, transparent);
+  background: oklch(1 0 0 / 0.9);
 }
 [data-theme="light"] .liquid-pill {
-  background: oklch(1 0 0 / 0.58);
-  border-color: oklch(0.3 0.04 262 / 0.09);
+  background: oklch(1 0 0 / 0.44);
+  border-color: oklch(0.3 0.04 262 / 0.06);
   box-shadow: none;
 }
 
@@ -141,12 +134,12 @@
 @media (max-width: 767px) {
   .glass,
   .liquid-pill {
-    backdrop-filter: blur(10px) saturate(130%);
-    -webkit-backdrop-filter: blur(10px) saturate(130%);
+    backdrop-filter: blur(6px) saturate(110%);
+    -webkit-backdrop-filter: blur(6px) saturate(110%);
   }
   .glass-strong {
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(10px) saturate(115%);
+    -webkit-backdrop-filter: blur(10px) saturate(115%);
   }
 }
 
