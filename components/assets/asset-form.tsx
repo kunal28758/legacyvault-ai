@@ -505,8 +505,7 @@ function AssetForm({
         <fieldset className="space-y-4 rounded-xl border border-border p-4">
           <legend className="px-1 text-sm font-semibold">Legacy details</legend>
           <p className="-mt-1 text-xs text-muted-foreground">
-            Used by Legacy Intelligence to check this asset against your Will, documents and
-            beneficiaries. Only you can see these details.
+            Private — used to flag Will and document gaps.
           </p>
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField label="Status" error={errors["profile.status"]}>

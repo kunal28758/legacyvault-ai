@@ -972,7 +972,11 @@ function CopilotCard({ state }: { state: LegacyState | null }) {
     <Card className="relative overflow-hidden py-0 border-gradient-ai">
       <span
         aria-hidden
-        className="pointer-events-none absolute -top-16 -right-16 size-40 rounded-full bg-brand-purple/15 blur-3xl"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(48% 58% at 100% 0%, color-mix(in oklch, var(--brand-purple) 14%, transparent), transparent 72%)",
+        }}
       />
       <CardContent className="relative space-y-3 p-5">
         <div className="flex items-center justify-between gap-2">

@@ -518,8 +518,7 @@ function Generating({ label }: { label: string }) {
       </span>
       <p className="text-sm font-medium">{label}</p>
       <p className="max-w-xs text-xs text-muted-foreground">
-        Reading the document and checking every value against its text. Long or scanned documents
-        can take a minute.
+        Checking values against the file. Long scans can take a minute.
       </p>
     </div>
   );

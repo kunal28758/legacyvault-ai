@@ -159,7 +159,7 @@ function VaultPreview() {
       label: "Private bucket",
     },
     {
-      name: "Property_Deed.lvzk.enc",
+      name: "Property_Deed.zk.txt",
       meta: "Zero-knowledge encrypted before upload",
       tone: "info" as const,
       label: "AES-GCM ZK",

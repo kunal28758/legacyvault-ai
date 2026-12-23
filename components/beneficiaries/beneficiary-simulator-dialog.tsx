@@ -48,8 +48,7 @@ export function BeneficiarySimulatorDialog({
             Recipient view simulator · {data?.beneficiaryName ?? beneficiaryName ?? "Beneficiary"}
           </DialogTitle>
           <DialogDescription>
-            Dry-run preview of what this beneficiary would see in the public Access Portal. No link
-            is created and no email is sent.
+            Dry-run Access Portal preview. No link or email is sent.
           </DialogDescription>
         </DialogHeader>
 

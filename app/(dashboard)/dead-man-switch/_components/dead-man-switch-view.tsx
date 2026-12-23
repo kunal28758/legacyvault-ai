@@ -376,8 +376,7 @@ export function DeadManSwitchView() {
                 Authentication provider status unavailable
               </p>
               <p className="text-xs text-muted-foreground">
-                Dead Man’s Switch controls fail safely closed until two-factor status can be
-                verified. Your scheduled state is unchanged.
+                Switch controls stay paused until 2FA status reloads. Your schedule is unchanged.
               </p>
             </div>
           </div>
@@ -404,8 +403,8 @@ export function DeadManSwitchView() {
               </p>
               <p className="text-xs text-muted-foreground">
                 {dms.status === "INACTIVE"
-                  ? "This additional security protects your digital legacy and helps prevent unauthorized changes."
-                  : "Your existing switch stays active without altered deadlines, and check-ins remain available during transition. Configuration changes, pausing, and escalation cancellation require 2FA."}
+                  ? "Adds strong protection against unauthorized changes."
+                  : "Existing switch stays active; edits, pausing, and cancellation require 2FA."}
               </p>
             </div>
           </div>
@@ -443,16 +442,17 @@ export function DeadManSwitchView() {
       <Card className="glass-highlight relative overflow-hidden glass-strong">
         <span
           aria-hidden
-          className={cn(
-            "pointer-events-none absolute -top-20 -left-20 size-64 rounded-full blur-3xl",
-            view.tone === "success"
-              ? "bg-success/12"
-              : view.tone === "danger"
-                ? "bg-destructive/12"
-                : view.tone === "warning"
-                  ? "bg-warning/10"
-                  : "bg-primary/8",
-          )}
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              view.tone === "success"
+                ? "radial-gradient(45% 65% at 0% 0%, color-mix(in oklch, var(--success) 12%, transparent), transparent 72%)"
+                : view.tone === "danger"
+                  ? "radial-gradient(45% 65% at 0% 0%, color-mix(in oklch, var(--destructive) 12%, transparent), transparent 72%)"
+                  : view.tone === "warning"
+                    ? "radial-gradient(45% 65% at 0% 0%, color-mix(in oklch, var(--warning) 10%, transparent), transparent 72%)"
+                    : "radial-gradient(45% 65% at 0% 0%, color-mix(in oklch, var(--primary) 8%, transparent), transparent 72%)",
+          }}
         />
         <CardHeader className="relative flex flex-row flex-wrap items-start justify-between gap-3 space-y-0">
           <div className="flex min-w-0 items-center gap-4">

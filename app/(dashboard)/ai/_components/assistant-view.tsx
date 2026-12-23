@@ -441,8 +441,7 @@ function SystemDetectedCard({ intelligence }: { intelligence: LegacyIntelligence
           </ul>
         )}
         <p className="text-[11px] leading-4 text-muted-foreground">
-          Copilot sees only counts of these findings — never names. The exact records are listed in
-          Legacy Intelligence.
+          Counts only — exact records stay in Legacy Intelligence.
         </p>
         <Button
           variant="ghost"
