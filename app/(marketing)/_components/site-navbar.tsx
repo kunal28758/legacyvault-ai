@@ -133,6 +133,10 @@ export function SiteNavbar({ isSignedIn }: { isSignedIn: boolean }) {
           </Sheet>
         </div>
       </div>
+      <div
+        aria-hidden
+        className="pointer-events-none h-[2px] w-full scroll-progress-bar bg-gradient-to-r from-brand-blue via-brand-cyan to-brand-purple"
+      />
     </header>
   );
 }

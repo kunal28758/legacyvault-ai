@@ -3,11 +3,12 @@
    through every panel, paired with barely-there borders, zero raised bevels,
    and crisp low-radius corners. */
 @utility glass {
-  background: color-mix(in oklch, var(--card) 46%, transparent);
+  background: color-mix(in oklch, var(--card) 48%, transparent);
   border: 1px solid var(--glass-border);
   box-shadow: none;
-  backdrop-filter: blur(14px) saturate(155%);
-  -webkit-backdrop-filter: blur(14px) saturate(155%);
+  contain: style;
+  backdrop-filter: blur(12px) saturate(145%);
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
 }
 
 @utility glass-strong {
@@ -119,12 +120,12 @@
 @media (max-width: 767px) {
   .glass,
   .liquid-pill {
-    backdrop-filter: blur(8px) saturate(135%);
-    -webkit-backdrop-filter: blur(8px) saturate(135%);
+    backdrop-filter: blur(6px) saturate(125%);
+    -webkit-backdrop-filter: blur(6px) saturate(125%);
   }
   .glass-strong {
-    backdrop-filter: blur(12px) saturate(145%);
-    -webkit-backdrop-filter: blur(12px) saturate(145%);
+    backdrop-filter: blur(10px) saturate(135%);
+    -webkit-backdrop-filter: blur(10px) saturate(135%);
   }
 }
 

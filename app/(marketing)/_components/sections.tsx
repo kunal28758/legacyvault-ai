@@ -830,7 +830,7 @@ export function CtaSection() {
               ].map((item) => (
                 <li
                   key={item}
-                  className="flex items-center gap-2 rounded-lg border border-glass-border bg-background/40 px-4 py-3 backdrop-blur-sm"
+                  className="flex items-center gap-2 rounded-lg border border-glass-border bg-background/45 px-4 py-3"
                 >
                   <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden />
                   {item}
