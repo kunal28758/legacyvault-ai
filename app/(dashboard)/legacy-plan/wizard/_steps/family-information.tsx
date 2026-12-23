@@ -41,7 +41,7 @@ export function FamilyInformationStep() {
     <WizardStep
       eyebrow="Step 2"
       title="Family information"
-      description="Who depends on you and who should be considered when your legacy is distributed. This is informational — beneficiaries are selected in the next step."
+      description="Dependents and family context. Pick beneficiaries in the next step."
     >
       <div className="space-y-6">
         <fieldset className="space-y-3">

@@ -311,7 +311,7 @@ export function AssetVault() {
         <EmptyState
           icon={Wallet}
           title="Your Asset Vault is empty"
-          description="Record what you own — accounts, property, valuables and online accounts — so LegacyVault can connect each asset to its documents and the people who should receive it. Nothing is added for you."
+          description="Add accounts, property, valuables, and digital services to link docs and beneficiaries."
           action={
             <div className="flex flex-wrap justify-center gap-2">
               {KINDS.map((option) => {

@@ -65,7 +65,7 @@ export function LifeEventsView() {
         <PageHeader
           eyebrow="Legacy Planning"
           title="Life events"
-          description="Big changes usually mean your legacy needs a review."
+          description="Log major changes to generate review checklists."
         />
         <ErrorState
           title="Could not load your life events"
@@ -128,7 +128,7 @@ export function LifeEventsView() {
       <PageHeader
         eyebrow="Legacy Planning"
         title="Life events"
-        description="Big changes usually mean your legacy needs a review. Record what happened and LegacyVault turns it into concrete steps — tracked in your Action Centre."
+        description="Record life changes and turn them into Action Centre checklists."
       />
 
       <section aria-labelledby="record-event" className="space-y-3">
@@ -166,7 +166,7 @@ export function LifeEventsView() {
           <EmptyState
             icon={HeartHandshake}
             title="No life events recorded"
-            description="When something changes — a marriage, a child, a new property — record it here to get a checklist for your legacy."
+            description="Record a marriage, child, property, or policy change for a checklist."
           />
         ) : (
           <div className="grid gap-4 lg:grid-cols-2">

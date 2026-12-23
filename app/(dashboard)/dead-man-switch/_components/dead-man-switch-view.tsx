@@ -317,7 +317,7 @@ export function DeadManSwitchView() {
       <PageHeader
         eyebrow="Protection"
         title="Dead Man’s Switch"
-        description="Your emergency release workflow. If check-ins stop, LegacyVault warns you, waits through a grace period, tells your trusted contacts, and only then releases the resources you chose. No recent activity is never treated as proof of anything — a check-in stops it at any point before release."
+        description="Check-in release workflow. Warn, grace period, notify contacts — stop anytime with a check-in."
         actions={
           <>
             {dms.status !== "INACTIVE" && (
@@ -958,7 +958,7 @@ export function DeadManSwitchView() {
           open={configUploadOpen}
           onOpenChange={setConfigUploadOpen}
           title="Upload a document for release"
-          description="Stored in your private vault through the same checks as every upload, then added to this release scope. Save the switch to confirm."
+          description="Uploaded privately and added to this release scope. Save to confirm."
           onUploaded={(outcome) => {
             const documentId = outcome.documentId;
             if (!documentId) return;
@@ -973,7 +973,7 @@ export function DeadManSwitchView() {
         open={disableOpen}
         onOpenChange={setDisableOpen}
         title="Disable the Dead Man’s Switch?"
-        description="Monitoring stops immediately, any release link is revoked, and nothing can be released until you enable it again."
+        description="Monitoring stops and active release links are revoked until you re-enable."
         confirmLabel="Disable switch"
         variant="destructive"
         requiresReverification
@@ -983,7 +983,7 @@ export function DeadManSwitchView() {
         open={recoverOpen}
         onOpenChange={setRecoverOpen}
         title="Recover and revoke release access?"
-        description="The switch returns to Active with a fresh check-in, and every release link stops working immediately. Anything a contact already opened cannot be taken back."
+        description="Resets to Active and revokes current release links immediately."
         confirmLabel="Recover now"
         requiresReverification
         onConfirm={() =>

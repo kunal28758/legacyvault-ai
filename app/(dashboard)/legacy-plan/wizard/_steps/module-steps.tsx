@@ -72,7 +72,7 @@ export function DocumentAttachmentsStep() {
     <WizardStep
       eyebrow="Step 5"
       title="Document attachments"
-      description="Attach vault documents that support the plan — the will draft, deeds, policies, identity documents. Recipients see them only within the scope you grant."
+      description="Attach supporting vault files (wills, deeds, policies, IDs)."
     >
       <ResourcePicker
         items={items}

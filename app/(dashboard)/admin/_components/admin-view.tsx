@@ -99,7 +99,7 @@ export function AdminView() {
       <PageHeader
         eyebrow="Operations"
         title="Platform administration"
-        description="Accounts, the audit trail, platform analytics and the operational queues. Nothing here exposes the contents of anyone's vault."
+        description="Accounts, audit logs, analytics, and queues. Vault contents stay private."
       />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
@@ -519,7 +519,7 @@ function PlatformAudit() {
     <>
       <SectionHeading
         title="Platform audit trail"
-        description="Append-only. Metadata was redacted when it was written, so nothing sensitive is stored here to begin with."
+        description="Append-only with metadata redacted before storage."
       />
       <div className="flex flex-wrap gap-2">
         {AUDIT_FILTERS.map((filter) => (

@@ -90,7 +90,7 @@ export function CoverageMatrix({ beneficiaries }: { beneficiaries: BeneficiaryWi
         compact
         icon={Globe}
         title="Add a beneficiary to see coverage"
-        description="Once you add people, this matrix maps every asset and video message across them so gaps stand out immediately."
+        description="Add people to map assets and videos across beneficiaries."
       />
     );
   }

@@ -140,7 +140,7 @@ export function ReviewStep() {
     <WizardStep
       eyebrow="Step 6"
       title="Review your plan"
-      description="Check every section before you finalize. Personal details are required; any other incomplete section can be acknowledged and completed in a later version."
+      description="Review every section before finalizing. Only personal details are required."
       hideNavigation
     >
       <div className="grid gap-4 md:grid-cols-[1.2fr_0.8fr]">
@@ -261,7 +261,7 @@ export function ReviewStep() {
         open={open}
         onOpenChange={setOpen}
         title={`Finalize legacy plan v${plan.version}?`}
-        description="Finalization creates a read-only version snapshot. You can start a new draft from it at any time. It does not by itself make the document legally valid — review with a qualified professional."
+        description="Creates a read-only snapshot. Review with a lawyer before signing."
         confirmLabel="Finalize plan"
         requiresReverification
         acknowledgement={
@@ -356,7 +356,7 @@ export function ConfirmationStep() {
     <WizardStep
       eyebrow="Step 7"
       title="Plan finalized"
-      description="Your legacy plan is now a read-only version. Keep it current by creating a new draft whenever something changes."
+      description="Saved as a read-only version. Start a new draft anytime to update."
       hideNavigation
     >
       <div className="grid gap-4 md:grid-cols-[1.1fr_0.9fr]">

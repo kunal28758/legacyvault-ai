@@ -15,7 +15,7 @@ export function SpecialWishesStep() {
     <WizardStep
       eyebrow="Step 4"
       title="Special wishes"
-      description="Instructions your family should know, in your own words. Everything here is stored privately and released only within the scope you configure."
+      description="Private instructions released only within your configured scope."
     >
       <div className="space-y-5">
         <FormField

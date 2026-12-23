@@ -56,7 +56,7 @@ export function IntelligenceView() {
     <PageHeader
       eyebrow="Intelligence"
       title="Legacy Intelligence"
-      description="What is missing, expiring, out of date or inconsistent — detected from your own records by deterministic rules. Not AI, and not legal advice."
+      description="Missing, expiring, or inconsistent items found by rules. Not legal advice."
       actions={
         <Button variant="outline" nativeButton={false} render={<Link href="/ai?mode=analyze" />}>
           <Sparkles data-icon="inline-start" className="text-brand-purple" />

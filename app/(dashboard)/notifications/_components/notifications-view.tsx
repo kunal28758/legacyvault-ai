@@ -185,7 +185,7 @@ export function NotificationsView() {
         <EmptyState
           icon={BellOff}
           title={unreadOnly ? "No unread notifications" : "No notifications here"}
-          description="Check-in reminders, emergency requests, sharing events and security alerts will appear in this list."
+          description="Check-in reminders, emergency requests, and security alerts appear here."
         />
       ) : (
         <Card className="glass">

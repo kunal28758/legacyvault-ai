@@ -164,7 +164,7 @@ export function ActivityView() {
       <PageHeader
         eyebrow="Activity & Audit"
         title="Audit Centre"
-        description="An append-only record of what happened in your account — who did it, what, to which resource, when, and with which result."
+        description="Append-only log of account actions, actors, and outcomes."
         actions={
           total > 0 ? (
             <span className="text-sm text-muted-foreground tabular-nums">
@@ -359,7 +359,7 @@ function Timeline({ items, now }: { items: ActivityEntry[]; now: number }) {
       <EmptyState
         icon={ShieldCheck}
         title="No milestones on this page"
-        description="Milestones — documents added, beneficiaries invited, shares, will updates and switch changes — appear here from your audit trail."
+        description="Key milestones from your audit trail appear here."
       />
     );
   }

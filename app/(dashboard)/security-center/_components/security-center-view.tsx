@@ -112,7 +112,7 @@ export function SecurityCenterView() {
       <PageHeader
         eyebrow="Protection"
         title="Security Centre"
-        description="A single view of how your account, data and release mechanisms are protected — and what would make them stronger."
+        description="Overview of your account, data, and release safeguards."
         actions={
           <Button
             variant="outline"
