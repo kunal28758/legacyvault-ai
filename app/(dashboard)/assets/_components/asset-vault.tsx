@@ -256,7 +256,7 @@ export function AssetVault() {
     <PageHeader
       eyebrow="Vault"
       title="Asset Vault"
-      description="What you own, the documents that support it, and who should receive it — checked by Legacy Intelligence against the rest of your legacy."
+      description="Track what you own, linked documents, and who receives it."
       actions={addMenu}
     />
   );

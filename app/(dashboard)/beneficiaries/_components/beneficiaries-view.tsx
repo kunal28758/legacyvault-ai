@@ -310,7 +310,7 @@ export function BeneficiariesView() {
       <PageHeader
         eyebrow="Family & Beneficiaries"
         title="Beneficiaries"
-        description="Everyone who inherits, receives documents or acts as a trusted or emergency contact. Recipients never need an account."
+        description="Everyone who inherits or acts as a trusted contact. No account needed."
         actions={
           <Button onClick={() => openForm(null)}>
             <Plus data-icon="inline-start" />

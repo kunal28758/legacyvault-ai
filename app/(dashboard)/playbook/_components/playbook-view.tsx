@@ -221,7 +221,7 @@ export function PlaybookView() {
       <PageHeader
         eyebrow="Legacy Planning"
         title="Digital Playbook & Review"
-        description="Decide what happens to your online accounts (without storing passwords) and set a recurring legacy review reminder."
+        description="Online account wishes (no passwords) and periodic review reminders."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Link href="/emergency-packet" className={cn(buttonVariants({ variant: "outline" }))}>
@@ -290,8 +290,7 @@ export function PlaybookView() {
             Periodic Legacy Review Scheduler
           </CardTitle>
           <CardDescription>
-            Life changes fast — review your beneficiaries, asset assignments, and documents on a
-            schedule and save a reminder in Google, Apple, or Outlook Calendar.
+            Review beneficiaries and assets on a schedule and save a calendar reminder.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -354,8 +353,8 @@ export function PlaybookView() {
       <Alert className="border-warning/35 bg-warning/10">
         <AlertTriangle className="size-4 text-warning" aria-hidden />
         <AlertDescription>
-          Record <strong>what</strong> should happen to each account and <strong>who</strong>{" "}
-          handles it. Never enter passwords, PINs, OTP codes, or crypto recovery seed phrases here.
+          Record <strong>what</strong> happens and <strong>who</strong> handles it — never add
+          passwords, PINs, or seed phrases.
         </AlertDescription>
       </Alert>
 

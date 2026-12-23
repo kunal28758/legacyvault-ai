@@ -32,18 +32,18 @@ import { cn } from "@/lib/utils";
 
 /** Verifiable product facts only — no invented numbers and no customer claims. */
 const metrics = [
-  { value: "7", suffix: "", label: "guided steps in the legacy plan" },
-  { value: "256", suffix: "-bit", label: "AES-GCM field encryption" },
-  { value: "5", suffix: "", label: "independent layers of defence" },
-  { value: "0", suffix: "", label: "accounts your beneficiaries need" },
+  { value: "7", suffix: "", label: "guided plan steps" },
+  { value: "256", suffix: "-bit", label: "AES-GCM encryption" },
+  { value: "5", suffix: "", label: "security layers" },
+  { value: "0", suffix: "", label: "guest accounts needed" },
 ];
 
 const securityPrinciples = [
-  { icon: Lock, label: "AES-256-GCM field encryption" },
-  { icon: Fingerprint, label: "Step-up re-verification" },
-  { icon: Server, label: "Private storage · signed URLs" },
-  { icon: ShieldCheck, label: "Append-only audit trail" },
-  { icon: KeyRound, label: "Scoped, expiring access links" },
+  { icon: Lock, label: "AES-256-GCM encryption" },
+  { icon: Fingerprint, label: "Step-up verification" },
+  { icon: Server, label: "Private storage" },
+  { icon: ShieldCheck, label: "Audit trail" },
+  { icon: KeyRound, label: "Expiring links" },
 ];
 
 export function TrustStrip() {
@@ -92,17 +92,17 @@ export function TrustStrip() {
  * statistics and no customer claims.
  */
 const friction = [
-  "Passwords, deeds and policy numbers live across notes, inboxes and memory.",
-  "Nobody is quite sure which documents exist — or where the originals are kept.",
-  "Access depends on someone finding the right file at the worst possible moment.",
-  "Sharing a sensitive detail means trusting an inbox or a group chat.",
+  "Passwords, deeds, and policies scattered everywhere.",
+  "No clear list of what exists or where originals are.",
+  "Family struggles to find key files in emergencies.",
+  "Sensitive info shared over risky chats or email.",
 ];
 
 const resolution = [
-  "One encrypted vault for documents, assets, credentials and final wishes.",
-  "A guided plan that shows exactly what is complete and what is still missing.",
-  "Time-limited, revocable links — your beneficiaries never need an account.",
-  "Every share, view and release is logged, scoped to one person, and reversible.",
+  "One encrypted vault for files, assets, and wishes.",
+  "Guided checklist showing exactly what’s missing.",
+  "Scoped, expiring links — no beneficiary account needed.",
+  "Every share and view logged and revocable.",
 ];
 
 export function ProblemSolution() {
@@ -117,11 +117,10 @@ export function ProblemSolution() {
           Why it matters
         </p>
         <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Most legacies are not lost in court — they are lost in a drawer
+          Everything important, easy to find
         </h2>
         <p className="mt-4 text-muted-foreground">
-          A will nobody can find, an account nobody knows exists, a password only you knew.
-          LegacyVault turns scattered details into one organized, protected record.
+          Turn scattered accounts and paperwork into one protected record.
         </p>
       </Reveal>
       <div className="mt-12 grid gap-4 lg:grid-cols-2">
@@ -182,52 +181,44 @@ export function ProblemSolution() {
 const capabilities = [
   {
     icon: ScrollText,
-    title: "Digital Will & Legacy Plan",
-    description:
-      "A seven-step guided plan that auto-saves, stays a draft until you confirm it, and keeps every finalized version.",
+    title: "Digital Will & Plan",
+    description: "7-step guided plan with auto-save, version history, and PDF export.",
   },
   {
     icon: Users,
-    title: "Beneficiaries & allocations",
-    description:
-      "Assign assets and documents per person with allocation limits enforced server-side. Recipients need no account.",
+    title: "Beneficiaries",
+    description: "Assign assets per person with coverage matrix. No guest account needed.",
   },
   {
     icon: Coins,
-    title: "Financial, physical & digital assets",
-    description:
-      "Bank accounts, property, wallets, domains and subscriptions — with account numbers and credentials encrypted.",
+    title: "Assets & Accounts",
+    description: "Track financial, physical, and digital assets with encrypted secrets.",
   },
   {
     icon: FileLock2,
-    title: "Secure Document Vault",
-    description:
-      "Direct-to-private-storage uploads, size and file-type checks before anything is accepted, folders and version history.",
+    title: "Document Vault",
+    description: "Private uploads, folders, expiry tracking, and version history.",
   },
   {
     icon: TimerReset,
     title: "Dead Man’s Switch",
-    description:
-      "Scheduled check-ins, staged escalation and a recovery path at every step before a scoped release happens.",
+    description: "Scheduled check-ins with staged reminders before any release.",
   },
   {
     icon: Siren,
     title: "Emergency Access",
-    description:
-      "Designated contacts verify by one-time code; you approve, deny or set a timeout rule. Access is time-limited.",
+    description: "OTP-verified requests with your approval or timeout rules.",
   },
   {
     icon: Video,
     title: "Video Legacy",
-    description:
-      "Personal messages delivered on the condition you choose — immediately, on release, or in an emergency.",
+    description: "Record personal messages delivered only when conditions are met.",
   },
   {
     icon: Sparkles,
     ai: true,
-    title: "AI assistance, clearly labelled",
-    description:
-      "Organize, review and draft with an assistant that flags uncertainty and never saves anything without you.",
+    title: "AI Assistant",
+    description: "Draft and review faster — nothing saves without your confirmation.",
   },
 ];
 
@@ -239,11 +230,10 @@ export function Capabilities() {
           Key capabilities
         </p>
         <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Everything a legacy needs, behind one secure door
+          Everything you need, in one vault
         </h2>
         <p className="mt-4 text-muted-foreground">
-          Every module is built on the same rules: server-side authorization, encryption at rest,
-          explicit confirmation for anything authoritative, and a complete audit trail.
+          Encrypted at rest, confirmed by you, and audited end to end.
         </p>
       </Reveal>
       <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
@@ -299,33 +289,28 @@ export function Capabilities() {
 const steps = [
   {
     icon: Lock,
-    title: "Secure your information",
-    description:
-      "Upload documents to private storage and record assets. Sensitive fields are encrypted before they are stored.",
+    title: "Upload",
+    description: "Store files and assets with sensitive fields encrypted.",
   },
   {
     icon: ScrollText,
-    title: "Organize your legacy",
-    description:
-      "Walk through the seven-step plan with auto-save. Review completeness and finalize on your terms.",
+    title: "Organize",
+    description: "Complete the 7-step plan at your own pace.",
   },
   {
     icon: Users,
-    title: "Assign beneficiaries",
-    description:
-      "Choose who receives what. Documents shared with a beneficiary reach them only through scoped links.",
+    title: "Assign",
+    description: "Pick who receives each asset or document.",
   },
   {
     icon: ShieldCheck,
-    title: "Protect access",
-    description:
-      "Enable the Dead Man’s Switch and emergency access, with re-verification for every sensitive action.",
+    title: "Protect",
+    description: "Set check-ins, MFA, and emergency rules.",
   },
   {
     icon: HeartHandshake,
-    title: "Leave your legacy safely",
-    description:
-      "When your conditions are met, time-limited, revocable access links are delivered — and every step is audited.",
+    title: "Pass on",
+    description: "Deliver expiring, revocable links when needed.",
   },
 ];
 
@@ -341,7 +326,7 @@ export function HowItWorks() {
             How LegacyVault works
           </p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Five steps from scattered information to a protected legacy
+            From scattered files to protected plan
           </h2>
         </Reveal>
         <Reveal>
@@ -380,26 +365,11 @@ export function HowItWorks() {
 /* ── Security layers ───────────────────────────────────────────────────────── */
 
 const layers = [
-  {
-    title: "Identity",
-    detail: "Clerk sign-in, MFA and step-up re-verification for sensitive operations.",
-  },
-  {
-    title: "Authorization",
-    detail: "Ownership and role checks in the service layer on every request.",
-  },
-  {
-    title: "Database",
-    detail: "Row-level security, column allow-lists and guarded functions as a second barrier.",
-  },
-  {
-    title: "Encryption",
-    detail: "AES-256-GCM for sensitive fields; provider encryption for files and disks.",
-  },
-  {
-    title: "Audit",
-    detail: "Append-only log of who did what, when, to which resource — and the outcome.",
-  },
+  { title: "Identity", detail: "Clerk sign-in, MFA, and step-up checks." },
+  { title: "Authorization", detail: "Server-side ownership and role checks." },
+  { title: "Database", detail: "Row-level security and guarded SQL." },
+  { title: "Encryption", detail: "AES-256-GCM for sensitive fields." },
+  { title: "Audit", detail: "Append-only log of every action." },
 ];
 
 export function SecurityLayers() {
@@ -414,12 +384,10 @@ export function SecurityLayers() {
             Security & trust
           </p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Defense in depth — no single control is the only barrier
+            Five layers of defense
           </h2>
           <p className="mt-4 text-muted-foreground">
-            Security and privacy come first in every trade-off. Your legacy data is never exposed to
-            another user, sensitive values are encrypted before they are stored, and nothing
-            authoritative changes without your explicit confirmation.
+            Private by default, encrypted before storage, and confirmed before changes.
           </p>
           <ul className="mt-8 space-y-4">
             {layers.map((layer, index) => (
@@ -511,43 +479,27 @@ export function SecurityLayers() {
 const roles = [
   {
     icon: Crown,
-    name: "You (the owner)",
-    scope: "Full control of your vault",
-    points: [
-      "Create, edit and finalize your plan.",
-      "See every asset, document and audit entry.",
-      "Approve, deny or revoke any release.",
-    ],
+    name: "Owner",
+    scope: "Full control",
+    points: ["Edit and finalize plan.", "View all records & logs.", "Revoke any link anytime."],
   },
   {
     icon: Users,
     name: "Beneficiaries",
-    scope: "Only the items you assign",
-    points: [
-      "Open assigned items through a scoped link.",
-      "No account or password required.",
-      "Access is time-limited and revocable.",
-    ],
+    scope: "Assigned items only",
+    points: ["Scoped email link.", "No account needed.", "Time-limited & revocable."],
   },
   {
     icon: Siren,
-    name: "Emergency contacts",
-    scope: "Access only on request",
-    points: [
-      "Verify identity with a one-time code.",
-      "Request time-boxed access — you decide.",
-      "Expires automatically under your rule.",
-    ],
+    name: "Emergency",
+    scope: "Request-based access",
+    points: ["One-time code check.", "Owner or timeout approval.", "Auto-expires on schedule."],
   },
   {
     icon: Briefcase,
     name: "Advisors",
-    scope: "Review and comment only",
-    points: [
-      "See only what you share to their portal.",
-      "Review and comment in a separate workspace.",
-      "No access to anything else in your vault.",
-    ],
+    scope: "Review only",
+    points: ["Read-only review portal.", "Section comments only.", "Zero vault access."],
   },
 ];
 
@@ -562,8 +514,7 @@ export function AccessRoles() {
           Who sees what — and nothing more
         </h2>
         <p className="mt-4 text-muted-foreground">
-          There is no “anyone with the link” mode. Every view is scoped to one person, one item and
-          a window of time — and it can be revoked until the moment it is truly needed.
+          No public links. Every view is scoped to one person and revocable anytime.
         </p>
       </Reveal>
       <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -604,35 +555,11 @@ export function AccessRoles() {
 
 /** The guarded path every stored item follows, drawn from the security model. */
 const flowSteps = [
-  {
-    icon: FileUp,
-    title: "Upload",
-    detail:
-      "Add a document or let the guided plan draft one. File type and size are checked before anything is accepted.",
-  },
-  {
-    icon: Lock,
-    title: "Encrypt",
-    detail:
-      "Sensitive fields are sealed with AES-256-GCM before storage; files stay in private buckets.",
-  },
-  {
-    icon: Users,
-    title: "Assign",
-    detail:
-      "Attach it to an asset and to specific people, with allocation rules enforced on the server.",
-  },
-  {
-    icon: Fingerprint,
-    title: "Verify",
-    detail: "Any release asks for step-up re-verification, so a borrowed session cannot open it.",
-  },
-  {
-    icon: KeyRound,
-    title: "Release",
-    detail:
-      "A scoped, expiring link reaches exactly one person — and every view joins your audit trail.",
-  },
+  { icon: FileUp, title: "Upload", detail: "Type and size checked privately." },
+  { icon: Lock, title: "Encrypt", detail: "AES-256-GCM before storage." },
+  { icon: Users, title: "Assign", detail: "Linked to assets and people." },
+  { icon: Fingerprint, title: "Verify", detail: "Step-up check before release." },
+  { icon: KeyRound, title: "Release", detail: "Scoped link, fully audited." },
 ];
 
 export function DocumentFlow() {
@@ -656,8 +583,7 @@ export function DocumentFlow() {
             Follow one document from upload to release
           </h2>
           <p className="mt-4 text-muted-foreground">
-            Every file travels the same guarded path. Nothing is shared until you decide, and each
-            step leaves a record you can read back.
+            One guarded path. Nothing is shared until you say so.
           </p>
         </Reveal>
         <div className="relative mt-16">
@@ -746,8 +672,7 @@ export function Plans() {
             Everything, in one account
           </h2>
           <p className="mt-4 text-muted-foreground">
-            LegacyVault AI is not sold in slices. A single account covers the whole journey — from
-            recording your first asset to releasing it to the right person.
+            One account includes every feature — no split tiers.
           </p>
         </Reveal>
         <div className="mt-12 grid gap-4 lg:grid-cols-3">
@@ -824,8 +749,7 @@ export function CtaSection() {
                 Start your legacy plan today
               </h2>
               <p className="mt-4 max-w-xl text-muted-foreground">
-                Start with the essentials and finish at your own pace. Drafts save automatically,
-                and nothing is final until you confirm it.
+                Drafts auto-save. Nothing is final until you confirm it.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
@@ -881,37 +805,33 @@ const faqs: FaqItem[] = [
     id: "faq-privacy",
     question: "Who can see what I store?",
     answer:
-      "Only you. Files sit in private storage and are served through short-lived signed links after your access is checked; sensitive fields such as account numbers are encrypted before they are stored. A beneficiary sees only what you shared with them, through a scoped, expiring link.",
+      "Only you. Files stay private and sensitive fields are encrypted. Beneficiaries only see what you explicitly share.",
   },
   {
     id: "faq-accounts",
-    question: "Do my beneficiaries need an account?",
-    answer:
-      "No. They receive a time-limited, revocable access link by email when you share something or when your release conditions are met.",
+    question: "Do beneficiaries need an account?",
+    answer: "No — they open assigned items with a secure, expiring email link.",
   },
   {
     id: "faq-dms",
-    question: "What happens if I stop checking in?",
+    question: "What if I stop checking in?",
     answer:
-      "If you turn on the Dead Man’s Switch, missed check-ins lead to reminders, a grace period and escalation to your trusted contacts before anything is released — and you can recover at every stage with re-verification.",
+      "Reminders and a grace period run first, then trusted contacts are notified. You can recover anytime with 2FA.",
   },
   {
     id: "faq-ai",
-    question: "Does the AI change my plan on its own?",
-    answer:
-      "No. AI suggestions are labelled as such and nothing it drafts is saved to your plan, assets or beneficiaries until you review and confirm it.",
+    question: "Does AI change my plan automatically?",
+    answer: "No. Nothing is saved until you review and confirm it.",
   },
   {
     id: "faq-deletion",
     question: "Can I delete my account?",
-    answer:
-      "Yes, in Settings. Schedule deletion with a 30-day grace period you can cancel, or delete everything permanently straight away. You can export your data first.",
+    answer: "Yes — schedule deletion (30-day undo) or delete permanently anytime after exporting.",
   },
   {
     id: "faq-legal",
     question: "Is this legal advice?",
-    answer:
-      "No. LegacyVault AI helps you organize and protect information. It is not a law firm and does not guarantee the legal validity of any document.",
+    answer: "No. LegacyVault AI organizes and protects information; it is not a law firm.",
   },
 ];
 
