@@ -140,7 +140,7 @@ export function ReviewStep() {
     <WizardStep
       eyebrow="Step 6"
       title="Review your plan"
-      description="Review every section before finalizing. Only personal details are required."
+      description="Check sections before finalizing. Personal details are required."
       hideNavigation
     >
       <div className="grid gap-4 md:grid-cols-[1.2fr_0.8fr]">
@@ -213,9 +213,7 @@ export function ReviewStep() {
             <Alert variant="destructive">
               <AlertTriangle />
               <AlertTitle>Personal details are required</AlertTitle>
-              <AlertDescription>
-                Complete step 1 before finalizing. This section cannot be acknowledged away.
-              </AlertDescription>
+              <AlertDescription>Complete step 1 before finalizing.</AlertDescription>
             </Alert>
           ) : optionalIncomplete.length > 0 ? (
             <Alert>
@@ -225,8 +223,7 @@ export function ReviewStep() {
                 {optionalIncomplete.length > 1 ? "s" : ""}
               </AlertTitle>
               <AlertDescription>
-                You can finalize now and acknowledge them; they are recorded in the version
-                snapshot.
+                You can finalize now — gaps are noted in this version snapshot.
               </AlertDescription>
             </Alert>
           ) : (
@@ -336,13 +333,13 @@ export function ConfirmationStep() {
       <WizardStep
         eyebrow="Step 7"
         title="Confirmation"
-        description="This step becomes available after you finalize the plan in the review step."
+        description="Appears once finalized in the review step."
         hideNavigation
       >
         <div className="flex flex-col items-start gap-4 rounded-2xl border border-dashed border-border p-6">
           <StatusBadge tone="info">Draft in progress</StatusBadge>
           <p className="text-sm text-muted-foreground">
-            Your plan is still a draft. Return to the review step to finalize it.
+            Still a draft — return to review to finalize.
           </p>
           <Button variant="outline" onClick={() => goTo(6)}>
             Back to review
@@ -398,8 +395,7 @@ export function ConfirmationStep() {
               </p>
             ) : null}
             <p className="text-xs leading-5 text-muted-foreground">
-              Finalization records your explicit confirmation and preserves this version. It is not
-              a substitute for legal counsel and does not guarantee legal validity.
+              Records your confirmation only — not a substitute for legal counsel.
             </p>
           </CardContent>
         </Card>

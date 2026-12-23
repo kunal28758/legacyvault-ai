@@ -580,8 +580,7 @@ export function AssetVault() {
       )}
 
       <p className="text-xs text-muted-foreground">
-        Estimated values are what you entered. LegacyVault organizes your information; it does not
-        value assets or give legal advice.
+        User-entered estimates only — not financial or legal advice.
       </p>
       {form}
     </div>

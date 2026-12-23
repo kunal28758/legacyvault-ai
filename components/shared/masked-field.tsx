@@ -118,8 +118,7 @@ export function MaskedField({
               <div className="space-y-1.5">
                 <DialogTitle>{label}</DialogTitle>
                 <DialogDescription>
-                  Stored encrypted (AES-256-GCM) and decrypted server-side only after you re-verify
-                  your identity. Every reveal is written to your audit log.
+                  AES-256-GCM encrypted. Revealed after re-verification and audited.
                 </DialogDescription>
               </div>
             </div>

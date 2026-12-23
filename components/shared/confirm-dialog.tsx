@@ -96,8 +96,7 @@ export function ConfirmDialog({
         {children}
         {requiresReverification && (
           <p className="rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-xs leading-5 text-muted-foreground">
-            You will be asked to re-verify your identity before this takes effect, and the action is
-            written to your audit log.
+            Requires re-verification and is logged.
           </p>
         )}
         {acknowledgement && (

@@ -411,8 +411,7 @@ export function PlaybookView() {
               <div className="space-y-1">
                 <p className="text-base font-medium">No digital wishes recorded yet</p>
                 <p className="max-w-md text-sm text-muted-foreground">
-                  Pick a quick-add platform above (like Google, Apple ID, Instagram, or GitHub) to
-                  record whether your family should delete, memorialize, transfer, or archive it.
+                  Pick a platform above to set delete, memorialize, transfer, or archive wishes.
                 </p>
               </div>
               <Button onClick={() => openPreset()}>
@@ -494,8 +493,7 @@ export function PlaybookView() {
           <DialogHeader>
             <DialogTitle>Add digital account wish</DialogTitle>
             <DialogDescription>
-              Tell your family what to do with this account — never include passwords or seed
-              phrases.
+              Wishes only — never enter passwords or seed phrases.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={(e) => void handleAddWish(e)} className="space-y-4">

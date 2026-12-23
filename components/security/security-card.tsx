@@ -52,18 +52,23 @@ export function SecurityCard({
     <Card className={cn("glass-highlight h-full glass", className)}>
       <CardContent className="flex h-full flex-col gap-4 p-5">
         <div className="flex items-start justify-between gap-3">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+          <span className="icon-tile size-10 text-primary">
             <Icon className="size-5" aria-hidden />
           </span>
-          <span
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
-              meta.chip,
-            )}
-          >
-            <StatusIcon className="size-3.5" aria-hidden />
-            {meta.label}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="rounded-md border border-glass-border bg-surface/60 px-2 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums">
+              {check.earned}/{check.weight}
+            </span>
+            <span
+              className={cn(
+                "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium",
+                meta.chip,
+              )}
+            >
+              <StatusIcon className="size-3.5" aria-hidden />
+              {meta.label}
+            </span>
+          </div>
         </div>
         <div className="flex-1 space-y-1">
           <p className="font-medium">{check.title}</p>

@@ -490,8 +490,7 @@ export function AssetDetailView({ kind, id }: { kind: AssetKind; id: string }) {
               <Pending label="Loading supporting documents" />
             ) : documents.length === 0 ? (
               <p className="rounded-lg border border-dashed border-border px-3 py-5 text-center text-muted-foreground">
-                No document is linked yet. Link the deed, statement or policy that proves this
-                asset.
+                No document linked yet.
               </p>
             ) : (
               <ul className="space-y-2" aria-label="Linked documents">
@@ -562,8 +561,7 @@ export function AssetDetailView({ kind, id }: { kind: AssetKind; id: string }) {
               <p className="leading-6 whitespace-pre-line">{profile.instructions}</p>
             ) : (
               <p className="text-muted-foreground">
-                No instructions yet. Say what should happen to this asset and where its access
-                details are kept — never the password or key itself.
+                No instructions yet — never store passwords or keys here.
               </p>
             )}
           </Section>
@@ -640,10 +638,7 @@ export function AssetDetailView({ kind, id }: { kind: AssetKind; id: string }) {
                 </div>
               </dl>
             ) : (
-              <p className="text-muted-foreground">
-                No nominee recorded. If the institution holds a nominee for this asset, add it so
-                your family knows.
-              </p>
+              <p className="text-muted-foreground">No nominee recorded yet.</p>
             )}
           </Section>
 

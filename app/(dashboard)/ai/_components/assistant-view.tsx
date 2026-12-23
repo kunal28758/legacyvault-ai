@@ -51,8 +51,7 @@ type Mode = "understand" | "analyze" | "plan" | "actions";
 const MODES: Record<Mode, { label: string; blurb: string; suggestions: string[] }> = {
   actions: {
     label: "Voice & Actions",
-    blurb:
-      "Speak or type commands to draft a will, add beneficiaries or assets, check in, or jump to any tool — always with a confirm card first.",
+    blurb: "Speak or type commands — every action asks you to confirm first.",
     suggestions: [
       "Generate a will draft using my saved beneficiaries and equal split",
       "Assign an existing asset to my beneficiary",
@@ -62,7 +61,7 @@ const MODES: Record<Mode, { label: string; blurb: string; suggestions: string[] 
   },
   understand: {
     label: "Understand",
-    blurb: "Plain-language explanations of documents and how LegacyVault works.",
+    blurb: "Plain-language help for documents and Vault features.",
     suggestions: [
       "Explain beneficiaries vs emergency contacts",
       "How does the Dead Man's Switch protect my family?",
@@ -130,7 +129,7 @@ export function AssistantView() {
   const unavailableReason = availability.isError
     ? "The AI status could not be checked. Try reloading the page."
     : availability.isSuccess && !configured
-      ? "AI features are not configured in this environment — an administrator needs to add an OpenAI or Gemini key. Everything else in LegacyVault works normally."
+      ? "AI key not configured — add OpenAI or Gemini key in env. Other features work normally."
       : null;
 
   const download = async (id: string) => {
@@ -147,7 +146,7 @@ export function AssistantView() {
       <PageHeader
         eyebrow="Intelligence"
         title="LegacyVault Copilot"
-        description="Review documents and spot gaps. AI suggests — your account stays verified."
+        description="Spot gaps and draft faster. Always confirm before saving."
         actions={
           availability.isPending ? null : configured ? (
             <StatusBadge tone="ai" icon={Sparkles}>
@@ -198,7 +197,11 @@ export function AssistantView() {
         <Card className="relative overflow-hidden shadow-elevated border-gradient-ai">
           <span
             aria-hidden
-            className="pointer-events-none absolute -top-24 left-1/2 h-48 w-2/3 -translate-x-1/2 rounded-full bg-brand-purple/15 blur-3xl"
+            className="pointer-events-none absolute inset-x-0 top-0 h-36"
+            style={{
+              background:
+                "radial-gradient(60% 100% at 50% 0%, color-mix(in oklch, var(--brand-purple) 14%, transparent), transparent 72%)",
+            }}
           />
           <CardContent className="relative flex h-[min(72vh,44rem)] flex-col p-4 sm:p-5">
             <AIChat
@@ -225,7 +228,7 @@ export function AssistantView() {
                   : "Ask anything about your legacy, LegacyVault or digital estates…"
               }
               emptyTitle="How can I help?"
-              emptyDescription="Use Voice & Actions to draft your will or add vault records with a confirm card first, or ask questions grounded in your account overview. Attach a document or photo anytime to summarize or inspect it."
+              emptyDescription="Speak or type a command, ask about your account, or attach a document to summarize."
               unavailableReason={unavailableReason}
             />
           </CardContent>
@@ -296,8 +299,7 @@ export function AssistantView() {
                 <p className="text-sm text-muted-foreground">Loading your vault…</p>
               ) : documents.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  Upload a document to summarize it, extract details, translate it or ask questions
-                  about it.
+                  Upload a file to summarize, extract fields, or ask questions.
                 </p>
               ) : (
                 <ul className="max-h-64 space-y-1 overflow-y-auto">

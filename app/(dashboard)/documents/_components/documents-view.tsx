@@ -535,7 +535,7 @@ export function DocumentsView() {
               <EmptyState
                 icon={Lock}
                 title="Your vault is empty"
-                description="Upload your will, property deeds, insurance policies and identity documents. They stay private and are shared only through scoped links."
+                description="Upload wills, deeds, policies, and IDs. Always private and scoped."
                 action={
                   <Button onClick={() => setUploadOpen(true)}>
                     <Upload data-icon="inline-start" />

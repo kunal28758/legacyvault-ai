@@ -50,20 +50,17 @@ import { formatCompactCurrency } from "@/lib/format";
 const COPY: Record<AssetKind, { title: string; description: string; icon: typeof Wallet }> = {
   FINANCIAL_ASSET: {
     title: "Financial assets",
-    description:
-      "Bank accounts, deposits, funds, insurance and retirement accounts. Account and policy numbers are encrypted and revealed only after re-verification.",
+    description: "Banks, deposits, insurance & retirement. Account numbers stay encrypted.",
     icon: Wallet,
   },
   PHYSICAL_ASSET: {
     title: "Physical assets",
-    description:
-      "Property, vehicles, jewellery and other valuables — with ownership details and supporting documents from the vault.",
+    description: "Property, vehicles & valuables with ownership notes and deeds.",
     icon: Wallet,
   },
   DIGITAL_ASSET: {
     title: "Digital assets",
-    description:
-      "Online accounts, domains, wallets and subscriptions. Credentials and recovery information are never displayed by default.",
+    description: "Online accounts, domains & wallets. Secrets stay hidden by default.",
     icon: Wallet,
   },
 };
@@ -252,7 +249,7 @@ export function AssetListView({ kind }: { kind: AssetKind }) {
           <EmptyState
             icon={copy.icon}
             title={`No ${copy.title.toLowerCase()} yet`}
-            description="Record what you own so it can be assigned to the right people and included in your plan."
+            description="Add assets to assign beneficiaries and include them in your plan."
             action={
               <Button onClick={() => openForm(null)}>
                 <Plus data-icon="inline-start" />
@@ -296,7 +293,7 @@ export function AssetListView({ kind }: { kind: AssetKind }) {
         open={Boolean(removeTarget)}
         onOpenChange={(open) => !open && setRemoveTarget(null)}
         title={`Delete ${removeTarget?.name ?? "asset"}?`}
-        description="The asset is soft-deleted in one transaction together with its beneficiary assignments and document attachments. The audit record is kept."
+        description="Removes the asset, its assignments, and document links. Audit log stays."
         confirmLabel="Delete asset"
         variant="destructive"
         onConfirm={async () => {

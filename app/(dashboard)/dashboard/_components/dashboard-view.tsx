@@ -50,8 +50,13 @@ import { isReverificationCancelled, useReverifiedAction } from "@/hooks/use-reve
 import { useVideos } from "@/hooks/use-videos";
 import { ApiError } from "@/lib/client/api-client";
 import { CHECK_IN_STATES, dmsView } from "@/lib/client/dms-presentation";
-import { securityChecks, securityScore, type SecurityCheck } from "@/lib/client/security-checks";
-import { isZeroKnowledgeFileName } from "@/lib/client/zk-crypto";
+import {
+  countEncryptedFields,
+  securityBand,
+  securityChecks,
+  securityScore,
+  type SecurityCheck,
+} from "@/lib/client/security-checks";
 import { formatDate, formatRelative, pluralize } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -122,12 +127,6 @@ function cleanDisplayFirstName(raw: string | null | undefined): string | null {
   return trimmed.split(/\s+/)[0] || null;
 }
 
-function encryptedItemsCount(state: LegacyState | null, hasId: boolean): number {
-  if (!state) return hasId ? 1 : 0;
-  const zkDocs = state.records.documents.filter((doc) => isZeroKnowledgeFileName(doc.name)).length;
-  return (hasId ? 1 : 0) + zkDocs + state.records.assets.length;
-}
-
 function kpiSecurityScore(
   state: LegacyState,
   dms: ReturnType<typeof useDeadManSwitch>["data"],
@@ -139,13 +138,20 @@ function kpiSecurityScore(
     emailVerified: s.security.emailVerified,
     alternateEmail: s.security.recoveryEmail ? "on-file" : null,
     beneficiaryCount: s.beneficiaries.total,
-    activeBeneficiaryCount: s.beneficiaries.active + s.beneficiaries.pending,
+    activeBeneficiaryCount: s.beneficiaries.active,
+    pendingBeneficiaryCount: s.beneficiaries.pending,
     planFinalized: s.plan.finalized,
-    deadManSwitch: dms ?? null,
+    planHasDraft: s.plan.exists && !s.plan.finalized,
+    deadManSwitch: dms ?? state.records.dms ?? null,
     emergencyContactCount: s.emergency.contacts,
-    encryptedFieldCount: encryptedItemsCount(state, hasId),
+    encryptedFieldCount: countEncryptedFields({
+      hasIdentificationDetails: hasId,
+      assets: state.records.assets,
+      documents: state.records.documents,
+    }),
   });
-  return { checks, score: securityScore(checks) };
+  const score = securityScore(checks);
+  return { checks, score, band: securityBand(score, checks) };
 }
 
 const TONE_TO_STAT_ACCENT: Record<StatusTone, StatAccent> = {
@@ -183,13 +189,7 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
 
   const hasId = Boolean(profile.data?.hasIdentificationDetails);
   const sec = state ? kpiSecurityScore(state, dms.data, hasId) : null;
-  const secTone: StatusTone = !sec
-    ? "neutral"
-    : sec.score >= 80
-      ? "success"
-      : sec.score >= 60
-        ? "warning"
-        : "danger";
+  const secTone: StatusTone = sec ? sec.band.tone : "neutral";
   const readinessScore = state?.readiness.score ?? null;
   const readinessTone: StatusTone =
     readinessScore === null
@@ -241,8 +241,8 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
 
       {isError && (
         <ErrorState
-          title="Some of your legacy could not be loaded"
-          description="Nothing was changed. Actions and readiness appear once everything loads."
+          title="Could not load legacy data"
+          description="Nothing changed. Try again in a moment."
           onRetry={refetch}
         />
       )}
@@ -275,7 +275,7 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
         />
         <StatCard
           label="Security score"
-          value={sec ? `${sec.score}%` : "—"}
+          value={sec ? `${sec.score}/100` : "—"}
           icon={ShieldCheck}
           accent={TONE_TO_STAT_ACCENT[secTone]}
           href={
@@ -283,13 +283,7 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
               ? "/settings?tab=security"
               : "/security-center"
           }
-          hint={
-            state
-              ? state.snapshot.security.mfaEnabled
-                ? "Two-factor protection enabled"
-                : "2FA required to unlock Dead Man’s Switch"
-              : "Checking controls…"
-          }
+          hint={sec ? `${sec.band.label} · ${sec.band.summary}` : "Checking controls…"}
         />
         <StatCard
           label="Vault holdings"
@@ -422,7 +416,7 @@ const CHECK_ICON: Record<SecurityCheck["status"], { icon: LucideIcon; className:
   risk: { icon: XCircle, className: "text-destructive" },
 };
 
-/** Security health from the same real-state checks as the Security Centre. */
+/** Modern weighted Security Health panel built from real account & vault state. */
 function SecurityHealthCard({ state }: { state: LegacyState | null }) {
   const dms = useDeadManSwitch();
   const profile = useProfile();
@@ -436,62 +430,160 @@ function SecurityHealthCard({ state }: { state: LegacyState | null }) {
       </Card>
     );
   }
-  const { checks, score } = kpiSecurityScore(
+  const { checks, score, band } = kpiSecurityScore(
     state,
     dms.data,
     Boolean(profile.data?.hasIdentificationDetails),
   );
-  const tone = score >= 80 ? "success" : score >= 60 ? "warning" : "danger";
-  const weak = checks.filter((check) => check.status !== "good");
+  const passed = checks.filter((check) => check.status === "good").length;
+  const gaps = checks
+    .filter((check) => check.status !== "good")
+    .sort((a, b) => b.weight - b.earned - (a.weight - a.earned));
+  const topFix = gaps[0];
+  const mfaOn = state.snapshot.security.mfaEnabled;
+  const dmsStatus = state.snapshot.dms.status;
+  const dmsChip =
+    dmsStatus === "ACTIVE" || dmsStatus === "REMINDER_SENT" || dmsStatus === "GRACE_PERIOD"
+      ? { label: "DMS On", tone: "text-success border-success/30 bg-success/10" }
+      : dmsStatus === "PAUSED"
+        ? { label: "DMS Paused", tone: "text-warning border-warning/30 bg-warning/10" }
+        : ["ESCALATING", "RELEASING", "RELEASED"].includes(dmsStatus)
+          ? {
+              label: "DMS Urgent",
+              tone: "text-destructive border-destructive/30 bg-destructive/10",
+            }
+          : { label: "DMS Off", tone: "text-destructive border-destructive/30 bg-destructive/10" };
+
   return (
-    <Card className="glass">
+    <Card className="glass-highlight flex flex-col glass">
       <PanelHeader
         icon={ShieldCheck}
-        tone={tone}
+        tone={band.tone}
         title="Security health"
-        description={
-          weak.length
-            ? `${pluralize(weak.length, "control")} to strengthen`
-            : "Every control in place"
-        }
-        action={
-          <StatusBadge tone={tone}>
-            {score >= 80 ? "Strong" : score >= 60 ? "Good" : "Weak"}
-          </StatusBadge>
-        }
+        description={`${passed}/${checks.length} active · ${gaps.length ? `${gaps.length} gap${gaps.length === 1 ? "" : "s"}` : "Fully configured"}`}
+        action={<StatusBadge tone={band.tone}>{band.label}</StatusBadge>}
       />
-      <CardContent className="space-y-4">
-        <div className="flex items-center gap-4">
+      <CardContent className="flex flex-1 flex-col gap-4">
+        {/* Hero score row + live posture chips */}
+        <div className="flex items-center gap-4 rounded-xl border border-glass-border bg-surface/45 p-3">
           <ProgressRing
             value={score}
-            size={76}
+            size={78}
             stroke={7}
-            tone={tone}
-            caption="score"
-            label="Security score"
+            tone={band.tone}
+            caption="/ 100"
+            label={`Security score ${score} out of 100`}
           />
-          <ul className="min-w-0 flex-1 space-y-1.5 text-sm">
-            {(weak.length ? weak : checks).slice(0, 3).map((check) => {
+          <div className="min-w-0 flex-1 space-y-2.5">
+            <p className="text-sm leading-5 font-medium text-foreground">{band.summary}</p>
+            {/* Segmented weight meter — each bar equals that control's real point share */}
+            <div
+              className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-muted/60"
+              role="img"
+              aria-label={`Security weight breakdown: ${score} of 100 points earned`}
+            >
+              {checks.map((check) => {
+                const barTone =
+                  check.status === "good"
+                    ? "bg-success"
+                    : check.earned > 0
+                      ? "bg-warning"
+                      : check.status === "risk"
+                        ? "bg-destructive/55"
+                        : "bg-muted-foreground/20";
+                return (
+                  <span
+                    key={check.id}
+                    title={`${check.title}: ${check.earned}/${check.weight} pts`}
+                    style={{ width: `${check.weight}%` }}
+                    className={cn("h-full transition-colors", barTone)}
+                  />
+                );
+              })}
+            </div>
+            <div className="flex flex-wrap gap-1.5 text-[10px] font-semibold tracking-wide uppercase">
+              <span
+                className={cn(
+                  "rounded-md border px-1.5 py-0.5",
+                  mfaOn
+                    ? "border-success/30 bg-success/10 text-success"
+                    : "border-destructive/30 bg-destructive/10 text-destructive",
+                )}
+              >
+                {mfaOn ? "2FA On" : "2FA Off"}
+              </span>
+              <span className={cn("rounded-md border px-1.5 py-0.5", dmsChip.tone)}>
+                {dmsChip.label}
+              </span>
+              <span
+                className={cn(
+                  "rounded-md border px-1.5 py-0.5",
+                  state.snapshot.security.emailVerified
+                    ? "border-success/30 bg-success/10 text-success"
+                    : "border-warning/30 bg-warning/10 text-warning",
+                )}
+              >
+                {state.snapshot.security.emailVerified ? "Email OK" : "Email Unverified"}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Top missing fixes sorted by real point impact */}
+        {gaps.length > 0 ? (
+          <ul className="space-y-1.5" aria-label="Top security improvements">
+            {gaps.slice(0, 3).map((check) => {
               const { icon: Icon, className } = CHECK_ICON[check.status];
+              const gain = check.weight - check.earned;
               return (
-                <li key={check.id} className="flex items-center gap-2">
-                  <Icon className={cn("size-4 shrink-0", className)} aria-hidden />
-                  <span className="truncate">{check.title}</span>
+                <li key={check.id}>
+                  <Link
+                    href={check.href ?? "/security-center"}
+                    className="group flex items-center gap-2.5 rounded-lg border border-glass-border/80 bg-surface/35 px-3 py-2 text-sm transition-colors outline-none hover:border-primary/35 hover:bg-primary/[0.04] focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    <Icon className={cn("size-4 shrink-0", className)} aria-hidden />
+                    <span className="min-w-0 flex-1 truncate font-medium">{check.title}</span>
+                    <span className="shrink-0 rounded-md border border-success/25 bg-success/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-success tabular-nums">
+                      +{gain}
+                    </span>
+                    <ArrowRight
+                      className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                      aria-hidden
+                    />
+                  </Link>
                 </li>
               );
             })}
           </ul>
+        ) : (
+          <div className="flex items-center gap-2 rounded-lg border border-success/25 bg-success/8 px-3 py-2.5 text-sm text-success">
+            <CheckCircle2 className="size-4 shrink-0" aria-hidden />
+            All 8 security controls active.
+          </div>
+        )}
+
+        <div className="mt-auto flex gap-2">
+          {topFix?.href && topFix.action && (
+            <Button
+              size="sm"
+              className="flex-1"
+              nativeButton={false}
+              render={<Link href={topFix.href} />}
+            >
+              {topFix.action}
+            </Button>
+          )}
+          <Button
+            variant={topFix?.action ? "secondary" : "default"}
+            size="sm"
+            className="flex-1"
+            nativeButton={false}
+            render={<Link href="/security-center" />}
+          >
+            Security Centre
+            <ArrowRight data-icon="inline-end" />
+          </Button>
         </div>
-        <Button
-          variant="secondary"
-          size="sm"
-          className="w-full"
-          nativeButton={false}
-          render={<Link href="/security-center" />}
-        >
-          Open Security Centre
-          <ArrowRight data-icon="inline-end" />
-        </Button>
       </CardContent>
     </Card>
   );
@@ -600,7 +692,7 @@ function DeadlinesCard({ state, now }: { state: LegacyState | null; now: number 
           <>
             {dated.length === 0 ? (
               <p className="rounded-xl border border-dashed border-border px-4 py-5 text-center text-sm text-muted-foreground">
-                No upcoming deadlines. Add expiry dates to documents to track them here.
+                No upcoming deadlines yet.
               </p>
             ) : (
               <ul className="space-y-2">
@@ -919,8 +1011,7 @@ function CopilotCard({ state }: { state: LegacyState | null }) {
           </Button>
         </div>
         <p className="text-[11px] text-muted-foreground">
-          Copilot answers are AI suggestions. Scores and actions on this page come from your
-          account.
+          AI suggests — scores reflect live account state.
         </p>
       </CardContent>
     </Card>

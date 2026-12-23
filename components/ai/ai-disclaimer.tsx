@@ -13,11 +13,7 @@ export function AiDisclaimer({ className, compact }: { className?: string; compa
       )}
     >
       <Scale className={cn("mt-0.5 shrink-0", compact ? "size-3" : "size-3.5")} aria-hidden />
-      <span>
-        AI responses are informational assistance, not legal advice. LegacyVault AI does not
-        guarantee the legal validity of any document or outcome — review important decisions with a
-        qualified professional.
-      </span>
+      <span>AI assistance only — not legal advice. Review key decisions with a professional.</span>
     </p>
   );
 }

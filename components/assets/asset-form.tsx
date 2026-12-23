@@ -645,7 +645,7 @@ function AssetForm({
           <FormField
             label="Instructions"
             optional
-            hint="What should happen to it, and where its access details are kept. Never enter a password, PIN, private key or recovery phrase here."
+            hint="Next steps and access location — never enter passwords, PINs, or keys."
             error={errors["profile.instructions"]}
           >
             {(props) => (
@@ -654,7 +654,7 @@ function AssetForm({
                 rows={3}
                 value={profile.instructions}
                 onChange={(event) => setLegacy("instructions", event.target.value)}
-                placeholder="e.g. Transfer to my daughter. Statements are in the blue folder; the login is in my password manager."
+                placeholder="e.g. Transfer to daughter. Papers in blue folder; login in password manager."
               />
             )}
           </FormField>

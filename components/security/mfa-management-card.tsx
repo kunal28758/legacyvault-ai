@@ -322,8 +322,7 @@ export function MfaManagementCard({
           <div className="flex items-start gap-2">
             <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" />
             <span>
-              Could not confirm live MFA status with the authentication provider. Sensitive Dead
-              Man&apos;s Switch controls fail closed until status reloads.
+              Could not verify live MFA status. Switch controls stay paused until reloaded.
             </span>
           </div>
           <Button size="sm" variant="outline" onClick={() => void securityStatus.refetch()}>
@@ -344,9 +343,8 @@ export function MfaManagementCard({
               Action required: Dead Man&apos;s Switch ({dmsStatus}) needs two-factor authentication
             </p>
             <p className="text-xs text-muted-foreground">
-              Your existing switch remains active and untouched, but configuration changes,
-              pause/resume, and escalation cancellation require two-factor authentication. Set up an
-              authenticator app below to restore full control.
+              Your switch stays active, but edits and cancellation require 2FA. Set up an
+              authenticator below.
             </p>
           </div>
         </div>
@@ -379,10 +377,7 @@ export function MfaManagementCard({
       <Card className="glass">
         <CardHeader>
           <CardTitle className="text-base">Two-factor setup &amp; recovery codes</CardTitle>
-          <CardDescription>
-            Protects Dead Man&apos;s Switch activation, escalation cancellation, and legacy document
-            release against stolen passwords or compromised sessions.
-          </CardDescription>
+          <CardDescription>Protects your vault, switch controls, and releases.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -397,7 +392,7 @@ export function MfaManagementCard({
                 </StatusBadge>
               </div>
               <p className="text-xs text-muted-foreground">
-                Supported via Google Authenticator, 1Password, Authy, or Microsoft Authenticator.
+                Google Authenticator, 1Password, Authy, or Microsoft.
               </p>
             </div>
             <div className="space-y-1 rounded-lg border border-border p-3">
@@ -411,15 +406,13 @@ export function MfaManagementCard({
                 </StatusBadge>
               </div>
               <p className="text-xs text-muted-foreground">
-                Single-use 8-character recovery codes generated directly by Clerk; never stored by
-                LegacyVault.
+                One-time codes from Clerk — never stored here.
               </p>
             </div>
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Note: SMS text-message codes and hardware Passkeys are not enabled on this Clerk
-            instance. Use an authenticator app and save your backup recovery codes.
+            SMS and Passkeys are unavailable — use an authenticator app + backup codes.
           </p>
 
           {!liveMfaEnabled && !pendingTotp && (
@@ -448,8 +441,7 @@ export function MfaManagementCard({
                   Step 1: Add this setup key to your authenticator
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Copy the setup key below into your authenticator app (or tap the URI link if on
-                  mobile), then enter the 6-digit code it displays.
+                  Add this key to your authenticator app, then enter the 6-digit code.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-background p-2.5">
@@ -532,8 +524,7 @@ export function MfaManagementCard({
                 <div>
                   <p className="text-sm font-medium">Save your backup recovery codes now</p>
                   <p className="text-xs text-muted-foreground">
-                    Each code can sign you in once if you lose your authenticator device. They are
-                    never stored on LegacyVault servers and will disappear once you close this box.
+                    Each code works once if you lose your phone. Shown only now.
                   </p>
                 </div>
               </div>
@@ -675,10 +666,7 @@ export function MfaManagementCard({
             <LifeBuoy className="size-4 text-muted-foreground" aria-hidden />
             Lost access to your authenticator?
           </CardTitle>
-          <CardDescription>
-            Safe account recovery paths and active-session protection without weakening two-factor
-            security.
-          </CardDescription>
+          <CardDescription>Recover safely without weakening 2FA.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">

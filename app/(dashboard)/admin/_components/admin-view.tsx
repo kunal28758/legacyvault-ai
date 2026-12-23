@@ -345,7 +345,7 @@ function AccountDetail({ id }: { id: string }) {
             ))}
           </div>
           <p className="text-xs text-muted-foreground">
-            Counts only. An operator cannot open anyone&rsquo;s plan, assets or documents.
+            Counts only — vault contents stay private.
           </p>
         </div>
 
@@ -411,7 +411,7 @@ function AccountDetail({ id }: { id: string }) {
         open={confirm === "mfa"}
         onOpenChange={(open) => !open && setConfirm(null)}
         title="Reset two-factor authentication?"
-        description="Every second factor on this account is removed and the person is emailed about it. Only do this after verifying who you are speaking to."
+        description="Removes all second factors and emails the user. Verify identity first."
         confirmLabel="Reset two-factor"
         variant="destructive"
         requiresReverification
@@ -443,8 +443,7 @@ function UndeliveredLinks() {
       <CardHeader>
         <CardTitle className="text-base">Undelivered access links</CardTitle>
         <p className="text-sm text-muted-foreground">
-          A resend revokes the undelivered link and mints exactly one replacement — the original
-          secret was never stored.
+          Resending revokes the old link and issues one new link.
         </p>
       </CardHeader>
       <CardContent className="space-y-2">
