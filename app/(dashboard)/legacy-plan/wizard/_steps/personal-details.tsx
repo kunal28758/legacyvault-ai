@@ -37,7 +37,7 @@ export function PersonalDetailsStep() {
     <WizardStep
       eyebrow="Step 1 · Required"
       title="Personal details"
-      description="The legal identity this plan belongs to. Your display name comes from your account; the legal name here is what appears in the plan."
+      description="Your legal identity shown on this plan."
     >
       <div className="grid gap-5 sm:grid-cols-2">
         <FormField

@@ -66,7 +66,7 @@ function WizardBody() {
             ? `Legacy plan v${plan.version}`
             : `Create your will · draft v${plan.version}`
         }
-        description="A guided, auto-saving plan. Move freely between completed steps; nothing becomes authoritative until you finalize."
+        description="Auto-saving guided plan. Nothing is final until you confirm."
         actions={
           <>
             <StatusBadge tone={readOnly ? "success" : "info"} icon={readOnly ? Lock : undefined}>

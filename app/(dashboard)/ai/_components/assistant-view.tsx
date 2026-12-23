@@ -147,7 +147,7 @@ export function AssistantView() {
       <PageHeader
         eyebrow="Intelligence"
         title="LegacyVault Copilot"
-        description="Understand documents, analyze gaps and plan your next steps. Copilot answers are AI suggestions; the panel on the right is verified from your account."
+        description="Review documents and spot gaps. AI suggests — your account stays verified."
         actions={
           availability.isPending ? null : configured ? (
             <StatusBadge tone="ai" icon={Sparkles}>

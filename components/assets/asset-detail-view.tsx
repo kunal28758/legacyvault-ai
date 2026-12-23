@@ -715,7 +715,7 @@ export function AssetDetailView({ kind, id }: { kind: AssetKind; id: string }) {
         open={deleting}
         onOpenChange={setDeleting}
         title={`Delete ${record.name}?`}
-        description="The asset is soft-deleted in one transaction together with its beneficiary assignments and document links. The documents themselves stay in your vault, and the audit record is kept."
+        description="Soft-deletes the asset and its links. Vault documents and audit logs stay."
         confirmLabel="Delete asset"
         variant="destructive"
         onConfirm={async () => {

@@ -181,7 +181,7 @@ export function VideoLegacyView() {
         <EmptyState
           icon={Video}
           title="No video messages yet"
-          description="Upload a message and choose who receives it and when — immediately, on switch release, or through emergency access."
+          description="Record or upload messages and set delivery conditions."
           action={
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => setRecordOpen(true)}>
@@ -307,7 +307,7 @@ export function VideoLegacyView() {
         open={Boolean(removeTarget)}
         onOpenChange={(open) => !open && setRemoveTarget(null)}
         title={`Delete “${removeTarget?.title ?? "video"}”?`}
-        description="The message is removed from storage and from every access scope. The audit record is kept."
+        description="Deletes the video from storage and scopes. Audit log is kept."
         confirmLabel="Delete video"
         variant="destructive"
         onConfirm={async () => {

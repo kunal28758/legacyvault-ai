@@ -222,7 +222,7 @@ export function WillGeneratorView() {
       <PageHeader
         eyebrow="Intelligence"
         title="AI Will Studio"
-        description="Draft structured will clauses from your LegacyVault records and plain-English wishes. Every AI draft requires your review and explicit confirmation."
+        description="Draft structured clauses from your records. Review before confirming."
         actions={
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" nativeButton={false} render={<Link href="/ai" />}>
@@ -370,7 +370,7 @@ export function WillGeneratorView() {
             <EmptyState
               icon={Sparkles}
               title="No AI will draft selected"
-              description="Describe your wishes on the left and click Generate AI draft. Your beneficiaries, asset titles, and legacy plan details are combined automatically."
+              description="Describe your wishes and click Generate. Your records are pulled in automatically."
             />
           ) : (
             <>
@@ -599,7 +599,7 @@ export function WillGeneratorView() {
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
         title="Confirm & lock this AI will draft?"
-        description="Confirmation marks this version as your approved AI draft and supersedes any earlier confirmed AI will draft. It remains informational and should be reviewed with legal counsel before signing."
+        description="Marks this AI draft approved. Review with a lawyer before signing."
         confirmLabel="Confirm draft"
         requiresReverification
         onConfirm={handleConfirm}

@@ -1006,7 +1006,7 @@ export function SettingsView({
         open={deleteNowOpen}
         onOpenChange={setDeleteNowOpen}
         title="Delete your account permanently now?"
-        description="This cannot be undone or cancelled. Access ends immediately, every device is signed out, and your vault, documents, videos, beneficiaries, plans and sign-in identity are permanently removed. Beneficiary and emergency access stop. The security audit log is retained."
+        description="Permanent and irreversible. Access ends immediately and your vault, files, plans, beneficiaries, and login are deleted. Audit log is kept."
         confirmLabel="Delete permanently now"
         variant="destructive"
         requiresReverification

@@ -471,7 +471,7 @@ export function BeneficiariesView() {
         open={Boolean(removeTarget)}
         onOpenChange={(open) => !open && setRemoveTarget(null)}
         title={`Remove ${removeTarget?.name ?? "beneficiary"}?`}
-        description="Their assignments are deleted, every access link is revoked and any trusted or emergency-contact role is cleared — in one transaction. Audit records are kept."
+        description="Removes assignments, revokes links, and clears roles. Audit log is kept."
         confirmLabel="Remove beneficiary"
         variant="destructive"
         acknowledgement="I understand this removes all of their assignments and access."

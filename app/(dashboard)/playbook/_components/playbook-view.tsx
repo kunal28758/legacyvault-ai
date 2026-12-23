@@ -114,7 +114,7 @@ export function PlaybookView() {
         <PageHeader
           eyebrow="Legacy Planning"
           title="Digital Playbook & Review"
-          description="Record closure or memorialization wishes for online accounts and schedule periodic legacy reviews."
+          description="Online account wishes and periodic review reminders."
         />
         <ErrorState
           title="Could not load your playbook"

@@ -140,7 +140,7 @@ export function EmergencyAccessView() {
       <PageHeader
         eyebrow="Protection"
         title="Emergency access"
-        description="Designated contacts can request access in an emergency. They verify with a one-time code sent to their email; you approve or deny — or set a timeout rule for when you cannot respond."
+        description="OTP-verified emergency requests with your approval or timeout rules."
         actions={
           <Button
             onClick={() => {
@@ -181,7 +181,7 @@ export function EmergencyAccessView() {
         <div className="space-y-3">
           <SectionHeading
             title="Requests awaiting your decision"
-            description="The contact has proven control of their email. Approving issues a time-limited, scoped access link."
+            description="Email verified. Approving issues a scoped, expiring link."
           />
           <ul className="space-y-3">
             {pending.map((request) => {
@@ -256,7 +256,7 @@ export function EmergencyAccessView() {
             <EmptyState
               icon={Siren}
               title="No emergency contact yet"
-              description="Choose a beneficiary you trust to reach specific documents and assets in an emergency."
+              description="Pick a trusted beneficiary for emergency document and asset access."
               action={
                 <Button
                   onClick={() => {
@@ -556,7 +556,7 @@ export function EmergencyAccessView() {
         open={Boolean(revokeTarget)}
         onOpenChange={(open) => !open && setRevokeTarget(null)}
         title="Revoke emergency access?"
-        description="The access link stops working immediately. The contact would need a new request."
+        description="Link stops working immediately. A new request is required."
         confirmLabel="Revoke access"
         variant="destructive"
         onConfirm={async () => {

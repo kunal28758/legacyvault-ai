@@ -345,7 +345,7 @@ export function DocumentsView() {
       <PageHeader
         eyebrow="Vault"
         title="Document vault"
-        description="Private storage for wills, deeds, policies and identity documents. Every file's size and type are checked before it enters your vault."
+        description="Private, validated storage for wills, deeds, policies, and IDs."
         actions={
           <>
             <Button variant="outline" onClick={() => setFolderOpen(true)}>
@@ -692,7 +692,7 @@ export function DocumentsView() {
         open={Boolean(removeTarget)}
         onOpenChange={(open) => !open && setRemoveTarget(null)}
         title={`Delete ${removeTarget?.name ?? "document"}?`}
-        description="The document is soft-deleted, its storage object is queued for removal, shares and plan attachments are removed. The audit trail is retained (FR-H017)."
+        description="Soft-deletes the document and removes shares. Audit log is kept."
         confirmLabel="Delete document"
         variant="destructive"
         onConfirm={async () => {
