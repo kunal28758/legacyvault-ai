@@ -9,11 +9,11 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
     <div className="relative flex min-h-dvh flex-col overflow-x-clip bg-gradient-surface lg:flex-row">
       <div
         aria-hidden
-        className="orb -top-32 -left-24 h-[28rem] w-[28rem] bg-brand-blue opacity-30"
-      />
-      <div
-        aria-hidden
-        className="orb right-[-6rem] bottom-0 h-80 w-80 bg-brand-blue-strong opacity-30"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage:
+            "radial-gradient(50% 45% at 10% 10%, color-mix(in oklch, var(--brand-blue) 22%, transparent), transparent 72%), radial-gradient(45% 40% at 95% 90%, color-mix(in oklch, var(--brand-blue-strong) 20%, transparent), transparent 72%)",
+        }}
       />
 
       <aside className="relative z-10 flex flex-col justify-between gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:w-[44%] lg:gap-10 lg:px-14 lg:py-12">
@@ -32,20 +32,19 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
               Secure your legacy. <span className="text-gradient-brand">Built for tomorrow.</span>
             </h2>
             <p className="max-w-md text-muted-foreground">
-              One encrypted place for your will, assets, documents and final wishes — handed over
-              only on the conditions you set.
+              One encrypted vault for your will, assets, and final wishes.
             </p>
           </div>
           <ul className="space-y-3 text-sm">
             {[
-              { icon: Lock, text: "Sensitive fields encrypted with AES-256-GCM before storage" },
+              { icon: Lock, text: "AES-256-GCM encrypted fields" },
               {
                 icon: ShieldCheck,
-                text: "Multi-factor sign-in and re-verification for sensitive actions",
+                text: "MFA and step-up verification",
               },
               {
                 icon: Sparkles,
-                text: "AI assistance that never saves anything without your confirmation",
+                text: "AI never saves without you",
               },
             ].map(({ icon: Icon, text }) => (
               <li

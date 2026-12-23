@@ -8,9 +8,9 @@ import heroImage from "@/public/images/legacy-hero.webp";
 
 /** Every claim here describes a control that exists in the product today. */
 const TRUST = [
-  { icon: Lock, label: "AES-256-GCM encrypted secrets" },
-  { icon: FileLock2, label: "Private, type-checked document vault" },
-  { icon: Fingerprint, label: "Re-verified, audited access" },
+  { icon: Lock, label: "AES-256-GCM encrypted" },
+  { icon: FileLock2, label: "Private document vault" },
+  { icon: Fingerprint, label: "Audited access" },
 ];
 
 /**
@@ -60,9 +60,8 @@ export function Hero() {
             className="max-w-xl hero-fade text-lg leading-8 text-muted-foreground"
             style={fadeDelay()}
           >
-            One private vault for your will, documents, assets and final wishes — organized with AI
-            assistance, protected by encryption, and released only to the people you choose, when
-            the conditions you set are met.
+            One private vault for your will, assets, and documents — encrypted and shared only on
+            your terms.
           </p>
           <div className="flex hero-fade flex-col gap-3 sm:flex-row" style={fadeDelay()}>
             <Link
@@ -112,8 +111,7 @@ export function Hero() {
             style={fadeDelay()}
           >
             <FileLock2 className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-            Informational guidance only — LegacyVault AI does not provide legal advice or guarantee
-            the legal validity of generated documents.
+            Informational only — not legal advice.
           </p>
         </div>
 

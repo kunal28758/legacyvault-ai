@@ -39,8 +39,7 @@ export function SiteFooter() {
         <div className="space-y-4">
           <BrandLogo />
           <p className="max-w-sm text-sm leading-6 text-muted-foreground">
-            Security-first legal-tech platform to organize, protect and transfer your digital and
-            physical legacy to the people you trust.
+            Organize, protect, and pass on your legacy to the people you trust.
           </p>
         </div>
         {columns.map((column) => (
@@ -67,9 +66,7 @@ export function SiteFooter() {
             </a>
           </div>
           <p className="max-w-xl">
-            LegacyVault AI provides informational assistance and secure organization. It is not a
-            law firm, does not provide legal advice, and does not guarantee the legal validity of
-            any document or outcome.
+            Informational only — LegacyVault AI is not a law firm and does not provide legal advice.
           </p>
         </div>
       </div>

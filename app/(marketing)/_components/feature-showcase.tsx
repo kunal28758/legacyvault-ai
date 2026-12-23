@@ -37,10 +37,8 @@ function WillPreview() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-sm font-medium">Seven-step Legacy Plan · sample preview</p>
-          <p className="text-xs text-muted-foreground">
-            Click any section below to test dynamic completion calculation
-          </p>
+          <p className="text-sm font-medium">7-Step Legacy Plan</p>
+          <p className="text-xs text-muted-foreground">Tap sections to toggle progress</p>
         </div>
         <StatusBadge tone={percent === 100 ? "success" : "info"}>
           {doneCount} of {sections.length} steps ({percent}%)
@@ -83,26 +81,11 @@ function WillPreview() {
 }
 
 const DMS_STAGES = [
-  {
-    label: "Active",
-    detail: "Monitoring active · check-in reminders arrive before your window closes.",
-  },
-  {
-    label: "Check-in due",
-    detail: "A check-in window opened — one re-verified check-in resets the schedule.",
-  },
-  {
-    label: "Grace period",
-    detail: "Extra buffer after a missed check-in; recovery stays instant with 2FA.",
-  },
-  {
-    label: "Escalating",
-    detail: "Warning delivered to your email; nothing is released while you can check in.",
-  },
-  {
-    label: "Release ready",
-    detail: "Only reached after confirmed delivery and zero recovery response.",
-  },
+  { label: "Active", detail: "Monitoring on. Reminders arrive before check-in." },
+  { label: "Check-in due", detail: "One verified check-in resets your timer." },
+  { label: "Grace period", detail: "Extra buffer — recover instantly with 2FA." },
+  { label: "Escalating", detail: "Warning emailed. Nothing released yet." },
+  { label: "Release ready", detail: "Only after zero recovery response." },
 ];
 
 function SwitchPreview() {
@@ -112,10 +95,8 @@ function SwitchPreview() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-sm font-medium">Dead Man’s Switch · stage lifecycle</p>
-          <p className="text-xs text-muted-foreground">
-            Select a stage to inspect safeguard behavior
-          </p>
+          <p className="text-sm font-medium">Dead Man’s Switch</p>
+          <p className="text-xs text-muted-foreground">Tap a stage to inspect</p>
         </div>
         <StatusBadge tone={selectedStage >= 3 ? "warning" : "success"}>{current.label}</StatusBadge>
       </div>
@@ -226,8 +207,7 @@ export function FeatureShowcase() {
             Every protection made legible
           </h2>
           <p className="mt-4 leading-7 text-muted-foreground">
-            Your progress across documents, assets, beneficiaries, your Will and emergency rules is
-            measured transparently — nothing hidden, nothing guessed.
+            Clear progress across your plan, vault, and emergency rules.
           </p>
           <Link
             href="/sign-up"

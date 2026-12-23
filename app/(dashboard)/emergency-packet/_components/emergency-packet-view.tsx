@@ -146,7 +146,7 @@ export function EmergencyPacketView() {
         <PageHeader
           eyebrow="Emergency"
           title="Family Emergency Packet"
-          description="A printable, no-secrets 'First 48 Hours' guide so your family knows who to call, where originals live, and how to open LegacyVault."
+          description="Printable no-secrets guide for your family's first 48 hours."
           actions={
             <div className="flex flex-wrap items-center gap-2">
               {dirty && (
@@ -168,9 +168,8 @@ export function EmergencyPacketView() {
         <AlertTriangle className="size-4 text-warning" aria-hidden />
         <AlertTitle>No-secrets safety rule</AlertTitle>
         <AlertDescription>
-          This sheet is meant to be shared or kept in a safe. Encrypted account numbers, policy
-          numbers, credentials, and document files are automatically excluded. Never type passwords,
-          PINs, OTPs, or recovery seed phrases in the notes below.
+          Account numbers, passwords, and files are excluded automatically. Never type PINs, OTPs,
+          or seed phrases below.
         </AlertDescription>
       </Alert>
 
@@ -260,7 +259,7 @@ export function EmergencyPacketView() {
               First 48 hours instructions &amp; key notes
             </CardTitle>
             <CardDescription>
-              Non-secret guidance written by you for your spouse, family, or executor.
+              Non-secret guidance for your spouse, family, or executor.
             </CardDescription>
           </div>
           <Button
@@ -367,8 +366,7 @@ export function EmergencyPacketView() {
               Key people &amp; trusted contacts
             </CardTitle>
             <CardDescription>
-              Automatically listed from your beneficiaries, Dead Man&apos;s Switch, and emergency
-              access settings.
+              Auto-listed from beneficiaries, Dead Man&apos;s Switch, and emergency contacts.
             </CardDescription>
           </div>
           <Link
@@ -425,9 +423,7 @@ export function EmergencyPacketView() {
               <Wallet className="size-4 text-primary" aria-hidden />
               Asset institutions &amp; locations (no account numbers)
             </CardTitle>
-            <CardDescription>
-              High-level directory showing where records exist so nothing is missed during claims.
-            </CardDescription>
+            <CardDescription>Where records exist so nothing gets missed.</CardDescription>
           </div>
           <Link
             href="/assets"
