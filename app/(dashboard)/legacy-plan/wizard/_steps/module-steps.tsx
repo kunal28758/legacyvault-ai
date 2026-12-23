@@ -35,7 +35,7 @@ export function BeneficiariesStep() {
     <WizardStep
       eyebrow="Step 3"
       title="Beneficiaries"
-      description="Choose who this plan provides for. You can add more people from the Beneficiaries page at any time; inactive beneficiaries are not listed."
+      description="Pick who this plan covers. Inactive beneficiaries are hidden."
     >
       <ResourcePicker
         items={items}

@@ -456,7 +456,7 @@ function UploadForm({
             </FormField>
             <FormField
               label="Delivery condition"
-              hint="Strictly enforced server-side: a video is playable only through an access link whose grant type matches."
+              hint="Enforced server-side — plays only on matching grant links."
             >
               {(fieldProps) => (
                 <Select

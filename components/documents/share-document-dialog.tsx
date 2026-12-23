@@ -105,8 +105,7 @@ function ShareForm({
       <DialogHeader>
         <DialogTitle>Share document</DialogTitle>
         <DialogDescription>
-          We email them a secure link to everything you have shared with them. Unsharing removes
-          access straight away.
+          Emails a secure link. Unsharing revokes access immediately.
         </DialogDescription>
       </DialogHeader>
       <div className="space-y-4">

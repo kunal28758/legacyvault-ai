@@ -105,8 +105,7 @@ function AssignForm({
       <DialogHeader>
         <DialogTitle>Add a recipient</DialogTitle>
         <DialogDescription>
-          Choose who this message is for. When they can watch it is decided by the video&rsquo;s
-          delivery condition.
+          Access unlocks based on this video&rsquo;s delivery condition.
         </DialogDescription>
       </DialogHeader>
       <div className="space-y-4">

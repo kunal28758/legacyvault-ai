@@ -168,8 +168,7 @@ export function EmergencyPacketView() {
         <AlertTriangle className="size-4 text-warning" aria-hidden />
         <AlertTitle>No-secrets safety rule</AlertTitle>
         <AlertDescription>
-          Account numbers, passwords, and files are excluded automatically. Never type PINs, OTPs,
-          or seed phrases below.
+          Secrets and files are excluded automatically — never add PINs, OTPs, or seed phrases.
         </AlertDescription>
       </Alert>
 
@@ -537,8 +536,7 @@ export function EmergencyPacketView() {
           <CardContent>
             {wishes.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                No digital account wishes recorded yet. Add platforms like Google, Apple ID, or
-                Instagram in the Digital Playbook.
+                No digital wishes yet — add platforms in the Digital Playbook.
               </p>
             ) : (
               <ul className="space-y-1.5 text-sm">
@@ -579,18 +577,18 @@ export function EmergencyPacketView() {
             {[
               {
                 icon: ShieldCheck,
-                title: "1. Wait for or request access",
-                body: "Emergency contacts can request access using the official link emailed to them, or wait for the Dead Man's Switch release.",
+                title: "1. Wait or request access",
+                body: "Use your emailed link to request access, or wait for switch release.",
               },
               {
                 icon: CheckCircle2,
                 title: "2. Verify by email OTP",
-                body: "Recipients never need a LegacyVault password or account — only the email address listed in this packet.",
+                body: "No password or account needed — just the listed email.",
               },
               {
                 icon: CalendarClock,
-                title: "3. Open the read-only portal",
-                body: "The /access link opens only the records assigned to that person, in English, Hindi, or Hinglish.",
+                title: "3. Open read-only portal",
+                body: "Opens assigned items only, in English, Hindi, or Hinglish.",
               },
             ].map((step) => (
               <li
