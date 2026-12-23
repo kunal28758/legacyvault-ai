@@ -4,12 +4,32 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 
 export type VoiceLang = "en-IN" | "hi-IN";
 export type VoiceRate = 0.9 | 1 | 1.2;
+export type VoiceStyle = "cute" | "warm" | "natural" | "calm";
+
+export interface VoiceStylePreset {
+  value: VoiceStyle;
+  label: string;
+  pitch: number;
+  rateMultiplier: number;
+}
+
+export const VOICE_STYLES: readonly VoiceStylePreset[] = [
+  { value: "cute", label: "Cute", pitch: 1.15, rateMultiplier: 0.99 },
+  { value: "warm", label: "Warm", pitch: 1.06, rateMultiplier: 0.95 },
+  { value: "natural", label: "Natural", pitch: 1, rateMultiplier: 1 },
+  { value: "calm", label: "Calm", pitch: 0.94, rateMultiplier: 0.91 },
+] as const;
+
+export function getVoiceStylePreset(style: VoiceStyle): VoiceStylePreset {
+  return VOICE_STYLES.find((item) => item.value === style) ?? VOICE_STYLES[0]!;
+}
 
 export interface VoicePreferences {
   lang: VoiceLang;
   autoSendVoice: boolean;
   speakReplies: boolean;
   rate: VoiceRate;
+  style: VoiceStyle;
   voiceURI: string;
 }
 
@@ -24,6 +44,7 @@ export const DEFAULT_VOICE_PREFERENCES: VoicePreferences = {
   autoSendVoice: false,
   speakReplies: false,
   rate: 1,
+  style: "cute",
   voiceURI: "",
 };
 
@@ -52,11 +73,19 @@ export function readVoicePreferences(): VoicePreferences {
     const lang: VoiceLang = parsed.lang === "hi-IN" ? "hi-IN" : "en-IN";
     const rate: VoiceRate =
       parsed.rate === 0.9 || parsed.rate === 1.2 || parsed.rate === 1 ? parsed.rate : 1;
+    const style: VoiceStyle =
+      parsed.style === "warm" ||
+      parsed.style === "natural" ||
+      parsed.style === "calm" ||
+      parsed.style === "cute"
+        ? parsed.style
+        : "cute";
     cachedPrefsObj = {
       lang,
       autoSendVoice: Boolean(parsed.autoSendVoice),
       speakReplies: Boolean(parsed.speakReplies),
       rate,
+      style,
       voiceURI: typeof parsed.voiceURI === "string" ? parsed.voiceURI.slice(0, 160) : "",
     };
     return cachedPrefsObj;
@@ -186,18 +215,67 @@ export function sanitizeTextForSpeech(input: string): string {
     );
 }
 
-/** Strips Markdown syntax and URLs so spoken replies sound natural. */
+/** Strips Markdown, emojis, and raw symbols so spoken replies sound sweet & natural. */
 export function stripMarkdownForSpeech(input: string): string {
   return sanitizeTextForSpeech(input)
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/`([^`]+)`/g, "$1")
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/https?:\/\/\S+/gi, "")
     .replace(/^\s{0,3}#{1,6}\s+/gm, "")
-    .replace(/^\s*[-*+]\s+/gm, "")
-    .replace(/[*_~>]+/g, "")
+    .replace(/^\s*[-*+•]\s+/gm, "")
+    .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "")
+    .replace(/\s*→\s*/g, ", ")
+    .replace(/\s*&\s*/g, " and ")
+    .replace(/(\d)%/g, "$1 percent")
+    .replace(/\b2FA\b/g, "two factor authentication")
+    .replace(/\bDMS\b/g, "Dead Man's Switch")
+    .replace(/[*_~>|]+/g, " ")
+    .replace(/\s*\n+\s*/g, ". ")
+    .replace(/\.{2,}/g, ".")
+    .replace(/\s+([,.!?])/g, "$1")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 1_200);
+}
+
+/** Splits longer replies into natural sentence chunks (prevents Chrome 15s cutoff). */
+export function splitIntoSpeechChunks(text: string, maxLen = 180): string[] {
+  const cleaned = text.trim();
+  if (!cleaned) return [];
+  if (cleaned.length <= maxLen) return [cleaned];
+
+  const parts = cleaned.match(/[^.!?।]+[.!?।]*\s*/g) ?? [cleaned];
+  const chunks: string[] = [];
+  let current = "";
+  for (const part of parts) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    if ((current + " " + trimmed).trim().length <= maxLen) {
+      current = (current + " " + trimmed).trim();
+    } else {
+      if (current) chunks.push(current);
+      if (trimmed.length <= maxLen) {
+        current = trimmed;
+      } else {
+        chunks.push(trimmed.slice(0, maxLen));
+        current = trimmed.slice(maxLen).trim();
+      }
+    }
+  }
+  if (current) chunks.push(current);
+  return chunks;
+}
+
+export function getVoicePreviewText(lang: VoiceLang, style: VoiceStyle): string {
+  if (lang === "hi-IN") {
+    return style === "cute"
+      ? "नमस्ते! मैं आपकी लेगेसी वॉल्ट असिस्टेंट हूँ। आज आपकी क्या मदद करूँ?"
+      : "नमस्ते, मैं आपकी लेगेसी वॉल्ट असिस्टेंट हूँ। मैं आपकी मदद के लिए तैयार हूँ।";
+  }
+  return style === "cute"
+    ? "Hi! I'm your LegacyVault assistant. How can I help you today?"
+    : "Hello, I'm your LegacyVault assistant. Ready whenever you are.";
 }
 
 const DEVANAGARI_RE = /[\u0900-\u097F]/;
@@ -207,23 +285,42 @@ export function pickSpeechLang(text: string, preferredLang = "en-IN"): string {
   return preferredLang;
 }
 
-function voiceQualityScore(
+const NEURAL_RE = /online\s*\(natural\)|natural|neural|multilingual|wavenet|enhanced|premium/i;
+const SWEET_VOICE_RE =
+  /\b(neerja|swara|ananya|kavya|veena|lekha|aria|jenny|emma|ava|sonia|libby|zira|samantha|karen|moira|tessa|natasha|clara|female|maya|kajal|aditi|heera)\b|google uk english female|google हिन्दी/i;
+const HARSH_VOICE_RE = /\b(david|mark|ravi|prabhat|rishi|hemant|espeak|festival|compact)\b/i;
+
+export function voiceQualityScore(
   voice: Pick<SpeechSynthesisVoice, "name" | "localService" | "lang">,
   targetLang: string,
 ): number {
   const vLang = voice.lang.toLowerCase();
   const target = targetLang.toLowerCase();
+  const targetBase = target.split("-")[0] ?? target;
   let score = 0;
+
   if (vLang === target) score += 100;
-  else if (vLang.startsWith(target.split("-")[0] ?? target)) score += 40;
-  if (/natural|google|microsoft|rishi|veena|heera|swara|lekha|neerja/i.test(voice.name)) {
-    score += 20;
-  }
-  if (voice.localService) score += 5;
+  else if (vLang.startsWith(targetBase)) score += 45;
+  else return -1;
+
+  if (NEURAL_RE.test(voice.name)) score += 90;
+  else if (/google/i.test(voice.name)) score += 50;
+
+  if (SWEET_VOICE_RE.test(voice.name)) score += 35;
+  if (HARSH_VOICE_RE.test(voice.name)) score -= 25;
   return score;
 }
 
-/** Picks the clearest matching Indian/regional voice from `speechSynthesis.getVoices()`. */
+/** Sorts voices with the sweetest, most natural neural voices first. */
+export function rankVoices<
+  T extends Pick<SpeechSynthesisVoice, "name" | "lang" | "voiceURI" | "localService">,
+>(voices: readonly T[], targetLang: string): T[] {
+  return [...voices].sort(
+    (a, b) => voiceQualityScore(b, targetLang) - voiceQualityScore(a, targetLang),
+  );
+}
+
+/** Picks the sweetest, most natural matching voice from `speechSynthesis.getVoices()`. */
 export function pickBestVoice<
   T extends Pick<SpeechSynthesisVoice, "name" | "lang" | "voiceURI" | "localService">,
 >(voices: readonly T[], targetLang: string, preferredVoiceURI?: string): T | null {
@@ -252,6 +349,7 @@ export function useVoiceReply(
   preferredLang: string = "en-IN",
   rate: VoiceRate = 1,
   preferredVoiceURI: string = "",
+  style: VoiceStyle = "cute",
 ) {
   const supported = useSpeechSynthesisSupported();
   const [speakingId, setSpeakingId] = useState<string | null>(null);
@@ -263,9 +361,8 @@ export function useVoiceReply(
     const loadVoices = () => {
       try {
         const list = window.speechSynthesis.getVoices?.() ?? [];
-        setVoices(
-          list.filter((v) => /^(en|hi)(-|$)/i.test(v.lang) || /india/i.test(v.name)).slice(0, 20),
-        );
+        const filtered = list.filter((v) => /^(en|hi)(-|$)/i.test(v.lang) || /india/i.test(v.name));
+        setVoices(rankVoices(filtered, preferredLang).slice(0, 24));
       } catch {
         setVoices([]);
       }
@@ -275,7 +372,7 @@ export function useVoiceReply(
     return () => {
       window.speechSynthesis.removeEventListener?.("voiceschanged", loadVoices);
     };
-  }, [supported]);
+  }, [preferredLang, supported]);
 
   const stop = useCallback(() => {
     activeIdRef.current = null;
@@ -291,11 +388,10 @@ export function useVoiceReply(
 
       stopSpeaking();
       const targetLang = langOverride ?? pickSpeechLang(cleaned, preferredLang);
-      const utterance = new SpeechSynthesisUtterance(cleaned);
-      utterance.lang = targetLang;
-      utterance.rate = rate;
+      const preset = getVoiceStylePreset(style);
       const chosenVoice = pickBestVoice(voices, targetLang, preferredVoiceURI);
-      if (chosenVoice) utterance.voice = chosenVoice;
+      const chunks = splitIntoSpeechChunks(cleaned);
+      if (chunks.length === 0) return false;
 
       activeIdRef.current = id;
       setSpeakingId(id);
@@ -306,18 +402,38 @@ export function useVoiceReply(
           setSpeakingId(null);
         }
       };
-      utterance.onend = finish;
-      utterance.onerror = finish;
 
-      try {
-        window.speechSynthesis.speak(utterance);
-        return true;
-      } catch {
-        finish();
-        return false;
-      }
+      const speakChunk = (index: number) => {
+        if (activeIdRef.current !== id) return;
+        const text = chunks[index];
+        if (!text) {
+          finish();
+          return;
+        }
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = targetLang;
+        utterance.rate = Math.min(1.5, Math.max(0.75, +(rate * preset.rateMultiplier).toFixed(2)));
+        utterance.pitch = preset.pitch;
+        utterance.volume = 1;
+        if (chosenVoice) utterance.voice = chosenVoice;
+
+        utterance.onend = () => {
+          if (index + 1 < chunks.length) speakChunk(index + 1);
+          else finish();
+        };
+        utterance.onerror = finish;
+
+        try {
+          window.speechSynthesis.speak(utterance);
+        } catch {
+          finish();
+        }
+      };
+
+      speakChunk(0);
+      return true;
     },
-    [preferredLang, preferredVoiceURI, rate, supported, voices],
+    [preferredLang, preferredVoiceURI, rate, style, supported, voices],
   );
 
   useEffect(() => () => stop(), [stop]);

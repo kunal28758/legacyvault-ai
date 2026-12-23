@@ -4,10 +4,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GlobalVoiceCopilot, suggestionsForPath } from "@/components/ai/global-voice-copilot";
 import {
+  getVoiceStylePreset,
   parseVoiceConfirmation,
   pickBestVoice,
   pickSpeechLang,
+  rankVoices,
   readVoicePreferences,
+  splitIntoSpeechChunks,
   stripMarkdownForSpeech,
   writeVoicePreferences,
 } from "@/lib/client/speech";
@@ -42,7 +45,7 @@ describe("speech helpers", () => {
     window.localStorage.clear();
     expect(
       stripMarkdownForSpeech("**Done!** [Open Will Studio](/ai/will-generator)\n- Step 1"),
-    ).toBe("Done! Open Will Studio Step 1");
+    ).toBe("Done! Open Will Studio. Step 1");
     expect(pickSpeechLang("आपका ड्राफ्ट तैयार है", "en-IN")).toBe("hi-IN");
     expect(pickSpeechLang("Your draft is ready", "en-IN")).toBe("en-IN");
 
@@ -72,6 +75,39 @@ describe("speech helpers", () => {
     expect(suggestionsForPath("/legacy-plan")[0]).toMatch(/will/i);
     expect(suggestionsForPath("/settings")[0]).toMatch(/export/i);
     expect(suggestionsForPath("/video-legacy")[0]).toMatch(/video/i);
+
+    // Strips emojis and cleans symbols for natural speech
+    expect(stripMarkdownForSpeech("Done! ✨ 100% protected → 2FA on")).toBe(
+      "Done! 100 percent protected, two factor authentication on",
+    );
+
+    // Ranks Neural / Online (Natural) sweet voices above legacy robotic local voices
+    const ranked = rankVoices(
+      [
+        { name: "Microsoft Ravi Desktop", lang: "en-IN", voiceURI: "ravi", localService: true },
+        {
+          name: "Microsoft Neerja Online (Natural)",
+          lang: "en-IN",
+          voiceURI: "neerja-neural",
+          localService: false,
+        },
+        { name: "Microsoft Heera", lang: "en-IN", voiceURI: "heera", localService: true },
+      ],
+      "en-IN",
+    );
+    expect(ranked[0]?.voiceURI).toBe("neerja-neural");
+
+    // Splits long text cleanly into sentence chunks
+    const chunks = splitIntoSpeechChunks(
+      "First sentence is clear and friendly. Second sentence gives helpful context. Third sentence closes politely with a warm smile. Fourth sentence keeps the total length above one hundred and eighty characters easily.",
+    );
+    expect(chunks.length).toBeGreaterThan(1);
+
+    // Default Cute voice preset is sweet and lively
+    expect(getVoiceStylePreset("cute").pitch).toBeGreaterThan(1.1);
+    writeVoicePreferences({ style: "warm" });
+    expect(readVoicePreferences().style).toBe("warm");
+
     window.localStorage.clear();
   });
 });
