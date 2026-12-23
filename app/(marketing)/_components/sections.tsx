@@ -149,7 +149,11 @@ export function ProblemSolution() {
         <Reveal delay={0.1}>
           <div className="glass-highlight relative h-full overflow-hidden rounded-2xl border border-primary/25 bg-card/70 p-6 glass sm:p-8">
             <div
-              className="pointer-events-none absolute -top-24 -right-16 h-56 w-56 rounded-full bg-brand-blue/15 blur-[90px]"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(50% 60% at 96% 0%, color-mix(in oklch, var(--brand-blue) 16%, transparent), transparent 72%)",
+              }}
               aria-hidden
             />
             <div className="relative flex items-center gap-3">
@@ -637,7 +641,11 @@ export function DocumentFlow() {
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-grid opacity-60" />
       <div
         aria-hidden
-        className="pointer-events-none absolute top-1/2 left-1/2 h-[26rem] w-[min(70rem,120vw)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-blue/8 blur-[130px]"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(55% 65% at 50% 50%, color-mix(in oklch, var(--brand-blue) 10%, transparent), transparent 72%)",
+        }}
       />
       <div className="relative mx-auto w-full max-w-7xl px-6">
         <Reveal className="mx-auto max-w-2xl text-center">
@@ -803,11 +811,11 @@ export function CtaSection() {
       <Reveal>
         <div className="glass-highlight relative overflow-hidden rounded-3xl p-10 glass-strong sm:p-14">
           <div
-            className="pointer-events-none absolute -top-28 -right-16 h-72 w-72 rounded-full bg-brand-blue/20 blur-[100px]"
-            aria-hidden
-          />
-          <div
-            className="pointer-events-none absolute -bottom-32 left-0 h-72 w-72 rounded-full bg-brand-purple/14 blur-[110px]"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage:
+                "radial-gradient(45% 65% at 96% 0%, color-mix(in oklch, var(--brand-blue) 22%, transparent), transparent 70%), radial-gradient(45% 65% at 4% 100%, color-mix(in oklch, var(--brand-purple) 16%, transparent), transparent 70%)",
+            }}
             aria-hidden
           />
           <div className="relative grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
