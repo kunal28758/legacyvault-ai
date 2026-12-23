@@ -2,6 +2,7 @@ import { connection } from "next/server";
 
 import { Hero } from "./_components/hero";
 import { FeatureShowcase } from "./_components/feature-showcase";
+import { ReadinessPreview } from "./_components/readiness-preview";
 import {
   AccessRoles,
   Capabilities,
@@ -28,6 +29,7 @@ export default async function HomePage() {
       <TrustStrip />
       <ProblemSolution />
       <Capabilities />
+      <ReadinessPreview />
       <DocumentFlow />
       <HowItWorks />
       <FeatureShowcase />

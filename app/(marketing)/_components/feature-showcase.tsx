@@ -2,7 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, FileLock2, Lock, ScrollText, TimerReset } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  FileLock2,
+  Lock,
+  Printer,
+  ScrollText,
+  TimerReset,
+} from "lucide-react";
 
 import { Reveal } from "@/components/shared/page-transition";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -194,6 +202,43 @@ function VaultPreview() {
   );
 }
 
+function EmergencyPacketPreview() {
+  const rows = [
+    { label: "First 48h guide", value: "Trusted contacts & step order", tone: "success" as const },
+    { label: "Original papers", value: "Home safe · Bank locker note", tone: "info" as const },
+    { label: "Digital wishes", value: "Google, Apple ID, GitHub", tone: "info" as const },
+    { label: "Secrets excluded", value: "Zero passwords or PINs", tone: "success" as const },
+  ];
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-medium">Family Emergency Packet</p>
+        <StatusBadge tone="success">Print / PDF ready</StatusBadge>
+      </div>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {rows.map((row) => (
+          <div
+            key={row.label}
+            className="flex flex-col gap-1 rounded-lg border border-glass-border bg-surface/40 px-3.5 py-2.5"
+          >
+            <span className="text-[11px] font-medium text-muted-foreground">{row.label}</span>
+            <span className="flex items-center justify-between gap-2 text-xs font-medium text-foreground">
+              {row.value}
+              <CheckCircle2
+                className={cn(
+                  "size-3.5 shrink-0",
+                  row.tone === "success" ? "text-success" : "text-primary",
+                )}
+                aria-hidden
+              />
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function FeatureShowcase() {
   const [tab, setTab] = useState("will");
   return (
@@ -234,18 +279,22 @@ export function FeatureShowcase() {
             </div>
             <CardContent className="p-4 sm:p-6">
               <Tabs value={tab} onValueChange={setTab} className="gap-5">
-                <TabsList className="grid h-auto w-full grid-cols-1 gap-1 sm:grid-cols-3">
+                <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-4">
                   <TabsTrigger value="will" className="min-h-10 gap-1.5">
                     <ScrollText className="size-3.5" aria-hidden />
                     Will plan
                   </TabsTrigger>
                   <TabsTrigger value="switch" className="min-h-10 gap-1.5">
                     <TimerReset className="size-3.5" aria-hidden />
-                    Dead Man’s Switch
+                    Switch
                   </TabsTrigger>
                   <TabsTrigger value="vault" className="min-h-10 gap-1.5">
                     <FileLock2 className="size-3.5" aria-hidden />
-                    Document vault
+                    Vault
+                  </TabsTrigger>
+                  <TabsTrigger value="packet" className="min-h-10 gap-1.5">
+                    <Printer className="size-3.5" aria-hidden />
+                    ICE Packet
                   </TabsTrigger>
                 </TabsList>
                 <TabsContent value="will">
@@ -256,6 +305,9 @@ export function FeatureShowcase() {
                 </TabsContent>
                 <TabsContent value="vault">
                   <VaultPreview />
+                </TabsContent>
+                <TabsContent value="packet">
+                  <EmergencyPacketPreview />
                 </TabsContent>
               </Tabs>
             </CardContent>

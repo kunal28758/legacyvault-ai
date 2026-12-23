@@ -274,6 +274,48 @@ export function Capabilities() {
                   </div>
                   <CardTitle className="text-base">{title}</CardTitle>
                   <CardDescription className="leading-6">{description}</CardDescription>
+                  {index === 0 && (
+                    <div className="mt-3 space-y-2 rounded-lg border border-glass-border bg-surface/40 p-3">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-muted-foreground">Sample draft progress</span>
+                        <span className="font-mono font-medium text-success tabular-nums">
+                          5/7 steps
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-7 gap-1" aria-hidden>
+                        {[1, 1, 1, 1, 1, 0, 0].map((done, i) => (
+                          <span
+                            key={i}
+                            className={cn("h-1.5 rounded-sm", done ? "bg-success" : "bg-muted/70")}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {index === 1 && (
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-glass-border bg-surface/40 p-3">
+                      <div className="flex items-center -space-x-2" aria-hidden>
+                        {["AM", "PM", "RV"].map((init, i) => (
+                          <span
+                            key={init}
+                            className={cn(
+                              "flex size-7 items-center justify-center rounded-md border border-background text-[10px] font-semibold",
+                              i === 0
+                                ? "bg-primary/20 text-primary"
+                                : i === 1
+                                  ? "bg-success/20 text-success"
+                                  : "bg-brand-cyan/20 text-brand-cyan",
+                            )}
+                          >
+                            {init}
+                          </span>
+                        ))}
+                      </div>
+                      <span className="rounded-md border border-success/30 bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success">
+                        Coverage matrix
+                      </span>
+                    </div>
+                  )}
                 </CardHeader>
               </Card>
             </Reveal>
@@ -405,7 +447,11 @@ export function SecurityLayers() {
         </Reveal>
         <Reveal delay={0.1} className="relative mx-auto aspect-square w-full max-w-md">
           <div
-            className="pointer-events-none absolute inset-8 rounded-full bg-brand-blue/10 blur-3xl"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(52% 52% at 50% 50%, color-mix(in oklch, var(--brand-blue) 18%, transparent), transparent 72%)",
+            }}
             aria-hidden
           />
           <svg
@@ -845,6 +891,16 @@ export function Faq() {
         </h2>
       </div>
       <FaqList items={faqs} />
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-glass-border bg-surface/40 px-4 py-3 text-sm">
+        <span className="text-muted-foreground">Ready to protect your family’s essentials?</span>
+        <Link
+          href="/sign-up"
+          className="inline-flex items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline"
+        >
+          Get started free
+          <ArrowRight className="size-3.5" aria-hidden />
+        </Link>
+      </div>
     </section>
   );
 }

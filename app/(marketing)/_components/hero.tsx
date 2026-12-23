@@ -136,14 +136,14 @@ export function Hero() {
                 className="h-auto w-full"
               />
             </div>
-            <div className="relative z-10 mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-md border border-glass-border bg-surface/40 px-3.5 py-2 text-xs">
+            <div className="relative z-10 mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-md border border-glass-border bg-surface/45 px-3.5 py-2 text-xs">
               <span className="flex items-center gap-1.5 font-medium text-foreground">
                 <Lock className="size-3.5 text-success" aria-hidden />
-                AES-256-GCM encrypted vault
+                AES-256-GCM vault
               </span>
               <span className="flex items-center gap-1.5 text-muted-foreground">
                 <Fingerprint className="size-3.5 text-primary" aria-hidden />
-                2FA step-up verified
+                5-layer defense · 2FA
               </span>
             </div>
           </div>
