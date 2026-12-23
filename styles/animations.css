@@ -64,6 +64,65 @@
 
 @utility cv-auto {
   content-visibility: visible;
+  contain: layout style;
+}
+
+/* Native CSS Scroll-Driven Animations (compositor-threaded, zero JS, 120Hz ready).
+   Starts near-opaque so fast scroll jumps, printing, and full-page captures never
+   show blank opacity:0 bands. */
+@keyframes lv-scroll-reveal {
+  from {
+    opacity: 0.88;
+    transform: translate3d(0, 18px, 0) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes lv-scroll-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@utility scroll-reveal {
+  backface-visibility: hidden;
+}
+
+@utility scroll-progress-bar {
+  transform-origin: 0% 50%;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-reveal {
+      animation: lv-scroll-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+    .scroll-progress-bar {
+      animation: lv-scroll-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+@media print {
+  .scroll-reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .scroll-progress-bar {
+    display: none !important;
+  }
 }
 
 /* Keep offscreen sections visible during fast scroll jumps, printing, and full-page capture. */
@@ -313,9 +372,13 @@
   .hero-fade,
   .hero-visual,
   .animate-page-enter,
+  .scroll-reveal,
   [data-reveal-pending="true"] {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+  }
+  .scroll-progress-bar {
+    display: none !important;
   }
 }

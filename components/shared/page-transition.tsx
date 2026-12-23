@@ -36,7 +36,7 @@ export function Reveal({
   className?: string;
   delay?: number;
 }) {
-  return <div className={className}>{children}</div>;
+  return <div className={cn("scroll-reveal", className)}>{children}</div>;
 }
 
 export function StaggerGrid({
