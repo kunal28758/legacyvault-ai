@@ -127,7 +127,10 @@ export function ReadinessPreview() {
               <div className="flex flex-wrap items-center justify-center gap-2 pt-1 sm:justify-start lg:justify-center">
                 <Link
                   href="/sign-up"
-                  className={cn(buttonVariants({ size: "sm" }), "bg-gradient-brand")}
+                  className={cn(
+                    buttonVariants({ size: "sm" }),
+                    "min-h-10 bg-gradient-brand md:min-h-8",
+                  )}
                 >
                   Build my real score
                   <ArrowRight className="size-3.5" aria-hidden />
@@ -137,7 +140,7 @@ export function ReadinessPreview() {
                   onClick={() =>
                     setChecked(checked.length === ITEMS.length ? [] : ITEMS.map((i) => i.id))
                   }
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-glass-border bg-surface/40 px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-glass-border bg-surface/40 px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-8"
                 >
                   <RotateCcw className="size-3" aria-hidden />
                   {checked.length === ITEMS.length ? "Reset" : "Check all"}
@@ -177,7 +180,7 @@ export function ReadinessPreview() {
                         <Check className="size-3.5 animate-in stroke-[2.5] duration-150 zoom-in-75 motion-reduce:animate-none" />
                       )}
                     </span>
-                    <span className="truncate text-sm font-medium">{item.label}</span>
+                    <span className="text-sm leading-snug font-medium">{item.label}</span>
                   </span>
                   <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
                     +{item.weight}%
