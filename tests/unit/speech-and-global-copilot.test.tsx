@@ -4,10 +4,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GlobalVoiceCopilot, suggestionsForPath } from "@/components/ai/global-voice-copilot";
 import {
+  extractUserFirstName,
+  getVoicePreviewText,
   getVoiceStylePreset,
   parseVoiceConfirmation,
   pickBestVoice,
   pickSpeechLang,
+  prosodyForChunk,
   rankVoices,
   readVoicePreferences,
   splitIntoSpeechChunks,
@@ -108,6 +111,28 @@ describe("speech helpers", () => {
     writeVoicePreferences({ style: "warm" });
     expect(readVoicePreferences().style).toBe("warm");
 
+    // Extracts clean first names and never uses email addresses
+    expect(extractUserFirstName("Kunal Yaduvanshi")).toBe("Kunal");
+    expect(extractUserFirstName("kunal@example.com")).toBeNull();
+    expect(extractUserFirstName("  प्रिया शर्मा  ")).toBe("प्रिया");
+
+    // Personalizes voice previews in English and Hindi with the user's name
+    expect(getVoicePreviewText("en-IN", "cute", "Kunal Yaduvanshi")).toContain("Hey Kunal!");
+    expect(getVoicePreviewText("hi-IN", "cute", "Kunal Yaduvanshi")).toContain("नमस्ते Kunal!");
+    expect(getVoicePreviewText("en-IN", "warm", "bad@email.com")).not.toContain("@");
+
+    // Humanizes currency, abbreviations, routes, and em-dashes
+    expect(stripMarkdownForSpeech("Saved ₹50000 — e.g. MFA & OTP on /legacy-plan")).toBe(
+      "Saved rupees 50000, for example multi-factor authentication and one time code on legacy plan",
+    );
+
+    // Subtle prosody contour lifts questions and gives breathing pauses
+    const preset = getVoiceStylePreset("cute");
+    const questionProsody = prosodyForChunk("Should I save this?", 1, preset);
+    const statementProsody = prosodyForChunk("Your vault is ready.", 1, preset);
+    expect(questionProsody.pitch).toBeGreaterThan(statementProsody.pitch);
+    expect(questionProsody.pauseMs).toBeGreaterThanOrEqual(statementProsody.pauseMs);
+
     window.localStorage.clear();
   });
 });
@@ -145,6 +170,15 @@ describe("GlobalVoiceCopilot", () => {
     });
 
     const fetchSpy = vi.fn(async (url: string) => {
+      if (url.endsWith("/users/me")) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: { id: "u1", name: "Kunal Yaduvanshi", email: "kunal@example.com" },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
       if (url.endsWith("/ai/status")) {
         return new Response(
           JSON.stringify({
@@ -182,6 +216,7 @@ describe("GlobalVoiceCopilot", () => {
 
     fireEvent.keyDown(window, { key: ".", ctrlKey: true });
     expect(await screen.findByRole("dialog", { name: "Global Voice Copilot" })).toBeInTheDocument();
+    expect(await screen.findByText("Hey Kunal, speak or type a command")).toBeInTheDocument();
 
     fireEvent.change(screen.getByRole("textbox", { name: "Message" }), {
       target: { value: "Open Will Studio" },

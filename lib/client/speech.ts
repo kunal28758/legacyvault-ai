@@ -215,7 +215,16 @@ export function sanitizeTextForSpeech(input: string): string {
     );
 }
 
-/** Strips Markdown, emojis, and raw symbols so spoken replies sound sweet & natural. */
+/** Safely extracts a clean spoken first name from an account display name (never an email). */
+export function extractUserFirstName(raw?: string | null): string | null {
+  const trimmed = raw?.trim();
+  if (!trimmed || trimmed.includes("@")) return null;
+  const firstToken = trimmed.split(/\s+/)[0] ?? "";
+  const cleaned = firstToken.replace(/[^\p{L}\p{M}'’-]/gu, "").slice(0, 32);
+  return cleaned.length >= 2 ? cleaned : null;
+}
+
+/** Strips Markdown, emojis, route slashes, and robotic tokens so spoken replies feel human. */
 export function stripMarkdownForSpeech(input: string): string {
   return sanitizeTextForSpeech(input)
     .replace(/```[\s\S]*?```/g, " ")
@@ -226,11 +235,26 @@ export function stripMarkdownForSpeech(input: string): string {
     .replace(/^\s*[-*+•]\s+/gm, "")
     .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "")
     .replace(/\s*→\s*/g, ", ")
+    .replace(/\s*—\s*/g, ", ")
     .replace(/\s*&\s*/g, " and ")
+    .replace(/₹\s*(\d)/g, "rupees $1")
+    .replace(/\$\s*(\d)/g, "dollars $1")
     .replace(/(\d)%/g, "$1 percent")
+    .replace(/\be\.g\.(?=\s|$|,)/gi, "for example")
+    .replace(/\bi\.e\.(?=\s|$|,)/gi, "that is")
+    .replace(/\bvs\.(?=\s|$|,)/gi, "versus")
+    .replace(/\betc\.(?=\s|$|,)/gi, "and so on")
     .replace(/\b2FA\b/g, "two factor authentication")
+    .replace(/\bMFA\b/g, "multi-factor authentication")
+    .replace(/\bOTP\b/g, "one time code")
+    .replace(/\bPDF\b/g, "P D F")
+    .replace(/\bURL\b/g, "link")
     .replace(/\bDMS\b/g, "Dead Man's Switch")
+    .replace(/(^|\s)\/([a-z0-9-]+(?:\/[a-z0-9-]+)*)/gi, (_, lead: string, route: string) => {
+      return `${lead}${route.replace(/[-/]+/g, " ")}`;
+    })
     .replace(/[*_~>|]+/g, " ")
+    .replace(/\s*;\s*/g, ", ")
     .replace(/\s*\n+\s*/g, ". ")
     .replace(/\.{2,}/g, ".")
     .replace(/\s+([,.!?])/g, "$1")
@@ -267,15 +291,44 @@ export function splitIntoSpeechChunks(text: string, maxLen = 180): string[] {
   return chunks;
 }
 
-export function getVoicePreviewText(lang: VoiceLang, style: VoiceStyle): string {
+export function getVoicePreviewText(
+  lang: VoiceLang,
+  style: VoiceStyle,
+  userName?: string | null,
+): string {
+  const first = extractUserFirstName(userName);
   if (lang === "hi-IN") {
+    const hiName = first ? ` ${first}` : "";
     return style === "cute"
-      ? "नमस्ते! मैं आपकी लेगेसी वॉल्ट असिस्टेंट हूँ। आज आपकी क्या मदद करूँ?"
-      : "नमस्ते, मैं आपकी लेगेसी वॉल्ट असिस्टेंट हूँ। मैं आपकी मदद के लिए तैयार हूँ।";
+      ? `नमस्ते${hiName}! मैं आपकी लेगेसी वॉल्ट असिस्टेंट हूँ। बताइए, आज क्या मदद करूँ?`
+      : `नमस्ते${hiName}, मैं आपकी लेगेसी वॉल्ट असिस्टेंट हूँ। मैं आपकी मदद के लिए तैयार हूँ।`;
   }
+  const enName = first ? ` ${first}` : "";
   return style === "cute"
-    ? "Hi! I'm your LegacyVault assistant. How can I help you today?"
-    : "Hello, I'm your LegacyVault assistant. Ready whenever you are.";
+    ? `Hey${enName}! I'm your LegacyVault assistant. Everything's ready — just tell me how I can help.`
+    : `Hello${enName}, I'm your LegacyVault assistant. Ready whenever you are.`;
+}
+
+/** Subtle sentence-level pitch/rate variation so multi-sentence speech feels less flat. */
+export function prosodyForChunk(
+  chunk: string,
+  baseRate: number,
+  preset: VoiceStylePreset,
+): { pitch: number; rate: number; pauseMs: number } {
+  const trimmed = chunk.trim();
+  const isQuestion = trimmed.endsWith("?");
+  const isGreetingOrWarm = trimmed.endsWith("!");
+  const isLong = trimmed.length > 110;
+  const pitchOffset = isQuestion ? 0.04 : isGreetingOrWarm ? 0.03 : isLong ? -0.02 : 0;
+  const rateFactor = isQuestion ? 0.98 : isGreetingOrWarm ? 1.01 : isLong ? 0.97 : 1;
+  return {
+    pitch: Math.min(1.3, Math.max(0.85, +(preset.pitch + pitchOffset).toFixed(2))),
+    rate: Math.min(
+      1.5,
+      Math.max(0.75, +(baseRate * preset.rateMultiplier * rateFactor).toFixed(2)),
+    ),
+    pauseMs: isQuestion ? 160 : isLong ? 150 : 120,
+  };
 }
 
 const DEVANAGARI_RE = /[\u0900-\u097F]/;
@@ -285,7 +338,8 @@ export function pickSpeechLang(text: string, preferredLang = "en-IN"): string {
   return preferredLang;
 }
 
-const NEURAL_RE = /online\s*\(natural\)|natural|neural|multilingual|wavenet|enhanced|premium/i;
+const NEURAL_RE =
+  /online\s*\(natural\)|natural|neural|multilingual|wavenet|enhanced|premium|studio|siri|\bhd\b/i;
 const SWEET_VOICE_RE =
   /\b(neerja|swara|ananya|kavya|veena|lekha|aria|jenny|emma|ava|sonia|libby|zira|samantha|karen|moira|tessa|natasha|clara|female|maya|kajal|aditi|heera)\b|google uk english female|google हिन्दी/i;
 const HARSH_VOICE_RE = /\b(david|mark|ravi|prabhat|rishi|hemant|espeak|festival|compact)\b/i;
@@ -355,6 +409,14 @@ export function useVoiceReply(
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const activeIdRef = useRef<string | null>(null);
+  const pauseTimerRef = useRef<number | null>(null);
+
+  const clearPauseTimer = () => {
+    if (pauseTimerRef.current !== null && typeof window !== "undefined") {
+      window.clearTimeout(pauseTimerRef.current);
+      pauseTimerRef.current = null;
+    }
+  };
 
   useEffect(() => {
     if (!supported) return;
@@ -376,6 +438,7 @@ export function useVoiceReply(
 
   const stop = useCallback(() => {
     activeIdRef.current = null;
+    clearPauseTimer();
     setSpeakingId(null);
     stopSpeaking();
   }, []);
@@ -386,6 +449,7 @@ export function useVoiceReply(
       const cleaned = stripMarkdownForSpeech(rawText);
       if (!cleaned) return false;
 
+      clearPauseTimer();
       stopSpeaking();
       const targetLang = langOverride ?? pickSpeechLang(cleaned, preferredLang);
       const preset = getVoiceStylePreset(style);
@@ -397,6 +461,7 @@ export function useVoiceReply(
       setSpeakingId(id);
 
       const finish = () => {
+        clearPauseTimer();
         if (activeIdRef.current === id) {
           activeIdRef.current = null;
           setSpeakingId(null);
@@ -410,16 +475,24 @@ export function useVoiceReply(
           finish();
           return;
         }
+        const contour = prosodyForChunk(text, rate, preset);
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = targetLang;
-        utterance.rate = Math.min(1.5, Math.max(0.75, +(rate * preset.rateMultiplier).toFixed(2)));
-        utterance.pitch = preset.pitch;
+        utterance.rate = contour.rate;
+        utterance.pitch = contour.pitch;
         utterance.volume = 1;
         if (chosenVoice) utterance.voice = chosenVoice;
 
         utterance.onend = () => {
-          if (index + 1 < chunks.length) speakChunk(index + 1);
-          else finish();
+          if (activeIdRef.current !== id) return;
+          if (index + 1 < chunks.length) {
+            pauseTimerRef.current = window.setTimeout(() => {
+              pauseTimerRef.current = null;
+              speakChunk(index + 1);
+            }, contour.pauseMs);
+          } else {
+            finish();
+          }
         };
         utterance.onerror = finish;
 

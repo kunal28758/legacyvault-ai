@@ -7,6 +7,7 @@ import { sealCopilotConfirmation, stripSecretsFromAiText } from "@/lib/ai/comman
 import {
   ASSISTANT_ATTACHMENT_RULES,
   ASSISTANT_SYSTEM,
+  buildUserAddressLine,
   COPILOT_COMMAND_SYSTEM,
   PROMPT_VERSIONS,
 } from "@/lib/ai/prompts";
@@ -260,11 +261,17 @@ export async function streamAssistantReply(
         ]
       : body.message;
 
+    const userAddress = buildUserAddressLine(user.name);
     const provider = getAIProvider();
     const stream = await provider.stream({
-      system: hasAttachments
-        ? `${ASSISTANT_SYSTEM}\n${ASSISTANT_ATTACHMENT_RULES}\n\n${overview}`
-        : `${ASSISTANT_SYSTEM}\n\n${overview}`,
+      system: [
+        ASSISTANT_SYSTEM,
+        hasAttachments ? ASSISTANT_ATTACHMENT_RULES : null,
+        userAddress,
+        overview,
+      ]
+        .filter(Boolean)
+        .join("\n\n"),
       messages: [
         ...body.history.map((turn) => ({ role: turn.role, content: turn.content })),
         { role: "user", content: question },
@@ -755,10 +762,11 @@ export async function planAssistantCommand(
     const { accountOverview, findings } = await loadAssistantOverviewAndFindings(user);
 
     const pageContext = describeCurrentPath(body.currentPath);
+    const userAddress = buildUserAddressLine(user.name);
     const overview = [accountOverview, findings, pageContext].filter(Boolean).join("\n\n");
     const provider = getAIProvider();
     const result = await provider.generateStructured({
-      system: `${COPILOT_COMMAND_SYSTEM}\n\n${overview}`,
+      system: [COPILOT_COMMAND_SYSTEM, userAddress, overview].filter(Boolean).join("\n\n"),
       messages: [
         ...body.history.map((turn) => ({ role: turn.role, content: turn.content })),
         { role: "user", content: body.message },

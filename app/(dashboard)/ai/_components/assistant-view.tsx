@@ -30,8 +30,10 @@ import type { LegacyIntelligence } from "@/lib/client/intelligence";
 import { useAIAvailability, useAIInteractions } from "@/hooks/use-ai";
 import { useDocumentAccess, useDocuments } from "@/hooks/use-documents";
 import { useNow } from "@/hooks/use-now";
+import { useProfile } from "@/hooks/use-profile";
 import { ApiError } from "@/lib/client/api-client";
 import { invalidateCopilotQueries } from "@/lib/client/copilot-invalidation";
+import { extractUserFirstName } from "@/lib/client/speech";
 import { formatRelative } from "@/lib/format";
 import { AI_PROVIDER_LABELS } from "@/lib/types/ai";
 import type { DocumentSummary } from "@/lib/types/document";
@@ -123,6 +125,8 @@ export function AssistantView() {
       : "analyze",
   );
   const legacy = useLegacyState();
+  const profile = useProfile();
+  const firstName = extractUserFirstName(profile.data?.name);
 
   const documents = documentsQuery.data?.items ?? [];
   const configured = availability.data?.configured ?? false;
@@ -227,7 +231,8 @@ export function AssistantView() {
                   ? "Speak or type a command (e.g. 'Meri will banao' or 'Add a beneficiary')…"
                   : "Ask anything about your legacy, LegacyVault or digital estates…"
               }
-              emptyTitle="How can I help?"
+              userName={profile.data?.name}
+              emptyTitle={firstName ? `Hi ${firstName}, how can I help?` : "How can I help?"}
               emptyDescription="Speak or type a command, ask about your account, or attach a document to summarize."
               unavailableReason={unavailableReason}
             />

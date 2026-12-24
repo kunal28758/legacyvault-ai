@@ -10,7 +10,9 @@ import { AIChat } from "@/components/ai/ai-chat";
 import { Button } from "@/components/ui/button";
 import { useIsReverificationOpen } from "@/hooks/use-reverified-action";
 import { useAIAvailability } from "@/hooks/use-ai";
+import { useProfile } from "@/hooks/use-profile";
 import { invalidateCopilotQueries } from "@/lib/client/copilot-invalidation";
+import { extractUserFirstName } from "@/lib/client/speech";
 
 const DEFAULT_SUGGESTIONS = [
   "Generate my will draft with my saved beneficiaries",
@@ -137,6 +139,8 @@ export function GlobalVoiceCopilot({
   );
 
   const availability = useAIAvailability({ enabled: open });
+  const profile = useProfile({ enabled: open });
+  const firstName = extractUserFirstName(profile.data?.name);
   const reverificationOpen = useIsReverificationOpen();
   const hidden = pathname === "/ai";
 
@@ -229,7 +233,12 @@ export function GlobalVoiceCopilot({
               })}
               suggestions={suggestionsForPath(pathname)}
               placeholder="Speak or type: 'Meri will banao', 'Add beneficiary'…"
-              emptyTitle="Speak or command anything"
+              userName={profile.data?.name}
+              emptyTitle={
+                firstName
+                  ? `Hey ${firstName}, speak or type a command`
+                  : "Speak or command anything"
+              }
               emptyDescription="Speak or type any command — always confirm before saving."
               unavailableReason={unavailableReason}
             />
