@@ -46,12 +46,12 @@ export function StatCard({
 }: StatCardProps) {
   const body = (
     <CardContent className="flex h-full flex-col gap-3 p-4 sm:gap-4 sm:p-5">
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-[13px] font-medium text-muted-foreground">{label}</p>
+      <div className="flex items-start justify-between gap-2 sm:gap-3">
+        <p className="min-w-0 text-[13px] font-medium text-muted-foreground">{label}</p>
         {Icon && (
           <span
             className={cn(
-              "icon-tile size-9 transition-transform duration-300 ease-out group-hover:scale-105",
+              "icon-tile size-9 shrink-0 transition-transform duration-300 ease-out group-hover:scale-105",
               accentText[accent],
             )}
           >
@@ -60,8 +60,8 @@ export function StatCard({
         )}
       </div>
       <div className="mt-auto space-y-1.5">
-        <div className="flex items-end justify-between gap-3">
-          <p className="font-heading text-2xl leading-tight font-semibold tracking-tight tabular-nums sm:text-3xl">
+        <div className="flex items-end justify-between gap-2 sm:gap-3">
+          <p className="min-w-0 font-heading text-2xl leading-tight font-semibold tracking-tight tabular-nums sm:text-3xl">
             {typeof value === "number" ? <CountUp value={value} /> : value}
           </p>
           {trailing}

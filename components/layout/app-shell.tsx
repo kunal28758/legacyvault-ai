@@ -295,7 +295,10 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
           </div>
         </header>
 
-        <main id="main" className="relative flex flex-1 flex-col px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main
+          id="main"
+          className="relative flex flex-1 flex-col px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:py-8"
+        >
           <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col">
             <PageTransition>{children}</PageTransition>
           </div>

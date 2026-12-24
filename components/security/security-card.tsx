@@ -55,7 +55,7 @@ export function SecurityCard({
           <span className="icon-tile size-10 text-primary">
             <Icon className="size-5" aria-hidden />
           </span>
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
             <span className="rounded-md border border-glass-border bg-surface/60 px-2 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums">
               {check.earned}/{check.weight}
             </span>
@@ -78,7 +78,7 @@ export function SecurityCard({
           <Button
             variant={check.action ? "outline" : "ghost"}
             size="sm"
-            className="w-fit"
+            className="min-h-10 w-fit sm:min-h-8"
             nativeButton={false}
             render={<Link href={check.href} />}
           >

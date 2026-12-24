@@ -248,7 +248,7 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
       )}
 
       {/* Live KPI strip — computed purely from real vault & security state */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 min-[375px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         <StatCard
           label="Readiness score"
           value={readinessScore !== null ? `${readinessScore}%` : "—"}
@@ -465,7 +465,7 @@ function SecurityHealthCard({ state }: { state: LegacyState | null }) {
       />
       <CardContent className="flex flex-1 flex-col gap-4">
         {/* Hero score row + live posture chips */}
-        <div className="flex items-center gap-4 rounded-xl border border-glass-border bg-surface/45 p-3">
+        <div className="flex flex-col items-start gap-3 rounded-xl border border-glass-border bg-surface/45 p-3 sm:flex-row sm:items-center sm:gap-4">
           <ProgressRing
             value={score}
             size={78}
@@ -539,7 +539,7 @@ function SecurityHealthCard({ state }: { state: LegacyState | null }) {
                 <li key={check.id}>
                   <Link
                     href={check.href ?? "/security-center"}
-                    className="group flex items-center gap-2.5 rounded-lg border border-glass-border/80 bg-surface/35 px-3 py-2 text-sm transition-colors outline-none hover:border-primary/35 hover:bg-primary/[0.04] focus-visible:ring-3 focus-visible:ring-ring/50"
+                    className="group flex min-h-11 items-center gap-2.5 rounded-lg border border-glass-border/80 bg-surface/35 px-3 py-2 text-sm transition-colors outline-none hover:border-primary/35 hover:bg-primary/[0.04] focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-9"
                   >
                     <Icon className={cn("size-4 shrink-0", className)} aria-hidden />
                     <span className="min-w-0 flex-1 truncate font-medium">{check.title}</span>
@@ -562,11 +562,11 @@ function SecurityHealthCard({ state }: { state: LegacyState | null }) {
           </div>
         )}
 
-        <div className="mt-auto flex gap-2">
+        <div className="mt-auto flex flex-col gap-2 sm:flex-row">
           {topFix?.href && topFix.action && (
             <Button
               size="sm"
-              className="flex-1"
+              className="min-h-10 flex-1 sm:min-h-8"
               nativeButton={false}
               render={<Link href={topFix.href} />}
             >
@@ -576,7 +576,7 @@ function SecurityHealthCard({ state }: { state: LegacyState | null }) {
           <Button
             variant={topFix?.action ? "secondary" : "default"}
             size="sm"
-            className="flex-1"
+            className="min-h-10 flex-1 sm:min-h-8"
             nativeButton={false}
             render={<Link href="/security-center" />}
           >
