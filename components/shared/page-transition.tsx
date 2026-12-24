@@ -30,6 +30,7 @@ export function PageTransition({
  */
 const REVEAL_CLASS = {
   up: "scroll-reveal",
+  depth: "scroll-reveal-3d",
   scale: "scroll-reveal-scale",
   left: "scroll-reveal-left",
   right: "scroll-reveal-right",

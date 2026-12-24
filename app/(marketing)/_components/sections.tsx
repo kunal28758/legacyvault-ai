@@ -248,7 +248,7 @@ export function Capabilities() {
           return (
             <Reveal
               key={title}
-              variant="scale"
+              variant="depth"
               delay={index * 0.05}
               className={flagship ? "lg:col-span-3" : "lg:col-span-2"}
             >
@@ -378,7 +378,7 @@ export function HowItWorks() {
             From scattered files to protected plan
           </h2>
         </Reveal>
-        <Reveal variant="scale">
+        <Reveal variant="depth">
           <ol className="stagger mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {steps.map((step, index) => (
               <li
@@ -453,7 +453,7 @@ export function SecurityLayers() {
           </ul>
         </Reveal>
         <Reveal
-          variant="scale"
+          variant="depth"
           delay={0.1}
           className="relative mx-auto aspect-square w-full max-w-md"
         >
@@ -583,7 +583,7 @@ export function AccessRoles() {
       </Reveal>
       <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {roles.map(({ icon: Icon, name, scope, points }, index) => (
-          <Reveal key={name} variant="scale" delay={index * 0.06}>
+          <Reveal key={name} variant="depth" delay={index * 0.06}>
             <div className="group glass-shine glass-highlight flex h-full surface-interactive flex-col gap-4 rounded-2xl p-5 glass">
               <div className="flex items-center justify-between">
                 <span className="icon-tile size-11 rounded-xl text-primary transition-transform duration-200 group-hover:scale-105">
@@ -756,7 +756,7 @@ export function Plans() {
         </Reveal>
         <div className="mt-12 grid gap-4 lg:grid-cols-3">
           {planParts.map(({ icon: Icon, name, summary, items }, index) => (
-            <Reveal key={name} variant="scale" delay={index * 0.07}>
+            <Reveal key={name} variant="depth" delay={index * 0.07}>
               <div className="group glass-shine glass-highlight flex h-full surface-interactive flex-col gap-5 rounded-2xl p-6 glass">
                 <div className="flex items-center justify-between">
                   <span className="icon-tile size-11 rounded-xl text-primary transition-transform duration-200 group-hover:scale-105">
@@ -812,7 +812,7 @@ export function Plans() {
 export function CtaSection() {
   return (
     <section className="mx-auto w-full max-w-7xl px-6 py-20 cv-auto">
-      <Reveal variant="scale">
+      <Reveal variant="depth">
         <div className="glass-shine glass-highlight relative overflow-hidden rounded-3xl p-10 glass-strong sm:p-14">
           <div
             className="pointer-events-none absolute inset-0"

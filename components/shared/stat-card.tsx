@@ -78,7 +78,7 @@ export function StatCard({
   );
 
   const cardClass = cn(
-    "glass glass-highlight h-full py-0",
+    "glass glass-highlight scroll-reveal-3d h-full py-0",
     href && "group surface-interactive",
     className,
   );
