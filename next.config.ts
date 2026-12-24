@@ -30,7 +30,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
-    qualities: [75, 95],
+    qualities: [75, 100],
   },
   experimental: {
     optimizePackageImports: ["@base-ui/react", "lucide-react", "@tanstack/react-query"],
