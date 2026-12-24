@@ -134,7 +134,8 @@ export function Hero() {
                 loading="eager"
                 fetchPriority="high"
                 placeholder="blur"
-                sizes="(min-width: 1024px) 35rem, (min-width: 640px) 28rem, calc(100vw - 2rem)"
+                quality={95}
+                sizes="(min-width: 1024px) 44rem, (min-width: 640px) 36rem, 100vw"
                 className="h-auto w-full"
               />
             </div>
