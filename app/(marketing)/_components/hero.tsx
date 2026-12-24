@@ -43,7 +43,7 @@ export function Hero() {
           ].join(", "),
         }}
       />
-      <div className="relative mx-auto grid w-full max-w-7xl gap-10 px-4 pt-12 pb-16 sm:px-6 sm:pt-16 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-14 lg:py-24">
+      <div className="relative mx-auto grid w-full max-w-7xl gap-8 px-4 pt-10 pb-14 sm:px-6 sm:pt-16 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[0.96fr_1.04fr] lg:items-center lg:gap-12 lg:py-20">
         <div className="flex flex-col gap-6">
           <span
             className="glass-shine inline-flex w-fit hero-fade items-center gap-2 rounded-md border-brand-purple/20 px-3 py-1.5 text-xs font-medium liquid-pill"
@@ -52,7 +52,7 @@ export function Hero() {
             <Sparkles className="size-3.5 text-brand-purple" aria-hidden />
             AI-assisted digital legacy planning
           </span>
-          <h1 className="text-[2.5rem] leading-[1.04] font-semibold tracking-[-0.035em] sm:text-[3.25rem] lg:text-[3.9rem] xl:text-[4.25rem]">
+          <h1 className="text-[2.1rem] leading-[1.06] font-semibold tracking-[-0.035em] sm:text-[3.1rem] lg:text-[3.75rem] xl:text-[4.1rem]">
             Secure your legacy.{" "}
             <span className="mt-1 block animate-gradient-drift text-gradient-brand">
               Pass it on with care.
@@ -117,7 +117,7 @@ export function Hero() {
           </p>
         </div>
 
-        <figure className="relative mx-auto w-full max-w-sm hero-3d-scroll hero-visual sm:max-w-md lg:max-w-[30rem]">
+        <figure className="relative mx-auto w-full max-w-full hero-3d-scroll hero-visual sm:max-w-[28rem] lg:max-w-[35rem]">
           <div
             className="pointer-events-none absolute -inset-6 rounded-2xl"
             style={{
@@ -130,11 +130,11 @@ export function Hero() {
             <div className="glass-shine relative z-10 overflow-hidden rounded-lg border border-glass-border">
               <Image
                 src={heroImage}
-                alt="Smiling multi-generational family gathered behind a laptop displaying document, photo, video, cloud, and folder icons, flanked by a glowing golden padlock shield, an open navy-and-gold vault safe filled with organized binders, a signed legacy folio with a wax seal and pen, and an hourglass."
+                alt="Smiling multi-generational family gathered under a sunset arch beside a framed family photo, potted plant, laptop showing document, photo, video, cloud, and folder icons, golden padlock shield, open navy-and-gold vault safe filled with binders, signed legacy folio with wax seal and pen, and an hourglass."
                 loading="eager"
                 fetchPriority="high"
                 placeholder="blur"
-                sizes="(min-width: 1024px) 30rem, (min-width: 640px) 28rem, calc(100vw - 2rem)"
+                sizes="(min-width: 1024px) 35rem, (min-width: 640px) 28rem, calc(100vw - 2rem)"
                 className="h-auto w-full"
               />
             </div>

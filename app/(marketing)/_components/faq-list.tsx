@@ -78,10 +78,10 @@ export function FaqList({ items }: { items: FaqItem[] }) {
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon-xs"
+                  size="icon-sm"
                   aria-label={`Copy link to: ${faq.question}`}
                   onClick={() => void copyLink(faq.id)}
-                  className="shrink-0 text-muted-foreground hover:text-foreground"
+                  className="size-10 shrink-0 text-muted-foreground hover:text-foreground md:size-7"
                 >
                   {copiedId === faq.id ? (
                     <Check className="size-3.5 text-success" aria-hidden />
