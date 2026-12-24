@@ -37,6 +37,7 @@ import { ApiError, apiClient } from "@/lib/client/api-client";
 import {
   VOICE_RATES,
   VOICE_STYLES,
+  extractUserFirstName,
   getVoicePreviewText,
   getVoiceStylePreset,
   parseVoiceConfirmation,
@@ -99,6 +100,8 @@ interface AIChatProps {
   maxHistory?: number;
   /** Lets the user attach files (uploaded to the vault first) to a message. */
   allowAttachments?: boolean;
+  /** Optional logged-in display name so previews address the user personally. */
+  userName?: string | null;
 }
 
 /** After this long without a word, say the request is still alive. */
@@ -163,7 +166,9 @@ export function AIChat({
   className,
   maxHistory = MAX_CHAT_HISTORY_TURNS,
   allowAttachments = false,
+  userName,
 }: AIChatProps) {
+  const firstName = extractUserFirstName(userName);
   const reduced = useReducedMotion();
   const voiceSupported = useSpeechRecognitionSupported();
   const {
@@ -217,7 +222,7 @@ export function AIChat({
     const idx = VOICE_STYLES.findIndex((item) => item.value === voiceStyle);
     const next: VoiceStyle = VOICE_STYLES[(idx + 1) % VOICE_STYLES.length]!.value;
     writeVoicePreferences({ style: next });
-    voiceReply.speak("voice-preview", getVoicePreviewText(voiceLang, next), voiceLang);
+    voiceReply.speak("voice-preview", getVoicePreviewText(voiceLang, next, firstName), voiceLang);
   };
 
   const previewVoice = () => {
@@ -225,7 +230,11 @@ export function AIChat({
       voiceReply.stop();
       return;
     }
-    voiceReply.speak("voice-preview", getVoicePreviewText(voiceLang, voiceStyle), voiceLang);
+    voiceReply.speak(
+      "voice-preview",
+      getVoicePreviewText(voiceLang, voiceStyle, firstName),
+      voiceLang,
+    );
   };
 
   const updateVoiceURI = (nextURI: string) => {
