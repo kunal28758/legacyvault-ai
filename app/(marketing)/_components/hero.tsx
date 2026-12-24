@@ -130,7 +130,7 @@ export function Hero() {
             <div className="glass-shine relative z-10 overflow-hidden rounded-lg border border-glass-border">
               <Image
                 src={heroImage}
-                alt="Illustration: a signed legacy plan with a green verified seal, a family photograph and a brass key resting on a navy portfolio."
+                alt="Studio 3D render of a beveled sapphire optical glass and titanium vault folio etched with a glowing shield-and-keyhole mark, resting over ivory archival paper with an emerald verified wax seal, a brushed brass key, a matte-black fountain pen, and a glass-framed family sunset keepsake card on a deep midnight navy backdrop."
                 loading="eager"
                 fetchPriority="high"
                 placeholder="blur"
