@@ -47,10 +47,13 @@ export function SiteFooter() {
         {columns.map((column) => (
           <div key={column.title}>
             <p className="text-sm font-semibold">{column.title}</p>
-            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+            <ul className="mt-2 space-y-0.5 text-sm text-muted-foreground md:mt-3 md:space-y-2">
               {column.links.map((link) => (
                 <li key={link.label}>
-                  <Link href={link.href} className="inline-block py-1 hover:text-foreground">
+                  <Link
+                    href={link.href}
+                    className="inline-flex min-h-10 items-center py-1.5 hover:text-foreground md:min-h-0 md:py-1"
+                  >
                     {link.label}
                   </Link>
                 </li>
@@ -63,7 +66,10 @@ export function SiteFooter() {
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-6 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-4">
             <p>© {new Date().getFullYear()} LegacyVault AI</p>
-            <a href="#" className="transition-colors hover:text-foreground">
+            <a
+              href="#"
+              className="inline-flex min-h-10 items-center transition-colors hover:text-foreground md:min-h-0"
+            >
               Back to top
             </a>
           </div>

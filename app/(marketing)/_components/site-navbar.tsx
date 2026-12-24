@@ -108,7 +108,7 @@ export function SiteNavbar({ isSignedIn }: { isSignedIn: boolean }) {
             </SheetTrigger>
             <SheetContent
               side="right"
-              className="w-[85vw] max-w-xs gap-4 border-sidebar-border p-5 glass-strong"
+              className="w-[85vw] max-w-xs gap-4 border-sidebar-border p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] glass-strong"
             >
               <SheetHeader className="p-0">
                 <SheetTitle>Menu</SheetTitle>

@@ -188,7 +188,8 @@ export function GlobalVoiceCopilot({
               <Button
                 type="button"
                 variant="ghost"
-                size="xs"
+                size="sm"
+                className="min-h-8 sm:min-h-6 sm:px-2 sm:text-xs"
                 nativeButton={false}
                 render={<Link href="/ai?mode=actions" onClick={() => setOpen(false)} />}
               >
@@ -206,7 +207,7 @@ export function GlobalVoiceCopilot({
             </div>
           </header>
 
-          <div className="flex min-h-0 flex-1 flex-col p-3">
+          <div className="flex min-h-0 flex-1 flex-col p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <AIChat
               className="min-h-0 flex-1"
               endpoint="/ai/assistant/message"

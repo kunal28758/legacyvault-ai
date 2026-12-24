@@ -268,7 +268,7 @@ export function Capabilities() {
                     >
                       <Icon className="size-5" aria-hidden />
                     </span>
-                    <span className="rounded-md border border-glass-border/70 px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wider text-muted-foreground/80 tabular-nums">
+                    <span className="rounded-md border border-glass-border/70 px-1.5 py-0.5 font-mono text-[11px] font-medium tracking-wider text-muted-foreground/80 tabular-nums">
                       {String(index + 1).padStart(2, "0")}
                     </span>
                   </div>
@@ -299,7 +299,7 @@ export function Capabilities() {
                           <span
                             key={init}
                             className={cn(
-                              "flex size-7 items-center justify-center rounded-md border border-background text-[10px] font-semibold",
+                              "flex size-7 items-center justify-center rounded-md border border-background text-[11px] font-semibold",
                               i === 0
                                 ? "bg-primary/20 text-primary"
                                 : i === 1
@@ -571,7 +571,7 @@ export function AccessRoles() {
                 <span className="icon-tile size-11 rounded-xl text-primary">
                   <Icon className="size-5" aria-hidden />
                 </span>
-                <span className="rounded-md border border-glass-border/70 px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wider text-muted-foreground/80 tabular-nums">
+                <span className="rounded-md border border-glass-border/70 px-1.5 py-0.5 font-mono text-[11px] font-medium tracking-wider text-muted-foreground/80 tabular-nums">
                   {String(index + 1).padStart(2, "0")}
                 </span>
               </div>
@@ -649,7 +649,7 @@ export function DocumentFlow() {
                     <Icon className="size-5" aria-hidden />
                   </span>
                   <div>
-                    <p className="font-mono text-[10px] font-medium tracking-wider text-muted-foreground/80 tabular-nums">
+                    <p className="font-mono text-[11px] font-medium tracking-wider text-muted-foreground/80 tabular-nums">
                       STEP {String(index + 1).padStart(2, "0")}
                     </p>
                     <h3 className="mt-1.5 text-base font-semibold">{title}</h3>
@@ -895,7 +895,7 @@ export function Faq() {
         <span className="text-muted-foreground">Ready to protect your family’s essentials?</span>
         <Link
           href="/sign-up"
-          className="inline-flex items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline"
+          className="inline-flex min-h-10 items-center gap-1.5 px-1 font-medium text-primary underline-offset-4 hover:underline md:min-h-0"
         >
           Get started free
           <ArrowRight className="size-3.5" aria-hidden />

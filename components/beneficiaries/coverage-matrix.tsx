@@ -136,7 +136,7 @@ export function CoverageMatrix({ beneficiaries }: { beneficiaries: BeneficiaryWi
               <table className="w-full min-w-[640px] border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-glass-border bg-surface/70">
-                    <th className="sticky left-0 z-10 min-w-52 bg-surface/95 px-4 py-3 text-left text-xs font-medium text-muted-foreground backdrop-blur">
+                    <th className="sticky left-0 z-10 min-w-36 bg-surface/95 px-3 py-3 text-left text-xs font-medium text-muted-foreground backdrop-blur sm:min-w-52 sm:px-4">
                       Asset / Video
                     </th>
                     {beneficiaries.map((b) => (

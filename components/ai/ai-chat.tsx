@@ -557,7 +557,7 @@ export function AIChat({
                       <AiGeneratedLabel />
                       <button
                         type="button"
-                        className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                        className="inline-flex min-h-8 items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:min-h-0 sm:px-1.5 sm:py-0.5 sm:text-[11px]"
                         onClick={() =>
                           void navigator.clipboard
                             .writeText(message.content)
@@ -570,7 +570,7 @@ export function AIChat({
                       {enableVoiceReplies && voiceReply.supported && (
                         <button
                           type="button"
-                          className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                          className="inline-flex min-h-8 items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:min-h-0 sm:px-1.5 sm:py-0.5 sm:text-[11px]"
                           onClick={() => {
                             if (voiceReply.speakingId === message.id) {
                               voiceReply.stop();
@@ -708,7 +708,7 @@ export function AIChat({
                         onClick={cycleVoiceStyle}
                         aria-label={`Voice style ${getVoiceStylePreset(voiceStyle).label}`}
                         title="Switch voice style (Cute, Warm, Natural, Calm)"
-                        className="rounded-full border border-brand-purple/35 bg-brand-purple/10 px-2 py-0.5 text-[10px] font-medium text-foreground transition-colors outline-none hover:bg-brand-purple/20 focus-visible:ring-2 focus-visible:ring-ring"
+                        className="inline-flex min-h-8 items-center rounded-full border border-brand-purple/35 bg-brand-purple/10 px-2.5 py-1 text-xs font-medium text-foreground transition-colors outline-none hover:bg-brand-purple/20 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:min-h-6 sm:px-2 sm:py-0.5 sm:text-[10px]"
                       >
                         {getVoiceStylePreset(voiceStyle).label}
                       </button>
@@ -718,7 +718,7 @@ export function AIChat({
                         onClick={cycleVoiceRate}
                         aria-label={`Speech speed ${voiceRate}x`}
                         title="Change speech speed"
-                        className="rounded-full border border-border bg-muted/40 px-2 py-0.5 text-[10px] font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                        className="inline-flex min-h-8 items-center rounded-full border border-border bg-muted/40 px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:min-h-6 sm:px-2 sm:py-0.5 sm:text-[10px]"
                       >
                         {voiceRate}x
                       </button>
@@ -728,7 +728,7 @@ export function AIChat({
                         onClick={previewVoice}
                         aria-label="Preview voice"
                         title="Test how this voice sounds"
-                        className="rounded-full border border-border bg-muted/40 px-2 py-0.5 text-[10px] font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                        className="inline-flex min-h-8 items-center rounded-full border border-border bg-muted/40 px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:min-h-6 sm:px-2 sm:py-0.5 sm:text-[10px]"
                       >
                         {voiceReply.speakingId === "voice-preview" ? "Stop" : "Test"}
                       </button>
@@ -737,7 +737,7 @@ export function AIChat({
                           aria-label="Voice reply voice"
                           value={voiceURI}
                           onChange={(e) => updateVoiceURI(e.target.value)}
-                          className="h-8 max-w-44 rounded-full border border-border bg-background px-2.5 text-base text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-6 md:max-w-36 md:text-[10px]"
+                          className="h-9 max-w-full rounded-full border border-border bg-background px-2.5 text-base text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-8 sm:max-w-44 md:h-6 md:max-w-36 md:text-[10px]"
                         >
                           <option value="">Auto best ({voiceLang})</option>
                           {voiceReply.voices.map((v) => (
