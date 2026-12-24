@@ -73,7 +73,7 @@ export function ReadinessPreview() {
       aria-label="Interactive family readiness check"
       className="mx-auto w-full max-w-7xl scroll-mt-24 px-6 py-20"
     >
-      <div className="relative overflow-hidden rounded-xl border border-glass-border p-6 glass scroll-reveal-scale sm:p-10">
+      <div className="relative scroll-reveal-3d overflow-hidden rounded-xl border border-glass-border p-6 glass sm:p-10">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"

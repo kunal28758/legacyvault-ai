@@ -49,17 +49,17 @@
 
 @keyframes lv-page-enter {
   from {
-    opacity: 0.92;
-    transform: translate3d(0, 5px, 0);
+    opacity: 0.9;
+    transform: perspective(1200px) translate3d(0, 10px, -10px) rotateX(1.6deg);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg);
   }
 }
 
 @utility animate-page-enter {
-  animation: lv-page-enter 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: lv-page-enter 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @utility cv-auto {
@@ -67,17 +67,40 @@
   contain: layout style;
 }
 
-/* Native CSS Scroll-Driven Animations (compositor-threaded, zero JS, 120Hz ready).
-   Starts near-opaque so fast scroll jumps, printing, and full-page captures never
-   show blank opacity:0 bands. */
+/* Native CSS 3D Scroll-Driven Animations (compositor-threaded, zero JS, 120Hz ready).
+   Every animation starts near-opaque so fast scroll jumps, printing, and full-page
+   captures never flash blank bands. Browsers without scroll-timeline render cleanly flat. */
 @keyframes lv-scroll-reveal {
   from {
     opacity: 0.88;
-    transform: translate3d(0, 18px, 0) scale(0.988);
+    transform: perspective(1200px) translate3d(0, 24px, -16px) rotateX(5deg) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes lv-scroll-3d-tilt {
+  from {
+    opacity: 0.86;
+    transform: perspective(1150px) translate3d(0, 32px, -28px) rotateX(9deg) scale(0.955);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1150px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes lv-hero-3d-exit {
+  from {
+    transform: perspective(1400px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: perspective(1400px) translate3d(0, 32px, -30px) rotateX(8deg) rotateY(-4deg)
+      scale(0.94);
+    opacity: 0.72;
   }
 }
 
@@ -92,50 +115,64 @@
 
 @utility scroll-reveal {
   backface-visibility: hidden;
+  transform-origin: center bottom;
+}
+
+@utility scroll-reveal-3d {
+  backface-visibility: hidden;
+  transform-origin: center bottom;
 }
 
 @utility scroll-reveal-scale {
   backface-visibility: hidden;
+  transform-origin: center bottom;
 }
 
 @utility scroll-reveal-left {
   backface-visibility: hidden;
+  transform-origin: left center;
 }
 
 @utility scroll-reveal-right {
   backface-visibility: hidden;
+  transform-origin: right center;
+}
+
+@utility hero-3d-scroll {
+  backface-visibility: hidden;
+  transform-origin: center center;
 }
 
 @keyframes lv-scroll-scale {
   from {
-    opacity: 0.9;
-    transform: translate3d(0, 14px, 0) scale(0.968);
+    opacity: 0.88;
+    transform: perspective(1200px) translate3d(0, 26px, -22px) rotateX(6.5deg) scale(0.955);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
   }
 }
 
 @keyframes lv-scroll-left {
   from {
-    opacity: 0.9;
-    transform: translate3d(-18px, 0, 0);
+    opacity: 0.88;
+    transform: perspective(1200px) translate3d(-26px, 14px, -20px) rotateY(7.5deg);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg);
   }
 }
 
 @keyframes lv-scroll-right {
   from {
-    opacity: 0.9;
-    transform: translate3d(18px, 0, 0);
+    opacity: 0.88;
+    transform: perspective(1200px) translate3d(26px, 14px, -20px) rotateY(-7.5deg);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg);
   }
 }
 
@@ -152,6 +189,11 @@
       animation-timeline: view();
       animation-range: entry 0% cover 24%;
     }
+    .scroll-reveal-3d {
+      animation: lv-scroll-3d-tilt linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
     .scroll-reveal-scale {
       animation: lv-scroll-scale linear both;
       animation-timeline: view();
@@ -167,18 +209,38 @@
       animation-timeline: view();
       animation-range: entry 0% cover 26%;
     }
+    .hero-3d-scroll {
+      animation: lv-hero-3d-exit linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
     .scroll-progress-bar {
       animation: lv-scroll-progress linear both;
       animation-timeline: scroll(root);
+    }
+
+    /* Softer 3D angles on narrow mobile screens for buttery 60/120fps & zero edge clipping. */
+    @media (max-width: 767px) {
+      .scroll-reveal-3d,
+      .scroll-reveal-left,
+      .scroll-reveal-right {
+        animation-name: lv-scroll-reveal;
+        animation-range: entry 0% cover 22%;
+      }
+      .hero-3d-scroll {
+        animation: none;
+      }
     }
   }
 }
 
 @media print {
   .scroll-reveal,
+  .scroll-reveal-3d,
   .scroll-reveal-scale,
   .scroll-reveal-left,
-  .scroll-reveal-right {
+  .scroll-reveal-right,
+  .hero-3d-scroll {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
@@ -376,19 +438,19 @@
   animation: lv-visual-in 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Subtle ±4px float for the hero showcase card — calm, never distracting. */
+/* Smooth subtle 3D floating tilt for the hero vault sculpture — calm, never seasick. */
 @keyframes lv-subtle-float {
   0%,
   100% {
-    transform: translate3d(0, 0, 0);
+    transform: perspective(1300px) translate3d(0, 0, 0) rotateX(0.8deg) rotateY(-1deg);
   }
   50% {
-    transform: translate3d(0, -5px, 0);
+    transform: perspective(1300px) translate3d(0, -8px, 6px) rotateX(-1deg) rotateY(1.2deg);
   }
 }
 
 @utility animate-subtle-float {
-  animation: lv-subtle-float 7.5s ease-in-out infinite;
+  animation: lv-subtle-float 7s ease-in-out infinite;
   will-change: transform;
 }
 
@@ -519,9 +581,11 @@
   .hero-visual,
   .animate-page-enter,
   .scroll-reveal,
+  .scroll-reveal-3d,
   .scroll-reveal-scale,
   .scroll-reveal-left,
   .scroll-reveal-right,
+  .hero-3d-scroll,
   [data-reveal-pending="true"] {
     animation: none !important;
     opacity: 1 !important;
