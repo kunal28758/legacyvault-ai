@@ -244,7 +244,7 @@ export function FeatureShowcase() {
   return (
     <section className="mx-auto w-full max-w-7xl px-6 py-20 cv-auto">
       <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
-        <Reveal>
+        <Reveal variant="left">
           <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
             Built for clarity
           </p>
@@ -265,7 +265,7 @@ export function FeatureShowcase() {
             />
           </Link>
         </Reveal>
-        <Reveal delay={0.1}>
+        <Reveal variant="right" delay={0.1}>
           <Card className="glass-highlight overflow-hidden py-0 glass">
             <div className="flex items-center justify-between border-b border-glass-border bg-surface/70 px-4 py-2.5">
               <div className="flex items-center gap-1.5" aria-hidden>
@@ -297,16 +297,16 @@ export function FeatureShowcase() {
                     ICE Packet
                   </TabsTrigger>
                 </TabsList>
-                <TabsContent value="will">
+                <TabsContent value="will" className="animate-fade-in">
                   <WillPreview />
                 </TabsContent>
-                <TabsContent value="switch">
+                <TabsContent value="switch" className="animate-fade-in">
                   <SwitchPreview />
                 </TabsContent>
-                <TabsContent value="vault">
+                <TabsContent value="vault" className="animate-fade-in">
                   <VaultPreview />
                 </TabsContent>
-                <TabsContent value="packet">
+                <TabsContent value="packet" className="animate-fade-in">
                   <EmergencyPacketPreview />
                 </TabsContent>
               </Tabs>

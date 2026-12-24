@@ -53,17 +53,17 @@ export function TrustStrip() {
       className="relative border-y border-glass-border bg-surface/60"
     >
       <div className="mx-auto w-full max-w-7xl px-6 py-14">
-        <div className="grid grid-cols-2 gap-y-8 sm:grid-cols-4 sm:gap-y-0 sm:divide-x sm:divide-glass-border">
+        <div className="stagger grid grid-cols-2 gap-y-8 sm:grid-cols-4 sm:gap-y-0 sm:divide-x sm:divide-glass-border">
           {metrics.map(({ value, suffix, label }, index) => (
             <div
               key={label}
               className={cn(
-                "sm:px-6",
+                "group sm:px-6",
                 index === 0 && "sm:pl-0",
                 index === metrics.length - 1 && "sm:pr-0",
               )}
             >
-              <p className="font-heading text-4xl leading-none font-semibold tracking-tight tabular-nums sm:text-[3rem]">
+              <p className="font-heading text-4xl leading-none font-semibold tracking-tight tabular-nums transition-transform duration-200 group-hover:translate-x-0.5 sm:text-[3rem]">
                 {value}
                 {suffix && <span className="text-xl text-muted-foreground">{suffix}</span>}
               </p>
@@ -71,10 +71,16 @@ export function TrustStrip() {
             </div>
           ))}
         </div>
-        <ul className="mt-10 flex flex-wrap gap-x-7 gap-y-3 border-t border-glass-border pt-8 text-sm text-muted-foreground sm:justify-center">
+        <ul className="mt-10 flex flex-wrap gap-2.5 border-t border-glass-border pt-8 text-sm text-muted-foreground sm:justify-center">
           {securityPrinciples.map(({ icon: Icon, label }) => (
-            <li key={label} className="flex items-center gap-2">
-              <Icon className="size-4 text-success" aria-hidden />
+            <li
+              key={label}
+              className="group inline-flex items-center gap-2 rounded-lg border border-glass-border bg-background/40 px-3 py-1.5 transition-colors hover:border-success/30 hover:text-foreground"
+            >
+              <Icon
+                className="size-4 text-success transition-transform duration-200 group-hover:scale-110"
+                aria-hidden
+              />
               {label}
             </li>
           ))}
@@ -124,8 +130,8 @@ export function ProblemSolution() {
         </p>
       </Reveal>
       <div className="mt-12 grid gap-4 lg:grid-cols-2">
-        <Reveal>
-          <div className="h-full rounded-2xl border border-glass-border bg-surface/40 p-6 sm:p-8">
+        <Reveal variant="left">
+          <div className="h-full rounded-2xl border border-glass-border bg-surface/40 p-6 transition-colors hover:border-border sm:p-8">
             <div className="flex items-center gap-3">
               <span className="icon-tile size-10 rounded-xl text-muted-foreground">
                 <CircleX className="size-5" aria-hidden />
@@ -145,8 +151,8 @@ export function ProblemSolution() {
             </ul>
           </div>
         </Reveal>
-        <Reveal delay={0.1}>
-          <div className="glass-highlight relative h-full overflow-hidden rounded-2xl border border-primary/25 bg-card/70 p-6 glass sm:p-8">
+        <Reveal variant="right" delay={0.1}>
+          <div className="glass-shine glass-highlight relative h-full overflow-hidden rounded-2xl border border-primary/25 bg-card/70 p-6 glass sm:p-8">
             <div
               className="pointer-events-none absolute inset-0"
               style={{
@@ -242,12 +248,13 @@ export function Capabilities() {
           return (
             <Reveal
               key={title}
+              variant="scale"
               delay={index * 0.05}
               className={flagship ? "lg:col-span-3" : "lg:col-span-2"}
             >
               <Card
                 className={cn(
-                  "group glass-highlight h-full overflow-hidden surface-interactive glass",
+                  "group glass-shine glass-highlight h-full surface-interactive overflow-hidden glass",
                   flagship && "border-primary/20 bg-card/85",
                   "ai" in rest && "border-gradient-ai",
                 )}
@@ -371,17 +378,17 @@ export function HowItWorks() {
             From scattered files to protected plan
           </h2>
         </Reveal>
-        <Reveal>
-          <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <Reveal variant="scale">
+          <ol className="stagger mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {steps.map((step, index) => (
               <li
                 key={step.title}
-                className="group glass-highlight relative flex h-full flex-col gap-4 rounded-2xl surface-interactive p-5 glass"
+                className="group glass-shine glass-highlight relative flex h-full surface-interactive flex-col gap-4 rounded-2xl p-5 glass"
               >
                 <div className="flex items-center justify-between">
                   <span
                     className={cn(
-                      "icon-tile size-11 rounded-xl",
+                      "icon-tile size-11 rounded-xl transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105",
                       index === steps.length - 1 ? "text-success" : "text-primary",
                     )}
                   >
@@ -421,7 +428,7 @@ export function SecurityLayers() {
       className="scroll-mt-24 border-y border-glass-border bg-surface/50 py-20 cv-auto"
     >
       <div className="mx-auto grid w-full max-w-7xl gap-12 px-6 lg:grid-cols-2 lg:items-center">
-        <Reveal>
+        <Reveal variant="left">
           <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
             Security & trust
           </p>
@@ -433,8 +440,8 @@ export function SecurityLayers() {
           </p>
           <ul className="mt-8 space-y-4">
             {layers.map((layer, index) => (
-              <li key={layer.title} className="flex gap-4">
-                <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-xs font-semibold text-primary tabular-nums">
+              <li key={layer.title} className="group flex gap-4">
+                <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-xs font-semibold text-primary tabular-nums transition-transform duration-200 group-hover:scale-110">
                   {index + 1}
                 </span>
                 <div>
@@ -445,7 +452,11 @@ export function SecurityLayers() {
             ))}
           </ul>
         </Reveal>
-        <Reveal delay={0.1} className="relative mx-auto aspect-square w-full max-w-md">
+        <Reveal
+          variant="scale"
+          delay={0.1}
+          className="relative mx-auto aspect-square w-full max-w-md"
+        >
           <div
             className="pointer-events-none absolute inset-0"
             style={{
@@ -471,6 +482,13 @@ export function SecurityLayers() {
                   strokeOpacity={0.3 + index * 0.12}
                   strokeWidth={index === 4 ? 2 : 1.25}
                   strokeDasharray={index % 2 === 0 ? "6 8" : undefined}
+                  className={
+                    index % 2 === 0
+                      ? index === 2
+                        ? "animate-spin-slow-reverse"
+                        : "animate-spin-slow"
+                      : undefined
+                  }
                 />
                 <text
                   x="200"
@@ -565,10 +583,10 @@ export function AccessRoles() {
       </Reveal>
       <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {roles.map(({ icon: Icon, name, scope, points }, index) => (
-          <Reveal key={name} delay={index * 0.06}>
-            <div className="glass-highlight flex h-full flex-col gap-4 rounded-2xl surface-interactive p-5 glass">
+          <Reveal key={name} variant="scale" delay={index * 0.06}>
+            <div className="group glass-shine glass-highlight flex h-full surface-interactive flex-col gap-4 rounded-2xl p-5 glass">
               <div className="flex items-center justify-between">
-                <span className="icon-tile size-11 rounded-xl text-primary">
+                <span className="icon-tile size-11 rounded-xl text-primary transition-transform duration-200 group-hover:scale-105">
                   <Icon className="size-5" aria-hidden />
                 </span>
                 <span className="rounded-md border border-glass-border/70 px-1.5 py-0.5 font-mono text-[11px] font-medium tracking-wider text-muted-foreground/80 tabular-nums">
@@ -633,19 +651,34 @@ export function DocumentFlow() {
           </p>
         </Reveal>
         <div className="relative mt-16">
-          {/* The connector only exists where the steps sit on one row. */}
-          <div
+          {/* Flowing dashed SVG connector visible where the steps sit on one row. */}
+          <svg
             aria-hidden
-            className="pointer-events-none absolute top-6 right-[10%] left-[10%] hidden h-px bg-gradient-to-r from-transparent via-primary/45 to-transparent lg:block"
-          />
+            viewBox="0 0 1000 4"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute top-6 right-[10%] left-[10%] hidden h-1 w-[80%] lg:block"
+          >
+            <line
+              x1="0"
+              y1="2"
+              x2="1000"
+              y2="2"
+              stroke="var(--brand-blue)"
+              strokeOpacity="0.45"
+              strokeWidth="2"
+              strokeDasharray="10 6"
+              className="animate-flow-dash"
+            />
+          </svg>
           <ol className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
             {flowSteps.map(({ icon: Icon, title, detail }, index) => (
-              <li key={title} className="relative">
+              <li key={title} className="group relative">
                 <Reveal
+                  variant="scale"
                   delay={index * 0.08}
                   className="flex flex-col items-center gap-4 text-center"
                 >
-                  <span className="relative z-10 icon-tile size-12 rounded-full text-primary shadow-glass">
+                  <span className="relative z-10 icon-tile size-12 rounded-full text-primary shadow-glass transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105">
                     <Icon className="size-5" aria-hidden />
                   </span>
                   <div>
@@ -723,10 +756,10 @@ export function Plans() {
         </Reveal>
         <div className="mt-12 grid gap-4 lg:grid-cols-3">
           {planParts.map(({ icon: Icon, name, summary, items }, index) => (
-            <Reveal key={name} delay={index * 0.07}>
-              <div className="glass-highlight flex h-full flex-col gap-5 rounded-2xl surface-interactive p-6 glass">
+            <Reveal key={name} variant="scale" delay={index * 0.07}>
+              <div className="group glass-shine glass-highlight flex h-full surface-interactive flex-col gap-5 rounded-2xl p-6 glass">
                 <div className="flex items-center justify-between">
-                  <span className="icon-tile size-11 rounded-xl text-primary">
+                  <span className="icon-tile size-11 rounded-xl text-primary transition-transform duration-200 group-hover:scale-105">
                     <Icon className="size-5" aria-hidden />
                   </span>
                   <span className="font-heading text-2xl font-semibold text-foreground/15 tabular-nums">
@@ -779,8 +812,8 @@ export function Plans() {
 export function CtaSection() {
   return (
     <section className="mx-auto w-full max-w-7xl px-6 py-20 cv-auto">
-      <Reveal>
-        <div className="glass-highlight relative overflow-hidden rounded-3xl p-10 glass-strong sm:p-14">
+      <Reveal variant="scale">
+        <div className="glass-shine glass-highlight relative overflow-hidden rounded-3xl p-10 glass-strong sm:p-14">
           <div
             className="pointer-events-none absolute inset-0"
             style={{

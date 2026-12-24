@@ -59,18 +59,21 @@
   }
 }
 
-/* Interactive card: flat resting state with gentle translucent tint shift on hover. */
+/* Interactive card: flat resting state with gentle compositor lift & tint shift on hover. */
 @utility surface-interactive {
   transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 180ms ease,
     border-color 180ms ease;
   @media (hover: hover) and (pointer: fine) {
     &:hover {
+      transform: translate3d(0, -2px, 0);
       background: color-mix(in oklch, var(--surface-raised) 52%, transparent);
-      border-color: color-mix(in oklch, var(--brand-blue) 22%, var(--glass-border));
+      border-color: color-mix(in oklch, var(--brand-blue) 28%, var(--glass-border));
     }
   }
   &:active {
+    transform: translate3d(0, 0, 0) scale(0.99);
     opacity: 0.96;
   }
 }

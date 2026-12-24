@@ -54,7 +54,9 @@ export function Hero() {
           </span>
           <h1 className="text-[2.5rem] leading-[1.04] font-semibold tracking-[-0.035em] sm:text-[3.25rem] lg:text-[3.9rem] xl:text-[4.25rem]">
             Secure your legacy.{" "}
-            <span className="mt-1 block text-gradient-brand">Pass it on with care.</span>
+            <span className="mt-1 block animate-gradient-drift text-gradient-brand">
+              Pass it on with care.
+            </span>
           </h1>
           <p
             className="max-w-xl hero-fade text-lg leading-8 text-muted-foreground"
@@ -124,7 +126,7 @@ export function Hero() {
             }}
             aria-hidden
           />
-          <div className="glass-highlight relative rounded-xl p-1.5 glass">
+          <div className="glass-highlight relative animate-subtle-float rounded-xl p-1.5 glass">
             <div className="glass-shine relative z-10 overflow-hidden rounded-lg border border-glass-border">
               <Image
                 src={heroImage}

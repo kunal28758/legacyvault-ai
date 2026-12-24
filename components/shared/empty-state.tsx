@@ -41,13 +41,13 @@ export function EmptyState({
         {!compact && (
           <span
             aria-hidden
-            className="absolute size-24 rounded-full border border-primary/10 bg-primary/[0.03]"
+            className="absolute size-24 animate-ring-breathe rounded-full border border-primary/15 bg-primary/[0.03]"
           />
         )}
         <span
           aria-hidden
           className={cn(
-            "absolute rounded-full border border-primary/15",
+            "absolute rounded-full border border-primary/20",
             compact ? "size-14" : "size-[4.5rem]",
           )}
         />
