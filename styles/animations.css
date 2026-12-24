@@ -94,6 +94,51 @@
   backface-visibility: hidden;
 }
 
+@utility scroll-reveal-scale {
+  backface-visibility: hidden;
+}
+
+@utility scroll-reveal-left {
+  backface-visibility: hidden;
+}
+
+@utility scroll-reveal-right {
+  backface-visibility: hidden;
+}
+
+@keyframes lv-scroll-scale {
+  from {
+    opacity: 0.9;
+    transform: translate3d(0, 14px, 0) scale(0.968);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes lv-scroll-left {
+  from {
+    opacity: 0.9;
+    transform: translate3d(-18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes lv-scroll-right {
+  from {
+    opacity: 0.9;
+    transform: translate3d(18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 @utility scroll-progress-bar {
   transform-origin: 0% 50%;
   transform: scaleX(0);
@@ -107,6 +152,21 @@
       animation-timeline: view();
       animation-range: entry 0% cover 24%;
     }
+    .scroll-reveal-scale {
+      animation: lv-scroll-scale linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 26%;
+    }
+    .scroll-reveal-left {
+      animation: lv-scroll-left linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 26%;
+    }
+    .scroll-reveal-right {
+      animation: lv-scroll-right linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 26%;
+    }
     .scroll-progress-bar {
       animation: lv-scroll-progress linear both;
       animation-timeline: scroll(root);
@@ -115,7 +175,10 @@
 }
 
 @media print {
-  .scroll-reveal {
+  .scroll-reveal,
+  .scroll-reveal-scale,
+  .scroll-reveal-left,
+  .scroll-reveal-right {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
@@ -313,21 +376,99 @@
   animation: lv-visual-in 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Subtle ±4px float for the hero showcase card — calm, never distracting. */
+@keyframes lv-subtle-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@utility animate-subtle-float {
+  animation: lv-subtle-float 7.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Slow concentric ring rotation for the Security Layers vault emblem. */
+@keyframes lv-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@utility animate-spin-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lv-spin-slow 46s linear infinite;
+}
+
+@utility animate-spin-slow-reverse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lv-spin-slow 58s linear infinite reverse;
+}
+
+/* Flowing dash along the Document Lifecycle SVG connector. */
+@keyframes lv-flow-dash {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@utility animate-flow-dash {
+  animation: lv-flow-dash 2.2s linear infinite;
+}
+
+/* Calm ring breathe for empty state medallions. */
+@keyframes lv-ring-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.85;
+  }
+}
+
+@utility animate-ring-breathe {
+  animation: lv-ring-breathe 4.4s ease-in-out infinite;
+}
+
 /* Staggered entrance helpers */
 .stagger > * {
-  animation: lv-fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: lv-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .stagger > *:nth-child(2) {
-  animation-delay: 80ms;
+  animation-delay: 55ms;
 }
 .stagger > *:nth-child(3) {
-  animation-delay: 160ms;
+  animation-delay: 110ms;
 }
 .stagger > *:nth-child(4) {
-  animation-delay: 240ms;
+  animation-delay: 165ms;
 }
 .stagger > *:nth-child(5) {
-  animation-delay: 320ms;
+  animation-delay: 220ms;
+}
+.stagger > *:nth-child(6) {
+  animation-delay: 275ms;
+}
+.stagger > *:nth-child(7) {
+  animation-delay: 330ms;
+}
+.stagger > *:nth-child(8) {
+  animation-delay: 385ms;
 }
 
 .motion-safe-transition {
@@ -350,6 +491,11 @@
     scroll-behavior: auto !important;
   }
   .animate-float,
+  .animate-subtle-float,
+  .animate-spin-slow,
+  .animate-spin-slow-reverse,
+  .animate-flow-dash,
+  .animate-ring-breathe,
   .animate-shimmer,
   .animate-status-halo,
   .animate-sweep,
@@ -373,6 +519,9 @@
   .hero-visual,
   .animate-page-enter,
   .scroll-reveal,
+  .scroll-reveal-scale,
+  .scroll-reveal-left,
+  .scroll-reveal-right,
   [data-reveal-pending="true"] {
     animation: none !important;
     opacity: 1 !important;

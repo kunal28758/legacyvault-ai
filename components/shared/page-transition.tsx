@@ -28,15 +28,24 @@ export function PageTransition({
  * paint so fast scroll jumps, printing, and full-page captures never hit blank
  * opacity:0 bands.
  */
+const REVEAL_CLASS = {
+  up: "scroll-reveal",
+  scale: "scroll-reveal-scale",
+  left: "scroll-reveal-left",
+  right: "scroll-reveal-right",
+} as const;
+
 export function Reveal({
   children,
   className,
+  variant = "up",
 }: {
   children: React.ReactNode;
   className?: string;
   delay?: number;
+  variant?: keyof typeof REVEAL_CLASS;
 }) {
-  return <div className={cn("scroll-reveal", className)}>{children}</div>;
+  return <div className={cn(REVEAL_CLASS[variant], className)}>{children}</div>;
 }
 
 export function StaggerGrid({

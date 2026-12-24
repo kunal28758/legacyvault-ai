@@ -61,19 +61,15 @@ export function BrandLogo({ href = "/", compact = false, className }: BrandLogoP
       )}
       aria-label="LegacyVault AI home"
     >
-      <span className="relative flex size-9 shrink-0 items-center justify-center">
-        <span
-          aria-hidden
-          className="absolute inset-0.5 rounded-full bg-primary/30 blur-md transition-opacity duration-300 group-hover/logo:opacity-100 sm:opacity-70"
-        />
-        <BrandMark className="relative size-9 drop-shadow-[0_2px_6px_rgba(14,165,255,0.35)]" />
+      <span className="relative flex size-9 shrink-0 items-center justify-center rounded-lg transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/logo:scale-105 group-active/logo:scale-95 motion-reduce:transform-none">
+        <BrandMark className="relative size-9" />
       </span>
       {!compact && (
         <span className="flex items-baseline gap-1.5 leading-none">
-          <span className="font-heading text-[17px] font-semibold tracking-tight">
+          <span className="font-heading text-[17px] font-semibold tracking-tight transition-colors duration-200">
             Legacy<span className="text-primary">Vault</span>
           </span>
-          <span className="rounded-md border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-[0.12em] text-primary">
+          <span className="rounded-md border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold tracking-[0.08em] text-primary">
             AI
           </span>
         </span>

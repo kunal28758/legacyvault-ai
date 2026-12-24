@@ -73,7 +73,7 @@ export function ReadinessPreview() {
       aria-label="Interactive family readiness check"
       className="mx-auto w-full max-w-7xl scroll-mt-24 px-6 py-20"
     >
-      <div className="relative overflow-hidden rounded-xl border border-glass-border p-6 glass sm:p-10">
+      <div className="relative overflow-hidden rounded-xl border border-glass-border p-6 glass scroll-reveal-scale sm:p-10">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"
@@ -157,7 +157,7 @@ export function ReadinessPreview() {
                   aria-pressed={active}
                   onClick={() => toggle(item.id)}
                   className={cn(
-                    "flex items-center justify-between gap-3 rounded-lg border px-4 py-3.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "flex items-center justify-between gap-3 rounded-lg border px-4 py-3.5 text-left transition-[transform,colors,background-color,border-color] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.985]",
                     active
                       ? "border-success/35 bg-success/10 text-foreground"
                       : "border-glass-border bg-surface/35 text-muted-foreground hover:border-primary/35 hover:text-foreground",
@@ -173,7 +173,9 @@ export function ReadinessPreview() {
                       )}
                       aria-hidden
                     >
-                      {active && <Check className="size-3.5 stroke-[2.5]" />}
+                      {active && (
+                        <Check className="size-3.5 animate-in stroke-[2.5] duration-150 zoom-in-75 motion-reduce:animate-none" />
+                      )}
                     </span>
                     <span className="truncate text-sm font-medium">{item.label}</span>
                   </span>

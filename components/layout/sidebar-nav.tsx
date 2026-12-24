@@ -91,7 +91,11 @@ export function SidebarNav({ collapsed = false, onNavigate, badges = {} }: Sideb
                     )}
                     aria-hidden
                   />
-                  {!collapsed && <span className="relative flex-1 truncate">{item.label}</span>}
+                  {!collapsed && (
+                    <span className="relative flex-1 truncate transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none">
+                      {item.label}
+                    </span>
+                  )}
                   {badge ? (
                     <span
                       className={cn(

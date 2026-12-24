@@ -38,7 +38,10 @@ export function QuickAction({
   const content = (
     <>
       <span
-        className={cn("icon-tile size-10 transition-colors duration-200", accentClasses[accent])}
+        className={cn(
+          "icon-tile size-10 transition-[colors,transform] duration-200 group-hover:scale-105",
+          accentClasses[accent],
+        )}
       >
         <Icon className="size-5" aria-hidden />
       </span>
