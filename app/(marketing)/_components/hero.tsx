@@ -43,7 +43,7 @@ export function Hero() {
           ].join(", "),
         }}
       />
-      <div className="relative mx-auto grid w-full max-w-7xl gap-8 px-4 pt-10 pb-14 sm:px-6 sm:pt-16 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[0.96fr_1.04fr] lg:items-center lg:gap-12 lg:py-20">
+      <div className="relative mx-auto grid w-full max-w-7xl gap-8 px-4 pt-10 pb-14 sm:px-6 sm:pt-16 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-12 lg:py-20">
         <div className="flex flex-col gap-6">
           <span
             className="glass-shine inline-flex w-fit hero-fade items-center gap-2 rounded-md border-brand-purple/20 px-3 py-1.5 text-xs font-medium liquid-pill"
@@ -117,25 +117,25 @@ export function Hero() {
           </p>
         </div>
 
-        <figure className="relative mx-auto w-full max-w-full hero-3d-scroll hero-visual sm:max-w-[28rem] lg:max-w-[35rem]">
+        <figure className="relative mx-auto w-full max-w-full hero-3d-scroll hero-visual sm:max-w-[30rem] lg:max-w-[38rem]">
           <div
             className="pointer-events-none absolute -inset-6 rounded-2xl"
             style={{
               background:
-                "radial-gradient(60% 58% at 38% 32%, color-mix(in oklch, var(--brand-blue) 28%, transparent), color-mix(in oklch, var(--brand-purple) 14%, transparent) 55%, transparent 80%)",
+                "radial-gradient(62% 58% at 45% 38%, color-mix(in oklch, var(--brand-blue) 32%, transparent), color-mix(in oklch, var(--warning) 16%, transparent) 58%, transparent 82%)",
             }}
             aria-hidden
           />
-          <div className="glass-highlight relative animate-subtle-float rounded-xl p-1.5 glass">
-            <div className="glass-shine relative z-10 overflow-hidden rounded-lg border border-glass-border">
+          <div className="glass-highlight relative animate-subtle-float rounded-xl border border-white/20 p-1.5 shadow-[0_18px_50px_-18px_rgba(37,99,235,0.45)] glass">
+            <div className="glass-shine relative z-10 overflow-hidden rounded-lg border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]">
               <Image
                 src={heroImage}
-                alt="Smiling multi-generational family gathered under a sunset arch beside a framed family photo, potted plant, laptop showing document, photo, video, cloud, and folder icons, golden padlock shield, open navy-and-gold vault safe filled with binders, signed legacy folio with wax seal and pen, and an hourglass."
+                alt="Smiling multi-generational family gathered under a sunset arch with distant sunrise mountains beside a framed family photo, potted plant, laptop showing document, photo, video, cloud, and folder icons, golden padlock shield, open navy-and-gold vault safe filled with binders, signed legacy folio with wax seal and pen, and an hourglass."
                 loading="eager"
                 fetchPriority="high"
                 placeholder="blur"
-                quality={95}
-                sizes="(min-width: 1024px) 44rem, (min-width: 640px) 36rem, 100vw"
+                quality={100}
+                sizes="(min-width: 1024px) 1100px, (min-width: 640px) 768px, 100vw"
                 className="h-auto w-full"
               />
             </div>
