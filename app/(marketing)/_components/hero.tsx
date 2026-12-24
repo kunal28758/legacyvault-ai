@@ -117,7 +117,7 @@ export function Hero() {
           </p>
         </div>
 
-        <figure className="relative mx-auto w-full max-w-md hero-3d-scroll hero-visual sm:max-w-lg lg:max-w-none">
+        <figure className="relative mx-auto w-full max-w-sm hero-3d-scroll hero-visual sm:max-w-md lg:max-w-[30rem]">
           <div
             className="pointer-events-none absolute -inset-6 rounded-2xl"
             style={{
@@ -130,11 +130,11 @@ export function Hero() {
             <div className="glass-shine relative z-10 overflow-hidden rounded-lg border border-glass-border">
               <Image
                 src={heroImage}
-                alt="Studio 3D render of a floating smoked obsidian-sapphire optical glass shield monolith framed in chamfered liquid titanium with five layered crystal planes, a glowing platinum keyhole radiating cyan, blue, and emerald caustic light, and two intersecting optical glass orbital rings against a pure OLED black backdrop."
+                alt="Smiling multi-generational family gathered behind a laptop displaying document, photo, video, cloud, and folder icons, flanked by a glowing golden padlock shield, an open navy-and-gold vault safe filled with organized binders, a signed legacy folio with a wax seal and pen, and an hourglass."
                 loading="eager"
                 fetchPriority="high"
                 placeholder="blur"
-                sizes="(min-width: 1024px) 30rem, (min-width: 640px) 32rem, calc(100vw - 2rem)"
+                sizes="(min-width: 1024px) 30rem, (min-width: 640px) 28rem, calc(100vw - 2rem)"
                 className="h-auto w-full"
               />
             </div>
