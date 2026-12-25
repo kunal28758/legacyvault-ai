@@ -110,14 +110,14 @@ export function useUpdateProfile() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      values: Partial<Pick<UserProfile, "phone" | "alternateEmail" | "dateOfBirth">>,
+      values: Partial<Pick<UserProfile, "phone" | "alternateEmail" | "dateOfBirth" | "address">>,
     ) => {
       const { data } = await apiClient.patch<UserProfile>("/users/me", values);
       return data;
     },
-    onSuccess: async () => {
+    onSuccess: async (updated) => {
+      queryClient.setQueryData(queryKeys.users.me(), updated);
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.users.me() }),
         queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() }),
         queryClient.invalidateQueries({ queryKey: queryKeys.activity.all() }),
       ]);

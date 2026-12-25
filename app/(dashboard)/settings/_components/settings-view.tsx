@@ -64,6 +64,7 @@ import {
   useRequestAccountDeletion,
   useUpdatePreferences,
   useUpdateProfile,
+  type UserProfile,
 } from "@/hooks/use-profile";
 import { isReverificationCancelled, useReverifiedAction } from "@/hooks/use-reverified-action";
 import { ApiError } from "@/lib/client/api-client";
@@ -143,6 +144,7 @@ export function SettingsView({
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
   const [webhookDraft, setWebhookDraft] = useState<string | null>(null);
   const [phoneDraft, setPhoneDraft] = useState<string | null>(null);
+  const [profileDraft, setProfileDraft] = useState<ProfileFormValues | null>(null);
 
   async function runExport(format: ExportFormat, title: string) {
     setExporting(format);
@@ -313,7 +315,11 @@ export function SettingsView({
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <ProfileForm />
+              <ProfileForm
+                saved={profile.data}
+                draft={profileDraft}
+                onDraftChange={setProfileDraft}
+              />
             </CardContent>
           </Card>
         </TabsContent>
@@ -1025,40 +1031,107 @@ export function SettingsView({
   );
 }
 
-/**
- * The app-owned half of the profile.
- *
- * Name, email and password belong to Clerk and are changed there (FR-B007);
- * these are the columns `PATCH /users/me` may write.
- */
-function ProfileForm() {
-  const profileQuery = useProfile();
-  const updateProfile = useUpdateProfile();
-  const saved = profileQuery.data;
+interface ProfileFormValues {
+  phone: string;
+  alternateEmail: string;
+  dateOfBirth: string;
+  city: string;
+  country: string;
+}
+
+const PRESERVED_ADDRESS_KEYS = ["line1", "line2", "state", "postalCode"] as const;
+
+function profileValuesFrom(saved: UserProfile | undefined): ProfileFormValues {
   const address = (saved?.address ?? {}) as { city?: string; country?: string };
-  const [profile, setProfile] = useState({
+  return {
     phone: saved?.phone ?? "",
     alternateEmail: saved?.alternateEmail ?? "",
     dateOfBirth: saved?.dateOfBirth ?? "",
     city: address.city ?? "",
     country: address.country ?? "",
-  });
+  };
+}
+
+function isProfileDirty(current: ProfileFormValues, baseline: ProfileFormValues): boolean {
+  return (
+    current.phone.trim() !== baseline.phone.trim() ||
+    current.alternateEmail.trim().toLowerCase() !== baseline.alternateEmail.trim().toLowerCase() ||
+    current.dateOfBirth !== baseline.dateOfBirth ||
+    current.city.trim() !== baseline.city.trim() ||
+    current.country.trim() !== baseline.country.trim()
+  );
+}
+
+/**
+ * The app-owned half of the profile.
+ *
+ * Name, email and password belong to Clerk and are changed there (FR-B007);
+ * these are the columns `PATCH /users/me` may write. Draft state is lifted into
+ * `SettingsView` so switching tabs never discards unsaved edits.
+ */
+function ProfileForm({
+  saved,
+  draft,
+  onDraftChange,
+}: {
+  saved: UserProfile | undefined;
+  draft: ProfileFormValues | null;
+  onDraftChange: (next: ProfileFormValues | null) => void;
+}) {
+  const updateProfile = useUpdateProfile();
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const baseline = profileValuesFrom(saved);
+  const values = draft ?? baseline;
+  const dirty = draft !== null && isProfileDirty(draft, baseline);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [dirty]);
+
+  const updateField = <K extends keyof ProfileFormValues>(key: K, value: ProfileFormValues[K]) => {
+    setSaveError(null);
+    onDraftChange({ ...values, [key]: value });
+  };
 
   return (
     <form
       className="grid gap-4 sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
+        setSaveError(null);
         void (async () => {
           try {
+            const nextAddress: Record<string, string> = {};
+            const existingAddress = saved?.address ?? {};
+            for (const key of PRESERVED_ADDRESS_KEYS) {
+              const raw = existingAddress[key];
+              if (typeof raw === "string" && raw.trim()) {
+                nextAddress[key] = raw.trim();
+              }
+            }
+            const city = values.city.trim();
+            const country = values.country.trim();
+            if (city) nextAddress.city = city;
+            if (country) nextAddress.country = country;
+
             await updateProfile.mutateAsync({
-              phone: profile.phone || null,
-              alternateEmail: profile.alternateEmail || null,
-              dateOfBirth: profile.dateOfBirth || null,
+              phone: values.phone.trim() || null,
+              alternateEmail: values.alternateEmail.trim().toLowerCase() || null,
+              dateOfBirth: values.dateOfBirth || null,
+              address: Object.keys(nextAddress).length > 0 ? nextAddress : null,
             });
+            onDraftChange(null);
             toast.success("Profile saved");
           } catch (error) {
-            toast.error(error instanceof ApiError ? error.message : "Could not save your profile.");
+            const message =
+              error instanceof ApiError ? error.message : "Could not save your profile.";
+            setSaveError(message);
+            toast.error(message);
           }
         })();
       }}
@@ -1068,8 +1141,8 @@ function ProfileForm() {
           <Input
             {...props}
             type="tel"
-            value={profile.phone}
-            onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
+            value={values.phone}
+            onChange={(e) => updateField("phone", e.target.value)}
           />
         )}
       </FormField>
@@ -1078,8 +1151,8 @@ function ProfileForm() {
           <Input
             {...props}
             type="email"
-            value={profile.alternateEmail}
-            onChange={(e) => setProfile({ ...profile, alternateEmail: e.target.value })}
+            value={values.alternateEmail}
+            onChange={(e) => updateField("alternateEmail", e.target.value)}
           />
         )}
       </FormField>
@@ -1088,8 +1161,8 @@ function ProfileForm() {
           <Input
             {...props}
             type="date"
-            value={profile.dateOfBirth}
-            onChange={(e) => setProfile({ ...profile, dateOfBirth: e.target.value })}
+            value={values.dateOfBirth}
+            onChange={(e) => updateField("dateOfBirth", e.target.value)}
           />
         )}
       </FormField>
@@ -1097,8 +1170,8 @@ function ProfileForm() {
         {(props) => (
           <Input
             {...props}
-            value={profile.city}
-            onChange={(e) => setProfile({ ...profile, city: e.target.value })}
+            value={values.city}
+            onChange={(e) => updateField("city", e.target.value)}
           />
         )}
       </FormField>
@@ -1106,14 +1179,44 @@ function ProfileForm() {
         {(props) => (
           <Input
             {...props}
-            value={profile.country}
-            onChange={(e) => setProfile({ ...profile, country: e.target.value })}
+            value={values.country}
+            onChange={(e) => updateField("country", e.target.value)}
           />
         )}
       </FormField>
-      <div className="flex items-end sm:justify-end">
-        <Button type="submit">Save profile</Button>
+      <div className="flex flex-wrap items-end gap-2 sm:justify-end">
+        {dirty ? (
+          <>
+            <span className="mr-auto text-xs font-medium text-warning sm:mr-1">
+              Unsaved changes
+            </span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={updateProfile.isPending}
+              onClick={() => {
+                setSaveError(null);
+                onDraftChange(null);
+              }}
+            >
+              Discard
+            </Button>
+          </>
+        ) : null}
+        <Button
+          type="submit"
+          loading={updateProfile.isPending}
+          disabled={!dirty || updateProfile.isPending}
+        >
+          {updateProfile.isPending ? "Saving…" : "Save profile"}
+        </Button>
       </div>
+      {saveError && (
+        <p role="alert" className="text-sm text-destructive sm:col-span-2">
+          {saveError}
+        </p>
+      )}
     </form>
   );
 }
