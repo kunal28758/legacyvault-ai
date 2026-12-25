@@ -28,21 +28,6 @@ jobs:
             exit 1
           fi
 
-      - name: Process queued jobs
-        env:
-          CRON_SECRET: ${{ secrets.CRON_SECRET }}
-          BASE_URL: https://legacyvault-ai-uh7s.vercel.app
-        run: |
-          set -eu
-          code=$(curl --silent --show-error --max-time 120 \
-            --output response.json --write-out "%{http_code}" \
-            --request POST \
-            --header "Authorization: Bearer $CRON_SECRET" \
-            "$BASE_URL/api/internal/cron/run-jobs")
-          echo "run-jobs HTTP: $code"
-          cat response.json
-          test "$code" -ge 200 && test "$code" -lt 300
-
       - name: Queue Dead Man's Switch scan
         if: github.event_name == 'schedule' && github.event.schedule == '*/30 * * * *'
         env:
@@ -72,6 +57,21 @@ jobs:
             --header "Authorization: Bearer $CRON_SECRET" \
             "$BASE_URL/api/internal/cron/housekeeping")
           echo "housekeeping HTTP: $code"
+          cat response.json
+          test "$code" -ge 200 && test "$code" -lt 300
+
+      - name: Process queued jobs
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          BASE_URL: https://legacyvault-ai-uh7s.vercel.app
+        run: |
+          set -eu
+          code=$(curl --silent --show-error --max-time 120 \
+            --output response.json --write-out "%{http_code}" \
+            --request POST \
+            --header "Authorization: Bearer $CRON_SECRET" \
+            "$BASE_URL/api/internal/cron/run-jobs")
+          echo "run-jobs HTTP: $code"
           cat response.json
           test "$code" -ge 200 && test "$code" -lt 300
 

@@ -54,6 +54,23 @@ export function useConfigureEmergencyContact() {
   });
 }
 
+export function useUpdateEmergencyContact() {
+  const invalidate = useInvalidateEmergencyAccess();
+  return useMutation({
+    mutationFn: async ({
+      id,
+      ...input
+    }: Omit<EmergencyContactInput, "beneficiaryId"> & { id: string }) => {
+      const { data } = await apiClient.patch<EmergencyContact>(
+        `/emergency-access/contacts/${id}`,
+        input,
+      );
+      return data;
+    },
+    onSuccess: invalidate,
+  });
+}
+
 export function useRemoveEmergencyContact() {
   const invalidate = useInvalidateEmergencyAccess();
   return useMutation({

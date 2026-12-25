@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   Check,
   Clock,
@@ -59,6 +60,7 @@ import {
   useResendDesignation,
   useResendEmergencyAccess,
   useRevokeEmergencyRequest,
+  useUpdateEmergencyContact,
 } from "@/hooks/use-emergency-access";
 import { useNow } from "@/hooks/use-now";
 import { isReverificationCancelled, useReverifiedAction } from "@/hooks/use-reverified-action";
@@ -200,7 +202,7 @@ export function EmergencyAccessView() {
                             requested emergency access
                           </p>
                           <p className="text-sm text-muted-foreground">
-                            Identity verified{" "}
+                            Requested{" "}
                             {formatRelative(
                               request.createdAt,
                               Math.max(now, Date.parse(request.createdAt)),
@@ -592,6 +594,8 @@ function EmergencyContactForm({
   const beneficiariesQuery = useBeneficiaries();
   const overview = useEmergencyAccess();
   const configure = useConfigureEmergencyContact();
+  const updateContact = useUpdateEmergencyContact();
+  const saving = configure.isPending || updateContact.isPending;
   const [form, setForm] = useState({
     beneficiaryId: editing?.beneficiaryId ?? "",
     onTimeout: (editing?.onTimeout ?? "WAIT") as EaOnTimeout,
@@ -609,6 +613,23 @@ function EmergencyContactForm({
       b.status !== "INACTIVE" &&
       (!existing.some((c) => c.beneficiaryId === b.id) || editing?.beneficiaryId === b.id),
   );
+  const parsedTimeout = Number(form.timeoutHours);
+  const parsedExpiry = Number(form.requestExpiryHours);
+  const parsedDuration = Number(form.accessDurationHours);
+  const timeoutError =
+    form.onTimeout !== "WAIT" &&
+    (!Number.isInteger(parsedTimeout) || parsedTimeout < 1 || parsedTimeout > 168)
+      ? "Enter whole hours between 1 and 168."
+      : undefined;
+  const expiryError =
+    !Number.isInteger(parsedExpiry) || parsedExpiry < 1 || parsedExpiry > 720
+      ? "Enter 1–720 hours."
+      : undefined;
+  const durationError =
+    !Number.isInteger(parsedDuration) || parsedDuration < 1 || parsedDuration > 720
+      ? "Enter 1–720 hours."
+      : undefined;
+  const hasValidationError = Boolean(timeoutError || expiryError || durationError);
   return (
     <>
       <SheetHeader className="pr-10">
@@ -619,25 +640,35 @@ function EmergencyContactForm({
       </SheetHeader>
       <div className="space-y-5 px-4">
         <FormField label="Beneficiary" required>
-          {(props) => (
-            <Select
-              value={form.beneficiaryId || null}
-              onValueChange={(v) => setForm({ ...form, beneficiaryId: String(v ?? "") })}
-              items={eligible.map((b) => ({ value: b.id, label: b.name }))}
-              disabled={Boolean(editing)}
-            >
-              <SelectTrigger id={props.id} className="w-full">
-                <SelectValue placeholder="Choose a beneficiary" />
-              </SelectTrigger>
-              <SelectContent>
-                {eligible.map((b) => (
-                  <SelectItem key={b.id} value={b.id}>
-                    {b.name} · {b.relationship}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
+          {(props) =>
+            eligible.length === 0 && !editing ? (
+              <p className="rounded-lg border border-dashed border-border px-3 py-2.5 text-xs text-muted-foreground">
+                No eligible beneficiaries yet.{" "}
+                <Link href="/beneficiaries" className="font-medium text-primary hover:underline">
+                  Add a beneficiary first
+                </Link>
+                .
+              </p>
+            ) : (
+              <Select
+                value={form.beneficiaryId || null}
+                onValueChange={(v) => setForm({ ...form, beneficiaryId: String(v ?? "") })}
+                items={eligible.map((b) => ({ value: b.id, label: b.name }))}
+                disabled={Boolean(editing)}
+              >
+                <SelectTrigger id={props.id} className="w-full">
+                  <SelectValue placeholder="Choose a beneficiary" />
+                </SelectTrigger>
+                <SelectContent>
+                  {eligible.map((b) => (
+                    <SelectItem key={b.id} value={b.id}>
+                      {b.name} · {b.relationship}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )
+          }
         </FormField>
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">If I do not respond</legend>
@@ -661,7 +692,11 @@ function EmergencyContactForm({
           </RadioGroup>
         </fieldset>
         {form.onTimeout !== "WAIT" && (
-          <FormField label="Timeout (hours)" hint="1–168 hours after verification.">
+          <FormField
+            label="Timeout (hours)"
+            hint="1–168 hours after verification."
+            error={timeoutError}
+          >
             {(props) => (
               <Input
                 {...props}
@@ -675,7 +710,7 @@ function EmergencyContactForm({
           </FormField>
         )}
         <div className="grid grid-cols-2 gap-3">
-          <FormField label="Request expiry (h)">
+          <FormField label="Request expiry (h)" error={expiryError}>
             {(props) => (
               <Input
                 {...props}
@@ -687,7 +722,7 @@ function EmergencyContactForm({
               />
             )}
           </FormField>
-          <FormField label="Access duration (h)">
+          <FormField label="Access duration (h)" error={durationError}>
             {(props) => (
               <Input
                 {...props}
@@ -712,19 +747,23 @@ function EmergencyContactForm({
           Cancel
         </Button>
         <Button
-          disabled={configure.isPending || !form.beneficiaryId || scopeSize(scope) === 0}
+          disabled={saving || !form.beneficiaryId || scopeSize(scope) === 0 || hasValidationError}
+          loading={saving}
           onClick={() => {
             void (async () => {
               try {
-                await configure.mutateAsync({
-                  beneficiaryId: form.beneficiaryId,
+                const payload = {
                   onTimeout: form.onTimeout,
-                  timeoutHours:
-                    form.onTimeout === "WAIT" ? null : Number(form.timeoutHours) || null,
-                  requestExpiryHours: Number(form.requestExpiryHours) || 72,
-                  accessDurationHours: Number(form.accessDurationHours) || 72,
+                  timeoutHours: form.onTimeout === "WAIT" ? null : parsedTimeout,
+                  requestExpiryHours: parsedExpiry,
+                  accessDurationHours: parsedDuration,
                   accessScope: scope,
-                });
+                };
+                if (editing) {
+                  await updateContact.mutateAsync({ id: editing.id, ...payload });
+                } else {
+                  await configure.mutateAsync({ beneficiaryId: form.beneficiaryId, ...payload });
+                }
                 toast.success(
                   editing ? "Emergency contact updated" : "Emergency contact designated",
                 );
