@@ -1,36 +1,36 @@
 import { Fingerprint, Lock, ShieldCheck, Sparkles } from "lucide-react";
 
 const ORBIT_BADGES = [
-  { icon: Lock, label: "AES-256-GCM", position: "top-4 left-2 sm:left-4", delay: "0s" },
-  { icon: Fingerprint, label: "2FA Ready", position: "top-14 right-0 sm:right-2", delay: "1.2s" },
+  { icon: Lock, label: "AES-256-GCM", position: "top-1 left-0", delay: "0s" },
+  { icon: Fingerprint, label: "2FA Ready", position: "top-7 right-0", delay: "1.2s" },
   {
     icon: ShieldCheck,
     label: "Row-Level RLS",
-    position: "bottom-12 left-0 sm:left-2",
+    position: "bottom-7 left-0",
     delay: "2.4s",
   },
   {
     icon: Sparkles,
     label: "User-Confirmed AI",
-    position: "bottom-4 right-2 sm:right-4",
+    position: "bottom-1 right-0",
     delay: "3.6s",
   },
 ];
 
 /**
- * Pure CSS/SVG 3D Armored Emerald Vault emblem for Sign-In / Sign-Up pages.
+ * Pure CSS/SVG 3D Armored Vault emblem for Sign-In / Sign-Up pages.
  * Zero WebGL/Three.js overhead — 60/120fps compositor-threaded transforms only.
  */
 export function AuthVault3D() {
   return (
-    <div className="relative mx-auto flex aspect-square w-full max-w-[19rem] items-center justify-center select-none">
-      {/* Deep ambient emerald + sapphire pool */}
+    <div className="relative mx-auto flex h-[12.25rem] w-full max-w-[19rem] items-center justify-center select-none">
+      {/* Subtle ambient sapphire + emerald pool */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-4 rounded-full"
+        className="pointer-events-none absolute size-[11rem] rounded-full"
         style={{
           backgroundImage:
-            "radial-gradient(circle, color-mix(in oklch, var(--success) 26%, transparent) 0%, color-mix(in oklch, var(--brand-blue) 18%, transparent) 46%, transparent 72%)",
+            "radial-gradient(circle, color-mix(in oklch, var(--brand-blue) 18%, transparent) 0%, color-mix(in oklch, var(--success) 10%, transparent) 48%, transparent 72%)",
         }}
       />
 
@@ -38,7 +38,7 @@ export function AuthVault3D() {
       <svg
         viewBox="0 0 320 320"
         aria-hidden
-        className="relative size-full overflow-visible drop-shadow-[0_14px_34px_rgba(20,211,143,0.18)]"
+        className="relative size-[11rem] overflow-visible drop-shadow-[0_10px_24px_rgba(14,165,255,0.16)]"
       >
         <defs>
           <linearGradient id="lv-auth-ring-em" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -120,9 +120,9 @@ export function AuthVault3D() {
         <span
           key={label}
           style={{ animationDelay: delay }}
-          className={`absolute ${position} inline-flex animate-subtle-float items-center gap-1.5 rounded-full border border-success/30 bg-card/85 px-2.5 py-1 text-[11px] font-medium text-foreground shadow-[0_10px_24px_-12px_rgba(20,211,143,0.45)] backdrop-blur-md`}
+          className={`absolute ${position} inline-flex animate-subtle-float items-center gap-1 rounded-full border border-glass-border bg-card/85 px-2 py-0.5 text-[10px] font-medium text-foreground shadow-md backdrop-blur-md`}
         >
-          <Icon className="size-3.5 text-success" aria-hidden />
+          <Icon className="size-3 text-success" aria-hidden />
           {label}
         </span>
       ))}
