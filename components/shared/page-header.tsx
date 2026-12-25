@@ -23,10 +23,10 @@ export function PageHeader({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
         <div className="min-w-0 flex-1 space-y-2">
           {eyebrow && (
-            <div className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-success uppercase">
+            <div className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-primary uppercase">
               <span
                 aria-hidden
-                className="h-px w-6 bg-gradient-to-r from-success via-primary to-transparent"
+                className="h-px w-5 bg-gradient-to-r from-primary via-brand-cyan/70 to-transparent"
               />
               {eyebrow}
             </div>

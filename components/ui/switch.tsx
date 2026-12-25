@@ -15,7 +15,7 @@ function Switch({
       data-slot="switch"
       data-size={size}
       className={cn(
-        "peer group/switch relative inline-flex shrink-0 cursor-pointer items-center rounded-full border border-glass-border p-0.5 transition-[background-color,border-color,box-shadow] duration-200 outline-none after:absolute after:-inset-2.5 focus-visible:ring-3 focus-visible:ring-success/45 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=default]:h-6 data-[size=default]:w-11 data-[size=sm]:h-[18px] data-[size=sm]:w-8 data-checked:border-success/50 data-checked:bg-success data-checked:shadow-[0_0_14px_-2px_color-mix(in_oklch,var(--success)_65%,transparent)] data-unchecked:bg-input/70 dark:data-unchecked:bg-surface-raised data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "peer group/switch relative inline-flex shrink-0 cursor-pointer items-center rounded-full border border-glass-border p-0.5 transition-[background-color,border-color,box-shadow] duration-200 outline-none after:absolute after:-inset-2.5 focus-visible:ring-3 focus-visible:ring-primary/45 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=default]:h-6 data-[size=default]:w-11 data-[size=sm]:h-[18px] data-[size=sm]:w-8 data-checked:border-primary/45 data-checked:bg-success/90 data-unchecked:bg-input/70 dark:data-unchecked:bg-surface-raised data-disabled:cursor-not-allowed data-disabled:opacity-50",
         className,
       )}
       {...props}

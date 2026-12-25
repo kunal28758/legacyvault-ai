@@ -163,10 +163,10 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
 
       <div className="relative flex min-w-0 flex-1 flex-col">
         {/* Header */}
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-success/15 bg-background/55 px-3 backdrop-blur-md backdrop-saturate-[145%] will-change-transform sm:gap-3 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-glass-border bg-background/60 px-3 backdrop-blur-md backdrop-saturate-[145%] will-change-transform sm:gap-3 sm:px-6">
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-transparent via-success/45 to-transparent"
+            className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent"
           />
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger

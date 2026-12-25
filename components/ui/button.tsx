@@ -22,11 +22,11 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "glass-shine bg-primary bg-gradient-to-r from-brand-blue to-[color-mix(in_oklch,var(--brand-blue)_72%,var(--brand-emerald))] text-primary-foreground shadow-[0_6px_18px_-10px_var(--brand-blue)] hover:brightness-105 focus-visible:ring-primary/55",
+          "glass-shine bg-primary text-primary-foreground shadow-[0_6px_16px_-10px_var(--brand-blue)] hover:brightness-105 focus-visible:ring-primary/55",
         secondary:
-          "border-glass-border bg-secondary/75 text-secondary-foreground backdrop-blur-sm hover:border-success/35 hover:bg-secondary/95 aria-expanded:bg-secondary",
+          "border-glass-border bg-secondary/75 text-secondary-foreground backdrop-blur-sm hover:border-primary/30 hover:bg-secondary/95 aria-expanded:bg-secondary",
         outline:
-          "border-glass-border bg-surface/40 backdrop-blur-sm hover:border-success/40 hover:bg-success/[0.06] hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
+          "border-glass-border bg-surface/40 backdrop-blur-sm hover:border-primary/35 hover:bg-primary/[0.06] hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
         ghost:
           "text-foreground/85 hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/70",
         success:

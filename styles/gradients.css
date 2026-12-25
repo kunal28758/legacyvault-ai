@@ -4,9 +4,9 @@
   background-image: linear-gradient(
     100deg,
     var(--foreground) 0%,
-    color-mix(in oklch, var(--brand-blue) 84%, var(--foreground)) 40%,
-    var(--brand-cyan) 74%,
-    color-mix(in oklch, var(--success) 82%, var(--brand-cyan)) 100%
+    color-mix(in oklch, var(--brand-blue) 84%, var(--foreground)) 44%,
+    var(--brand-cyan) 80%,
+    color-mix(in oklch, var(--success) 48%, var(--brand-cyan)) 100%
   );
   background-size: 160% 100%;
   -webkit-background-clip: text;
@@ -22,11 +22,7 @@
 }
 
 @utility bg-gradient-brand {
-  background-image: linear-gradient(
-    135deg,
-    var(--brand-blue),
-    color-mix(in oklch, var(--brand-blue-strong) 78%, var(--success))
-  );
+  background-image: linear-gradient(135deg, var(--brand-blue), var(--brand-blue-strong));
 }
 
 @utility bg-gradient-emerald {
@@ -47,22 +43,22 @@
   background-image:
     radial-gradient(
       55% 42% at 18% -6%,
-      color-mix(in oklch, var(--brand-blue) 14%, transparent),
+      color-mix(in oklch, var(--brand-blue) 12%, transparent),
       transparent 64%
     ),
     radial-gradient(
-      44% 38% at 88% 8%,
-      color-mix(in oklch, var(--success) 8%, transparent),
+      42% 36% at 88% 8%,
+      color-mix(in oklch, var(--success) 3.5%, transparent),
       transparent 66%
     ),
     radial-gradient(
       38% 34% at 8% 80%,
-      color-mix(in oklch, var(--brand-cyan) 6%, transparent),
+      color-mix(in oklch, var(--brand-cyan) 5%, transparent),
       transparent 68%
     ),
     radial-gradient(
       36% 30% at 85% 92%,
-      color-mix(in oklch, var(--brand-purple) 5%, transparent),
+      color-mix(in oklch, var(--brand-purple) 4.5%, transparent),
       transparent 70%
     ),
     linear-gradient(180deg, var(--background), var(--background));
@@ -91,9 +87,9 @@
     linear-gradient(var(--card), var(--card)) padding-box,
     linear-gradient(
         120deg,
-        color-mix(in oklch, var(--brand-blue) 76%, transparent),
+        color-mix(in oklch, var(--brand-blue) 70%, transparent),
         var(--glass-border),
-        color-mix(in oklch, var(--success) 68%, transparent)
+        color-mix(in oklch, var(--brand-cyan) 42%, transparent)
       )
       border-box;
 }

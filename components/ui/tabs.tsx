@@ -20,7 +20,7 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        default: "border border-success/15 bg-surface/55 p-1 backdrop-blur-md",
+        default: "border border-glass-border bg-surface/55 p-1 backdrop-blur-md",
         line: "gap-1 bg-transparent",
       },
     },
@@ -52,8 +52,8 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
       className={cn(
         "relative inline-flex h-[calc(100%-1px)] min-h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent px-3 py-1 text-sm font-medium whitespace-nowrap text-foreground/65 transition-[color,background-color,border-color,box-shadow,transform] duration-200 group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-success focus-visible:ring-[3px] focus-visible:ring-success/40 focus-visible:outline-1 focus-visible:outline-success active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1 aria-disabled:pointer-events-none aria-disabled:opacity-50 sm:min-h-8 dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent",
-        "data-active:border-success/35 data-active:bg-gradient-to-r data-active:from-primary/14 data-active:to-success/14 data-active:text-foreground data-active:shadow-[0_4px_14px_-8px_var(--success)]",
-        "after:absolute after:bg-gradient-to-r after:from-primary after:to-success after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-0 group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
+        "data-active:border-primary/30 data-active:bg-primary/14 data-active:text-foreground data-active:shadow-[0_4px_12px_-10px_var(--brand-blue)]",
+        "after:absolute after:bg-gradient-to-r after:from-primary after:to-brand-cyan after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-0 group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
         className,
       )}
       {...props}

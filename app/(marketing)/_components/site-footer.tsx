@@ -36,7 +36,7 @@ export function SiteFooter() {
           adding a heavy divider. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-success/45 to-transparent"
+        className="pointer-events-none absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-primary/35 to-transparent"
       />
       <Reveal variant="up">
         <div className="mx-auto grid w-full max-w-7xl gap-10 px-6 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
