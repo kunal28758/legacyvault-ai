@@ -923,7 +923,13 @@ export function DeadManSwitchView() {
       </div>
 
       {/* Configure sheet */}
-      <Sheet open={configOpen} onOpenChange={setConfigOpen}>
+      <Sheet
+        open={configOpen}
+        onOpenChange={(open) => {
+          if (!open) setUploadedScopeDocs([]);
+          setConfigOpen(open);
+        }}
+      >
         <SheetContent className="w-full overflow-y-auto glass-strong sm:max-w-md">
           <DmsConfigForm
             mfaEnrolled={mfaEnrolled}
@@ -1034,10 +1040,31 @@ function DmsConfigForm({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const catalog = useScopeCatalog(true);
 
-  const windowError =
-    form.checkInFrequencyDays >= form.inactivityPeriodDays
-      ? "Must be shorter than the inactivity threshold, so there is time to warn you."
+  const intervalError =
+    !Number.isInteger(form.checkInFrequencyDays) ||
+    form.checkInFrequencyDays < 1 ||
+    form.checkInFrequencyDays > 90
+      ? "Enter a whole number between 1 and 90 days."
       : undefined;
+  const thresholdError =
+    !Number.isInteger(form.inactivityPeriodDays) ||
+    form.inactivityPeriodDays < 7 ||
+    form.inactivityPeriodDays > 365
+      ? "Enter a whole number between 7 and 365 days."
+      : undefined;
+  const delayError =
+    !Number.isInteger(form.escalationDelayHours) ||
+    form.escalationDelayHours < 1 ||
+    form.escalationDelayHours > 168
+      ? "Enter a whole number between 1 and 168 hours."
+      : undefined;
+  const windowError =
+    intervalError ??
+    (form.checkInFrequencyDays >= form.inactivityPeriodDays
+      ? "Must be shorter than the inactivity threshold, so there is time to warn you."
+      : undefined);
+  const hasRangeError = Boolean(windowError || thresholdError || delayError);
+  const eligibleBeneficiaries = beneficiaries.filter((b) => b.status !== "INACTIVE");
   const incomplete = form.contactIds.length === 0 || scopeSize(effectiveScope) === 0;
   // What would happen if the owner stopped checking in right after saving.
   const preview = projectSchedule(
@@ -1120,6 +1147,7 @@ function DmsConfigForm({
         <FormField
           label="Inactivity threshold (days)"
           hint="7–365 days before grace period starts (must exceed check-in interval)."
+          error={thresholdError}
         >
           {(props) => (
             <Input
@@ -1135,6 +1163,7 @@ function DmsConfigForm({
         <FormField
           label="Grace period (hours)"
           hint="1–168. Also the wait between each later step."
+          error={delayError}
         >
           {(props) => (
             <Input
@@ -1147,7 +1176,7 @@ function DmsConfigForm({
             />
           )}
         </FormField>
-        {!windowError && preview.length > 0 && (
+        {!hasRangeError && preview.length > 0 && (
           <div className="rounded-lg border border-border/70 bg-surface/40 p-3 text-xs">
             <p className="font-medium text-foreground">If you stopped checking in today</p>
             <ul className="mt-1.5 space-y-1 text-muted-foreground">
@@ -1165,10 +1194,17 @@ function DmsConfigForm({
           <p className="text-xs text-muted-foreground">
             Pick at least one beneficiary to receive release alerts.
           </p>
-          <ul className="space-y-2">
-            {beneficiaries
-              .filter((b) => b.status !== "INACTIVE")
-              .map((b) => (
+          {eligibleBeneficiaries.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-border px-3 py-2.5 text-xs text-muted-foreground">
+              No eligible beneficiaries yet.{" "}
+              <Link href="/beneficiaries" className="font-medium text-primary hover:underline">
+                Add a beneficiary first
+              </Link>
+              .
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {eligibleBeneficiaries.map((b) => (
                 <li key={b.id}>
                   <Label className="flex items-center gap-3 rounded-lg border border-border p-3 font-normal">
                     <Checkbox
@@ -1191,7 +1227,8 @@ function DmsConfigForm({
                   </Label>
                 </li>
               ))}
-          </ul>
+            </ul>
+          )}
         </fieldset>
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed border-border px-3 py-2.5">
           <p className="text-xs text-muted-foreground">
@@ -1233,7 +1270,7 @@ function DmsConfigForm({
           disabled={
             configure.isPending ||
             incomplete ||
-            Boolean(windowError) ||
+            hasRangeError ||
             !mfaEnrolled ||
             authProviderUnavailable
           }

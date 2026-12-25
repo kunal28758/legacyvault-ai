@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Clock, ShieldAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -24,14 +24,15 @@ const POLL_MS = 15_000;
 
 export function EmergencyVerifyForm() {
   const requestId = useSearchParams().get("r");
+  const queryClient = useQueryClient();
+  const statusKey = ["emergency-request-status", requestId ?? "none"] as const;
   const [code, setCode] = useState("");
-  const [verified, setVerified] = useState<Status | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // The request's own state, polled only while a decision is outstanding.
   const statusQuery = useQuery({
-    queryKey: ["emergency-request-status", requestId ?? "none"],
+    queryKey: statusKey,
     enabled: Boolean(requestId),
     queryFn: async ({ signal }) => {
       const { data } = await apiClient.get<{ status: Status }>(
@@ -44,7 +45,7 @@ export function EmergencyVerifyForm() {
     retry: false,
   });
 
-  const status = verified ?? statusQuery.data ?? null;
+  const status = statusQuery.data ?? null;
 
   const verify = async () => {
     if (!requestId) return;
@@ -55,10 +56,12 @@ export function EmergencyVerifyForm() {
         requestId,
         code: code.trim(),
       });
-      setVerified(data.status);
       if (data.status === "VERIFYING") {
-        setVerified(null);
         setError("That code was not right. Try again.");
+      } else {
+        // Update the query cache directly so polling starts immediately while VERIFIED
+        // and clears automatically once the owner approves, denies, or it expires.
+        queryClient.setQueryData(statusKey, data.status);
       }
     } catch (caught) {
       setError(
