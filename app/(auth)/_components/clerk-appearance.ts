@@ -59,10 +59,24 @@ export function clerkAuthAppearanceFor(mode: ClerkThemeMode): Appearance {
 }
 
 export function clerkUserButtonAppearanceFor(mode: ClerkThemeMode): UserButtonAppearance {
+  const isLight = mode === "light";
   return {
-    variables: VARIABLES[mode],
+    variables: {
+      ...VARIABLES[mode],
+      colorBackground: isLight ? "#ffffff" : "#0b1526",
+      colorPrimary: isLight ? "#0369a1" : "#0ea5ff",
+      colorBorder: isLight ? "rgba(15, 23, 42, 0.14)" : "rgba(148, 163, 184, 0.2)",
+    },
     elements: {
-      userButtonAvatarBox: "size-8 ring-2 ring-primary/30 ring-offset-0",
+      userButtonAvatarBox: "size-8 ring-2 ring-primary/35 ring-offset-0",
+      userButtonPopoverCard: isLight
+        ? "bg-white border border-slate-200 shadow-xl rounded-2xl"
+        : "bg-[#0b1526] border border-white/15 shadow-2xl rounded-2xl",
+      userButtonPopoverMain: isLight ? "bg-white" : "bg-[#0b1526]",
+      userButtonPopoverFooter: isLight
+        ? "bg-slate-50 border-t border-slate-200"
+        : "bg-[#08111f] border-t border-white/10",
+      userButtonPopoverActionButton: isLight ? "hover:bg-slate-100" : "hover:bg-white/10",
     },
   };
 }

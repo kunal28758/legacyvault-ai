@@ -859,9 +859,9 @@
   padding: 1px;
   background: linear-gradient(
     135deg,
-    color-mix(in oklch, var(--brand-blue) 42%, transparent),
-    color-mix(in oklch, var(--glass-border) 100%, transparent) 45%,
-    color-mix(in oklch, var(--success) 38%, transparent)
+    color-mix(in oklch, var(--brand-blue) 36%, transparent),
+    color-mix(in oklch, var(--glass-border) 100%, transparent) 50%,
+    color-mix(in oklch, var(--success) 18%, transparent)
   );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -897,8 +897,8 @@
   border-radius: 9999px;
   background: radial-gradient(
     circle,
-    color-mix(in oklch, var(--brand-blue) 45%, transparent) 0%,
-    color-mix(in oklch, var(--success) 25%, transparent) 55%,
+    color-mix(in oklch, var(--brand-blue) 42%, transparent) 0%,
+    color-mix(in oklch, var(--brand-cyan) 18%, transparent) 55%,
     transparent 72%
   );
   box-shadow: 0 0 0 1px color-mix(in oklch, var(--brand-blue) 50%, transparent);

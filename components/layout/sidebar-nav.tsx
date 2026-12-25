@@ -65,7 +65,7 @@ export function SidebarNav({ collapsed = false, onNavigate, badges = {} }: Sideb
                         "absolute inset-0 rounded-lg border",
                         item.ai
                           ? "border-brand-purple/25 bg-brand-purple/10"
-                          : "border-success/25 bg-gradient-to-r from-primary/12 to-success/8 shadow-[0_0_24px_-10px_var(--success)]",
+                          : "border-primary/25 bg-primary/10 shadow-[0_0_18px_-12px_var(--brand-blue)]",
                       )}
                     >
                       <span
@@ -73,7 +73,7 @@ export function SidebarNav({ collapsed = false, onNavigate, badges = {} }: Sideb
                           "absolute top-2 bottom-2 -left-px w-[3px] rounded-full",
                           item.ai
                             ? "bg-brand-purple shadow-glow-purple"
-                            : "bg-gradient-to-b from-primary to-success shadow-glow-success",
+                            : "bg-gradient-to-b from-primary to-brand-cyan",
                         )}
                       />
                     </span>

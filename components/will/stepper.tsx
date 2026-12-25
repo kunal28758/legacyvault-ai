@@ -41,7 +41,7 @@ export function Stepper({ steps, current, percent, onSelect, locked, className }
       <div className="relative h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
         <div
           className={cn(
-            "h-full w-full origin-left rounded-full bg-gradient-to-r from-brand-blue via-brand-cyan to-success shadow-[0_0_12px_var(--success)] ease-[cubic-bezier(0.16,1,0.3,1)]",
+            "h-full w-full origin-left rounded-full bg-gradient-to-r from-brand-blue to-brand-cyan ease-[cubic-bezier(0.16,1,0.3,1)]",
             reduced ? "transition-none" : "transition-transform duration-700",
           )}
           style={{ transform: `scaleX(${percent / 100})` }}
