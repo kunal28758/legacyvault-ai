@@ -34,6 +34,10 @@ const REVEAL_CLASS = {
   scale: "scroll-reveal-scale",
   left: "scroll-reveal-left",
   right: "scroll-reveal-right",
+  laneLeft: "scroll-lane-left",
+  laneRight: "scroll-lane-right",
+  laneCenter: "scroll-lane-center",
+  parallax: "scroll-parallax-slow",
 } as const;
 
 export function Reveal({

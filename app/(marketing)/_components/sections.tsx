@@ -126,7 +126,7 @@ export function ProblemSolution() {
       aria-label="Why a plan matters"
       className="mx-auto w-full max-w-7xl scroll-mt-24 px-6 py-20 cv-auto"
     >
-      <Reveal className="mx-auto max-w-2xl text-center">
+      <Reveal variant="parallax" className="mx-auto max-w-2xl text-center">
         <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
           Why it matters
         </p>
@@ -138,7 +138,7 @@ export function ProblemSolution() {
         </p>
       </Reveal>
       <div className="mt-12 grid gap-4 lg:grid-cols-2">
-        <Reveal variant="left">
+        <Reveal variant="laneLeft">
           <div className="h-full rounded-2xl border border-glass-border bg-surface/40 p-6 transition-colors hover:border-border sm:p-8">
             <div className="flex items-center gap-3">
               <span className="icon-tile size-10 rounded-xl text-muted-foreground">
@@ -159,7 +159,7 @@ export function ProblemSolution() {
             </ul>
           </div>
         </Reveal>
-        <Reveal variant="right" delay={0.1}>
+        <Reveal variant="laneRight" delay={0.1}>
           <div className="glass-shine glass-highlight relative h-full overflow-hidden rounded-2xl border border-success/30 bg-card/70 p-6 glass sm:p-8">
             <div
               className="pointer-events-none absolute inset-0"
@@ -239,7 +239,7 @@ const capabilities = [
 export function Capabilities() {
   return (
     <section id="capabilities" className="mx-auto w-full max-w-7xl scroll-mt-24 px-6 py-20">
-      <Reveal className="mx-auto max-w-2xl text-center">
+      <Reveal variant="parallax" className="mx-auto max-w-2xl text-center">
         <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
           Key capabilities
         </p>
@@ -253,10 +253,19 @@ export function Capabilities() {
       <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
         {capabilities.map(({ icon: Icon, title, description, ...rest }, index) => {
           const flagship = index < 2;
+          const laneVariant = flagship
+            ? index === 0
+              ? "laneLeft"
+              : "laneRight"
+            : (index - 2) % 3 === 0
+              ? "laneLeft"
+              : (index - 2) % 3 === 1
+                ? "laneCenter"
+                : "laneRight";
           return (
             <Reveal
               key={title}
-              variant="depth"
+              variant={laneVariant}
               delay={index * 0.05}
               className={flagship ? "lg:col-span-3" : "lg:col-span-2"}
             >
@@ -378,7 +387,7 @@ export function HowItWorks() {
       className="scroll-mt-24 border-y border-glass-border bg-surface/50 py-20 cv-auto"
     >
       <div className="mx-auto w-full max-w-7xl px-6">
-        <Reveal className="max-w-2xl">
+        <Reveal variant="parallax" className="max-w-2xl">
           <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
             How LegacyVault works
           </p>
@@ -386,34 +395,39 @@ export function HowItWorks() {
             From scattered files to protected plan
           </h2>
         </Reveal>
-        <Reveal variant="depth">
-          <ol className="stagger mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {steps.map((step, index) => (
-              <li
-                key={step.title}
-                className="group glass-shine glass-highlight relative flex h-full surface-interactive flex-col gap-4 rounded-2xl p-5 glass"
-              >
-                <div className="flex items-center justify-between">
-                  <span
-                    className={cn(
-                      "icon-tile size-11 rounded-xl transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105",
-                      index === steps.length - 1 ? "text-success" : "text-primary",
-                    )}
-                  >
-                    <step.icon className="size-5" aria-hidden />
-                  </span>
-                  <span className="font-heading text-2xl font-semibold text-foreground/15 tabular-nums">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                </div>
-                <div>
-                  <h3 className="text-base font-semibold">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{step.description}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </Reveal>
+        <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {steps.map((step, index) => (
+            <li
+              key={step.title}
+              className={cn(
+                "group glass-shine glass-highlight relative flex h-full surface-interactive flex-col gap-4 rounded-2xl p-5 glass",
+                index === 0
+                  ? "scroll-lane-left"
+                  : index === steps.length - 1
+                    ? "scroll-lane-right"
+                    : "scroll-lane-center",
+              )}
+            >
+              <div className="flex items-center justify-between">
+                <span
+                  className={cn(
+                    "icon-tile size-11 rounded-xl transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105",
+                    index === steps.length - 1 ? "text-success" : "text-primary",
+                  )}
+                >
+                  <step.icon className="size-5" aria-hidden />
+                </span>
+                <span className="font-heading text-2xl font-semibold text-foreground/15 tabular-nums">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+              </div>
+              <div>
+                <h3 className="text-base font-semibold">{step.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{step.description}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
@@ -436,7 +450,7 @@ export function SecurityLayers() {
       className="scroll-mt-24 border-y border-glass-border bg-surface/50 py-20 cv-auto"
     >
       <div className="mx-auto grid w-full max-w-7xl gap-12 px-6 lg:grid-cols-2 lg:items-center">
-        <Reveal variant="left">
+        <Reveal variant="laneLeft">
           <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
             Security & trust
           </p>
@@ -475,7 +489,7 @@ export function SecurityLayers() {
           />
           <svg
             viewBox="0 0 400 400"
-            className="relative size-full"
+            className="relative size-full scroll-scrub-spin"
             role="img"
             aria-label="Five concentric layers of protection around your legacy data"
           >
@@ -578,7 +592,7 @@ const roles = [
 export function AccessRoles() {
   return (
     <section id="roles" className="mx-auto w-full max-w-7xl scroll-mt-24 px-6 py-20 cv-auto">
-      <Reveal className="mx-auto max-w-2xl text-center">
+      <Reveal variant="parallax" className="mx-auto max-w-2xl text-center">
         <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
           Access &amp; roles
         </p>
@@ -591,7 +605,13 @@ export function AccessRoles() {
       </Reveal>
       <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {roles.map(({ icon: Icon, name, scope, points }, index) => (
-          <Reveal key={name} variant="depth" delay={index * 0.06}>
+          <Reveal
+            key={name}
+            variant={
+              index === 0 ? "laneLeft" : index === roles.length - 1 ? "laneRight" : "laneCenter"
+            }
+            delay={index * 0.06}
+          >
             <div className="group glass-shine glass-highlight flex h-full surface-interactive flex-col gap-4 rounded-2xl p-5 glass">
               <div className="flex items-center justify-between">
                 <span className="icon-tile size-11 rounded-xl text-primary transition-transform duration-200 group-hover:scale-105">
@@ -647,7 +667,7 @@ export function DocumentFlow() {
         }}
       />
       <div className="relative mx-auto w-full max-w-7xl px-6">
-        <Reveal className="mx-auto max-w-2xl text-center">
+        <Reveal variant="parallax" className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
             Document lifecycle
           </p>
@@ -664,7 +684,7 @@ export function DocumentFlow() {
             aria-hidden
             viewBox="0 0 1000 4"
             preserveAspectRatio="none"
-            className="pointer-events-none absolute top-6 right-[10%] left-[10%] hidden h-1 w-[80%] lg:block"
+            className="pointer-events-none absolute top-6 right-[10%] left-[10%] hidden h-1 w-[80%] scroll-scrub-draw lg:block"
           >
             <line
               x1="0"
@@ -753,7 +773,7 @@ export function Plans() {
       className="scroll-mt-24 border-y border-glass-border bg-surface/50 py-20 cv-auto"
     >
       <div className="mx-auto w-full max-w-7xl px-6">
-        <Reveal className="mx-auto max-w-2xl text-center">
+        <Reveal variant="parallax" className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">Plans</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
             Everything, in one account
@@ -764,7 +784,11 @@ export function Plans() {
         </Reveal>
         <div className="mt-12 grid gap-4 lg:grid-cols-3">
           {planParts.map(({ icon: Icon, name, summary, items }, index) => (
-            <Reveal key={name} variant="depth" delay={index * 0.07}>
+            <Reveal
+              key={name}
+              variant={index === 0 ? "laneLeft" : index === 1 ? "laneCenter" : "laneRight"}
+              delay={index * 0.07}
+            >
               <div className="group glass-shine glass-highlight flex h-full surface-interactive flex-col gap-5 rounded-2xl p-6 glass">
                 <div className="flex items-center justify-between">
                   <span className="icon-tile size-11 rounded-xl text-primary transition-transform duration-200 group-hover:scale-105">
@@ -820,7 +844,7 @@ export function Plans() {
 export function CtaSection() {
   return (
     <section className="mx-auto w-full max-w-7xl px-6 py-20 cv-auto">
-      <Reveal variant="depth">
+      <Reveal variant="laneCenter">
         <div className="glass-shine lv-emerald-beam glass-highlight relative overflow-hidden rounded-3xl border border-success/25 p-10 glass-strong sm:p-14">
           <div
             className="pointer-events-none absolute inset-0"
@@ -925,7 +949,7 @@ const faqs: FaqItem[] = [
 export function Faq() {
   return (
     <section id="faq" className="mx-auto w-full max-w-3xl scroll-mt-24 px-6 py-20 cv-auto">
-      <Reveal variant="up" className="mb-8">
+      <Reveal variant="parallax" className="mb-8">
         <p className="text-xs font-semibold tracking-[0.2em] text-success uppercase">Questions</p>
         <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
           Frequently asked questions

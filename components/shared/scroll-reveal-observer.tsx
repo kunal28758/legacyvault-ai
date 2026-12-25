@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 const SELECTOR =
-  ".scroll-reveal, .scroll-reveal-3d, .scroll-reveal-scale, .scroll-reveal-left, .scroll-reveal-right";
+  ".scroll-reveal, .scroll-reveal-3d, .scroll-reveal-scale, .scroll-reveal-left, .scroll-reveal-right, .scroll-lane-left, .scroll-lane-right, .scroll-lane-center";
 
 /**
  * Progressive IntersectionObserver fallback strictly for browsers without native

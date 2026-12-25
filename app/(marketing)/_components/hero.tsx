@@ -45,7 +45,7 @@ export function Hero() {
         }}
       />
       <div className="relative mx-auto grid w-full max-w-7xl gap-8 px-4 pt-10 pb-14 sm:px-6 sm:pt-16 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-12 lg:py-20">
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-6 hero-copy-scroll">
           <span
             className="glass-shine inline-flex w-fit hero-fade items-center gap-2 rounded-md border-brand-purple/20 px-3 py-1.5 text-xs font-medium liquid-pill"
             style={fadeDelay()}

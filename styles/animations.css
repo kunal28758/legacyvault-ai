@@ -67,28 +67,130 @@
   contain: layout style;
 }
 
-/* Native CSS 3D Scroll-Driven Animations (compositor-threaded, zero JS, 120Hz ready).
-   Every animation starts near-opaque so fast scroll jumps, printing, and full-page
-   captures never flash blank bands. Browsers without scroll-timeline render cleanly flat. */
+/* Full-pass Apple/Linear-grade scrubbed keyframes: glide in smoothly (0%->32%),
+   sit DEAD STRAIGHT & razor sharp while in the reading zone (32%->68%),
+   then drift softly upward out the top (68%->100%) — reversible down & up! */
 @keyframes lv-scroll-reveal {
-  from {
+  0% {
     opacity: 0.25;
-    transform: perspective(1150px) translate3d(0, 38px, -22px) rotateX(6.5deg) scale(0.96);
+    transform: perspective(1200px) translate3d(0, 42px, -22px) rotateX(6deg) scale(0.955);
   }
-  to {
+  30%,
+  72% {
     opacity: 1;
-    transform: perspective(1150px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+  100% {
+    opacity: 0.72;
+    transform: perspective(1200px) translate3d(0, -24px, -12px) rotateX(-3deg) scale(0.975);
   }
 }
 
 @keyframes lv-scroll-3d-tilt {
-  from {
+  0% {
     opacity: 0.22;
-    transform: perspective(1100px) translate3d(0, 48px, -36px) rotateX(10deg) scale(0.935);
+    transform: perspective(1150px) translate3d(0, 56px, -36px) rotateX(9deg) scale(0.93);
   }
-  to {
+  32%,
+  68% {
     opacity: 1;
-    transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+    transform: perspective(1150px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+  100% {
+    opacity: 0.7;
+    transform: perspective(1150px) translate3d(0, -30px, -18px) rotateX(-4.5deg) scale(0.965);
+  }
+}
+
+@keyframes lv-scroll-lane-left {
+  0% {
+    opacity: 0.26;
+    transform: perspective(1150px) translate3d(-52px, 38px, -26px) rotateY(8deg) scale(0.945);
+  }
+  32%,
+  70% {
+    opacity: 1;
+    transform: perspective(1150px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
+  }
+  100% {
+    opacity: 0.7;
+    transform: perspective(1150px) translate3d(-18px, -26px, -14px) rotateY(-2deg) scale(0.97);
+  }
+}
+
+@keyframes lv-scroll-lane-right {
+  0% {
+    opacity: 0.26;
+    transform: perspective(1150px) translate3d(52px, 38px, -26px) rotateY(-8deg) scale(0.945);
+  }
+  32%,
+  70% {
+    opacity: 1;
+    transform: perspective(1150px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
+  }
+  100% {
+    opacity: 0.7;
+    transform: perspective(1150px) translate3d(18px, -26px, -14px) rotateY(2deg) scale(0.97);
+  }
+}
+
+@keyframes lv-scroll-lane-center {
+  0% {
+    opacity: 0.24;
+    transform: perspective(1150px) translate3d(0, 68px, -38px) rotateX(9deg) scale(0.925);
+  }
+  34%,
+  68% {
+    opacity: 1;
+    transform: perspective(1150px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+  100% {
+    opacity: 0.72;
+    transform: perspective(1150px) translate3d(0, -34px, -18px) rotateX(-4deg) scale(0.965);
+  }
+}
+
+@keyframes lv-scroll-parallax-slow {
+  0% {
+    transform: translate3d(0, 26px, 0);
+  }
+  100% {
+    transform: translate3d(0, -24px, 0);
+  }
+}
+
+@keyframes lv-scroll-scrub-spin {
+  0% {
+    transform: rotate(-38deg) scale(0.92);
+  }
+  50% {
+    transform: rotate(0deg) scale(1);
+  }
+  100% {
+    transform: rotate(38deg) scale(0.96);
+  }
+}
+
+@keyframes lv-scroll-scrub-draw {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.4;
+  }
+  45%,
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes lv-scroll-hero-copy {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, -34px, 0);
+    opacity: 0.75;
   }
 }
 
@@ -136,6 +238,38 @@
 @utility scroll-reveal-right {
   backface-visibility: hidden;
   transform-origin: right center;
+}
+
+@utility scroll-lane-left {
+  backface-visibility: hidden;
+  transform-origin: left center;
+}
+
+@utility scroll-lane-right {
+  backface-visibility: hidden;
+  transform-origin: right center;
+}
+
+@utility scroll-lane-center {
+  backface-visibility: hidden;
+  transform-origin: center center;
+}
+
+@utility scroll-parallax-slow {
+  backface-visibility: hidden;
+}
+
+@utility scroll-scrub-spin {
+  backface-visibility: hidden;
+  transform-origin: center center;
+}
+
+@utility scroll-scrub-draw {
+  transform-origin: 0% 50%;
+}
+
+@utility hero-copy-scroll {
+  backface-visibility: hidden;
 }
 
 @utility hero-3d-scroll {
@@ -187,27 +321,62 @@
     .scroll-reveal {
       animation: lv-scroll-reveal linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 34%;
+      animation-range: entry 0% exit 100%;
     }
     .scroll-reveal-3d {
       animation: lv-scroll-3d-tilt linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 38%;
+      animation-range: entry 0% exit 100%;
     }
     .scroll-reveal-scale {
       animation: lv-scroll-scale linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 36%;
+      animation-range: entry 0% cover 40%;
     }
     .scroll-reveal-left {
       animation: lv-scroll-left linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 36%;
+      animation-range: entry 0% cover 40%;
     }
     .scroll-reveal-right {
       animation: lv-scroll-right linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 36%;
+      animation-range: entry 0% cover 40%;
+    }
+    .scroll-lane-left {
+      animation: lv-scroll-lane-left linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    .scroll-lane-right {
+      animation: lv-scroll-lane-right linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    .scroll-lane-center {
+      animation: lv-scroll-lane-center linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    .scroll-parallax-slow {
+      animation: lv-scroll-parallax-slow linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    .scroll-scrub-spin {
+      animation: lv-scroll-scrub-spin linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    .scroll-scrub-draw {
+      animation: lv-scroll-scrub-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 65%;
+    }
+    .hero-copy-scroll {
+      animation: lv-scroll-hero-copy linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
     }
     .hero-3d-scroll {
       animation: lv-hero-3d-exit linear both;
@@ -219,15 +388,19 @@
       animation-timeline: scroll(root);
     }
 
-    /* Softer 3D angles on narrow mobile screens for buttery 60/120fps & zero edge clipping. */
+    /* Softer vertical-only motion on narrow mobile screens for 60/120fps & zero edge clipping. */
     @media (max-width: 767px) {
       .scroll-reveal-3d,
       .scroll-reveal-left,
-      .scroll-reveal-right {
+      .scroll-reveal-right,
+      .scroll-lane-left,
+      .scroll-lane-right,
+      .scroll-lane-center {
         animation-name: lv-scroll-reveal;
-        animation-range: entry 0% cover 28%;
+        animation-range: entry 0% exit 100%;
       }
-      .hero-3d-scroll {
+      .hero-3d-scroll,
+      .hero-copy-scroll {
         animation: none;
       }
     }
@@ -258,6 +431,13 @@
   .scroll-reveal-scale,
   .scroll-reveal-left,
   .scroll-reveal-right,
+  .scroll-lane-left,
+  .scroll-lane-right,
+  .scroll-lane-center,
+  .scroll-parallax-slow,
+  .scroll-scrub-spin,
+  .scroll-scrub-draw,
+  .hero-copy-scroll,
   .hero-3d-scroll {
     animation: none !important;
     opacity: 1 !important;
@@ -603,6 +783,13 @@
   .scroll-reveal-scale,
   .scroll-reveal-left,
   .scroll-reveal-right,
+  .scroll-lane-left,
+  .scroll-lane-right,
+  .scroll-lane-center,
+  .scroll-parallax-slow,
+  .scroll-scrub-spin,
+  .scroll-scrub-draw,
+  .hero-copy-scroll,
   .hero-3d-scroll,
   [data-reveal-pending="true"] {
     animation: none !important;
