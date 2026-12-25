@@ -6,6 +6,7 @@ import { audit } from "@/lib/audit/audit.service";
 import * as jobRepository from "@/lib/repositories/job.repository";
 import { processWebhookOnce } from "@/lib/repositories/webhook.repository";
 import { ensureAppUser } from "@/lib/auth/ensure-app-user";
+import { purgeAccount } from "@/lib/services/account.service";
 import { getEnvGroup } from "@/lib/config/env";
 import { createServiceClient, type TypedSupabaseClient } from "@/lib/db/server";
 import { logger } from "@/lib/observability/logger";
@@ -142,12 +143,10 @@ async function handleEvent(
 
     case "user.deleted": {
       // Deleted outside the app (Clerk's own account page or dashboard). Close
-      // the account exactly as the app does — access links revoked, Dead
-      // Man's Switch and emergency access stopped, one `user.deleted` audit —
-      // but keep the data: whether such a deletion also erases it is an open
-      // decision (docs/release/ACCOUNT_DELETION_READINESS.md § 6). After an
-      // in-app deletion the account is already deleted (or gone) and this
-      // changes nothing.
+      // access immediately, queue the retry + late-upload sweep jobs, and run
+      // the full permanent purge inline so all user data and files are erased.
+      // After an in-app deletion the account is already marked deleted, so
+      // `begin_account_deletion` returns false and this changes nothing.
       const { data: existing, error: lookupError } = await db
         .from("users")
         .select("id")
@@ -155,12 +154,22 @@ async function handleEvent(
         .maybeSingle();
       if (lookupError) throw lookupError;
       if (existing) {
-        const { error: deleteError } = await db.rpc("begin_account_deletion", {
+        const { data: started, error: deleteError } = await db.rpc("begin_account_deletion", {
           p_user_id: existing.id,
           p_corr: correlationId,
-          p_purge: false,
+          p_purge: true,
         });
         if (deleteError) throw deleteError;
+        if (started) {
+          try {
+            await purgeAccount(db, existing.id, event.data.id);
+          } catch (cause) {
+            log.warn(
+              { err: cause, userId: existing.id },
+              "clerk webhook account purge deferred to job queue",
+            );
+          }
+        }
       }
       break;
     }
