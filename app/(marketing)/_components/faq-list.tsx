@@ -61,7 +61,10 @@ export function FaqList({ items }: { items: FaqItem[] }) {
               id={faq.id}
               open={isOpen}
               onToggle={(event) => toggleOne(faq.id, event.currentTarget.open)}
-              className="group scroll-mt-24 px-5"
+              className={cn(
+                "group scroll-mt-24 border-l-2 px-5 transition-colors duration-200",
+                isOpen ? "border-l-success bg-success/[0.03]" : "border-l-transparent",
+              )}
             >
               <summary className="flex list-none items-center justify-between gap-4 py-4 text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/60 sm:text-[15px] [&::-webkit-details-marker]:hidden">
                 <span>{faq.question}</span>

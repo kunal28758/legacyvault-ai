@@ -66,6 +66,8 @@
   --color-brand-cyan: var(--brand-cyan);
   --color-brand-blue-strong: var(--brand-blue-strong);
   --color-brand-purple-strong: var(--brand-purple-strong);
+  --color-brand-emerald: var(--brand-emerald);
+  --color-brand-emerald-strong: var(--brand-emerald-strong);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-info: var(--info);
@@ -132,7 +134,9 @@
   --brand-purple: oklch(0.678 0.187 292.3); /* #9D7CFF AI violet */
   --brand-purple-strong: oklch(0.541 0.247 293); /* #7C3AED */
   --brand-cyan: oklch(0.797 0.134 211.5); /* #22D3EE */
-  --success: oklch(0.767 0.168 160.8); /* #14D38F emerald */
+  --brand-emerald: oklch(0.767 0.168 160.8); /* #14D38F primary emerald partner */
+  --brand-emerald-strong: oklch(0.62 0.16 162); /* deep emerald */
+  --success: var(--brand-emerald); /* #14D38F emerald */
   --warning: oklch(0.813 0.145 78); /* #F5B544 amber */
   --info: var(--brand-blue);
 
@@ -195,7 +199,9 @@
   --brand-purple: oklch(0.48 0.22 293);
   --brand-purple-strong: oklch(0.44 0.24 293);
   --brand-cyan: oklch(0.45 0.12 215); /* >= 5.1:1 on light tints */
-  --success: oklch(0.45 0.14 162); /* white text >= 5.3:1 (WCAG AA) */
+  --brand-emerald: oklch(0.45 0.14 162); /* white text >= 5.3:1 (WCAG AA) */
+  --brand-emerald-strong: oklch(0.38 0.13 162);
+  --success: var(--brand-emerald);
   --warning: oklch(0.46 0.14 60); /* >= 5.0:1 on light tints (WCAG AA) */
   --info: var(--brand-blue);
 

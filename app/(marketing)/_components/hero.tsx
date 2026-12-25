@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowRight, FileLock2, Fingerprint, Lock, Sparkles } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
+import { Tilt3DCard } from "@/components/shared/tilt-3d-card";
 import { cn } from "@/lib/utils";
 import heroImage from "@/public/images/legacy-hero.webp";
 
@@ -126,29 +127,33 @@ export function Hero() {
             }}
             aria-hidden
           />
-          <div className="glass-highlight relative animate-subtle-float rounded-xl border border-white/20 p-1.5 shadow-[0_18px_50px_-18px_rgba(37,99,235,0.45)] glass">
-            <div className="glass-shine relative z-10 overflow-hidden rounded-lg border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]">
-              <Image
-                src={heroImage}
-                alt="Smiling multi-generational family gathered under a sunset arch with distant sunrise mountains beside a framed family photo, potted plant, laptop showing document, photo, video, cloud, and folder icons, golden padlock shield, open navy-and-gold vault safe filled with binders, signed legacy folio with wax seal and pen, and an hourglass."
-                loading="eager"
-                fetchPriority="high"
-                placeholder="blur"
-                quality={100}
-                sizes="(min-width: 1024px) 1100px, (min-width: 640px) 768px, 100vw"
-                className="h-auto w-full"
-              />
-            </div>
-            <div className="relative z-10 mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-md border border-glass-border bg-surface/45 px-3.5 py-2 text-xs">
-              <span className="flex items-center gap-1.5 font-medium text-foreground">
-                <Lock className="size-3.5 text-success" aria-hidden />
-                AES-256-GCM vault
-              </span>
-              <span className="flex items-center gap-1.5 text-muted-foreground">
-                <Fingerprint className="size-3.5 text-primary" aria-hidden />
-                5-layer defense · 2FA
-              </span>
-            </div>
+          <div className="lv-emerald-beam rounded-xl">
+            <Tilt3DCard maxTilt={5} className="rounded-xl">
+              <div className="glass-highlight relative animate-subtle-float rounded-xl border border-white/20 p-1.5 shadow-[0_18px_50px_-18px_rgba(20,211,143,0.38)] glass">
+                <div className="glass-shine relative z-10 overflow-hidden rounded-lg border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]">
+                  <Image
+                    src={heroImage}
+                    alt="Smiling multi-generational family gathered under a sunset arch with distant sunrise mountains beside a framed family photo, potted plant, laptop showing document, photo, video, cloud, and folder icons, golden padlock shield, open navy-and-gold vault safe filled with binders, signed legacy folio with wax seal and pen, and an hourglass."
+                    loading="eager"
+                    fetchPriority="high"
+                    placeholder="blur"
+                    quality={100}
+                    sizes="(min-width: 1024px) 1100px, (min-width: 640px) 768px, 100vw"
+                    className="h-auto w-full"
+                  />
+                </div>
+                <div className="relative z-10 mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-md border border-glass-border bg-surface/45 px-3.5 py-2 text-xs">
+                  <span className="flex items-center gap-1.5 font-medium text-foreground">
+                    <Lock className="size-3.5 text-success" aria-hidden />
+                    AES-256-GCM vault
+                  </span>
+                  <span className="flex items-center gap-1.5 text-muted-foreground">
+                    <Fingerprint className="size-3.5 text-primary" aria-hidden />
+                    5-layer defense · 2FA
+                  </span>
+                </div>
+              </div>
+            </Tilt3DCard>
           </div>
         </figure>
       </div>

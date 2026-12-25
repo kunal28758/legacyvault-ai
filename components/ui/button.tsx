@@ -17,20 +17,20 @@ import { cn } from "cn";
  * and is removed under `prefers-reduced-motion` by styles/animations.css.
  */
 const buttonVariants = cva(
-  "group/button relative inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,transform] duration-150 ease-out outline-none select-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-0 active:not-aria-[haspopup]:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button relative inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-out outline-none select-none focus-visible:ring-2 focus-visible:ring-success/60 focus-visible:ring-offset-0 hover:-translate-y-[1px] active:not-aria-[haspopup]:translate-y-0 active:not-aria-[haspopup]:scale-[0.96] disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "glass-shine bg-primary text-primary-foreground shadow-cta hover:bg-[color-mix(in_oklch,var(--primary),var(--foreground)_10%)] focus-visible:ring-primary/60",
+          "glass-shine bg-primary bg-gradient-to-r from-primary via-primary to-[color-mix(in_oklch,var(--brand-emerald)_55%,var(--brand-blue))] text-primary-foreground shadow-[0_8px_22px_-12px_var(--success)] hover:shadow-[0_12px_26px_-10px_var(--success)] focus-visible:ring-success/60",
         secondary:
-          "border-glass-border bg-secondary/75 text-secondary-foreground backdrop-blur-sm hover:border-foreground/20 hover:bg-secondary/90 aria-expanded:bg-secondary",
+          "border-glass-border bg-secondary/75 text-secondary-foreground backdrop-blur-sm hover:border-success/35 hover:bg-secondary/95 aria-expanded:bg-secondary",
         outline:
-          "border-glass-border bg-surface/40 backdrop-blur-sm hover:border-foreground/20 hover:bg-surface/70 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
+          "border-glass-border bg-surface/40 backdrop-blur-sm hover:border-success/40 hover:bg-success/[0.06] hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
         ghost:
           "text-foreground/85 hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/70",
         success:
-          "bg-success text-primary-foreground hover:brightness-105 focus-visible:ring-success/50 light:text-white",
+          "glass-shine bg-gradient-emerald text-primary-foreground shadow-[0_8px_20px_-10px_var(--success)] hover:brightness-105 focus-visible:ring-success/55 light:text-white",
         destructive:
           "border-destructive/25 bg-destructive/10 text-destructive hover:border-destructive/40 hover:bg-destructive/16 focus-visible:border-destructive/40 focus-visible:ring-destructive/25 dark:bg-destructive/15 dark:hover:bg-destructive/25",
         ai: "border-brand-purple/25 bg-brand-purple/10 text-[color-mix(in_oklch,var(--brand-purple),var(--foreground)_25%)] hover:border-brand-purple/45 hover:bg-brand-purple/16 focus-visible:ring-brand-purple/45",

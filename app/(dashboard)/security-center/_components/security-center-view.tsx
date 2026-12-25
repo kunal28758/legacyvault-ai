@@ -29,6 +29,7 @@ import { LiveAccessLinks } from "@/components/security/live-access-links";
 import { SecurityCard } from "@/components/security/security-card";
 import { StaggerGrid, StaggerItem } from "@/components/shared/page-transition";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { Tilt3DCard } from "@/components/shared/tilt-3d-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useSession } from "@clerk/nextjs";
@@ -143,22 +144,24 @@ export function SecurityCenterView() {
       />
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="glass-highlight border-success/20 glass-strong lg:col-span-1">
-          <CardContent className="flex flex-col items-center gap-5 p-5 sm:flex-row sm:gap-6 sm:p-6">
-            <ProgressRing
-              value={score}
-              label={`Security score ${score} out of 100`}
-              tone={band.tone}
-            />
-            <div className="space-y-2">
-              <p className="text-lg font-semibold">{band.label}</p>
-              <p className="text-sm text-muted-foreground">{band.summary}</p>
-              <StatusBadge tone={band.tone}>
-                {profile.data?.mfaEnabled ? "2FA on" : "2FA off"}
-              </StatusBadge>
-            </div>
-          </CardContent>
-        </Card>
+        <Tilt3DCard maxTilt={5} className="rounded-lg lg:col-span-1">
+          <Card className="lv-emerald-beam glass-highlight h-full border-success/25 glass-strong">
+            <CardContent className="flex flex-col items-center gap-5 p-5 sm:flex-row sm:gap-6 sm:p-6">
+              <ProgressRing
+                value={score}
+                label={`Security score ${score} out of 100`}
+                tone={band.tone}
+              />
+              <div className="space-y-2">
+                <p className="text-lg font-semibold">{band.label}</p>
+                <p className="text-sm text-muted-foreground">{band.summary}</p>
+                <StatusBadge tone={band.tone}>
+                  {profile.data?.mfaEnabled ? "2FA on" : "2FA off"}
+                </StatusBadge>
+              </div>
+            </CardContent>
+          </Card>
+        </Tilt3DCard>
         <Card className="glass lg:col-span-2">
           <CardHeader>
             <CardTitle className="text-base">Always on</CardTitle>
