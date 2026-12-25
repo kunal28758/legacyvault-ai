@@ -25,6 +25,8 @@ export interface SecurityInputs {
   mfaEnabled: boolean;
   emailVerified: boolean;
   emailAddress?: string | null;
+  /** Clerk verification strategy (e.g. "from_oauth_google", "email_code"). */
+  emailVerificationMethod?: string | null;
   alternateEmail: string | null;
   beneficiaryCount: number;
   /** Accepted (ACTIVE) beneficiaries only. */
@@ -147,10 +149,18 @@ export function securityChecks(input: SecurityInputs): SecurityCheck[] {
       weight: 10,
       earned: input.emailVerified ? 10 : 0,
       detail: input.emailVerified
-        ? input.emailAddress
-          ? `Verified via sign-in (${input.emailAddress}).`
-          : "Verified via sign-in — alerts reach this inbox."
-        : "Verify your primary email.",
+        ? (() => {
+            const addr = input.emailAddress ? ` (${input.emailAddress})` : "";
+            const method = input.emailVerificationMethod ?? "";
+            if (method === "from_oauth_google") {
+              return `Verified by Google${addr} — contributes 10 of 100 pts.`;
+            }
+            if (method === "email_code" || method === "email_link") {
+              return `Verified by email${addr} — contributes 10 of 100 pts.`;
+            }
+            return `Verified at sign-in${addr} — contributes 10 of 100 pts.`;
+          })()
+        : "Not verified yet — confirm your primary email.",
       href: "/settings",
       action: input.emailVerified ? undefined : "Verify email",
     },

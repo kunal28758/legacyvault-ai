@@ -149,9 +149,15 @@ export function AuthenticationCard({
   const failed = events.filter((entry) => entry.outcome !== "SUCCESS");
   const rows: { label: string; on: boolean | null; detail: string }[] = [
     {
-      label: "Email verification code",
-      on: Boolean(user?.primaryEmailAddress),
-      detail: user?.primaryEmailAddress?.emailAddress ?? "—",
+      label: "Email verified",
+      on: user ? user.primaryEmailAddress?.verification?.status === "verified" : null,
+      detail: user?.primaryEmailAddress
+        ? user.primaryEmailAddress.verification?.status === "verified"
+          ? user.primaryEmailAddress.verification.strategy === "from_oauth_google"
+            ? `Google · ${user.primaryEmailAddress.emailAddress}`
+            : user.primaryEmailAddress.emailAddress
+          : `Unverified · ${user.primaryEmailAddress.emailAddress}`
+        : "—",
     },
     {
       label: "Password",

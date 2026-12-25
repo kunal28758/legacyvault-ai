@@ -73,9 +73,45 @@ describe("securityChecks & securityScore", () => {
     });
     const emailCheck = checks.find((c) => c.id === "email");
     expect(emailCheck?.detail).toContain("owner@example.com");
+    expect(emailCheck?.detail).toContain("10 of 100 pts");
     const score = securityScore(checks);
     expect(score).toBe(10);
     expect(securityBand(score, checks)).toMatchObject({ label: "At risk", tone: "danger" });
+  });
+
+  it("identifies Google OAuth verification and scores unverified email at 0", () => {
+    const google = securityChecks({
+      mfaEnabled: false,
+      emailVerified: true,
+      emailAddress: "kunal@example.com",
+      emailVerificationMethod: "from_oauth_google",
+      alternateEmail: null,
+      beneficiaryCount: 0,
+      activeBeneficiaryCount: 0,
+      planFinalized: false,
+      deadManSwitch: null,
+      emergencyContactCount: 0,
+      encryptedFieldCount: 0,
+    }).find((c) => c.id === "email");
+    expect(google?.detail).toBe(
+      "Verified by Google (kunal@example.com) — contributes 10 of 100 pts.",
+    );
+    expect(google?.earned).toBe(10);
+
+    const unverified = securityChecks({
+      mfaEnabled: false,
+      emailVerified: false,
+      emailAddress: "kunal@example.com",
+      alternateEmail: null,
+      beneficiaryCount: 0,
+      activeBeneficiaryCount: 0,
+      planFinalized: false,
+      deadManSwitch: null,
+      emergencyContactCount: 0,
+      encryptedFieldCount: 0,
+    }).find((c) => c.id === "email");
+    expect(unverified?.earned).toBe(0);
+    expect(unverified?.status).toBe("attention");
   });
 
   it("never awards Strong while 2FA is disabled", () => {

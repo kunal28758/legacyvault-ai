@@ -32,7 +32,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { Tilt3DCard } from "@/components/shared/tilt-3d-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useSession } from "@clerk/nextjs";
+import { useSession, useUser } from "@clerk/nextjs";
 
 import { useActivity } from "@/hooks/use-activity";
 import { useBeneficiaries } from "@/hooks/use-beneficiaries";
@@ -84,7 +84,19 @@ export function SecurityCenterView() {
   const legacy = useLegacyState();
   const [showAllSessions, setShowAllSessions] = useState(false);
   const { session } = useSession();
+  const { user: clerkUser, isLoaded: clerkLoaded } = useUser();
   const currentSessionId = session?.id ?? null;
+  const primaryEmail = clerkUser?.primaryEmailAddress;
+  const liveEmailVerified =
+    clerkLoaded && primaryEmail
+      ? primaryEmail.verification?.status === "verified"
+      : (profile.data?.emailVerified ?? false);
+  const liveEmailAddress =
+    (clerkLoaded && primaryEmail?.emailAddress) || profile.data?.email || null;
+  const liveEmailMethod =
+    clerkLoaded && primaryEmail?.verification?.status === "verified"
+      ? primaryEmail.verification.strategy
+      : null;
   // This device first, then most recently active.
   const sessions = [...clerkSessions.sessions].sort(
     (a, b) =>
@@ -97,8 +109,9 @@ export function SecurityCenterView() {
   const beneficiaryItems = beneficiaries.data?.items ?? [];
   const checks = securityChecks({
     mfaEnabled: profile.data?.mfaEnabled ?? false,
-    emailVerified: profile.data?.emailVerified ?? false,
-    emailAddress: profile.data?.email ?? null,
+    emailVerified: liveEmailVerified,
+    emailAddress: liveEmailAddress,
+    emailVerificationMethod: liveEmailMethod,
     alternateEmail: profile.data?.alternateEmail ?? null,
     beneficiaryCount: beneficiaryItems.length,
     activeBeneficiaryCount: beneficiaryItems.filter((b) => b.status === "ACTIVE").length,
