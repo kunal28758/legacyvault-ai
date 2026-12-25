@@ -439,7 +439,7 @@ export function DeadManSwitchView() {
       )}
 
       {/* State machine */}
-      <Card className="glass-highlight relative scroll-reveal overflow-hidden glass-strong">
+      <Card className="glass-highlight relative overflow-hidden glass-strong">
         <span
           aria-hidden
           className="pointer-events-none absolute inset-0"
@@ -702,7 +702,7 @@ export function DeadManSwitchView() {
       </Card>
 
       {schedule.length > 0 && (
-        <Card className="scroll-reveal glass">
+        <Card className="glass">
           <CardHeader>
             <CardTitle className="text-base">If you stop checking in</CardTitle>
             <p className="text-sm text-muted-foreground">
@@ -745,7 +745,7 @@ export function DeadManSwitchView() {
       )}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="scroll-reveal glass">
+        <Card className="glass">
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <div>
               <CardTitle className="text-base">Trusted contacts</CardTitle>
@@ -788,7 +788,7 @@ export function DeadManSwitchView() {
           </CardContent>
         </Card>
 
-        <Card className="scroll-reveal glass">
+        <Card className="glass">
           <CardHeader>
             <CardTitle className="text-base">Release scope</CardTitle>
             <p className="text-sm text-muted-foreground">
@@ -851,7 +851,7 @@ export function DeadManSwitchView() {
       </div>
 
       {dms.releaseAccess.length > 0 && (
-        <Card className="scroll-reveal glass">
+        <Card className="glass">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <KeyRound className="size-4 text-primary" aria-hidden />
@@ -900,7 +900,7 @@ export function DeadManSwitchView() {
             description="Check-ins, reminders, and state changes appear here."
           />
         ) : (
-          <Card className="scroll-reveal glass">
+          <Card className="glass">
             <CardContent className="p-5">
               <Timeline
                 items={dms.events.slice(0, 12).map((event) => ({

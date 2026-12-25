@@ -845,7 +845,7 @@ export function CtaSection() {
   return (
     <section className="mx-auto w-full max-w-7xl px-6 py-20 cv-auto">
       <Reveal variant="laneCenter">
-        <div className="glass-shine lv-emerald-beam glass-highlight relative overflow-hidden rounded-3xl border border-success/25 p-10 glass-strong sm:p-14">
+        <div className="glass-shine glass-highlight lv-emerald-beam relative overflow-hidden rounded-3xl border border-success/25 p-10 glass-strong sm:p-14">
           <div
             className="pointer-events-none absolute inset-0"
             style={{

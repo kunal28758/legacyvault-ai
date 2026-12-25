@@ -4,11 +4,11 @@
   background-image: linear-gradient(
     100deg,
     var(--foreground) 0%,
-    color-mix(in oklch, var(--brand-blue) 76%, var(--foreground)) 34%,
-    var(--success) 68%,
-    var(--brand-cyan) 100%
+    color-mix(in oklch, var(--brand-blue) 84%, var(--foreground)) 40%,
+    var(--brand-cyan) 74%,
+    color-mix(in oklch, var(--success) 82%, var(--brand-cyan)) 100%
   );
-  background-size: 180% 100%;
+  background-size: 160% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -41,34 +41,29 @@
   background-image: linear-gradient(135deg, var(--brand-blue-strong), var(--brand-purple-strong));
 }
 
-/* Page wash: luminous emerald green, sapphire blue, aqua cyan and iris washes so
-   frosted Liquid Glass panels visibly refract calm trust and depth. */
+/* Page wash: crystal-clean deep obsidian-navy with restrained sapphire & subtle
+   emerald accents so transparent glass panels stay razor-sharp, never hazy. */
 @utility bg-gradient-surface {
   background-image:
     radial-gradient(
-      62% 48% at 14% -4%,
-      color-mix(in oklch, var(--success) 24%, transparent),
+      55% 42% at 18% -6%,
+      color-mix(in oklch, var(--brand-blue) 14%, transparent),
+      transparent 64%
+    ),
+    radial-gradient(
+      44% 38% at 88% 8%,
+      color-mix(in oklch, var(--success) 8%, transparent),
       transparent 66%
     ),
     radial-gradient(
-      58% 46% at 88% 6%,
-      color-mix(in oklch, var(--brand-blue) 22%, transparent),
+      38% 34% at 8% 80%,
+      color-mix(in oklch, var(--brand-cyan) 6%, transparent),
       transparent 68%
     ),
     radial-gradient(
-      48% 42% at 78% 68%,
-      color-mix(in oklch, var(--success) 18%, transparent),
+      36% 30% at 85% 92%,
+      color-mix(in oklch, var(--brand-purple) 5%, transparent),
       transparent 70%
-    ),
-    radial-gradient(
-      54% 42% at 6% 78%,
-      color-mix(in oklch, var(--brand-cyan) 16%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      42% 36% at 50% 96%,
-      color-mix(in oklch, var(--brand-purple) 10%, transparent),
-      transparent 72%
     ),
     linear-gradient(180deg, var(--background), var(--background));
 }

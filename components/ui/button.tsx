@@ -22,7 +22,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "glass-shine bg-primary bg-gradient-to-r from-primary via-primary to-[color-mix(in_oklch,var(--brand-emerald)_55%,var(--brand-blue))] text-primary-foreground shadow-[0_8px_22px_-12px_var(--success)] hover:shadow-[0_12px_26px_-10px_var(--success)] focus-visible:ring-success/60",
+          "glass-shine bg-primary bg-gradient-to-r from-primary to-[color-mix(in_oklch,var(--brand-blue-strong)_72%,var(--success))] text-primary-foreground shadow-[0_6px_18px_-10px_var(--brand-blue)] hover:brightness-105 focus-visible:ring-primary/55",
         secondary:
           "border-glass-border bg-secondary/75 text-secondary-foreground backdrop-blur-sm hover:border-success/35 hover:bg-secondary/95 aria-expanded:bg-secondary",
         outline:

@@ -240,7 +240,7 @@ export function AssistantView() {
         </Card>
 
         <div className="space-y-4">
-          <Card className="scroll-reveal glass">
+          <Card className="glass">
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center justify-between gap-2 text-sm">
                 <span className="flex items-center gap-2">
@@ -292,7 +292,7 @@ export function AssistantView() {
             </CardContent>
           </Card>
 
-          <Card className="scroll-reveal glass">
+          <Card className="glass">
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-sm">
                 <FileText className="size-4 text-primary" aria-hidden />
@@ -325,7 +325,7 @@ export function AssistantView() {
             </CardContent>
           </Card>
 
-          <Card className="scroll-reveal glass">
+          <Card className="glass">
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-sm">
                 <History className="size-4 text-muted-foreground" aria-hidden />
@@ -358,7 +358,7 @@ export function AssistantView() {
             </CardContent>
           </Card>
 
-          <Card className="scroll-reveal glass">
+          <Card className="glass">
             <CardContent className="space-y-2 p-4 text-xs leading-5 text-muted-foreground">
               <p className="flex items-start gap-2">
                 <Lock className="mt-0.5 size-3.5 shrink-0 text-success" aria-hidden />
@@ -415,7 +415,7 @@ export function AssistantView() {
 function SystemDetectedCard({ intelligence }: { intelligence: LegacyIntelligence }) {
   const open = intelligence.open;
   return (
-    <Card className="scroll-reveal glass">
+    <Card className="glass">
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-sm">
           <ScanSearch className="size-4 text-primary" aria-hidden />
