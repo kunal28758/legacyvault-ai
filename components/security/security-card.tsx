@@ -48,6 +48,13 @@ export function SecurityCard({
 }) {
   const meta = statusMeta[check.status];
   const StatusIcon = meta.icon;
+  const statusLabel = check.id === "email" && check.status === "good" ? "Verified" : meta.label;
+  const pointsLabel =
+    check.earned === 0
+      ? `0/${check.weight} pts`
+      : check.earned < check.weight
+        ? `+${check.earned}/${check.weight} pts`
+        : `+${check.earned} pts`;
   return (
     <Card
       className={cn(
@@ -67,8 +74,12 @@ export function SecurityCard({
             <Icon className="size-5" aria-hidden />
           </span>
           <div className="flex flex-wrap items-center justify-end gap-1.5">
-            <span className="rounded-md border border-glass-border bg-surface/60 px-2 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums">
-              {check.earned}/{check.weight}
+            <span
+              title={`${check.earned} of ${check.weight} points (out of 100 total)`}
+              aria-label={`${check.earned} of ${check.weight} points out of 100`}
+              className="rounded-md border border-glass-border bg-surface/60 px-2 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums"
+            >
+              {pointsLabel}
             </span>
             <span
               className={cn(
@@ -77,7 +88,7 @@ export function SecurityCard({
               )}
             >
               <StatusIcon className="size-3.5" aria-hidden />
-              {meta.label}
+              {statusLabel}
             </span>
           </div>
         </div>
