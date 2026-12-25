@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { CardSkeleton } from "@/components/shared/loading-skeleton";
 import { PageHeader } from "@/components/shared/page-header";
+import { StaggerGrid, StaggerItem } from "@/components/shared/page-transition";
 import { StatCardSkeleton } from "@/components/shared/stat-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { useLegacyState } from "@/hooks/use-legacy-snapshot";
@@ -78,22 +79,24 @@ export function ActionCentreView() {
           : "Nothing urgent. The recommendations below keep your legacy current."}
       </p>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <StaggerGrid className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {PRIORITY_ORDER.map((priority) => {
           const count = state.open.filter((action) => action.priority === priority).length;
           return (
-            <Card key={priority} className="py-0 glass">
-              <CardContent className="space-y-2 p-4">
-                <PriorityBadge tone={priority} />
-                <p className="font-heading text-2xl font-semibold tabular-nums">{count}</p>
-                <p className="text-xs text-muted-foreground">
-                  {count === 1 ? "open action" : "open actions"}
-                </p>
-              </CardContent>
-            </Card>
+            <StaggerItem key={priority} className="scroll-reveal-3d">
+              <Card className="glass-highlight h-full surface-interactive py-0 glass">
+                <CardContent className="space-y-2 p-4">
+                  <PriorityBadge tone={priority} />
+                  <p className="font-heading text-2xl font-semibold tabular-nums">{count}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {count === 1 ? "open action" : "open actions"}
+                  </p>
+                </CardContent>
+              </Card>
+            </StaggerItem>
           );
         })}
-      </div>
+      </StaggerGrid>
 
       <div
         role="group"
@@ -109,8 +112,8 @@ export function ActionCentreView() {
             className={cn(
               "min-h-9 shrink-0 rounded-full border px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-8",
               source === key
-                ? "border-primary/40 bg-primary/15 text-foreground"
-                : "border-border text-muted-foreground hover:border-primary/30 hover:text-foreground",
+                ? "border-success/40 bg-success/15 text-foreground"
+                : "border-border text-muted-foreground hover:border-success/30 hover:text-foreground",
             )}
           >
             {key === "all" ? "All sources" : key}

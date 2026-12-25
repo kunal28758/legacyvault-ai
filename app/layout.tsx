@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import type { ReactNode } from "react";
 
 import { Providers } from "@/components/providers";
+import { ScrollRevealObserver } from "@/components/shared/scroll-reveal-observer";
 
 import "./globals.css";
 
@@ -71,6 +72,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <Providers nonce={nonce}>{children}</Providers>
+        <ScrollRevealObserver />
       </body>
     </html>
   );

@@ -69,8 +69,12 @@
   @media (hover: hover) and (pointer: fine) {
     &:hover {
       transform: perspective(1000px) translate3d(0, -4px, 0) rotateX(1.6deg) scale(1.008);
-      background: color-mix(in oklch, var(--surface-raised) 52%, transparent);
-      border-color: color-mix(in oklch, var(--brand-blue) 30%, var(--glass-border));
+      background: color-mix(in oklch, var(--surface-raised) 54%, transparent);
+      border-color: color-mix(
+        in oklch,
+        var(--success) 26%,
+        color-mix(in oklch, var(--brand-blue) 32%, var(--glass-border))
+      );
     }
   }
   &:active {

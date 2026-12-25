@@ -35,7 +35,7 @@ export function EmptyState({
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(50%_100%_at_50%_0%,color-mix(in_oklch,var(--brand-blue)_10%,transparent),transparent)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(50%_100%_at_35%_0%,color-mix(in_oklch,var(--brand-blue)_11%,transparent),transparent),radial-gradient(45%_100%_at_70%_0%,color-mix(in_oklch,var(--success)_10%,transparent),transparent)]"
       />
       <span className="relative flex items-center justify-center">
         {!compact && (

@@ -46,7 +46,7 @@ export function Reveal({
   delay?: number;
   variant?: keyof typeof REVEAL_CLASS;
 }) {
-  return <div className={cn(REVEAL_CLASS[variant], className)}>{children}</div>;
+  return <div className={cn(REVEAL_CLASS[variant], "w-full", className)}>{children}</div>;
 }
 
 export function StaggerGrid({

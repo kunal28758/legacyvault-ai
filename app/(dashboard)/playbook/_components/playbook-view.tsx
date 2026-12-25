@@ -283,7 +283,7 @@ export function PlaybookView() {
       </div>
 
       {/* Legacy Review Scheduler */}
-      <Card className="border-glass-border glass">
+      <Card className="scroll-reveal border-glass-border glass">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <CalendarClock className="size-4 text-primary" aria-hidden />
@@ -405,7 +405,7 @@ export function PlaybookView() {
         </div>
 
         {wishes.length === 0 ? (
-          <Card className="border-glass-border glass">
+          <Card className="scroll-reveal border-glass-border glass">
             <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
               <Globe className="size-8 text-primary" aria-hidden />
               <div className="space-y-1">

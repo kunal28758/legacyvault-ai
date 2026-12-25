@@ -24,6 +24,7 @@ export interface SecurityCheck {
 export interface SecurityInputs {
   mfaEnabled: boolean;
   emailVerified: boolean;
+  emailAddress?: string | null;
   alternateEmail: string | null;
   beneficiaryCount: number;
   /** Accepted (ACTIVE) beneficiaries only. */
@@ -145,7 +146,11 @@ export function securityChecks(input: SecurityInputs): SecurityCheck[] {
       status: input.emailVerified ? "good" : "attention",
       weight: 10,
       earned: input.emailVerified ? 10 : 0,
-      detail: input.emailVerified ? "Alerts reach a verified inbox." : "Verify your primary email.",
+      detail: input.emailVerified
+        ? input.emailAddress
+          ? `Verified via sign-in (${input.emailAddress}).`
+          : "Verified via sign-in — alerts reach this inbox."
+        : "Verify your primary email.",
       href: "/settings",
       action: input.emailVerified ? undefined : "Verify email",
     },

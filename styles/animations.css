@@ -72,23 +72,23 @@
    captures never flash blank bands. Browsers without scroll-timeline render cleanly flat. */
 @keyframes lv-scroll-reveal {
   from {
-    opacity: 0.88;
-    transform: perspective(1200px) translate3d(0, 24px, -16px) rotateX(5deg) scale(0.98);
+    opacity: 0.25;
+    transform: perspective(1150px) translate3d(0, 38px, -22px) rotateX(6.5deg) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+    transform: perspective(1150px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
   }
 }
 
 @keyframes lv-scroll-3d-tilt {
   from {
-    opacity: 0.86;
-    transform: perspective(1150px) translate3d(0, 32px, -28px) rotateX(9deg) scale(0.955);
+    opacity: 0.22;
+    transform: perspective(1100px) translate3d(0, 48px, -36px) rotateX(10deg) scale(0.935);
   }
   to {
     opacity: 1;
-    transform: perspective(1150px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+    transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
   }
 }
 
@@ -145,34 +145,34 @@
 
 @keyframes lv-scroll-scale {
   from {
-    opacity: 0.88;
-    transform: perspective(1200px) translate3d(0, 26px, -22px) rotateX(6.5deg) scale(0.955);
+    opacity: 0.24;
+    transform: perspective(1150px) translate3d(0, 42px, -28px) rotateX(7.5deg) scale(0.93);
   }
   to {
     opacity: 1;
-    transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+    transform: perspective(1150px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
   }
 }
 
 @keyframes lv-scroll-left {
   from {
-    opacity: 0.88;
-    transform: perspective(1200px) translate3d(-26px, 14px, -20px) rotateY(7.5deg);
+    opacity: 0.24;
+    transform: perspective(1150px) translate3d(-44px, 20px, -26px) rotateY(9deg) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg);
+    transform: perspective(1150px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
   }
 }
 
 @keyframes lv-scroll-right {
   from {
-    opacity: 0.88;
-    transform: perspective(1200px) translate3d(26px, 14px, -20px) rotateY(-7.5deg);
+    opacity: 0.24;
+    transform: perspective(1150px) translate3d(44px, 20px, -26px) rotateY(-9deg) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg);
+    transform: perspective(1150px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
   }
 }
 
@@ -187,27 +187,27 @@
     .scroll-reveal {
       animation: lv-scroll-reveal linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 24%;
+      animation-range: entry 0% cover 34%;
     }
     .scroll-reveal-3d {
       animation: lv-scroll-3d-tilt linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 28%;
+      animation-range: entry 0% cover 38%;
     }
     .scroll-reveal-scale {
       animation: lv-scroll-scale linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 26%;
+      animation-range: entry 0% cover 36%;
     }
     .scroll-reveal-left {
       animation: lv-scroll-left linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 26%;
+      animation-range: entry 0% cover 36%;
     }
     .scroll-reveal-right {
       animation: lv-scroll-right linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 26%;
+      animation-range: entry 0% cover 36%;
     }
     .hero-3d-scroll {
       animation: lv-hero-3d-exit linear both;
@@ -225,11 +225,29 @@
       .scroll-reveal-left,
       .scroll-reveal-right {
         animation-name: lv-scroll-reveal;
-        animation-range: entry 0% cover 22%;
+        animation-range: entry 0% cover 28%;
       }
       .hero-3d-scroll {
         animation: none;
       }
+    }
+  }
+}
+
+/* Fallback for browsers without native animation-timeline: view() — driven by
+   IntersectionObserver (zero scroll listeners, compositor transform/opacity only). */
+@supports not (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-scroll-obs="pending"] {
+      opacity: 0.25;
+      transform: perspective(1150px) translate3d(0, 32px, -18px) scale(0.965);
+    }
+    [data-scroll-obs="in"] {
+      opacity: 1;
+      transform: perspective(1150px) translate3d(0, 0, 0) scale(1);
+      transition:
+        opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
     }
   }
 }

@@ -62,6 +62,7 @@ describe("securityChecks & securityScore", () => {
     const checks = securityChecks({
       mfaEnabled: false,
       emailVerified: true,
+      emailAddress: "owner@example.com",
       alternateEmail: null,
       beneficiaryCount: 0,
       activeBeneficiaryCount: 0,
@@ -70,6 +71,8 @@ describe("securityChecks & securityScore", () => {
       emergencyContactCount: 0,
       encryptedFieldCount: 0,
     });
+    const emailCheck = checks.find((c) => c.id === "email");
+    expect(emailCheck?.detail).toContain("owner@example.com");
     const score = securityScore(checks);
     expect(score).toBe(10);
     expect(securityBand(score, checks)).toMatchObject({ label: "At risk", tone: "danger" });

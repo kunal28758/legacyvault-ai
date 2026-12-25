@@ -49,10 +49,21 @@ export function SecurityCard({
   const meta = statusMeta[check.status];
   const StatusIcon = meta.icon;
   return (
-    <Card className={cn("glass-highlight h-full glass", className)}>
+    <Card
+      className={cn(
+        "glass-highlight h-full surface-interactive glass",
+        check.status === "good" && "border-success/25",
+        className,
+      )}
+    >
       <CardContent className="flex h-full flex-col gap-4 p-5">
         <div className="flex items-start justify-between gap-3">
-          <span className="icon-tile size-10 text-primary">
+          <span
+            className={cn(
+              "icon-tile size-10 transition-transform duration-200 group-hover:scale-105",
+              check.status === "good" ? "text-success" : "text-primary",
+            )}
+          >
             <Icon className="size-5" aria-hidden />
           </span>
           <div className="flex flex-wrap items-center justify-end gap-1.5">

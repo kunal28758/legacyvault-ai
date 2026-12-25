@@ -188,7 +188,7 @@ export function NotificationsView() {
           description="Check-in reminders, emergency requests, and security alerts appear here."
         />
       ) : (
-        <Card className="glass">
+        <Card className="scroll-reveal glass">
           <CardContent className="divide-y divide-border p-0">
             {items.map((notification) => {
               const meta = categoryMeta[categoryOf(notification)];

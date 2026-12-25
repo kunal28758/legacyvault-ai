@@ -188,7 +188,7 @@ export function EmergencyAccessView() {
               const contact = contactOf(request.configId);
               return (
                 <li key={request.id}>
-                  <Card className="glass-highlight border-warning/30 glass-strong">
+                  <Card className="glass-highlight scroll-reveal border-warning/30 glass-strong">
                     <CardContent className="flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between">
                       <div className="flex items-start gap-3">
                         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-warning/15 text-warning">
@@ -278,7 +278,7 @@ export function EmergencyAccessView() {
                 );
                 return (
                   <li key={contact.id}>
-                    <Card className="glass">
+                    <Card className="scroll-reveal glass">
                       <CardContent className="space-y-4 p-5">
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div>
@@ -386,7 +386,7 @@ export function EmergencyAccessView() {
 
         <div className="space-y-3 lg:col-span-2">
           <SectionHeading title="How it stays safe" />
-          <Card className="glass">
+          <Card className="scroll-reveal glass">
             <CardContent className="space-y-3 p-5 text-sm">
               {[
                 { icon: Mail, text: "Personal link + email match." },
@@ -416,7 +416,7 @@ export function EmergencyAccessView() {
             description="Emergency requests and their outcomes appear here."
           />
         ) : (
-          <Card className="glass">
+          <Card className="scroll-reveal glass">
             <CardContent className="divide-y divide-border p-0">
               {history.map((request) => {
                 const view = eaRequestView(request.status);
@@ -487,7 +487,7 @@ export function EmergencyAccessView() {
 
       <div className="space-y-3">
         <SectionHeading title="Activity" />
-        <Card className="glass">
+        <Card className="scroll-reveal glass">
           <CardContent className="p-5">
             <ActivityFeed
               items={(activity.data?.items ?? []).filter((entry) => entry.action.startsWith("ea."))}

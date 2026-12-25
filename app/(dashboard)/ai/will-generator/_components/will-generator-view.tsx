@@ -250,7 +250,7 @@ export function WillGeneratorView() {
 
       <div className="grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <div className="space-y-4">
-          <Card className="glass border-gradient-ai">
+          <Card className="scroll-reveal glass border-gradient-ai">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
                 <Sparkles className="size-4 text-brand-purple" aria-hidden />
@@ -304,7 +304,7 @@ export function WillGeneratorView() {
             </CardContent>
           </Card>
 
-          <Card className="glass">
+          <Card className="scroll-reveal glass">
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-sm">
                 <History className="size-4 text-muted-foreground" aria-hidden />
@@ -373,7 +373,7 @@ export function WillGeneratorView() {
             />
           ) : (
             <>
-              <Card className="glass">
+              <Card className="scroll-reveal glass">
                 <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -500,7 +500,7 @@ export function WillGeneratorView() {
               </Card>
 
               <div className="grid gap-4 md:grid-cols-2">
-                <Card className="glass">
+                <Card className="scroll-reveal glass">
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm">Consistency &amp; missing details</CardTitle>
                   </CardHeader>
@@ -530,7 +530,7 @@ export function WillGeneratorView() {
                   </CardContent>
                 </Card>
 
-                <Card className="glass">
+                <Card className="scroll-reveal glass">
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm">Suggested clauses &amp; regenerate</CardTitle>
                   </CardHeader>

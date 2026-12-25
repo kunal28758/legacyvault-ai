@@ -315,7 +315,7 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
 
       {/* Action Centre + Legacy Readiness */}
       <div className="grid gap-4 lg:grid-cols-5">
-        <Card className="glass-highlight glass lg:col-span-3">
+        <Card className="glass-highlight scroll-reveal glass lg:col-span-3">
           <PanelHeader
             icon={ListChecks}
             tone={
@@ -361,7 +361,7 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
           </CardContent>
         </Card>
 
-        <Card className="glass-highlight glass lg:col-span-2">
+        <Card className="glass-highlight scroll-reveal glass lg:col-span-2">
           <PanelHeader
             icon={Gauge}
             title="Legacy Readiness"
@@ -422,7 +422,7 @@ function SecurityHealthCard({ state }: { state: LegacyState | null }) {
   const profile = useProfile();
   if (!state) {
     return (
-      <Card className="glass">
+      <Card className="scroll-reveal glass">
         <PanelHeader icon={ShieldCheck} title="Security health" />
         <CardContent>
           <SectionSkeleton rows={3} />
@@ -455,7 +455,7 @@ function SecurityHealthCard({ state }: { state: LegacyState | null }) {
           : { label: "DMS Off", tone: "text-destructive border-destructive/30 bg-destructive/10" };
 
   return (
-    <Card className="glass-highlight flex flex-col glass">
+    <Card className="glass-highlight flex scroll-reveal-3d flex-col border-success/20 glass">
       <PanelHeader
         icon={ShieldCheck}
         tone={band.tone}
@@ -543,7 +543,7 @@ function SecurityHealthCard({ state }: { state: LegacyState | null }) {
                   >
                     <Icon className={cn("size-4 shrink-0", className)} aria-hidden />
                     <span className="min-w-0 flex-1 truncate font-medium">{check.title}</span>
-                    <span className="shrink-0 rounded-md border border-success/25 bg-success/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-success tabular-nums">
+                    <span className="shrink-0 rounded-md border border-success/25 bg-success/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-success tabular-nums">
                       +{gain}
                     </span>
                     <ArrowRight
@@ -635,7 +635,7 @@ function VaultOverviewCard({ state }: { state: LegacyState | null }) {
       ]
     : [];
   return (
-    <Card className="glass">
+    <Card className="scroll-reveal glass">
       <PanelHeader
         icon={FileText}
         title="Vault overview"
@@ -679,7 +679,7 @@ function VaultOverviewCard({ state }: { state: LegacyState | null }) {
 function DeadlinesCard({ state, now }: { state: LegacyState | null; now: number }) {
   const dated = state?.open.filter((action) => action.deadline) ?? [];
   return (
-    <Card className="glass md:col-span-2 xl:col-span-1">
+    <Card className="scroll-reveal-3d glass md:col-span-2 xl:col-span-1">
       <PanelHeader
         icon={CalendarClock}
         title="Upcoming deadlines"
@@ -733,7 +733,7 @@ function DeadlinesCard({ state, now }: { state: LegacyState | null; now: number 
 function ExecutionCard({ state, now }: { state: LegacyState | null; now: number }) {
   if (!state) {
     return (
-      <Card className="glass">
+      <Card className="scroll-reveal glass">
         <PanelHeader icon={TimerReset} title="Emergency plan" />
         <CardContent>
           <SectionSkeleton rows={2} />
@@ -756,7 +756,7 @@ function ExecutionCard({ state, now }: { state: LegacyState | null; now: number 
     dms.liveReleaseLinks ? `${pluralize(dms.liveReleaseLinks, "release link")} open` : null,
   ].filter((fact): fact is string => fact !== null);
   return (
-    <Card className="glass">
+    <Card className="scroll-reveal glass">
       <PanelHeader
         icon={TimerReset}
         tone={view.tone}
@@ -798,7 +798,7 @@ function ExecutionCard({ state, now }: { state: LegacyState | null; now: number 
 function RecentActivityCard() {
   const activity = useActivity(20);
   return (
-    <Card className="glass lg:col-span-3">
+    <Card className="scroll-reveal glass lg:col-span-3">
       <PanelHeader
         icon={Activity}
         title="Recent activity"
@@ -854,7 +854,7 @@ function IntelligenceCard({ state }: { state: LegacyState | null }) {
     },
   ];
   return (
-    <Card className="glass">
+    <Card className="scroll-reveal glass">
       <PanelHeader
         icon={ScanSearch}
         title="Legacy Intelligence"
@@ -969,7 +969,7 @@ function CopilotCard({ state }: { state: LegacyState | null }) {
   const availability = useAIAvailability();
   const top = state?.open[0];
   return (
-    <Card className="relative overflow-hidden py-0 border-gradient-ai">
+    <Card className="relative scroll-reveal-3d overflow-hidden py-0 border-gradient-ai">
       <span
         aria-hidden
         className="pointer-events-none absolute inset-0"

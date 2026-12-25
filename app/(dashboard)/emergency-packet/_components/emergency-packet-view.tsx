@@ -195,7 +195,7 @@ export function EmergencyPacketView() {
       </div>
 
       {/* Overview strip */}
-      <Card className="border-glass-border glass">
+      <Card className="scroll-reveal border-glass-border glass">
         <CardContent className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-1">
             <p className="text-xs text-muted-foreground">Vault owner</p>
@@ -250,7 +250,7 @@ export function EmergencyPacketView() {
       </Card>
 
       {/* Editable owner notes (print shows filled content cleanly) */}
-      <Card className="border-glass-border glass">
+      <Card className="scroll-reveal border-glass-border glass">
         <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <CardTitle className="flex items-center gap-2 text-base">
@@ -357,7 +357,7 @@ export function EmergencyPacketView() {
       </Card>
 
       {/* Auto-populated Key People */}
-      <Card className="border-glass-border glass">
+      <Card className="scroll-reveal border-glass-border glass">
         <CardHeader className="flex flex-row items-start justify-between gap-3">
           <div>
             <CardTitle className="flex items-center gap-2 text-base">
@@ -414,7 +414,7 @@ export function EmergencyPacketView() {
       </Card>
 
       {/* Auto-populated Asset & Institution Directory (NO secrets) */}
-      <Card className="border-glass-border glass">
+      <Card className="scroll-reveal border-glass-border glass">
         <CardHeader className="flex flex-row items-start justify-between gap-3">
           <div>
             <CardTitle className="flex items-center gap-2 text-base">
@@ -478,7 +478,7 @@ export function EmergencyPacketView() {
 
       {/* Auto-populated Important Document Index + Digital Wishes */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="border-glass-border glass">
+        <Card className="scroll-reveal border-glass-border glass">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <FileText className="size-4 text-primary" aria-hidden />
@@ -516,7 +516,7 @@ export function EmergencyPacketView() {
           </CardContent>
         </Card>
 
-        <Card className="border-glass-border glass">
+        <Card className="scroll-reveal border-glass-border glass">
           <CardHeader className="flex flex-row items-start justify-between gap-3">
             <div>
               <CardTitle className="flex items-center gap-2 text-base">
@@ -565,7 +565,7 @@ export function EmergencyPacketView() {
       </div>
 
       {/* How to access LegacyVault */}
-      <Card className="border-glass-border glass">
+      <Card className="scroll-reveal border-glass-border glass">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <KeyRound className="size-4 text-primary" aria-hidden />

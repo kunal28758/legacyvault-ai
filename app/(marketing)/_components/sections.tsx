@@ -52,39 +52,47 @@ export function TrustStrip() {
       aria-label="Product facts and security principles"
       className="relative border-y border-glass-border bg-surface/60"
     >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-success/40 to-transparent"
+      />
       <div className="mx-auto w-full max-w-7xl px-6 py-14">
-        <div className="stagger grid grid-cols-2 gap-y-8 sm:grid-cols-4 sm:gap-y-0 sm:divide-x sm:divide-glass-border">
-          {metrics.map(({ value, suffix, label }, index) => (
-            <div
-              key={label}
-              className={cn(
-                "group sm:px-6",
-                index === 0 && "sm:pl-0",
-                index === metrics.length - 1 && "sm:pr-0",
-              )}
-            >
-              <p className="font-heading text-4xl leading-none font-semibold tracking-tight tabular-nums transition-transform duration-200 group-hover:translate-x-0.5 sm:text-[3rem]">
-                {value}
-                {suffix && <span className="text-xl text-muted-foreground">{suffix}</span>}
-              </p>
-              <p className="mt-2.5 text-sm leading-5 text-muted-foreground">{label}</p>
-            </div>
-          ))}
-        </div>
-        <ul className="mt-10 flex flex-wrap gap-2.5 border-t border-glass-border pt-8 text-sm text-muted-foreground sm:justify-center">
-          {securityPrinciples.map(({ icon: Icon, label }) => (
-            <li
-              key={label}
-              className="group inline-flex items-center gap-2 rounded-lg border border-glass-border bg-background/40 px-3 py-1.5 transition-colors hover:border-success/30 hover:text-foreground"
-            >
-              <Icon
-                className="size-4 text-success transition-transform duration-200 group-hover:scale-110"
-                aria-hidden
-              />
-              {label}
-            </li>
-          ))}
-        </ul>
+        <Reveal variant="depth">
+          <div className="stagger grid grid-cols-2 gap-y-8 sm:grid-cols-4 sm:gap-y-0 sm:divide-x sm:divide-glass-border">
+            {metrics.map(({ value, suffix, label }, index) => (
+              <div
+                key={label}
+                className={cn(
+                  "group sm:px-6",
+                  index === 0 && "sm:pl-0",
+                  index === metrics.length - 1 && "sm:pr-0",
+                )}
+              >
+                <p className="font-heading text-4xl leading-none font-semibold tracking-tight tabular-nums transition-transform duration-200 group-hover:translate-x-0.5 sm:text-[3rem]">
+                  {value}
+                  {suffix && <span className="text-xl text-success">{suffix}</span>}
+                </p>
+                <p className="mt-2.5 text-sm leading-5 text-muted-foreground">{label}</p>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+        <Reveal variant="up">
+          <ul className="mt-10 flex flex-wrap gap-2.5 border-t border-glass-border pt-8 text-sm text-muted-foreground sm:justify-center">
+            {securityPrinciples.map(({ icon: Icon, label }) => (
+              <li
+                key={label}
+                className="group inline-flex items-center gap-2 rounded-lg border border-success/20 bg-success/[0.04] px-3 py-1.5 transition-colors hover:border-success/40 hover:text-foreground"
+              >
+                <Icon
+                  className="size-4 text-success transition-transform duration-200 group-hover:scale-110"
+                  aria-hidden
+                />
+                {label}
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </div>
     </section>
   );
@@ -152,17 +160,17 @@ export function ProblemSolution() {
           </div>
         </Reveal>
         <Reveal variant="right" delay={0.1}>
-          <div className="glass-shine glass-highlight relative h-full overflow-hidden rounded-2xl border border-primary/25 bg-card/70 p-6 glass sm:p-8">
+          <div className="glass-shine glass-highlight relative h-full overflow-hidden rounded-2xl border border-success/30 bg-card/70 p-6 glass sm:p-8">
             <div
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  "radial-gradient(50% 60% at 96% 0%, color-mix(in oklch, var(--brand-blue) 16%, transparent), transparent 72%)",
+                  "radial-gradient(50% 60% at 96% 0%, color-mix(in oklch, var(--success) 16%, transparent), transparent 72%)",
               }}
               aria-hidden
             />
             <div className="relative flex items-center gap-3">
-              <span className="icon-tile size-10 rounded-xl text-primary">
+              <span className="icon-tile size-10 rounded-xl text-success">
                 <ShieldCheck className="size-5" aria-hidden />
               </span>
               <h3 className="text-lg font-semibold">With LegacyVault</h3>
@@ -818,7 +826,7 @@ export function CtaSection() {
             className="pointer-events-none absolute inset-0"
             style={{
               backgroundImage:
-                "radial-gradient(45% 65% at 96% 0%, color-mix(in oklch, var(--brand-blue) 22%, transparent), transparent 70%), radial-gradient(45% 65% at 4% 100%, color-mix(in oklch, var(--brand-purple) 16%, transparent), transparent 70%)",
+                "radial-gradient(45% 65% at 96% 0%, color-mix(in oklch, var(--brand-blue) 22%, transparent), transparent 70%), radial-gradient(48% 65% at 4% 100%, color-mix(in oklch, var(--success) 20%, transparent), transparent 70%)",
             }}
             aria-hidden
           />
@@ -917,23 +925,27 @@ const faqs: FaqItem[] = [
 export function Faq() {
   return (
     <section id="faq" className="mx-auto w-full max-w-3xl scroll-mt-24 px-6 py-20 cv-auto">
-      <div className="mb-8">
-        <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">Questions</p>
+      <Reveal variant="up" className="mb-8">
+        <p className="text-xs font-semibold tracking-[0.2em] text-success uppercase">Questions</p>
         <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
           Frequently asked questions
         </h2>
-      </div>
-      <FaqList items={faqs} />
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-glass-border bg-surface/40 px-4 py-3 text-sm">
-        <span className="text-muted-foreground">Ready to protect your family’s essentials?</span>
-        <Link
-          href="/sign-up"
-          className="inline-flex min-h-10 items-center gap-1.5 px-1 font-medium text-primary underline-offset-4 hover:underline md:min-h-0"
-        >
-          Get started free
-          <ArrowRight className="size-3.5" aria-hidden />
-        </Link>
-      </div>
+      </Reveal>
+      <Reveal variant="depth">
+        <FaqList items={faqs} />
+      </Reveal>
+      <Reveal variant="up">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-success/25 bg-success/[0.04] px-4 py-3 text-sm">
+          <span className="text-muted-foreground">Ready to protect your family’s essentials?</span>
+          <Link
+            href="/sign-up"
+            className="inline-flex min-h-10 items-center gap-1.5 px-1 font-medium text-success underline-offset-4 hover:underline md:min-h-0"
+          >
+            Get started free
+            <ArrowRight className="size-3.5" aria-hidden />
+          </Link>
+        </div>
+      </Reveal>
     </section>
   );
 }
