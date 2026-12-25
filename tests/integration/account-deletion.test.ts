@@ -803,40 +803,33 @@ describe.skipIf(!available)("deletion made in Clerk (user.deleted webhook)", () 
     resetEnvGroupCache();
   });
 
-  it("closes access the way the app does, keeps the data, and ignores a replay", async () => {
+  it("purges account data, storage, and non-purge jobs, and ignores a replay", async () => {
     const account = await seedAccount("clerkside");
+    const { error: jobErr } = await service.from("jobs").insert({
+      type: "security.new-device",
+      payload: { userId: account.id, sessionId: "sess_clerkside" },
+      idempotency_key: `clerkside-job:${account.id}`,
+    });
+    if (jobErr) throw jobErr;
+
     const id = `msg_${crypto.randomUUID()}`;
     const deleted = { id: account.clerkUserId, deleted: true };
     expect((await clerkWebhook(clerkDelivery(id, "user.deleted", deleted))).status).toBe(200);
 
-    expect((await userRow(account.id))?.deleted_at).not.toBeNull();
-    clerk.sessionUser = account.clerkUserId;
-    try {
-      expect(await getOptionalUser()).toBeNull();
-    } finally {
-      clerk.sessionUser = null;
-    }
-    const { data: dms } = await service
-      .from("dead_man_switches")
-      .select("status")
-      .eq("user_id", account.id)
-      .single();
-    expect(dms?.status).toBe("INACTIVE");
-    const { data: tokens } = await service
-      .from("access_tokens")
-      .select("revoked_at")
-      .eq("owner_user_id", account.id);
-    expect(tokens?.length).toBe(1);
-    expect(tokens?.every((token) => token.revoked_at)).toBe(true);
-    // The data stays: nothing is queued to erase it, Clerk is not called.
-    expect(await hardDeleteJobs(account.id)).toBe(0);
-    expect(await count("documents", "user_id", account.id)).toBe(1);
-    expect(await objectExists("documents", account.documentKey)).toBe(true);
-    expect(clerk.deleted).not.toContain(account.clerkUserId);
+    await expectPurged(account);
+    expect(await objectExists("documents", account.documentKey)).toBe(false);
+    // Retry + late-upload sweep remain queued; non-purge user job payloads are deleted.
+    expect(await hardDeleteJobs(account.id)).toBe(2);
+    const { count: remainingUserJobs } = await service
+      .from("jobs")
+      .select("id", { count: "exact", head: true })
+      .neq("type", "user.hard-delete")
+      .eq("payload->>userId", account.id);
+    expect(remainingUserJobs).toBe(0);
     expect(await deletionAudits(account.id)).toEqual([
       expect.objectContaining({
-        mode: "identity-deleted",
-        purgeQueued: false,
+        mode: "immediate",
+        purgeQueued: true,
         accessTokensRevoked: 1,
       }),
     ]);

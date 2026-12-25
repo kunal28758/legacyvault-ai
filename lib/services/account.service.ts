@@ -622,6 +622,10 @@ export async function purgeAccount(
   if (deleteError) throw deleteError;
   const rowDeleted = (deleted ?? []).length > 0;
 
+  // Remove queued/finished non-purge job payloads carrying this account's IDs.
+  // Pending `user.hard-delete` jobs stay so the +65 min late-upload sweep runs.
+  await deleteAccountJobs(db, userId, clerkUserId);
+
   if (rowDeleted || objectsRemoved > 0) {
     const { error: auditError } = await db.from("audit_log").insert({
       actor_id: userId,
@@ -634,6 +638,26 @@ export async function purgeAccount(
     if (auditError) throw auditError;
   }
   return { objectsRemoved, rowDeleted };
+}
+
+async function deleteAccountJobs(
+  db: TypedSupabaseClient,
+  userId: string,
+  clerkUserId: string,
+): Promise<void> {
+  const { error: userIdError } = await db
+    .from("jobs")
+    .delete()
+    .neq("type", "user.hard-delete")
+    .eq("payload->>userId", userId);
+  if (userIdError) throw userIdError;
+
+  const { error: clerkIdError } = await db
+    .from("jobs")
+    .delete()
+    .neq("type", "user.hard-delete")
+    .eq("payload->>clerkUserId", clerkUserId);
+  if (clerkIdError) throw clerkIdError;
 }
 
 /**
