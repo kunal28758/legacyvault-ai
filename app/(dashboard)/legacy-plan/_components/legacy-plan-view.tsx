@@ -196,7 +196,7 @@ export function LegacyPlanView() {
       />
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="glass-highlight glass lg:col-span-1">
+        <Card className="glass-highlight scroll-reveal glass lg:col-span-1">
           <CardHeader className="flex flex-row items-start justify-between space-y-0">
             <div>
               <CardTitle className="text-base">
@@ -238,7 +238,7 @@ export function LegacyPlanView() {
           </CardContent>
         </Card>
 
-        <Card className="glass lg:col-span-2">
+        <Card className="scroll-reveal glass lg:col-span-2">
           <CardHeader>
             <CardTitle className="text-base">Sections</CardTitle>
             <p className="text-sm text-muted-foreground">
@@ -302,7 +302,7 @@ export function LegacyPlanView() {
           <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {versions.map((version) => (
               <li key={version.id}>
-                <Card className="h-full glass">
+                <Card className="h-full scroll-reveal glass">
                   <CardContent className="space-y-3 p-5">
                     <div className="flex items-center justify-between">
                       <p className="flex items-center gap-2 font-medium">

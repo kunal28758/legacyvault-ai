@@ -249,7 +249,7 @@ export function ActivityView() {
               <h2 className="sticky top-16 z-10 -mx-1 bg-background/80 px-1 py-1.5 text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase backdrop-blur">
                 {day.label}
               </h2>
-              <Card className="py-0 glass">
+              <Card className="scroll-reveal py-0 glass">
                 <CardContent className="p-0">
                   <ol className="divide-y divide-border/60">
                     {day.entries.map((item) => (

@@ -87,6 +87,12 @@ export function ReadinessPreview() {
           <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left lg:flex-col lg:text-center">
             <div className="relative flex size-36 shrink-0 items-center justify-center">
               <svg viewBox="0 0 128 128" className="size-full -rotate-90" aria-hidden>
+                <defs>
+                  <linearGradient id="lv-readiness-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="var(--brand-blue)" />
+                    <stop offset="100%" stopColor="var(--success)" />
+                  </linearGradient>
+                </defs>
                 <circle
                   cx="64"
                   cy="64"
@@ -101,7 +107,13 @@ export function ReadinessPreview() {
                   cy="64"
                   r={RING_RADIUS}
                   fill="none"
-                  stroke={score === 100 ? "var(--success)" : "var(--brand-blue)"}
+                  stroke={
+                    score === 100
+                      ? "var(--success)"
+                      : score >= 50
+                        ? "url(#lv-readiness-grad)"
+                        : "var(--warning)"
+                  }
                   strokeWidth="8"
                   strokeLinecap="round"
                   strokeDasharray={RING_CIRC}

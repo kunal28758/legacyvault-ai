@@ -162,7 +162,7 @@ export function AdminView() {
               description="Try a different name or email address."
             />
           ) : (
-            <Card className="glass">
+            <Card className="scroll-reveal glass">
               <CardContent className="divide-y divide-border p-0">
                 {(users.data?.items ?? []).map((account) => (
                   <button
@@ -199,7 +199,7 @@ export function AdminView() {
             title="Needs attention"
             description="Jobs that exhausted their retries, and system links that were minted but never delivered."
           />
-          <Card className="glass">
+          <Card className="scroll-reveal glass">
             <CardHeader>
               <CardTitle className="text-base">Dead-lettered jobs</CardTitle>
             </CardHeader>
@@ -439,7 +439,7 @@ function UndeliveredLinks() {
   const tokens = operations.data?.undeliveredTokens ?? [];
 
   return (
-    <Card className="glass">
+    <Card className="scroll-reveal glass">
       <CardHeader>
         <CardTitle className="text-base">Undelivered access links</CardTitle>
         <p className="text-sm text-muted-foreground">
@@ -539,7 +539,7 @@ function PlatformAudit() {
           Refusals only
         </Button>
       </div>
-      <Card className="glass">
+      <Card className="scroll-reveal glass">
         <CardContent className="p-5">
           <ActivityFeed
             items={audit.data?.items ?? []}

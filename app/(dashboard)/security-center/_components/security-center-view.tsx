@@ -7,12 +7,15 @@ import {
   Fingerprint,
   KeyRound,
   Lock,
+  Mail,
+  MailCheck,
   Monitor,
+  ScrollText,
   ShieldCheck,
   Siren,
   Smartphone,
   TimerReset,
-  FileText,
+  Users,
   Activity as ActivityIcon,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -51,12 +54,14 @@ import { formatRelative } from "@/lib/format";
 const SESSIONS_SHOWN = 6;
 
 const icons = {
-  auth: Fingerprint,
-  encryption: Lock,
-  documents: FileText,
+  mfa: Fingerprint,
   dms: TimerReset,
-  ea: Siren,
-  sessions: Monitor,
+  email: MailCheck,
+  recovery: Mail,
+  emergency: Siren,
+  beneficiaries: Users,
+  plan: ScrollText,
+  encryption: Lock,
 } as const;
 
 /**
@@ -92,6 +97,7 @@ export function SecurityCenterView() {
   const checks = securityChecks({
     mfaEnabled: profile.data?.mfaEnabled ?? false,
     emailVerified: profile.data?.emailVerified ?? false,
+    emailAddress: profile.data?.email ?? null,
     alternateEmail: profile.data?.alternateEmail ?? null,
     beneficiaryCount: beneficiaryItems.length,
     activeBeneficiaryCount: beneficiaryItems.filter((b) => b.status === "ACTIVE").length,
@@ -137,7 +143,7 @@ export function SecurityCenterView() {
       />
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="glass-highlight glass-strong lg:col-span-1">
+        <Card className="glass-highlight border-success/20 glass-strong lg:col-span-1">
           <CardContent className="flex flex-col items-center gap-5 p-5 sm:flex-row sm:gap-6 sm:p-6">
             <ProgressRing
               value={score}
@@ -183,7 +189,7 @@ export function SecurityCenterView() {
         <SectionHeading title="Controls" description="Live status and point weight per control." />
         <StaggerGrid className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {checks.map((check) => (
-            <StaggerItem key={check.id}>
+            <StaggerItem key={check.id} className="scroll-reveal">
               <SecurityCard
                 check={check}
                 icon={icons[check.id as keyof typeof icons] ?? ShieldCheck}

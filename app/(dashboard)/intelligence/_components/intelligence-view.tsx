@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { CardSkeleton } from "@/components/shared/loading-skeleton";
 import { PageHeader } from "@/components/shared/page-header";
+import { StaggerGrid, StaggerItem } from "@/components/shared/page-transition";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFindingDismissal, useLegacyState } from "@/hooks/use-legacy-snapshot";
@@ -121,34 +122,33 @@ export function IntelligenceView() {
     <div className="space-y-6">
       {header}
 
-      <div
-        role="group"
-        aria-label="Filter findings by kind"
-        className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"
-      >
-        {(["all", ...FINDING_TYPES] as const).map((key) => {
-          const count =
-            key === "all" ? open.length : open.filter((finding) => finding.type === key).length;
-          return (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={type === key}
-              onClick={() => setType(key)}
-              className={cn(
-                "flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                type === key
-                  ? "border-primary/40 bg-primary/10"
-                  : "border-border bg-surface/40 hover:border-primary/30",
-              )}
-            >
-              <span className="font-heading text-xl font-semibold tabular-nums">{count}</span>
-              <span className="text-xs text-muted-foreground">
-                {key === "all" ? "All open findings" : FINDING_TYPE_LABELS[key]}
-              </span>
-            </button>
-          );
-        })}
+      <div role="group" aria-label="Filter findings by kind">
+        <StaggerGrid className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {(["all", ...FINDING_TYPES] as const).map((key) => {
+            const count =
+              key === "all" ? open.length : open.filter((finding) => finding.type === key).length;
+            return (
+              <StaggerItem key={key} className="scroll-reveal">
+                <button
+                  type="button"
+                  aria-pressed={type === key}
+                  onClick={() => setType(key)}
+                  className={cn(
+                    "glass-highlight flex h-full w-full surface-interactive flex-col items-start gap-1 rounded-xl border p-3.5 text-left glass outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                    type === key
+                      ? "border-success/40 bg-success/10"
+                      : "border-glass-border hover:border-success/30",
+                  )}
+                >
+                  <span className="font-heading text-xl font-semibold tabular-nums">{count}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {key === "all" ? "All open findings" : FINDING_TYPE_LABELS[key]}
+                  </span>
+                </button>
+              </StaggerItem>
+            );
+          })}
+        </StaggerGrid>
       </div>
 
       {rule && (
@@ -258,7 +258,7 @@ export function IntelligenceView() {
         </section>
       )}
 
-      <details className="group rounded-xl border border-border bg-surface/40 p-4 text-sm">
+      <details className="group glass-highlight scroll-reveal rounded-xl border border-glass-border p-4 text-sm glass">
         <summary className="flex cursor-pointer list-none items-center gap-2 font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <ScanSearch className="size-4 text-primary" aria-hidden />
           How Legacy Intelligence works

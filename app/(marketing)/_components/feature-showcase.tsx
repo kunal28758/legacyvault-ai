@@ -266,7 +266,7 @@ export function FeatureShowcase() {
           </Link>
         </Reveal>
         <Reveal variant="right" delay={0.1}>
-          <Card className="glass-highlight overflow-hidden py-0 glass">
+          <Card className="glass-highlight scroll-reveal-3d overflow-hidden border-success/20 py-0 glass">
             <div className="flex items-center justify-between border-b border-glass-border bg-surface/70 px-4 py-2.5">
               <div className="flex items-center gap-1.5" aria-hidden>
                 <span className="size-2.5 rounded-full bg-destructive/60" />

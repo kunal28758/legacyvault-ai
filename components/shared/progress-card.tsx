@@ -44,7 +44,7 @@ export function ProgressCard({
           </div>
           <Progress value={value} aria-label={`${title}: ${Math.round(value)}%`}>
             <ProgressTrack className="h-2">
-              <ProgressIndicator className="rounded-full bg-gradient-brand" />
+              <ProgressIndicator className="rounded-full bg-gradient-to-r from-brand-blue via-brand-cyan to-success" />
             </ProgressTrack>
           </Progress>
         </div>
@@ -63,7 +63,7 @@ export function ProgressCard({
                   aria-label={`${item.label}: ${Math.round(item.value)}%`}
                 >
                   <ProgressTrack className="h-1.5">
-                    <ProgressIndicator className="rounded-full bg-primary/80" />
+                    <ProgressIndicator className="rounded-full bg-gradient-to-r from-primary to-success" />
                   </ProgressTrack>
                 </Progress>
               </li>

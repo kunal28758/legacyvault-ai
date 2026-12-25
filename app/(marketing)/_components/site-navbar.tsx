@@ -135,7 +135,7 @@ export function SiteNavbar({ isSignedIn }: { isSignedIn: boolean }) {
       </div>
       <div
         aria-hidden
-        className="pointer-events-none h-[2px] w-full scroll-progress-bar bg-gradient-to-r from-brand-blue via-brand-cyan to-brand-purple"
+        className="pointer-events-none h-[2px] w-full scroll-progress-bar bg-gradient-to-r from-brand-blue via-success to-brand-cyan"
       />
     </header>
   );

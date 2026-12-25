@@ -279,7 +279,7 @@ export function SettingsView({
 
         {/* Profile */}
         <TabsContent value="profile" className="space-y-4">
-          <Card className="glass">
+          <Card className="scroll-reveal glass">
             <CardHeader>
               <CardTitle className="text-base">Identity</CardTitle>
               <CardDescription>Managed by your sign-in provider.</CardDescription>
@@ -305,7 +305,7 @@ export function SettingsView({
               </Button>
             </CardContent>
           </Card>
-          <Card className="glass">
+          <Card className="scroll-reveal glass">
             <CardHeader>
               <CardTitle className="text-base">Personal details</CardTitle>
               <CardDescription>
@@ -320,7 +320,7 @@ export function SettingsView({
 
         {/* Preferences */}
         <TabsContent value="preferences" className="space-y-4">
-          <Card className="glass">
+          <Card className="scroll-reveal glass">
             <CardHeader>
               <CardTitle className="text-base">Appearance</CardTitle>
               <CardDescription>LegacyVault is dark-first; light mode is available.</CardDescription>
@@ -367,7 +367,7 @@ export function SettingsView({
               </div>
             </CardContent>
           </Card>
-          <Card className="glass">
+          <Card className="scroll-reveal glass">
             <CardHeader>
               <CardTitle className="text-base">Interface</CardTitle>
             </CardHeader>
@@ -437,7 +437,7 @@ export function SettingsView({
 
         {/* Notifications */}
         <TabsContent value="notifications" className="space-y-4">
-          <Card className="glass">
+          <Card className="scroll-reveal glass">
             <CardHeader>
               <CardTitle className="text-base">Notification channels</CardTitle>
               <CardDescription>Critical security alerts always stay on.</CardDescription>
@@ -495,7 +495,7 @@ export function SettingsView({
             </CardContent>
           </Card>
 
-          <Card className="glass">
+          <Card className="scroll-reveal glass">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <MessageSquare className="size-4 text-primary" aria-hidden />
@@ -607,7 +607,7 @@ export function SettingsView({
 
         {/* Security */}
         <TabsContent value="security" className="space-y-4">
-          <Card className="glass">
+          <Card className="scroll-reveal glass">
             <CardHeader>
               <CardTitle className="text-base">Authentication</CardTitle>
               <CardDescription>Password, 2FA, and backup codes managed by Clerk.</CardDescription>
@@ -657,7 +657,7 @@ export function SettingsView({
             liveMfaEnabled={liveMfaEnabled}
             returnTo={searchParams.get("returnTo")}
           />
-          <Card className="glass">
+          <Card className="scroll-reveal glass">
             <CardHeader>
               <CardTitle className="text-base">Session behaviour</CardTitle>
             </CardHeader>
@@ -725,7 +725,7 @@ export function SettingsView({
               </Label>
             </CardContent>
           </Card>
-          <Card className="glass">
+          <Card className="scroll-reveal glass">
             <CardHeader>
               <CardTitle className="text-base">Active sessions</CardTitle>
             </CardHeader>
@@ -777,7 +777,7 @@ export function SettingsView({
 
         {/* Account */}
         <TabsContent value="account" className="space-y-4">
-          <Card className="glass">
+          <Card className="scroll-reveal glass">
             <CardHeader>
               <CardTitle className="text-base">Your data</CardTitle>
               <CardDescription>
@@ -839,7 +839,7 @@ export function SettingsView({
               </p>
             </CardContent>
           </Card>
-          <Card className="border-destructive/30 glass">
+          <Card className="scroll-reveal border-destructive/30 glass">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base text-destructive">
                 <AlertTriangle className="size-4" aria-hidden /> Delete account

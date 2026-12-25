@@ -4,11 +4,11 @@
   background-image: linear-gradient(
     100deg,
     var(--foreground) 0%,
-    color-mix(in oklch, var(--brand-blue) 80%, var(--foreground)) 38%,
-    var(--brand-cyan) 72%,
-    var(--brand-purple) 100%
+    color-mix(in oklch, var(--brand-blue) 76%, var(--foreground)) 34%,
+    var(--success) 68%,
+    var(--brand-cyan) 100%
   );
-  background-size: 160% 100%;
+  background-size: 180% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -22,36 +22,53 @@
 }
 
 @utility bg-gradient-brand {
-  background-image: linear-gradient(135deg, var(--brand-blue), var(--brand-blue-strong));
+  background-image: linear-gradient(
+    135deg,
+    var(--brand-blue),
+    color-mix(in oklch, var(--brand-blue-strong) 78%, var(--success))
+  );
+}
+
+@utility bg-gradient-emerald {
+  background-image: linear-gradient(
+    135deg,
+    var(--success),
+    color-mix(in oklch, var(--brand-cyan) 55%, var(--success))
+  );
 }
 
 @utility bg-gradient-ai {
   background-image: linear-gradient(135deg, var(--brand-blue-strong), var(--brand-purple-strong));
 }
 
-/* Page wash: luminous sapphire, iris violet, aqua cyan and emerald washes so
-   frosted Liquid Glass panels visibly refract color and depth. */
+/* Page wash: luminous sapphire, emerald green, aqua cyan and iris washes so
+   frosted Liquid Glass panels visibly refract calm trust and depth. */
 @utility bg-gradient-surface {
   background-image:
     radial-gradient(
-      68% 48% at 22% -8%,
-      color-mix(in oklch, var(--brand-blue) 24%, transparent),
+      68% 48% at 20% -6%,
+      color-mix(in oklch, var(--brand-blue) 22%, transparent),
       transparent 68%
     ),
     radial-gradient(
-      48% 44% at 92% 8%,
-      color-mix(in oklch, var(--brand-purple) 20%, transparent),
+      52% 44% at 88% 10%,
+      color-mix(in oklch, var(--success) 16%, transparent),
       transparent 68%
     ),
     radial-gradient(
-      44% 40% at 78% 66%,
+      46% 42% at 78% 68%,
       color-mix(in oklch, var(--brand-cyan) 14%, transparent),
       transparent 70%
     ),
     radial-gradient(
-      50% 38% at 4% 72%,
-      color-mix(in oklch, var(--success) 13%, transparent),
+      54% 42% at 6% 74%,
+      color-mix(in oklch, var(--success) 18%, transparent),
       transparent 70%
+    ),
+    radial-gradient(
+      42% 36% at 50% 96%,
+      color-mix(in oklch, var(--brand-purple) 11%, transparent),
+      transparent 72%
     ),
     linear-gradient(180deg, var(--background), var(--background));
 }
@@ -79,9 +96,9 @@
     linear-gradient(var(--card), var(--card)) padding-box,
     linear-gradient(
         120deg,
-        color-mix(in oklch, var(--brand-blue) 80%, transparent),
+        color-mix(in oklch, var(--brand-blue) 76%, transparent),
         var(--glass-border),
-        color-mix(in oklch, var(--brand-cyan) 60%, transparent)
+        color-mix(in oklch, var(--success) 68%, transparent)
       )
       border-box;
 }
