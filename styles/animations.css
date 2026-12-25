@@ -612,4 +612,104 @@
   .scroll-progress-bar {
     display: none !important;
   }
+  .lv-tilt-3d {
+    transform: none !important;
+  }
+  .lv-tilt-glare {
+    display: none !important;
+  }
+  .lv-emerald-beam::before {
+    animation: none !important;
+  }
+}
+
+/* Interactive 3D Pointer-Tilt Card (desktop fine-pointer, GPU custom props). */
+.lv-tilt-3d {
+  --lv-rx: 0deg;
+  --lv-ry: 0deg;
+  --lv-gx: 50%;
+  --lv-gy: 50%;
+  --lv-ga: 0;
+  transform: perspective(1100px) rotateX(var(--lv-rx)) rotateY(var(--lv-ry));
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.lv-tilt-glare {
+  background: radial-gradient(
+    420px circle at var(--lv-gx) var(--lv-gy),
+    color-mix(in oklch, var(--success) 16%, oklch(1 0 0 / 0.14)),
+    transparent 62%
+  );
+  opacity: var(--lv-ga);
+  transition: opacity 240ms ease;
+}
+
+/* Moving luminous emerald-sapphire border beam (Aceternity / 21st.dev style, zero JS). */
+@property --lv-beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes lv-beam-spin {
+  to {
+    --lv-beam-angle: 360deg;
+  }
+}
+@utility lv-emerald-beam {
+  position: relative;
+  isolation: isolate;
+}
+.lv-emerald-beam::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--lv-beam-angle),
+    transparent 0deg,
+    color-mix(in oklch, var(--success) 78%, transparent) 55deg,
+    color-mix(in oklch, var(--brand-cyan) 72%, transparent) 110deg,
+    transparent 165deg,
+    color-mix(in oklch, var(--brand-blue) 60%, transparent) 245deg,
+    transparent 310deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+  animation: lv-beam-spin 7s linear infinite;
+}
+
+/* Smooth animated disclosure panel on FAQ / accordions. */
+@keyframes lv-disclosure-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+details[open] > *:not(summary) {
+  animation: lv-disclosure-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Crisp active-tab emerald shimmer line */
+@keyframes lv-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@utility animate-pop-in {
+  animation: lv-pop-in 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }

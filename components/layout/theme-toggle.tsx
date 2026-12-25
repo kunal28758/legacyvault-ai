@@ -22,13 +22,26 @@ export function ThemeToggle({ className }: { className?: string }) {
           <Button
             variant="ghost"
             size="icon"
-            className={className}
+            className={`relative overflow-hidden border border-glass-border bg-surface/40 hover:border-success/40 hover:bg-success/10 ${className ?? ""}`}
             aria-label={label}
             onClick={() => setTheme(isDark ? "light" : "dark")}
           />
         }
       >
-        {isDark ? <Sun /> : <Moon />}
+        <span className="relative flex size-4 items-center justify-center">
+          <Sun
+            aria-hidden
+            className={`absolute size-4 text-warning transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+              isDark ? "scale-100 rotate-0 opacity-100" : "scale-0 -rotate-90 opacity-0"
+            }`}
+          />
+          <Moon
+            aria-hidden
+            className={`absolute size-4 text-primary transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+              isDark ? "scale-0 rotate-90 opacity-0" : "scale-100 rotate-0 opacity-100"
+            }`}
+          />
+        </span>
       </TooltipTrigger>
       <TooltipContent side="bottom">{label}</TooltipContent>
     </Tooltip>

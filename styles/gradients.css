@@ -41,33 +41,33 @@
   background-image: linear-gradient(135deg, var(--brand-blue-strong), var(--brand-purple-strong));
 }
 
-/* Page wash: luminous sapphire, emerald green, aqua cyan and iris washes so
+/* Page wash: luminous emerald green, sapphire blue, aqua cyan and iris washes so
    frosted Liquid Glass panels visibly refract calm trust and depth. */
 @utility bg-gradient-surface {
   background-image:
     radial-gradient(
-      68% 48% at 20% -6%,
+      62% 48% at 14% -4%,
+      color-mix(in oklch, var(--success) 24%, transparent),
+      transparent 66%
+    ),
+    radial-gradient(
+      58% 46% at 88% 6%,
       color-mix(in oklch, var(--brand-blue) 22%, transparent),
       transparent 68%
     ),
     radial-gradient(
-      52% 44% at 88% 10%,
-      color-mix(in oklch, var(--success) 16%, transparent),
-      transparent 68%
-    ),
-    radial-gradient(
-      46% 42% at 78% 68%,
-      color-mix(in oklch, var(--brand-cyan) 14%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      54% 42% at 6% 74%,
+      48% 42% at 78% 68%,
       color-mix(in oklch, var(--success) 18%, transparent),
       transparent 70%
     ),
     radial-gradient(
+      54% 42% at 6% 78%,
+      color-mix(in oklch, var(--brand-cyan) 16%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
       42% 36% at 50% 96%,
-      color-mix(in oklch, var(--brand-purple) 11%, transparent),
+      color-mix(in oklch, var(--brand-purple) 10%, transparent),
       transparent 72%
     ),
     linear-gradient(180deg, var(--background), var(--background));

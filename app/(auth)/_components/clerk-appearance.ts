@@ -7,53 +7,53 @@ export type ClerkThemeMode = "dark" | "light";
 
 const VARIABLES: Record<ClerkThemeMode, NonNullable<Appearance["variables"]>> = {
   dark: {
-    colorPrimary: "#0ea5ff",
-    colorPrimaryForeground: "#04121f",
-    colorBackground: "#0c1628",
-    colorForeground: "#eaf1fb",
-    colorMutedForeground: "#9cb0cc",
-    colorInput: "#0f1b30",
-    colorInputForeground: "#eaf1fb",
-    colorBorder: "rgba(160, 190, 230, 0.24)",
+    colorPrimary: "#14d38f",
+    colorPrimaryForeground: "#041a13",
+    colorBackground: "transparent",
+    colorForeground: "#eaf6f1",
+    colorMutedForeground: "#9bb7ad",
+    colorInput: "#08181f",
+    colorInputForeground: "#eaf6f1",
+    colorBorder: "rgba(20, 211, 143, 0.24)",
     borderRadius: "0.75rem",
     fontFamily: "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif",
   },
   light: {
-    colorPrimary: "#0369a1",
+    colorPrimary: "#047857",
     colorPrimaryForeground: "#ffffff",
-    colorBackground: "#ffffff",
+    colorBackground: "transparent",
     colorForeground: "#0f172a",
     colorMutedForeground: "#475569",
     colorInput: "#f8fafc",
     colorInputForeground: "#0f172a",
-    colorBorder: "#94a3b8",
+    colorBorder: "rgba(4, 120, 87, 0.28)",
     borderRadius: "0.75rem",
     fontFamily: "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif",
   },
 };
 
-/** Adaptive glassmorphism appearance for Clerk auth cards in dark & light themes. */
+/** 2026 obsidian-emerald glass appearance for Clerk Sign-In / Sign-Up & Google OAuth card. */
 export function clerkAuthAppearanceFor(mode: ClerkThemeMode): Appearance {
   return {
     variables: VARIABLES[mode],
     elements: {
       rootBox: "w-full",
-      cardBox: "w-full shadow-none",
-      card: "glass-highlight rounded-2xl border border-glass-border p-6 sm:p-8 shadow-elevated",
+      cardBox: "w-full shadow-none bg-transparent",
+      card: "rounded-2xl bg-transparent border-none shadow-none p-5 sm:p-7",
       headerTitle: "text-xl font-semibold tracking-tight",
-      headerSubtitle: "text-muted-foreground",
+      headerSubtitle: "text-muted-foreground text-sm",
       formButtonPrimary:
-        "shadow-cta transition-[filter,box-shadow] hover:brightness-110 hover:shadow-glow-blue",
+        "bg-gradient-to-r from-[#0ea5ff] to-[#14d38f] text-[#041614] font-semibold shadow-[0_10px_24px_-10px_rgba(20,211,143,0.55)] transition-[transform,filter,box-shadow] duration-150 hover:brightness-110 hover:-translate-y-[1px] active:scale-[0.98]",
       socialButtonsBlockButton:
-        "border border-glass-border bg-surface text-foreground hover:bg-surface/80",
-      socialButtonsBlockButtonText: "font-medium text-foreground",
-      dividerLine: "bg-border",
-      dividerText: "text-muted-foreground",
-      formFieldLabel: "text-foreground",
+        "min-h-11 rounded-xl border border-success/30 bg-surface/75 text-foreground shadow-[0_6px_18px_-12px_rgba(20,211,143,0.35)] transition-[transform,background-color,border-color,box-shadow] duration-150 hover:-translate-y-[1px] hover:border-success/55 hover:bg-success/10 active:scale-[0.98]",
+      socialButtonsBlockButtonText: "font-semibold text-foreground",
+      dividerLine: "bg-success/20",
+      dividerText: "text-muted-foreground text-xs uppercase tracking-wider",
+      formFieldLabel: "text-foreground text-xs font-medium",
       formFieldInput:
-        "border-border bg-background text-foreground placeholder:text-muted-foreground",
+        "min-h-10 rounded-xl border-success/25 bg-background/80 text-foreground placeholder:text-muted-foreground focus:border-success focus:ring-2 focus:ring-success/25 transition-[border-color,box-shadow]",
       footerActionText: "text-muted-foreground",
-      footerActionLink: "text-primary hover:text-primary/80",
+      footerActionLink: "text-success hover:text-success/80 font-semibold",
     },
   };
 }

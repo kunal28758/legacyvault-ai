@@ -266,52 +266,54 @@ export function FeatureShowcase() {
           </Link>
         </Reveal>
         <Reveal variant="right" delay={0.1}>
-          <Card className="glass-highlight scroll-reveal-3d overflow-hidden border-success/20 py-0 glass">
-            <div className="flex items-center justify-between border-b border-glass-border bg-surface/70 px-4 py-2.5">
-              <div className="flex items-center gap-1.5" aria-hidden>
-                <span className="size-2.5 rounded-full bg-destructive/60" />
-                <span className="size-2.5 rounded-full bg-warning/60" />
-                <span className="size-2.5 rounded-full bg-success/60" />
+          <div className="lv-emerald-beam rounded-xl">
+            <Card className="glass-highlight scroll-reveal-3d overflow-hidden border-success/25 py-0 glass">
+              <div className="flex items-center justify-between border-b border-glass-border bg-surface/70 px-4 py-2.5">
+                <div className="flex items-center gap-1.5" aria-hidden>
+                  <span className="size-2.5 rounded-full bg-destructive/60" />
+                  <span className="size-2.5 rounded-full bg-warning/60" />
+                  <span className="size-2.5 rounded-full bg-success/60" />
+                </div>
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  LegacyVault · Interactive preview
+                </span>
               </div>
-              <span className="font-mono text-[11px] text-muted-foreground">
-                LegacyVault · Interactive preview
-              </span>
-            </div>
-            <CardContent className="p-4 sm:p-6">
-              <Tabs value={tab} onValueChange={setTab} className="gap-5">
-                <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-4">
-                  <TabsTrigger value="will" className="min-h-10 gap-1.5">
-                    <ScrollText className="size-3.5" aria-hidden />
-                    Will plan
-                  </TabsTrigger>
-                  <TabsTrigger value="switch" className="min-h-10 gap-1.5">
-                    <TimerReset className="size-3.5" aria-hidden />
-                    Switch
-                  </TabsTrigger>
-                  <TabsTrigger value="vault" className="min-h-10 gap-1.5">
-                    <FileLock2 className="size-3.5" aria-hidden />
-                    Vault
-                  </TabsTrigger>
-                  <TabsTrigger value="packet" className="min-h-10 gap-1.5">
-                    <Printer className="size-3.5" aria-hidden />
-                    ICE Packet
-                  </TabsTrigger>
-                </TabsList>
-                <TabsContent value="will" className="animate-fade-in">
-                  <WillPreview />
-                </TabsContent>
-                <TabsContent value="switch" className="animate-fade-in">
-                  <SwitchPreview />
-                </TabsContent>
-                <TabsContent value="vault" className="animate-fade-in">
-                  <VaultPreview />
-                </TabsContent>
-                <TabsContent value="packet" className="animate-fade-in">
-                  <EmergencyPacketPreview />
-                </TabsContent>
-              </Tabs>
-            </CardContent>
-          </Card>
+              <CardContent className="p-4 sm:p-6">
+                <Tabs value={tab} onValueChange={setTab} className="gap-5">
+                  <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-4">
+                    <TabsTrigger value="will" className="min-h-10 gap-1.5">
+                      <ScrollText className="size-3.5" aria-hidden />
+                      Will plan
+                    </TabsTrigger>
+                    <TabsTrigger value="switch" className="min-h-10 gap-1.5">
+                      <TimerReset className="size-3.5" aria-hidden />
+                      Switch
+                    </TabsTrigger>
+                    <TabsTrigger value="vault" className="min-h-10 gap-1.5">
+                      <FileLock2 className="size-3.5" aria-hidden />
+                      Vault
+                    </TabsTrigger>
+                    <TabsTrigger value="packet" className="min-h-10 gap-1.5">
+                      <Printer className="size-3.5" aria-hidden />
+                      ICE Packet
+                    </TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="will" className="animate-fade-in">
+                    <WillPreview />
+                  </TabsContent>
+                  <TabsContent value="switch" className="animate-fade-in">
+                    <SwitchPreview />
+                  </TabsContent>
+                  <TabsContent value="vault" className="animate-fade-in">
+                    <VaultPreview />
+                  </TabsContent>
+                  <TabsContent value="packet" className="animate-fade-in">
+                    <EmergencyPacketPreview />
+                  </TabsContent>
+                </Tabs>
+              </CardContent>
+            </Card>
+          </div>
         </Reveal>
       </div>
     </section>
