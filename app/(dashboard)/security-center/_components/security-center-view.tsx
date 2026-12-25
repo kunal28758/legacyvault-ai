@@ -145,7 +145,7 @@ export function SecurityCenterView() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Tilt3DCard maxTilt={5} className="rounded-lg lg:col-span-1">
-          <Card className="lv-emerald-beam glass-highlight h-full border-success/25 glass-strong">
+          <Card className="glass-highlight lv-emerald-beam h-full border-success/25 glass-strong">
             <CardContent className="flex flex-col items-center gap-5 p-5 sm:flex-row sm:gap-6 sm:p-6">
               <ProgressRing
                 value={score}

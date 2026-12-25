@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 
+import { ClickRipple } from "@/components/shared/click-ripple";
 import { Providers } from "@/components/providers";
 import { ScrollRevealObserver } from "@/components/shared/scroll-reveal-observer";
 
@@ -73,6 +74,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <Providers nonce={nonce}>{children}</Providers>
         <ScrollRevealObserver />
+        <ClickRipple />
       </body>
     </html>
   );
