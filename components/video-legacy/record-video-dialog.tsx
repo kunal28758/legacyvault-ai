@@ -98,7 +98,6 @@ export function RecordVideoDialog({ open, onOpenChange }: RecordVideoDialogProps
     uploadControllerRef.current?.abort();
     uploadControllerRef.current = null;
     stopTracks();
-    if (recordedUrl) URL.revokeObjectURL(recordedUrl);
     setRecordedBlob(null);
     setRecordedUrl(null);
     setSeconds(0);
@@ -106,6 +105,12 @@ export function RecordVideoDialog({ open, onOpenChange }: RecordVideoDialogProps
     setUploadPercent(0);
     setCameraError(null);
   }
+
+  useEffect(() => {
+    return () => {
+      if (recordedUrl) URL.revokeObjectURL(recordedUrl);
+    };
+  }, [recordedUrl]);
 
   useEffect(() => {
     return () => {

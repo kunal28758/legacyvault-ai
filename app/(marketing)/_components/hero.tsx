@@ -129,7 +129,7 @@ export function Hero() {
           />
           <div className="lv-emerald-beam rounded-xl">
             <Tilt3DCard maxTilt={5} className="rounded-xl">
-              <div className="glass-highlight relative animate-subtle-float rounded-xl border border-white/20 p-1.5 shadow-[0_18px_50px_-18px_rgba(20,211,143,0.38)] glass">
+              <div className="glass-highlight relative animate-subtle-float rounded-xl border border-white/20 bg-card/45 p-1.5 shadow-[0_18px_50px_-18px_rgba(20,211,143,0.38)]">
                 <div className="glass-shine relative z-10 overflow-hidden rounded-lg border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]">
                   <Image
                     src={heroImage}
@@ -137,8 +137,8 @@ export function Hero() {
                     loading="eager"
                     fetchPriority="high"
                     placeholder="blur"
-                    quality={100}
-                    sizes="(min-width: 1024px) 1100px, (min-width: 640px) 768px, 100vw"
+                    quality={92}
+                    sizes="(min-width: 1024px) 640px, (min-width: 640px) 520px, 100vw"
                     className="h-auto w-full"
                   />
                 </div>
