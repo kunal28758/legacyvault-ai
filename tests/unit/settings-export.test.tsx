@@ -18,6 +18,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams("tab=account"),
 }));
 vi.mock("@clerk/nextjs", () => ({
+  useSession: () => ({ session: { id: "sess-1" } }),
   useClerk: () => ({
     signOut: vi.fn(),
     openUserProfile: vi.fn(),

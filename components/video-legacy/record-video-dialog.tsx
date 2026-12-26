@@ -259,6 +259,7 @@ export function RecordVideoDialog({ open, onOpenChange }: RecordVideoDialogProps
                   value={delivery}
                   onValueChange={(value) => setDelivery(value as DeliveryCondition)}
                   disabled={stage === "uploading"}
+                  items={DELIVERY.map((item) => ({ value: item.value, label: item.label }))}
                 >
                   <SelectTrigger id={fieldProps.id}>
                     <SelectValue />

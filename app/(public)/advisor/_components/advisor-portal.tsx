@@ -231,6 +231,14 @@ export function AdvisorPortal() {
                 <Select
                   value={sectionKey}
                   onValueChange={(v) => setSectionKey(v as AdvisorSectionKey)}
+                  items={[
+                    { value: "general", label: "General" },
+                    { value: "personal-details", label: "Personal details" },
+                    { value: "family-information", label: "Family information" },
+                    { value: "beneficiaries", label: "Beneficiaries" },
+                    { value: "special-wishes", label: "Special wishes" },
+                    { value: "document-attachments", label: "Document attachments" },
+                  ]}
                 >
                   <SelectTrigger id="advisor-section">
                     <SelectValue />

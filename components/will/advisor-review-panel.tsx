@@ -126,6 +126,10 @@ export function AdvisorReviewPanel({ planId }: AdvisorReviewPanelProps) {
                     <Select
                       value={advisorRole}
                       onValueChange={(v) => setAdvisorRole(v as AdvisorRole)}
+                      items={[
+                        { value: "LEGAL_ADVISOR", label: "Legal advisor" },
+                        { value: "EXECUTOR", label: "Executor" },
+                      ]}
                     >
                       <SelectTrigger id={fieldProps.id}>
                         <SelectValue />
@@ -142,6 +146,11 @@ export function AdvisorReviewPanel({ planId }: AdvisorReviewPanelProps) {
                     <Select
                       value={expiresInDays}
                       onValueChange={(v) => setExpiresInDays(v ?? "14")}
+                      items={[
+                        { value: "7", label: "7 days" },
+                        { value: "14", label: "14 days" },
+                        { value: "30", label: "30 days" },
+                      ]}
                     >
                       <SelectTrigger id={fieldProps.id}>
                         <SelectValue />
@@ -193,8 +202,8 @@ export function AdvisorReviewPanel({ planId }: AdvisorReviewPanelProps) {
             {reviewsQuery.isPending ? (
               <p className="text-sm text-muted-foreground">Loading advisor reviews…</p>
             ) : reviewsQuery.isError ? (
-              <p className="text-sm text-muted-foreground">
-                Advisor reviews require migration 0016 on the database.
+              <p className="text-sm text-destructive">
+                Could not load advisor reviews right now. Try refreshing in a moment.
               </p>
             ) : reviews.length === 0 ? (
               <p className="text-sm text-muted-foreground">
@@ -277,12 +286,20 @@ export function AdvisorReviewPanel({ planId }: AdvisorReviewPanelProps) {
                               size="xs"
                               variant="ghost"
                               disabled={resolveComment.isPending}
-                              onClick={() =>
-                                void resolveComment.mutateAsync({
-                                  commentId: comment.id,
-                                  resolved: !comment.resolved,
-                                })
-                              }
+                              onClick={async () => {
+                                try {
+                                  await resolveComment.mutateAsync({
+                                    commentId: comment.id,
+                                    resolved: !comment.resolved,
+                                  });
+                                } catch (error) {
+                                  toast.error(
+                                    error instanceof ApiError
+                                      ? error.message
+                                      : "Could not update that comment.",
+                                  );
+                                }
+                              }}
                             >
                               <CheckCircle2 data-icon="inline-start" />
                               {comment.resolved ? "Reopen" : "Resolve"}

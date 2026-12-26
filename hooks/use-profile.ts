@@ -101,7 +101,10 @@ export function useRevokeOtherSessions() {
       return data;
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.users.securityStatus() });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.users.securityStatus() }),
+        queryClient.invalidateQueries({ queryKey: ["clerk-sessions"] }),
+      ]);
     },
   });
 }

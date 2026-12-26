@@ -222,6 +222,7 @@ async function generateStructuredDraft(
       schema: willDraftOutputSchema,
       schemaName: "will_draft",
       maxOutputTokens: 2_800,
+      containsDocuments: true,
       signal,
     });
     const checked = applyDeterministicConsistency(result.data, context);

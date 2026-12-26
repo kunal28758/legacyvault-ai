@@ -1,4 +1,5 @@
 import { withApi } from "@/lib/api/with-api";
+import { assertAccountActive } from "@/lib/auth/require-user";
 import * as emergencyPublic from "@/lib/services/emergency-public.service";
 import { eaRequestIdParamSchema } from "@/lib/validators/emergency-access.validators";
 
@@ -19,6 +20,8 @@ export const POST = withApi<undefined, undefined, IdParams>(
     auditAction: "ea.access_resent",
     auditResourceType: "emergency_access_request",
   },
-  async ({ user, params, correlationId }) =>
-    emergencyPublic.resendAccess(user.id, params.id, correlationId),
+  async ({ user, params, correlationId }) => {
+    assertAccountActive(user);
+    return emergencyPublic.resendAccess(user.id, params.id, correlationId);
+  },
 );

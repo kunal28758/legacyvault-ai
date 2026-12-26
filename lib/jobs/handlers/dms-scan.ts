@@ -164,7 +164,12 @@ export async function runDmsScan(db: TypedSupabaseClient, now = new Date()): Pro
     }
     if (eventId === null) {
       // Held before release (missing confirmed owner warning OR active recovery hold).
-      if (step.to === "RELEASING") await keepTryingToWarn(db, row, now);
+      if (step.to === "RELEASING") {
+        // Skip misleading "warning email not delivered" alerts while an MFA recovery hold is active.
+        const holdUntil = (row as { recovery_hold_until?: string | null }).recovery_hold_until;
+        const recoveryHeld = Boolean(holdUntil && Date.parse(holdUntil) > now.getTime());
+        if (!recoveryHeld) await keepTryingToWarn(db, row, now);
+      }
       continue;
     }
     applied += 1;

@@ -24,6 +24,7 @@ const AssignVideoDialog = dynamic(
 );
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
 import { GridSkeleton } from "@/components/shared/loading-skeleton";
 import { PageHeader } from "@/components/shared/page-header";
 import { StaggerGrid, StaggerItem } from "@/components/shared/page-transition";
@@ -109,12 +110,14 @@ export function VideoLegacyView() {
   const unassignVideo = useUnassignVideo();
   const openVideo = useVideoAccess();
   const [playbackUrl, setPlaybackUrl] = useState<string | null>(null);
+  const [playbackError, setPlaybackError] = useState<string | null>(null);
 
   const videos = videosQuery.data?.items ?? [];
   const ready = !videosQuery.isPending;
   const [uploadOpen, setUploadOpen] = useState(false);
   const [recordOpen, setRecordOpen] = useState(false);
-  const [preview, setPreview] = useState<VideoMessage | null>(null);
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const preview = previewId ? (videos.find((v) => v.id === previewId) ?? null) : null;
   const [shareFor, setShareFor] = useState<string | null>(null);
   const [removeTarget, setRemoveTarget] = useState<VideoMessage | null>(null);
 
@@ -123,14 +126,17 @@ export function VideoLegacyView() {
   const totalBytes = videos.reduce((sum, video) => sum + video.sizeBytes, 0);
 
   const play = async (video: VideoMessage) => {
-    setPreview(video);
+    setPreviewId(video.id);
     setPlaybackUrl(null);
+    setPlaybackError(null);
     try {
       // A signed URL, fetched when the player opens and never cached.
       const access = await openVideo(video.id);
       setPlaybackUrl(access.url);
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Could not open this video.");
+      const msg = error instanceof ApiError ? error.message : "Could not open this video.";
+      setPlaybackError(msg);
+      toast.error(msg);
     }
   };
 
@@ -177,6 +183,11 @@ export function VideoLegacyView() {
 
       {!ready ? (
         <GridSkeleton items={3} />
+      ) : videosQuery.isError ? (
+        <ErrorState
+          title="Could not load video messages"
+          onRetry={() => void videosQuery.refetch()}
+        />
       ) : videos.length === 0 ? (
         <EmptyState
           icon={Video}
@@ -315,14 +326,23 @@ export function VideoLegacyView() {
           try {
             await deleteVideoMutation.mutateAsync(removeTarget.id);
             toast.success("Video deleted");
-            if (preview?.id === removeTarget.id) setPreview(null);
+            if (preview?.id === removeTarget.id) setPreviewId(null);
           } catch (error) {
             toast.error(error instanceof ApiError ? error.message : "Could not delete this video.");
           }
         }}
       />
 
-      <Dialog open={Boolean(preview)} onOpenChange={(open) => !open && setPreview(null)}>
+      <Dialog
+        open={Boolean(preview)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setPreviewId(null);
+            setPlaybackUrl(null);
+            setPlaybackError(null);
+          }
+        }}
+      >
         <DialogContent className="glass-strong sm:max-w-2xl">
           {preview && (
             <>
@@ -340,6 +360,13 @@ export function VideoLegacyView() {
                     playsInline
                     className="size-full"
                   />
+                ) : playbackError ? (
+                  <div className="relative flex flex-col items-center gap-3 px-4 text-center">
+                    <p className="text-sm font-medium text-destructive">{playbackError}</p>
+                    <Button size="sm" variant="outline" onClick={() => void play(preview)}>
+                      Retry
+                    </Button>
+                  </div>
                 ) : (
                   <div className="relative flex flex-col items-center gap-3 text-center">
                     <span className="flex size-16 items-center justify-center rounded-full bg-muted text-muted-foreground">
@@ -361,11 +388,10 @@ export function VideoLegacyView() {
                       const next = v as DeliveryCondition;
                       void (async () => {
                         try {
-                          const updated = await updateVideoMutation.mutateAsync({
+                          await updateVideoMutation.mutateAsync({
                             id: preview.id,
                             values: { deliveryCondition: next },
                           });
-                          setPreview(updated);
                           toast.success("Delivery condition updated");
                         } catch (error) {
                           toast.error(
@@ -414,11 +440,10 @@ export function VideoLegacyView() {
                             disabled={unassignVideo.isPending}
                             onClick={async () => {
                               try {
-                                const updated = await unassignVideo.mutateAsync({
+                                await unassignVideo.mutateAsync({
                                   id: preview.id,
                                   assignmentId: assignment.id,
                                 });
-                                setPreview(updated);
                                 toast.success("Recipient removed");
                               } catch (error) {
                                 toast.error(

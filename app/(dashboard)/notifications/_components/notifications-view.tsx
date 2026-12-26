@@ -198,7 +198,9 @@ export function NotificationsView() {
                 <button
                   key={notification.id}
                   type="button"
-                  onClick={() => void read([notification.id])}
+                  onClick={() => {
+                    if (unreadItem) void read([notification.id]);
+                  }}
                   aria-label={`${unreadItem ? "Unread: " : ""}${notification.title}`}
                   className={cn(
                     "flex w-full items-start gap-4 px-5 py-4 text-left transition-colors outline-none hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
@@ -222,7 +224,11 @@ export function NotificationsView() {
                           {notification.deliveryStatus === "SENT" ||
                           notification.deliveryStatus === "DELIVERED"
                             ? "emailed"
-                            : "email pending"}
+                            : notification.deliveryStatus === "FAILED"
+                              ? "email failed"
+                              : notification.deliveryStatus === "BOUNCED"
+                                ? "email bounced"
+                                : "email pending"}
                         </span>
                       )}
                     </span>

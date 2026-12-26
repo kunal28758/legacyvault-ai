@@ -243,6 +243,8 @@ export async function getAdvisorPortalView(
       .limit(100),
     advisorRepository.listCommentsForReview(serviceDb, review.id),
   ]);
+  if (beneficiariesRes.error) throw beneficiariesRes.error;
+  if (docsRes.error) throw docsRes.error;
 
   const targetPlan =
     (review.legacy_plan_id ? plans.find((p) => p.id === review.legacy_plan_id) : null) ??

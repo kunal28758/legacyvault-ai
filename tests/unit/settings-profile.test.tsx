@@ -13,6 +13,7 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@clerk/nextjs", () => ({
   useClerk: () => ({ openUserProfile: vi.fn(), signOut: vi.fn() }),
+  useSession: () => ({ session: { id: "sess-1" } }),
   useUser: () => ({ user: { twoFactorEnabled: false } }),
 }));
 

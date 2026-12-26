@@ -151,11 +151,14 @@ export async function setRole(
   if (!subject) throw ApiError.notFound();
 
   if (subject.role === "SUPER_ADMIN" && role === "USER") {
-    const remaining = await adminRepository.listUsers(db, { page: 1, limit: 1000 });
-    const admins = remaining.rows.filter(
-      (row) => row.role === "SUPER_ADMIN" && !row.deletedAt && row.id !== id,
-    );
-    if (admins.length === 0) {
+    const { count: otherAdmins, error: countError } = await db
+      .from("users")
+      .select("id", { head: true, count: "exact" })
+      .eq("role", "SUPER_ADMIN")
+      .is("deleted_at", null)
+      .neq("id", id);
+    if (countError) throw countError;
+    if ((otherAdmins ?? 0) === 0) {
       throw new ApiError(
         409,
         "CONFLICT",

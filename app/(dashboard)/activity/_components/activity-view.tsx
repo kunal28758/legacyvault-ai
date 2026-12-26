@@ -341,8 +341,8 @@ function AuditRow({ item, now }: { item: ActivityEntry; now: number }) {
               titleCase(key.replace(/([A-Z])/g, " $1").replace(/_/g, " ")),
               value,
             ]),
-          ].map(([term, value]) => (
-            <div key={term} className="flex min-w-0 gap-2">
+          ].map(([term, value], index) => (
+            <div key={`${term}-${index}`} className="flex min-w-0 gap-2">
               <dt className="w-24 shrink-0 text-muted-foreground">{term}</dt>
               <dd className="min-w-0 font-mono break-all">{value}</dd>
             </div>

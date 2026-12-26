@@ -710,8 +710,27 @@ export function DocumentsView() {
         }}
       />
 
-      <Sheet open={Boolean(detail)} onOpenChange={(open) => !open && setDetailId(null)}>
+      <Sheet
+        open={Boolean(detailId && (detail || detailQuery.isError))}
+        onOpenChange={(open) => !open && setDetailId(null)}
+      >
         <SheetContent className="w-full overflow-y-auto glass-strong sm:max-w-lg">
+          {detailQuery.isError && !detail ? (
+            <div className="p-6">
+              <SheetHeader className="pr-10">
+                <SheetTitle>Document unavailable</SheetTitle>
+                <SheetDescription>Could not load details for this document.</SheetDescription>
+              </SheetHeader>
+              <Button
+                size="sm"
+                variant="outline"
+                className="mt-4"
+                onClick={() => void detailQuery.refetch()}
+              >
+                Try again
+              </Button>
+            </div>
+          ) : null}
           {detail && (
             <>
               <SheetHeader className="pr-10">
@@ -730,32 +749,50 @@ export function DocumentsView() {
                   </StatusBadge>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Button
-                    size="sm"
-                    variant="ai"
-                    onClick={() => {
-                      setAiFor(detail);
-                      setDetailId(null);
-                    }}
-                  >
-                    <Sparkles data-icon="inline-start" />
-                    AI insights
-                  </Button>
-                  <Tooltip>
-                    <TooltipTrigger
-                      render={
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => void download(detail.id)}
-                        />
-                      }
+                  {isZeroKnowledgeFileName(detail.name) ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setZkTarget(detail);
+                        setDetailId(null);
+                      }}
                     >
-                      <Download data-icon="inline-start" />
-                      Download
-                    </TooltipTrigger>
-                    <TooltipContent>Opens a signed link that expires in 15 minutes</TooltipContent>
-                  </Tooltip>
+                      <Lock data-icon="inline-start" />
+                      Decrypt &amp; download
+                    </Button>
+                  ) : (
+                    <>
+                      <Button
+                        size="sm"
+                        variant="ai"
+                        onClick={() => {
+                          setAiFor(detail);
+                          setDetailId(null);
+                        }}
+                      >
+                        <Sparkles data-icon="inline-start" />
+                        AI insights
+                      </Button>
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => void download(detail.id)}
+                            />
+                          }
+                        >
+                          <Download data-icon="inline-start" />
+                          Download
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          Opens a signed link that expires in 15 minutes
+                        </TooltipContent>
+                      </Tooltip>
+                    </>
+                  )}
                   <Button size="sm" variant="outline" onClick={() => setShareFor(detail.id)}>
                     <Share2 data-icon="inline-start" />
                     Share

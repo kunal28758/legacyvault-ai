@@ -21,6 +21,7 @@ import {
 import { toast } from "sonner";
 
 import { ActivityFeed } from "@/components/shared/activity-feed";
+import { ErrorState } from "@/components/shared/error-state";
 import { PageHeader, SectionHeading } from "@/components/shared/page-header";
 import { PageSkeleton } from "@/components/shared/loading-skeleton";
 import { ProgressRing } from "@/components/shared/progress-card";
@@ -105,6 +106,25 @@ export function SecurityCenterView() {
   );
 
   if (profile.isPending || (legacy.isPending && !legacy.state)) return <PageSkeleton stats={0} />;
+  if (profile.isError || legacy.isError) {
+    return (
+      <div className="space-y-8">
+        <PageHeader
+          eyebrow="Protection"
+          title="Security Centre"
+          description="Overview of your account, data, and release safeguards."
+        />
+        <ErrorState
+          title="Could not load your security posture"
+          description="We stopped before calculating a score from incomplete data."
+          onRetry={() => {
+            void profile.refetch();
+            void legacy.refetch();
+          }}
+        />
+      </div>
+    );
+  }
 
   const beneficiaryItems = beneficiaries.data?.items ?? [];
   const checks = securityChecks({

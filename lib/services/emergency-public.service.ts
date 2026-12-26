@@ -68,19 +68,15 @@ export async function requestAccess(
       idempotencyKey: `ea-code:${requestId}`,
     });
   } catch (cause) {
-    // The code cannot be recovered, so a failed send must not leave a request
-    // nobody can complete.
+    // The code cannot be recovered, so expire the unusable request, log loudly,
+    // and return the same response shape to preserve anti-enumeration.
     logger.error({ err: cause, correlationId }, "emergency code email failed");
     await db.rpc("ea_transition", {
       p_request_id: requestId as string,
       p_to: "EXPIRED",
       p_metadata: { reason: "code_delivery_failed" } as never,
     });
-    throw new ApiError(
-      503,
-      "SERVICE_UNAVAILABLE",
-      "We could not send your code. Please try again.",
-    );
+    return { submitted: true };
   }
 
   await audit.log({

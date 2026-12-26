@@ -486,7 +486,11 @@ export function WizardProvider({
       const clamped = Math.min(Math.max(step, 1), TOTAL_PLAN_STEPS);
       setErrors({});
       setCurrentStep(clamped);
-      router.replace(`/legacy-plan/wizard?step=${clamped}`, { scroll: false });
+      const next = new URLSearchParams();
+      next.set("step", String(clamped));
+      if (snapshotPlanId) next.set("planId", snapshotPlanId);
+      if (requestedVersionId) next.set("versionId", requestedVersionId);
+      router.replace(`/legacy-plan/wizard?${next.toString()}`, { scroll: false });
       if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
@@ -630,6 +634,8 @@ export function WizardProvider({
     finalizePlan,
     newDraft,
     saveStep.isPending,
+    snapshotPlanId,
+    requestedVersionId,
   ]);
 
   if (!value) return <>{fallback}</>;

@@ -432,19 +432,20 @@ export async function listResources(
           .eq("user_id", grant.ownerUserId)
           .is("deleted_at", null)
           .in("id", grant.scope.documents)
-      : Promise.resolve({ data: [] }),
+      : Promise.resolve({ data: [], error: null }),
     Promise.all(
       assetKinds.map(async (kind) => {
         const ids = grant.scope.assets
           .filter((asset) => asset.type === kind)
           .map((asset) => asset.id);
         if (ids.length === 0) return [];
-        const { data } = await db
+        const { data, error: assetError } = await db
           .from(TABLE_BY_KIND[kind])
           .select("id, name, category")
           .eq("user_id", grant.ownerUserId)
           .is("deleted_at", null)
           .in("id", ids);
+        if (assetError) throw assetError;
         return (data ?? []).map((row) => ({
           id: row.id,
           type: kind,
@@ -460,9 +461,11 @@ export async function listResources(
           .eq("user_id", grant.ownerUserId)
           .is("deleted_at", null)
           .in("id", grant.scope.videos)
-      : Promise.resolve({ data: [] }),
+      : Promise.resolve({ data: [], error: null }),
     grant.scope.planSections.length ? latestFinalized(db, grant) : Promise.resolve(null),
   ]);
+  if (documentsResult.error) throw documentsResult.error;
+  if (videosResult.error) throw videosResult.error;
 
   const documents = (documentsResult.data ?? []).map((row) => ({
     id: row.id,

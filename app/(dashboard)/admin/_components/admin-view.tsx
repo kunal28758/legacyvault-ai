@@ -70,7 +70,7 @@ export function AdminView() {
   const analytics = useAdminAnalytics(30);
   const operations = useAdminOperations();
 
-  if (analytics.isError || users.isError) {
+  if (analytics.isError || users.isError || operations.isError) {
     return (
       <div className="space-y-6">
         <PageHeader
@@ -84,6 +84,7 @@ export function AdminView() {
           onRetry={() => {
             void analytics.refetch();
             void users.refetch();
+            void operations.refetch();
           }}
         />
       </div>
@@ -270,6 +271,14 @@ function AccountDetail({ id }: { id: string }) {
   const reverified = useReverifiedAction();
   const now = useNow(60_000);
   const [confirm, setConfirm] = useState<"role" | "mfa" | null>(null);
+
+  if (detail.isError) {
+    return (
+      <div className="p-6">
+        <ErrorState title="Could not load account details" onRetry={() => void detail.refetch()} />
+      </div>
+    );
+  }
 
   if (detail.isPending || !detail.data) {
     return (
@@ -541,11 +550,17 @@ function PlatformAudit() {
       </div>
       <Card className="glass">
         <CardContent className="p-5">
-          <ActivityFeed
-            items={audit.data?.items ?? []}
-            limit={40}
-            emptyTitle="Nothing matches that filter"
-          />
+          {audit.isError ? (
+            <ErrorState title="Could not load audit trail" onRetry={() => void audit.refetch()} />
+          ) : audit.isPending ? (
+            <PageSkeleton stats={0} />
+          ) : (
+            <ActivityFeed
+              items={audit.data?.items ?? []}
+              limit={40}
+              emptyTitle="Nothing matches that filter"
+            />
+          )}
         </CardContent>
       </Card>
     </>

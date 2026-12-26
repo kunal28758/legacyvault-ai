@@ -104,11 +104,13 @@ export function LifeEventsView() {
       recordedAt: new Date().toISOString(),
       done: [],
     };
-    await save([event, ...events], `${LIFE_EVENT_CATALOGUE[adding].label} recorded`).catch(
-      () => {},
-    );
-    setAdding(null);
-    setOccurredOn("");
+    try {
+      await save([event, ...events], `${LIFE_EVENT_CATALOGUE[adding].label} recorded`);
+      setAdding(null);
+      setOccurredOn("");
+    } catch {
+      // Toast already shown by save(); keep dialog and date intact for retry.
+    }
   };
 
   const toggleStep = (event: StoredLifeEvent, stepId: string) => {

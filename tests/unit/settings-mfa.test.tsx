@@ -27,6 +27,7 @@ const openUserProfile = vi.hoisted(() => vi.fn());
 const clerkState = vi.hoisted(() => ({ twoFactorEnabled: false }));
 vi.mock("@clerk/nextjs", () => ({
   useClerk: () => ({ openUserProfile, __internal_openReverification: vi.fn() }),
+  useSession: () => ({ session: { id: "sess-1" } }),
   useUser: () => ({
     isLoaded: true,
     user: {

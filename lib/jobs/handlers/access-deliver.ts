@@ -46,14 +46,14 @@ export const accessDeliverHandler: JobHandler = async (job, db) => {
 
   const { data: owner, error: ownerError } = await db
     .from("users")
-    .select("name, email, deleted_at")
+    .select("name, email, deleted_at, deletion_requested_at")
     .eq("id", beneficiary.user_id)
     .maybeSingle();
   if (ownerError) throw ownerError;
   if (!owner) throw new Error("owner not found for access delivery");
-  if (owner.deleted_at) {
-    // Deleted while this was queued (0012): nothing may be granted any more.
-    logger.info({ jobId: job.id }, "access delivery skipped: owner account is deleted");
+  if (owner.deleted_at || owner.deletion_requested_at) {
+    // Deleted or in deletion grace period: nothing may be granted any more.
+    logger.info({ jobId: job.id }, "access delivery skipped: owner account is closing");
     return;
   }
 
