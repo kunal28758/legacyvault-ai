@@ -305,6 +305,11 @@ export function PlaybookView() {
                   if (value) setCadence(value);
                 }}
                 disabled={update.isPending}
+                items={[
+                  { value: "3", label: "3 months (Quarterly)" },
+                  { value: "6", label: "6 months (Semi-annual)" },
+                  { value: "12", label: "12 months (Annual)" },
+                ]}
               >
                 <SelectTrigger id="review-cadence" className="w-44">
                   <SelectValue />
@@ -515,6 +520,10 @@ export function PlaybookView() {
                   onValueChange={(v) => {
                     if (v) setAction(v as DigitalWishAction);
                   }}
+                  items={DIGITAL_WISH_ACTIONS.map((opt) => ({
+                    value: opt,
+                    label: DIGITAL_ACTION_LABELS[opt],
+                  }))}
                 >
                   <SelectTrigger id={field.id} aria-describedby={field["aria-describedby"]}>
                     <SelectValue />

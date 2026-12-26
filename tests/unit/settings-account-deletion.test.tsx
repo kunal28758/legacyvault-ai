@@ -20,6 +20,7 @@ vi.mock("next/navigation", () => ({
 const signOut = vi.hoisted(() => vi.fn(async (_options?: { redirectUrl?: string }) => undefined));
 vi.mock("@clerk/nextjs", () => ({
   useClerk: () => ({ signOut, openUserProfile: vi.fn(), __internal_openReverification: vi.fn() }),
+  useSession: () => ({ session: { id: "sess-1" } }),
   useUser: () => ({
     isLoaded: true,
     user: { id: "clerk_user_1", twoFactorEnabled: true, getSessions: async () => [] },

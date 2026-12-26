@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useClerk, useUser } from "@clerk/nextjs";
+import { useClerk, useSession, useUser } from "@clerk/nextjs";
 import { useTheme } from "next-themes";
 import {
   AlertTriangle,
@@ -35,6 +35,7 @@ const MfaManagementCard = dynamic(
 );
 import { FormField } from "@/components/shared/form-field";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { ErrorState } from "@/components/shared/error-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageSkeleton } from "@/components/shared/loading-skeleton";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -167,6 +168,8 @@ export function SettingsView({
   // and opens its own UI for changes. The mirror the dashboard/security score
   // read is re-synced below when Clerk's state moves ahead of it.
   const { user: clerkUser } = useUser();
+  const { session } = useSession();
+  const currentSessionId = session?.id ?? null;
   const clerk = useClerk();
   const { mutate: syncMirror } = useRefreshProfile();
   const liveMfaEnabled = clerkUser?.twoFactorEnabled ?? profile.data?.mfaEnabled ?? false;
@@ -185,6 +188,22 @@ export function SettingsView({
   }, [clerkMfa, mirroredMfa, syncMirror]);
 
   if (profile.isPending) return <PageSkeleton stats={0} />;
+  if (profile.isError || !profile.data) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="System"
+          title="Settings"
+          description="Profile, security, alerts, and data controls."
+        />
+        <ErrorState
+          title="Could not load your settings"
+          description="We stopped before rendering defaults so none of your saved preferences can be overwritten."
+          onRetry={() => void profile.refetch()}
+        />
+      </div>
+    );
+  }
 
   const prefs = {
     ...DEFAULT_PREFERENCES,
@@ -550,8 +569,17 @@ export function SettingsView({
                       updatePreferences({
                         reminderChannels: {
                           ...(prefs.reminderChannels ?? {}),
+                          webhookUrl:
+                            (webhookDraft ?? prefs.reminderChannels?.webhookUrl ?? "").trim() ||
+                            null,
+                          phone: (phoneDraft ?? prefs.reminderChannels?.phone ?? "").trim() || null,
                           smsEnabled: Boolean(v),
                         },
+                      }).then((ok) => {
+                        if (ok) {
+                          setWebhookDraft(null);
+                          setPhoneDraft(null);
+                        }
                       })
                     }
                   />
@@ -569,8 +597,17 @@ export function SettingsView({
                       updatePreferences({
                         reminderChannels: {
                           ...(prefs.reminderChannels ?? {}),
+                          webhookUrl:
+                            (webhookDraft ?? prefs.reminderChannels?.webhookUrl ?? "").trim() ||
+                            null,
+                          phone: (phoneDraft ?? prefs.reminderChannels?.phone ?? "").trim() || null,
                           whatsappEnabled: Boolean(v),
                         },
+                      }).then((ok) => {
+                        if (ok) {
+                          setWebhookDraft(null);
+                          setPhoneDraft(null);
+                        }
                       })
                     }
                   />
@@ -737,14 +774,15 @@ export function SettingsView({
             </CardHeader>
             <CardContent>
               <ul className="space-y-2">
-                {clerkSessions.sessions.map((session) => {
-                  const info = session.latestActivity;
+                {clerkSessions.sessions.map((s) => {
+                  const info = s.latestActivity;
                   const deviceLabel = info?.deviceType ?? "Unknown device";
                   const Icon = /phone|mobile|android|ios/i.test(deviceLabel) ? Smartphone : Monitor;
                   const place = [info?.city, info?.country].filter(Boolean).join(", ");
+                  const isCurrent = s.id === currentSessionId;
                   return (
                     <li
-                      key={session.id}
+                      key={s.id}
                       className="flex items-center gap-3 rounded-lg border border-border p-3"
                     >
                       <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
@@ -753,26 +791,33 @@ export function SettingsView({
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium">
                           {info?.browserName ?? "Browser"} · {deviceLabel}
+                          {isCurrent && (
+                            <span className="ml-2 rounded-full bg-success/15 px-2 py-0.5 text-[11px] font-medium text-success">
+                              This device
+                            </span>
+                          )}
                         </p>
                         <p className="text-xs text-muted-foreground">
                           {place ? `${place} · ` : ""}active{" "}
-                          {formatRelative(session.lastActiveAt.toISOString(), now)}
+                          {formatRelative(s.lastActiveAt.toISOString(), now)}
                         </p>
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={async () => {
-                          try {
-                            await clerkSessions.revoke(session.id);
-                            toast.success("Session revoked");
-                          } catch {
-                            toast.error("Could not revoke that session.");
-                          }
-                        }}
-                      >
-                        Revoke
-                      </Button>
+                      {!isCurrent && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={async () => {
+                            try {
+                              await clerkSessions.revoke(s.id);
+                              toast.success("Session revoked");
+                            } catch {
+                              toast.error("Could not revoke that session.");
+                            }
+                          }}
+                        >
+                          Revoke
+                        </Button>
+                      )}
                     </li>
                   );
                 })}

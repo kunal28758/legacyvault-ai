@@ -322,10 +322,10 @@ function FinalizedSnapshot() {
 
 /* Step 7 — confirmation (T224) */
 export function ConfirmationStep() {
-  const { plan, versions, createNewDraft, goTo, busy } = useWizard();
+  const { plan, versions, snapshot, createNewDraft, goTo, busy } = useWizard();
   const downloadPdf = useDownloadPlanPdf();
   const [exporting, setExporting] = useState(false);
-  const latest = versions[0];
+  const latest = (snapshot ? versions.find((v) => v.id === snapshot.id) : undefined) ?? versions[0];
   const finalized = plan.status === "FINALIZED";
 
   if (!finalized) {

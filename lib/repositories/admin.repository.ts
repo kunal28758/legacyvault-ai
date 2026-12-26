@@ -60,8 +60,14 @@ export async function listUsers(
   let builder = serviceDb.from("users").select(USER_COLUMNS, { count: "exact" });
 
   if (query.search) {
-    const term = `%${query.search.replace(/[%_]/g, (match) => `\\${match}`)}%`;
-    builder = builder.or(`email.ilike.${term},name.ilike.${term}`);
+    const sanitized = query.search
+      .replace(/[^\p{L}\p{N}\s.@_-]/gu, " ")
+      .trim()
+      .slice(0, 60);
+    if (sanitized) {
+      const term = `%${sanitized.replace(/[%_]/g, (match) => `\\${match}`)}%`;
+      builder = builder.or(`email.ilike.${term},name.ilike.${term}`);
+    }
   }
 
   const from = (query.page - 1) * query.limit;
@@ -204,12 +210,12 @@ export async function analytics(
     pendingDeletion,
     superAdmins,
     active,
-    recentResult,
+    recentUsers,
     documents,
     videos,
     switchesActive,
     switchesReleased,
-    switchesHeld,
+    switchesHeldResult,
     emergencyPending,
     queued,
     running,
@@ -228,21 +234,17 @@ export async function analytics(
     countWhere(serviceDb, "users", [
       ["gte", "last_login_at", new Date(now.getTime() - 30 * DAY_MS).toISOString()],
     ]),
-    serviceDb
-      .from("users")
-      .select("created_at")
-      .gte("created_at", since)
-      .order("created_at", { ascending: true })
-      .limit(5000),
+    fetchRecentUsers(serviceDb, since),
     sizeOf(serviceDb, "documents"),
     sizeOf(serviceDb, "video_messages"),
     countWhere(serviceDb, "dead_man_switches", [["eq", "status", "ACTIVE"]]),
     countWhere(serviceDb, "dead_man_switches", [["eq", "status", "RELEASED"]]),
-    // At the release point, but no owner warning confirmed delivered (0009).
-    countWhere(serviceDb, "dead_man_switches", [
-      ["eq", "status", "ESCALATING"],
-      ["not_is", "release_held_at", null],
-    ]),
+    // At the release point, but no owner warning confirmed delivered (0009/0018).
+    serviceDb
+      .from("dead_man_switches")
+      .select("id", { head: true, count: "exact" })
+      .in("status", ["ESCALATING", "RELEASING"])
+      .not("release_held_at", "is", null),
     countWhere(serviceDb, "emergency_access_requests", [["eq", "status", "VERIFIED"]]),
     countWhere(serviceDb, "jobs", [["eq", "status", "QUEUED"]]),
     countWhere(serviceDb, "jobs", [["eq", "status", "RUNNING"]]),
@@ -253,13 +255,14 @@ export async function analytics(
     ]),
   ]);
 
-  if (recentResult.error) throw recentResult.error;
+  if (switchesHeldResult.error) throw switchesHeldResult.error;
+  const switchesHeld = switchesHeldResult.count ?? 0;
   const byDay = new Map<string, number>();
   for (let offset = days - 1; offset >= 0; offset -= 1) {
     byDay.set(new Date(now.getTime() - offset * DAY_MS).toISOString().slice(0, 10), 0);
   }
-  for (const row of recentResult.data ?? []) {
-    const day = row.created_at.slice(0, 10);
+  for (const createdAt of recentUsers) {
+    const day = createdAt.slice(0, 10);
     if (byDay.has(day)) byDay.set(day, (byDay.get(day) ?? 0) + 1);
   }
 
@@ -292,22 +295,46 @@ async function countWhere(
   return count ?? 0;
 }
 
-/** Storage usage from the rows that own the objects, not from the bucket API. */
+/** Paginates recent user sign-ups past PostgREST's 1,000-row cap. */
+async function fetchRecentUsers(serviceDb: TypedSupabaseClient, since: string): Promise<string[]> {
+  const out: string[] = [];
+  const pageSize = 1000;
+  for (let from = 0; from < 50_000; from += pageSize) {
+    const { data, error } = await serviceDb
+      .from("users")
+      .select("created_at")
+      .gte("created_at", since)
+      .order("created_at", { ascending: true })
+      .range(from, from + pageSize - 1);
+    if (error) throw error;
+    const rows = data ?? [];
+    for (const row of rows) out.push(row.created_at);
+    if (rows.length < pageSize) break;
+  }
+  return out;
+}
+
+/** Storage usage from the rows that own the objects, paginated past 1,000 rows. */
 async function sizeOf(
   serviceDb: TypedSupabaseClient,
   table: "documents" | "video_messages",
 ): Promise<{ count: number; bytes: number }> {
-  const { data, error } = await serviceDb
-    .from(table)
-    .select("size_bytes")
-    .is("deleted_at", null)
-    .limit(20_000);
-  if (error) throw error;
-  const rows = data ?? [];
-  return {
-    count: rows.length,
-    bytes: rows.reduce((sum, row) => sum + (row.size_bytes ?? 0), 0),
-  };
+  let count = 0;
+  let bytes = 0;
+  const pageSize = 1000;
+  for (let from = 0; from < 100_000; from += pageSize) {
+    const { data, error } = await serviceDb
+      .from(table)
+      .select("size_bytes")
+      .is("deleted_at", null)
+      .range(from, from + pageSize - 1);
+    if (error) throw error;
+    const rows = data ?? [];
+    count += rows.length;
+    bytes += rows.reduce((sum, row) => sum + (row.size_bytes ?? 0), 0);
+    if (rows.length < pageSize) break;
+  }
+  return { count, bytes };
 }
 
 /** What an operator may need to act on (ADR-014 § 6, ADR-006). */

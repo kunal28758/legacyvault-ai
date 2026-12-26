@@ -26,6 +26,7 @@ import {
 import { ActivityFeed } from "@/components/shared/activity-feed";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
 import { PageHeader, SectionHeading } from "@/components/shared/page-header";
 import { PageSkeleton } from "@/components/shared/loading-skeleton";
 import { StatCard } from "@/components/shared/stat-card";
@@ -120,6 +121,21 @@ export function EmergencyAccessView() {
   const [removeTarget, setRemoveTarget] = useState<EmergencyContact | null>(null);
 
   if (!ready) return <PageSkeleton stats={3} />;
+  if (overview.isError) {
+    return (
+      <div className="space-y-8">
+        <PageHeader
+          eyebrow="Protection"
+          title="Emergency access"
+          description="OTP-verified requests with approval or timeout rules."
+        />
+        <ErrorState
+          title="Could not load emergency access"
+          onRetry={() => void overview.refetch()}
+        />
+      </div>
+    );
+  }
 
   const scopeNamesFor = (scope: AccessScope) => {
     const described = describeScope(scope, scopeCatalog);

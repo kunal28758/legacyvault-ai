@@ -375,6 +375,7 @@ export function CopilotActionCard({
   const [eaTimeoutHours, setEaTimeoutHours] = useState(
     String(plan.emergencyContact?.timeoutHours ?? 48),
   );
+  const [eaPlanSections, setEaPlanSections] = useState<string[]>([]);
 
   // Life event state
   const [lifeEventType, setLifeEventType] = useState<LifeEventType>(
@@ -789,13 +790,31 @@ export function CopilotActionCard({
       setErrorMsg("Select an eligible beneficiary first.");
       return;
     }
-    const hours =
-      eaTimeoutRule === "WAIT" ? null : Math.min(Math.max(Number(eaTimeoutHours) || 48, 1), 168);
+    if (eaPlanSections.length === 0) {
+      setErrorMsg(
+        "Select at least one plan section to share, or configure documents/assets on Emergency Access.",
+      );
+      return;
+    }
+    const parsedHours = Number(eaTimeoutHours);
+    if (
+      eaTimeoutRule !== "WAIT" &&
+      (!Number.isInteger(parsedHours) || parsedHours < 1 || parsedHours > 168)
+    ) {
+      setErrorMsg("Enter whole timeout hours between 1 and 168.");
+      return;
+    }
+    const hours = eaTimeoutRule === "WAIT" ? null : parsedHours;
 
     await runAction("Could not configure emergency contact.", async () => {
       await apiClient.post("/emergency-access/contacts", {
         beneficiaryId: eaBeneficiaryId,
-        accessScope: { documents: [], assets: [], videos: [], planSections: [] },
+        accessScope: {
+          documents: [],
+          assets: [],
+          videos: [],
+          planSections: eaPlanSections,
+        },
         onTimeout: eaTimeoutRule,
         timeoutHours: hours,
         requestExpiryHours: 72,
@@ -1949,6 +1968,34 @@ export function CopilotActionCard({
                   />
                 </div>
               )}
+              <fieldset className="space-y-1.5 sm:col-span-2">
+                <legend className="text-[11px] font-medium">
+                  Plan sections to share (at least 1 required)
+                </legend>
+                <div className="flex flex-wrap gap-x-3 gap-y-1.5">
+                  {[
+                    ["personal-details", "Personal details"],
+                    ["family-information", "Family info"],
+                    ["beneficiaries", "Beneficiaries"],
+                    ["special-wishes", "Special wishes"],
+                  ].map(([value, label]) => (
+                    <label key={value} className="inline-flex items-center gap-1.5 text-[11px]">
+                      <input
+                        type="checkbox"
+                        checked={eaPlanSections.includes(value!)}
+                        onChange={(e) =>
+                          setEaPlanSections((prev) =>
+                            e.target.checked
+                              ? [...prev, value!]
+                              : prev.filter((item) => item !== value),
+                          )
+                        }
+                      />
+                      {label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
             </div>
           )}
 
@@ -2084,6 +2131,12 @@ export function CopilotActionCard({
                 <Label className="text-[11px]">Will action</Label>
                 <select
                   aria-label="Will action"
+                  disabled={Boolean(plan.confirmationToken)}
+                  title={
+                    plan.confirmationToken
+                      ? "Locked to match your confirmation. Re-run the command to change."
+                      : undefined
+                  }
                   value={willActionMode}
                   onChange={(e) => setWillActionMode(e.target.value as WillActionMode)}
                   className={SELECT_CLS}
@@ -2356,6 +2409,12 @@ export function CopilotActionCard({
               <Label className="text-[11px]">Dead Man&apos;s Switch action</Label>
               <select
                 aria-label="DMS control action"
+                disabled={Boolean(plan.confirmationToken)}
+                title={
+                  plan.confirmationToken
+                    ? "Locked to match your confirmation. Re-run the command to change."
+                    : undefined
+                }
                 value={dmsControlMode}
                 onChange={(e) => setDmsControlMode(e.target.value as DmsControlMode)}
                 className={SELECT_CLS}
@@ -2404,6 +2463,12 @@ export function CopilotActionCard({
                 <Label className="text-[11px]">Decision</Label>
                 <select
                   aria-label="Emergency decision"
+                  disabled={Boolean(plan.confirmationToken)}
+                  title={
+                    plan.confirmationToken
+                      ? "Locked to match your confirmation. Re-run the command to change."
+                      : undefined
+                  }
                   value={eaDecision}
                   onChange={(e) => setEaDecision(e.target.value as "APPROVE" | "DENY")}
                   className={SELECT_CLS}
@@ -2420,6 +2485,12 @@ export function CopilotActionCard({
               <Label className="text-[11px]">Export format</Label>
               <select
                 aria-label="Export format"
+                disabled={Boolean(plan.confirmationToken)}
+                title={
+                  plan.confirmationToken
+                    ? "Locked to match your confirmation. Re-run the command to change."
+                    : undefined
+                }
                 value={exportFormat}
                 onChange={(e) => setExportFormat(e.target.value as "xlsx" | "csv")}
                 className={SELECT_CLS}

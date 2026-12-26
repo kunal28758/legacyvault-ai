@@ -319,6 +319,7 @@ function scopeSummary(token: AccessTokenSummary): string {
     [token.scope.documents.length, "document"],
     [token.scope.assets.length, "asset"],
     [token.scope.videos.length, "video"],
+    [token.scope.planSections.length, "plan section"],
   ] as const;
   return (
     parts

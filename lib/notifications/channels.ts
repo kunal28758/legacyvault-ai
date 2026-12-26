@@ -1,8 +1,58 @@
 import "server-only";
 
+import { lookup } from "node:dns/promises";
+import { isIP } from "node:net";
+
 import { getEnvGroup } from "@/lib/config/env";
 import { logger } from "@/lib/observability/logger";
 import { isSafePublicHttpsUrl } from "@/lib/validators/user.validators";
+
+function isPrivateIp(address: string): boolean {
+  const family = isIP(address);
+  if (family === 4) {
+    const parts = address.split(".").map(Number);
+    const a = parts[0] ?? 0;
+    const b = parts[1] ?? 0;
+    return (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      a >= 224
+    );
+  }
+  if (family === 6) {
+    const lower = address.toLowerCase();
+    return (
+      lower === "::" ||
+      lower === "::1" ||
+      lower.startsWith("fe80:") ||
+      lower.startsWith("fc") ||
+      lower.startsWith("fd") ||
+      lower.startsWith("::ffff:")
+    );
+  }
+  return true;
+}
+
+async function resolvesToPublicIp(webhookUrl: string): Promise<boolean> {
+  let host: string;
+  try {
+    host = new URL(webhookUrl).hostname.replace(/^\[|\]$/g, "");
+  } catch {
+    return false;
+  }
+  if (isIP(host)) return !isPrivateIp(host);
+  try {
+    const records = await lookup(host, { all: true });
+    return records.length > 0 && records.every((record) => !isPrivateIp(record.address));
+  } catch {
+    return false;
+  }
+}
 
 export interface ReminderChannelsConfig {
   webhookUrl?: string | null;
@@ -42,11 +92,13 @@ export async function sendReminderWebhook(
   payload: { event: string; title: string; message: string; sentAt: string },
 ): Promise<boolean> {
   if (!isSafePublicHttpsUrl(webhookUrl)) return false;
+  if (!(await resolvesToPublicIp(webhookUrl))) return false;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 5_000);
   try {
     const response = await fetch(webhookUrl, {
       method: "POST",
+      redirect: "error",
       headers: {
         "Content-Type": "application/json",
         "X-LegacyVault-Event": payload.event,

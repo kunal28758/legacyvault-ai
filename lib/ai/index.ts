@@ -234,8 +234,11 @@ async function run<T>(
     if (budget.aborted) throw budgetSpent(lastError?.provider ?? null);
     const started = Date.now();
 
-    const attemptTimeout = AbortSignal.timeout(30_000);
-    const signals: AbortSignal[] = [budget, attemptTimeout];
+    // Non-streaming OCR and Will Generation can take up to ~90 s; streaming replies
+    // must not be aborted mid-stream at 30 s — the chain budget (150 s) guards total time.
+    const attemptTimeout = operation === "stream" ? null : AbortSignal.timeout(90_000);
+    const signals: AbortSignal[] = [budget];
+    if (attemptTimeout) signals.push(attemptTimeout);
     if (request.signal) signals.push(request.signal);
     const bounded: AIRequest = {
       ...request,
@@ -252,7 +255,7 @@ async function run<T>(
       const cause =
         budget.aborted && !callerCancelled
           ? budgetSpent(provider.name)
-          : attemptTimeout.aborted && !callerCancelled
+          : attemptTimeout?.aborted && !callerCancelled
             ? new AIProviderError(
                 "TIMEOUT",
                 provider.name,

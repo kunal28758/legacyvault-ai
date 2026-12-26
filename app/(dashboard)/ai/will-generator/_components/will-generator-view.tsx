@@ -153,7 +153,7 @@ export function WillGeneratorView() {
     try {
       const updated = await regenerateDraft.mutateAsync({
         instructions: regenInstructions,
-        jurisdiction,
+        jurisdiction: detail?.currentVersion?.content?.jurisdiction ?? "",
       });
       setEditing(buildEditableState(updated));
       setRegenInstructions("");
@@ -193,6 +193,10 @@ export function WillGeneratorView() {
 
   function appendClause(clause: { title: string; clauseText: string }) {
     if (!currentEditor || isLocked) return;
+    if (currentEditor.sections.length >= 12) {
+      toast.error("A draft can have at most 12 sections.");
+      return;
+    }
     setEditing({
       ...currentEditor,
       sections: [

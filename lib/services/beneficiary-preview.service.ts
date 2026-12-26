@@ -118,7 +118,7 @@ export async function previewAsBeneficiary(
   } else {
     const { data: eaConfig, error } = await db
       .from("emergency_access_configs")
-      .select("access_scope, on_timeout, timeout_hours")
+      .select("status, access_scope, on_timeout, timeout_hours")
       .eq("user_id", user.id)
       .eq("beneficiary_id", beneficiaryId)
       .is("deleted_at", null)
@@ -127,6 +127,9 @@ export async function previewAsBeneficiary(
     if (!eaConfig) {
       eligible = false;
       reasons.push("This person is not configured as an emergency contact.");
+    } else if (eaConfig.status !== "ACTIVE") {
+      eligible = false;
+      reasons.push("This emergency contact is currently inactive.");
     } else {
       scope = parseScope(eaConfig.access_scope);
     }
@@ -143,17 +146,18 @@ export async function previewAsBeneficiary(
           .eq("user_id", user.id)
           .is("deleted_at", null)
           .in("id", scope.documents)
-      : Promise.resolve({ data: [] }),
+      : Promise.resolve({ data: [], error: null }),
     Promise.all(
       assetKinds.map(async (kind) => {
         const ids = scope.assets.filter((a) => a.type === kind).map((a) => a.id);
         if (ids.length === 0) return [];
-        const { data } = await db
+        const { data, error: assetError } = await db
           .from(ASSET_TABLE[kind])
           .select("id, name, category")
           .eq("user_id", user.id)
           .is("deleted_at", null)
           .in("id", ids);
+        if (assetError) throw assetError;
         return (data ?? []).map((row) => ({
           id: row.id,
           type: kind,
@@ -169,9 +173,11 @@ export async function previewAsBeneficiary(
           .eq("user_id", user.id)
           .is("deleted_at", null)
           .in("id", scope.videos)
-      : Promise.resolve({ data: [] }),
+      : Promise.resolve({ data: [], error: null }),
     scope.planSections.length > 0 ? planRepository.list(db, user.id) : Promise.resolve(null),
   ]);
+  if (documentsResult.error) throw documentsResult.error;
+  if (allVideosResult.error) throw allVideosResult.error;
 
   const documents = (documentsResult.data ?? []).map((r) => ({
     id: r.id,

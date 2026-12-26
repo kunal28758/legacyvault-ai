@@ -35,6 +35,7 @@ const UploadDialog = dynamic(
   { ssr: false },
 );
 import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
 import { FormField } from "@/components/shared/form-field";
 import {
   ScopePicker,
@@ -247,6 +248,22 @@ export function DeadManSwitchView() {
   }, [refetchSecurityStatus]);
 
   if (switchQuery.isPending) return <PageSkeleton stats={0} />;
+  if (switchQuery.isError) {
+    return (
+      <div className="space-y-8">
+        <PageHeader
+          eyebrow="Protection"
+          title="Dead Man’s Switch"
+          description="Check-in release workflow. Warn, grace period, notify contacts — stop anytime with a check-in."
+        />
+        <ErrorState
+          title="Could not load Dead Man’s Switch"
+          description="We will not display a disabled state while the server status is unavailable."
+          onRetry={() => void switchQuery.refetch()}
+        />
+      </div>
+    );
+  }
 
   const mfaKnown = securityStatus.isSuccess || clerkUser !== undefined;
   const mfaEnrolled = securityStatus.isSuccess

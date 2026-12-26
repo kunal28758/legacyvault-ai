@@ -40,7 +40,6 @@ import {
   DIGITAL_CATEGORIES,
   FINANCIAL_CATEGORIES,
   PHYSICAL_CATEGORIES,
-  assetTotal,
   hasSensitiveFields,
 } from "@/lib/assets/meta";
 import { assetHref } from "@/lib/client/legacy-graph";
@@ -186,8 +185,27 @@ export function AssetListView({ kind }: { kind: AssetKind }) {
         />
         <StatCard
           label="Estimated total"
-          value={ready ? formatCompactCurrency(assetTotal(assets)) : "—"}
-          hint="Sum of estimated values"
+          value={
+            ready
+              ? (() => {
+                  const totals = new Map<string, number>();
+                  for (const item of assets) {
+                    if (item.estimatedValue === null) continue;
+                    const code = item.currency || "INR";
+                    totals.set(code, (totals.get(code) ?? 0) + item.estimatedValue);
+                  }
+                  if (totals.size === 0) return formatCompactCurrency(0);
+                  if (totals.size === 1) {
+                    const [currency, amount] = [...totals.entries()][0]!;
+                    return formatCompactCurrency(amount, currency);
+                  }
+                  return [...totals.entries()]
+                    .map(([currency, amount]) => formatCompactCurrency(amount, currency))
+                    .join(" + ");
+                })()
+              : "—"
+          }
+          hint="Grouped by currency"
           accent="blue"
         />
         <StatCard
