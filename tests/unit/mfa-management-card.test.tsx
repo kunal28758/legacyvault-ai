@@ -185,6 +185,41 @@ describe("MfaManagementCard", () => {
     await waitFor(() => expect(clerkMocks.revokeCalls).toBe(1));
   });
 
+  it("opens Clerk reverification modal and retries createTOTP on session_reverification_required", async () => {
+    clerkMocks.createTOTP
+      .mockRejectedValueOnce({
+        errors: [
+          {
+            code: "session_reverification_required",
+            message: "You need to provide additional verification to perform this operation",
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        secret: "JBSWY3DPEHPK3PXP",
+        uri: "otpauth://totp/LegacyVault:owner@example.com?secret=JBSWY3DPEHPK3PXP",
+      });
+    clerkMocks.openReverification.mockImplementation(
+      ({ afterVerification }: { afterVerification: () => void }) => {
+        afterVerification();
+      },
+    );
+
+    render(
+      <Providers>
+        <MfaManagementCard clerkEnabled liveMfaEnabled={false} returnTo={null} />
+      </Providers>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Set up authenticator app here/i }));
+
+    await screen.findByText(/JBSW Y3DP EHPK 3PXP/i);
+    expect(clerkMocks.openReverification).toHaveBeenCalledWith(
+      expect.objectContaining({ level: "first_factor" }),
+    );
+    expect(clerkMocks.createTOTP).toHaveBeenCalledTimes(2);
+  });
+
   it("rejects unsafe external returnTo paths (open-redirect defense)", () => {
     render(
       <Providers>

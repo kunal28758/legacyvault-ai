@@ -47,6 +47,28 @@ export class ReverificationCancelledError extends Error {
   }
 }
 
+function extractReverificationLevel(error: unknown): "first_factor" | "multi_factor" | null {
+  if (error instanceof ReverificationRequiredError) {
+    return error.level === "multi_factor" ? "multi_factor" : "first_factor";
+  }
+  if (error && typeof error === "object") {
+    const rec = error as {
+      errors?: Array<{ code?: string; message?: string; longMessage?: string }>;
+      message?: string;
+    };
+    const first = rec.errors?.[0];
+    const code = first?.code ?? "";
+    const msg = `${first?.message ?? ""} ${first?.longMessage ?? ""} ${rec.message ?? ""}`;
+    if (
+      code === "session_reverification_required" ||
+      /additional verification to perform this operation/i.test(msg)
+    ) {
+      return "first_factor";
+    }
+  }
+  return null;
+}
+
 export function useReverifiedAction(): <T>(action: () => Promise<T>) => Promise<T> {
   const clerk = useClerk();
 
@@ -55,7 +77,8 @@ export function useReverifiedAction(): <T>(action: () => Promise<T>) => Promise<
       try {
         return await action();
       } catch (error) {
-        if (!(error instanceof ReverificationRequiredError)) throw error;
+        const level = extractReverificationLevel(error);
+        if (!level) throw error;
 
         if (typeof clerk.__internal_openReverification !== "function" || clerk.loaded === false) {
           throw new ApiError(503, {
@@ -69,7 +92,7 @@ export function useReverifiedAction(): <T>(action: () => Promise<T>) => Promise<
           await new Promise<void>((resolve, reject) => {
             try {
               clerk.__internal_openReverification({
-                level: error.level === "multi_factor" ? "multi_factor" : "first_factor",
+                level,
                 afterVerification: resolve,
                 afterVerificationCancelled: () => reject(new ReverificationCancelledError()),
               });

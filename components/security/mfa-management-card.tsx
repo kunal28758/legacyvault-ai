@@ -129,7 +129,7 @@ export function MfaManagementCard({
     setActionError(null);
     setBusyAction("start_totp");
     try {
-      const resource = await clerkUser.createTOTP();
+      const resource = await reverified(() => clerkUser.createTOTP());
       if (!resource.secret || !resource.uri) {
         setActionError(
           "Your authentication session did not return a setup key. Open the Clerk account portal or sign in again to enroll.",
@@ -140,12 +140,14 @@ export function MfaManagementCard({
       setTotpCode("");
       setBackupCodes(null);
     } catch (error) {
-      setActionError(
-        formatClerkErrorMessage(
-          error,
-          "Could not start authenticator setup. You can also enroll directly in your Clerk account portal.",
-        ),
-      );
+      if (!isReverificationCancelled(error)) {
+        setActionError(
+          formatClerkErrorMessage(
+            error,
+            "Could not start authenticator setup. You can also enroll directly in your Clerk account portal.",
+          ),
+        );
+      }
     } finally {
       setBusyAction(null);
     }
@@ -186,18 +188,20 @@ export function MfaManagementCard({
     setActionError(null);
     setBusyAction("regen_codes");
     try {
-      const result = await clerkUser.createBackupCode();
+      const result = await reverified(() => clerkUser.createBackupCode());
       setBackupCodes(result.codes);
       setBackupCodesSavedAck(false);
       await syncSecurityState();
       toast.success("New one-time backup codes generated. Save them offline now.");
     } catch (error) {
-      setActionError(
-        formatClerkErrorMessage(
-          error,
-          "Could not regenerate backup codes right now. Try re-verifying in your Clerk portal.",
-        ),
-      );
+      if (!isReverificationCancelled(error)) {
+        setActionError(
+          formatClerkErrorMessage(
+            error,
+            "Could not regenerate backup codes right now. Try re-verifying in your Clerk portal.",
+          ),
+        );
+      }
     } finally {
       setBusyAction(null);
     }
