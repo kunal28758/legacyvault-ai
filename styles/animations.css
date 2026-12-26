@@ -79,8 +79,8 @@
 }
 
 @utility cv-auto {
-  content-visibility: visible;
-  contain: layout style;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 620px;
 }
 
 /* Crisp, zero-lag 2D GPU-composited scroll animations. Text stays at full opacity
@@ -211,13 +211,12 @@
 
 @keyframes lv-hero-3d-exit {
   from {
-    transform: perspective(1400px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
     opacity: 1;
   }
   to {
-    transform: perspective(1400px) translate3d(0, 32px, -30px) rotateX(8deg) rotateY(-4deg)
-      scale(0.94);
-    opacity: 0.72;
+    transform: translate3d(0, 26px, 0) scale(0.955);
+    opacity: 0.85;
   }
 }
 
@@ -294,34 +293,34 @@
 
 @keyframes lv-scroll-scale {
   from {
-    opacity: 0.24;
-    transform: perspective(1150px) translate3d(0, 42px, -28px) rotateX(7.5deg) scale(0.93);
+    opacity: 1;
+    transform: translate3d(0, 28px, 0) scale(0.95);
   }
   to {
     opacity: 1;
-    transform: perspective(1150px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes lv-scroll-left {
   from {
-    opacity: 0.24;
-    transform: perspective(1150px) translate3d(-44px, 20px, -26px) rotateY(9deg) scale(0.96);
+    opacity: 1;
+    transform: translate3d(-30px, 14px, 0) scale(0.975);
   }
   to {
     opacity: 1;
-    transform: perspective(1150px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes lv-scroll-right {
   from {
-    opacity: 0.24;
-    transform: perspective(1150px) translate3d(44px, 20px, -26px) rotateY(-9deg) scale(0.96);
+    opacity: 1;
+    transform: translate3d(30px, 14px, 0) scale(0.975);
   }
   to {
     opacity: 1;
-    transform: perspective(1150px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
@@ -427,15 +426,15 @@
 @supports not (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     [data-scroll-obs="pending"] {
-      opacity: 0.25;
-      transform: perspective(1150px) translate3d(0, 32px, -18px) scale(0.965);
+      opacity: 0.9;
+      transform: translate3d(0, 24px, 0) scale(0.97);
     }
     [data-scroll-obs="in"] {
       opacity: 1;
-      transform: perspective(1150px) translate3d(0, 0, 0) scale(1);
+      transform: translate3d(0, 0, 0) scale(1);
       transition:
-        opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+        opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
     }
   }
 }
@@ -509,14 +508,14 @@
   animation: lv-sweep 1.4s ease-in-out infinite;
 }
 
-/* Subtle drifting gradient for hero accents. */
+/* Subtle compositor-only breathing accent for hero highlights (zero text-mask repaint). */
 @keyframes lv-gradient-drift {
   0%,
   100% {
-    background-position: 0% 50%;
+    opacity: 0.92;
   }
   50% {
-    background-position: 100% 50%;
+    opacity: 1;
   }
 }
 
@@ -548,8 +547,7 @@
 }
 
 @utility animate-gradient-drift {
-  background-size: 200% 200%;
-  animation: lv-gradient-drift 12s ease-in-out infinite;
+  animation: lv-gradient-drift 6s ease-in-out infinite;
 }
 
 /* Skeleton shimmer: a soft blue-tinted light passing over the placeholder. */
@@ -600,18 +598,21 @@
   animation: lv-typing 1.2s ease-in-out infinite;
 }
 
-/* Shield glow for security visuals: a gentle pulse of the drop-shadow. */
+/* Shield glow for security visuals: static soft shadow + compositor-only breathe (zero per-frame blur repaint). */
 @keyframes lv-shield-glow {
   0%,
   100% {
-    filter: drop-shadow(0 0 6px color-mix(in oklch, var(--brand-blue) 35%, transparent));
+    opacity: 0.84;
+    transform: scale(1);
   }
   50% {
-    filter: drop-shadow(0 0 14px color-mix(in oklch, var(--brand-blue) 60%, transparent));
+    opacity: 1;
+    transform: scale(1.03);
   }
 }
 
 @utility animate-shield-glow {
+  filter: drop-shadow(0 0 8px color-mix(in oklch, var(--brand-blue) 42%, transparent));
   animation: lv-shield-glow 4s ease-in-out infinite;
 }
 
@@ -651,20 +652,19 @@
   animation: lv-visual-in 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Smooth subtle 3D floating tilt for the hero vault sculpture — calm, never seasick. */
+/* Smooth compositor-only vertical float for the hero vault frame (zero 3D re-rasterization). */
 @keyframes lv-subtle-float {
   0%,
   100% {
-    transform: perspective(1300px) translate3d(0, 0, 0) rotateX(0.8deg) rotateY(-1deg);
+    transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: perspective(1300px) translate3d(0, -8px, 6px) rotateX(-1deg) rotateY(1.2deg);
+    transform: translate3d(0, -7px, 0);
   }
 }
 
 @utility animate-subtle-float {
   animation: lv-subtle-float 7s ease-in-out infinite;
-  will-change: transform;
 }
 
 /* Slow concentric ring rotation for the Security Layers vault emblem. */
@@ -689,18 +689,19 @@
   animation: lv-spin-slow 58s linear infinite reverse;
 }
 
-/* Flowing dash along the Document Lifecycle SVG connector. */
+/* Calm compositor opacity pulse along the Document Lifecycle SVG connector (zero dash repaints). */
 @keyframes lv-flow-dash {
-  from {
-    stroke-dashoffset: 32;
+  0%,
+  100% {
+    opacity: 0.45;
   }
-  to {
-    stroke-dashoffset: 0;
+  50% {
+    opacity: 0.95;
   }
 }
 
 @utility animate-flow-dash {
-  animation: lv-flow-dash 2.2s linear infinite;
+  animation: lv-flow-dash 2.8s ease-in-out infinite;
 }
 
 /* Calm ring breathe for empty state medallions. */
@@ -834,7 +835,11 @@
   --lv-ga: 0;
   transform: perspective(1100px) rotateX(var(--lv-rx)) rotateY(var(--lv-ry));
   transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lv-tilt-3d:hover {
+    will-change: transform;
+  }
 }
 .lv-tilt-glare {
   background: radial-gradient(

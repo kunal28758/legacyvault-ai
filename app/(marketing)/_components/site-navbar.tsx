@@ -69,9 +69,9 @@ export function SiteNavbar({ isSignedIn }: { isSignedIn: boolean }) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 transition-[background-color,border-color] duration-200 will-change-transform",
+        "sticky top-0 z-40 transition-[background-color,border-color] duration-200",
         scrolled
-          ? "border-b border-glass-border bg-background/60 backdrop-blur-md backdrop-saturate-[145%]"
+          ? "border-b border-glass-border bg-background/60 backdrop-blur-[6px] backdrop-saturate-[125%]"
           : "border-b border-transparent bg-transparent",
       )}
     >

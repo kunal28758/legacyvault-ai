@@ -137,7 +137,7 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "sticky top-0 z-20 hidden h-dvh shrink-0 flex-col border-r border-glass-border bg-sidebar/55 backdrop-blur-md backdrop-saturate-[145%] transition-[width] duration-200 ease-out motion-reduce:transition-none lg:flex",
+          "sticky top-0 z-20 hidden h-dvh shrink-0 flex-col border-r border-glass-border bg-sidebar/55 backdrop-blur-[6px] backdrop-saturate-[125%] transition-[width] duration-200 ease-out motion-reduce:transition-none lg:flex",
           compact ? "w-[76px]" : "w-[264px]",
         )}
       >
@@ -163,7 +163,7 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
 
       <div className="relative flex min-w-0 flex-1 flex-col">
         {/* Header */}
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-glass-border bg-background/60 px-3 backdrop-blur-md backdrop-saturate-[145%] will-change-transform sm:gap-3 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-glass-border bg-background/60 px-3 backdrop-blur-[6px] backdrop-saturate-[125%] sm:gap-3 sm:px-6">
           <div
             aria-hidden
             className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent"

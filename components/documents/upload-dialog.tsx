@@ -405,38 +405,53 @@ function UploadForm({
                 />
               </Label>
               {zkEnabled && (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <FormField label="Encryption passphrase (min 8 chars)">
-                    {(fieldProps) => (
-                      <Input
-                        {...fieldProps}
-                        type="password"
-                        autoComplete="new-password"
-                        value={zkPassphrase}
-                        onChange={(e) => setZkPassphrase(e.target.value)}
-                        disabled={running}
-                      />
-                    )}
-                  </FormField>
-                  <FormField
-                    label="Confirm passphrase"
-                    error={
-                      zkConfirm && zkPassphrase !== zkConfirm
-                        ? "Passphrases do not match."
-                        : undefined
-                    }
-                  >
-                    {(fieldProps) => (
-                      <Input
-                        {...fieldProps}
-                        type="password"
-                        autoComplete="new-password"
-                        value={zkConfirm}
-                        onChange={(e) => setZkConfirm(e.target.value)}
-                        disabled={running}
-                      />
-                    )}
-                  </FormField>
+                <div className="space-y-2">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <FormField
+                      label="Encryption passphrase (min 8 chars)"
+                      error={
+                        zkPassphrase && zkPassphrase.length < 8
+                          ? "Passphrase must be at least 8 characters."
+                          : undefined
+                      }
+                    >
+                      {(fieldProps) => (
+                        <Input
+                          {...fieldProps}
+                          type="password"
+                          autoComplete="new-password"
+                          value={zkPassphrase}
+                          onChange={(e) => setZkPassphrase(e.target.value)}
+                          disabled={running}
+                        />
+                      )}
+                    </FormField>
+                    <FormField
+                      label="Confirm passphrase"
+                      error={
+                        zkConfirm && zkPassphrase !== zkConfirm
+                          ? "Passphrases do not match."
+                          : undefined
+                      }
+                    >
+                      {(fieldProps) => (
+                        <Input
+                          {...fieldProps}
+                          type="password"
+                          autoComplete="new-password"
+                          value={zkConfirm}
+                          onChange={(e) => setZkConfirm(e.target.value)}
+                          disabled={running}
+                        />
+                      )}
+                    </FormField>
+                  </div>
+                  {ready.some((item) => item.file.size > MAX_ZK_SOURCE_BYTES) && (
+                    <p role="alert" className="text-xs text-destructive">
+                      Files over 35 MB cannot use browser-side encryption. Remove large files or
+                      turn off encryption.
+                    </p>
+                  )}
                 </div>
               )}
             </div>
