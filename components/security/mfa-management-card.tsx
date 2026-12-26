@@ -402,7 +402,7 @@ export function MfaManagementCard({
                   Backup recovery codes
                 </span>
                 <StatusBadge tone={backupCodeEnabled ? "success" : "neutral"}>
-                  {backupCodeEnabled ? "Ready" : "Unavailable"}
+                  {backupCodeEnabled ? "Ready" : totpEnabled ? "Not generated" : "Requires 2FA"}
                 </StatusBadge>
               </div>
               <p className="text-xs text-muted-foreground">
