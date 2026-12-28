@@ -32,7 +32,7 @@ vi.mock("@/lib/repositories/access-token.repository", () => ({
 
 import { audit } from "@/lib/audit/audit.service";
 import type { AppUser } from "@/lib/auth/ensure-app-user";
-import { createUserClient } from "@/lib/db/server";
+import { createServiceClient, createUserClient } from "@/lib/db/server";
 import { emailConfigured } from "@/lib/email/client";
 import { sendAccessLinkEmail, sendDocumentSharedNoticeEmail } from "@/lib/email/send";
 import { logger } from "@/lib/observability/logger";
@@ -81,6 +81,7 @@ let db: ReturnType<typeof fakeDb>;
 beforeEach(() => {
   db = fakeDb({ data: TOKEN_ID, error: null });
   vi.mocked(createUserClient).mockResolvedValue(db as never);
+  vi.mocked(createServiceClient).mockReturnValue(db as never);
   vi.mocked(checkRateLimit).mockResolvedValue({
     allowed: true,
     limit: 5,
@@ -103,7 +104,8 @@ describe("issueDocumentShareLink", () => {
     });
 
     expect(checkRateLimit).toHaveBeenCalledWith({ policy: "sensitive", subject: user.id });
-    expect(db.rpc).toHaveBeenCalledWith("issue_document_share_token", {
+    expect(db.rpc).toHaveBeenCalledWith("issue_document_share_token_as_user", {
+      p_user_id: user.id,
       p_beneficiary_id: BENEFICIARY_ID,
       p_token_hash: expect.stringMatching(/^[0-9a-f]{64}$/),
       p_expires_at: expect.any(String),
@@ -149,6 +151,7 @@ describe("issueDocumentShareLink", () => {
       () => {
         db = fakeDb({ data: null, error: { code: "LV422", message: "SCOPE_EMPTY" } });
         vi.mocked(createUserClient).mockResolvedValue(db as never);
+        vi.mocked(createServiceClient).mockReturnValue(db as never);
       },
     ];
     for (const fail of failures) {
@@ -189,6 +192,7 @@ describe("issueDocumentShareLink", () => {
   it("sends nothing when the mint is refused", async () => {
     db = fakeDb({ data: null, error: { code: "LV422", message: "BENEFICIARY_INACTIVE" } });
     vi.mocked(createUserClient).mockResolvedValue(db as never);
+    vi.mocked(createServiceClient).mockReturnValue(db as never);
 
     await expect(issueDocumentShareLink(user, BENEFICIARY_ID, "corr")).resolves.toEqual({
       emailSent: false,
@@ -230,6 +234,7 @@ describe("issueDocumentShareLink", () => {
       error: { code: "LV409", message: "SHARE_LINK_ALREADY_LIVE", details: "{}" },
     });
     vi.mocked(createUserClient).mockResolvedValue(db as never);
+    vi.mocked(createServiceClient).mockReturnValue(db as never);
     vi.mocked(sendDocumentSharedNoticeEmail).mockResolvedValue({
       providerMessageId: "msg_notice",
       provider: "brevo",
@@ -262,6 +267,7 @@ describe("issueDocumentShareLink", () => {
   it("still reports the reuse when the notice cannot be sent", async () => {
     db = fakeDb({ data: null, error: { code: "LV409", message: "SHARE_LINK_ALREADY_LIVE" } });
     vi.mocked(createUserClient).mockResolvedValue(db as never);
+    vi.mocked(createServiceClient).mockReturnValue(db as never);
     vi.mocked(sendDocumentSharedNoticeEmail).mockRejectedValue(new Error("provider down"));
 
     await expect(issueDocumentShareLink(user, BENEFICIARY_ID, "corr")).resolves.toEqual({
@@ -274,6 +280,7 @@ describe("issueDocumentShareLink", () => {
   it("treats any other refusal as no link, not as a reuse", async () => {
     db = fakeDb({ data: null, error: { code: "LV409", message: "SOMETHING_ELSE" } });
     vi.mocked(createUserClient).mockResolvedValue(db as never);
+    vi.mocked(createServiceClient).mockReturnValue(db as never);
 
     await expect(issueDocumentShareLink(user, BENEFICIARY_ID, "corr")).resolves.toEqual({
       emailSent: false,

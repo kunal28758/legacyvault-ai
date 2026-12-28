@@ -203,7 +203,8 @@ describe.skipIf(!available)("legacy intelligence boundaries", () => {
       p_resource_id: assetId,
     });
     const minted = mintAccessToken();
-    const { data: tokenId, error } = await alice.rpc("issue_access_token", {
+    const { data: tokenId, error } = await service.rpc("issue_access_token_as_user", {
+      p_user_id: aliceId,
       p_beneficiary_id: beneficiary.id,
       p_scope: {
         documents: [],

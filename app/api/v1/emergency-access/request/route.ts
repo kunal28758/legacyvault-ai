@@ -1,3 +1,5 @@
+import { after } from "next/server";
+
 import { withApi } from "@/lib/api/with-api";
 import * as emergencyPublic from "@/lib/services/emergency-public.service";
 import {
@@ -21,5 +23,7 @@ export const POST = withApi<EaRequestBody>(
     auditResourceType: "emergency_access_request",
   },
   async ({ body, correlationId }) =>
-    emergencyPublic.requestAccess(body.configId, body.email, correlationId),
+    emergencyPublic.requestAccess(body.configId, body.email, correlationId, {
+      defer: (task) => after(task),
+    }),
 );

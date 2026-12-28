@@ -612,6 +612,21 @@ export type Database = {
           },
         ]
       }
+      copilot_consumed_confirmations: {
+        Row: {
+          expires_at: string
+          jti: string
+        }
+        Insert: {
+          expires_at: string
+          jti: string
+        }
+        Update: {
+          expires_at?: string
+          jti?: string
+        }
+        Relationships: []
+      }
       dead_man_switch_contacts: {
         Row: {
           beneficiary_id: string
@@ -1772,6 +1787,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_set_user_role: {
+        Args: {
+          p_admin_id: string
+          p_corr?: string
+          p_role: Database["public"]["Enums"]["user_role"]
+          p_target_id: string
+        }
+        Returns: Database["public"]["Enums"]["user_role"]
+      }
       assign_beneficiary: {
         Args: {
           p_allocation?: number
@@ -1830,6 +1854,19 @@ export type Database = {
         Args: { p_corr?: string; p_draft_id: string; p_version_id: string }
         Returns: undefined
       }
+      confirm_ai_draft_as_user: {
+        Args: {
+          p_corr?: string
+          p_draft_id: string
+          p_user_id: string
+          p_version_id: string
+        }
+        Returns: undefined
+      }
+      consume_copilot_confirmation: {
+        Args: { p_expires_at: string; p_jti: string }
+        Returns: boolean
+      }
       confirm_analysis_findings: {
         Args: {
           p_assets?: Json
@@ -1885,7 +1922,15 @@ export type Database = {
         Returns: string
       }
       dms_cancel_escalation: { Args: { p_corr?: string }; Returns: undefined }
+      dms_cancel_escalation_as_user: {
+        Args: { p_corr?: string; p_user_id: string }
+        Returns: undefined
+      }
       dms_check_in: { Args: { p_corr?: string }; Returns: undefined }
+      dms_check_in_as_user: {
+        Args: { p_corr?: string; p_user_id: string }
+        Returns: undefined
+      }
       dms_configure: {
         Args: {
           p_config: Json
@@ -1895,9 +1940,35 @@ export type Database = {
         }
         Returns: string
       }
+      dms_configure_as_user: {
+        Args: {
+          p_config: Json
+          p_contact_beneficiary_ids: string[]
+          p_corr?: string
+          p_release_scope: Json
+          p_user_id: string
+        }
+        Returns: string
+      }
       dms_disable: { Args: { p_corr?: string }; Returns: undefined }
+      dms_disable_as_user: {
+        Args: { p_corr?: string; p_user_id: string }
+        Returns: undefined
+      }
       dms_pause: { Args: { p_corr?: string }; Returns: undefined }
+      dms_pause_as_user: {
+        Args: { p_corr?: string; p_user_id: string }
+        Returns: undefined
+      }
+      dms_pause_for_deletion: {
+        Args: { p_corr?: string; p_user_id: string }
+        Returns: undefined
+      }
       dms_resume: { Args: { p_corr?: string }; Returns: undefined }
+      dms_resume_as_user: {
+        Args: { p_corr?: string; p_user_id: string }
+        Returns: undefined
+      }
       dms_transition: {
         Args: {
           p_event_type: Database["public"]["Enums"]["dms_event_type"]
@@ -1920,12 +1991,38 @@ export type Database = {
         }
         Returns: string
       }
+      ea_configure_contact_as_user: {
+        Args: {
+          p_access_duration_hours?: number
+          p_access_scope: Json
+          p_beneficiary_id: string
+          p_corr?: string
+          p_on_timeout?: Database["public"]["Enums"]["ea_on_timeout"]
+          p_request_expiry_hours?: number
+          p_timeout_hours?: number
+          p_user_id: string
+        }
+        Returns: string
+      }
       ea_decide_request: {
         Args: { p_corr?: string; p_decision: string; p_request_id: string }
         Returns: undefined
       }
+      ea_decide_request_as_user: {
+        Args: {
+          p_corr?: string
+          p_decision: string
+          p_request_id: string
+          p_user_id: string
+        }
+        Returns: undefined
+      }
       ea_remove_contact: {
         Args: { p_config_id: string; p_corr?: string }
+        Returns: undefined
+      }
+      ea_remove_contact_as_user: {
+        Args: { p_config_id: string; p_corr?: string; p_user_id: string }
         Returns: undefined
       }
       ea_request_access: {
@@ -1938,6 +2035,10 @@ export type Database = {
       }
       ea_revoke: {
         Args: { p_corr?: string; p_request_id: string }
+        Returns: undefined
+      }
+      ea_revoke_as_user: {
+        Args: { p_corr?: string; p_request_id: string; p_user_id: string }
         Returns: undefined
       }
       ea_transition: {
@@ -1957,6 +2058,19 @@ export type Database = {
           p_on_timeout?: Database["public"]["Enums"]["ea_on_timeout"]
           p_request_expiry_hours?: number
           p_timeout_hours?: number
+        }
+        Returns: undefined
+      }
+      ea_update_contact_as_user: {
+        Args: {
+          p_access_duration_hours?: number
+          p_access_scope?: Json
+          p_config_id: string
+          p_corr?: string
+          p_on_timeout?: Database["public"]["Enums"]["ea_on_timeout"]
+          p_request_expiry_hours?: number
+          p_timeout_hours?: number
+          p_user_id: string
         }
         Returns: undefined
       }
@@ -1983,12 +2097,33 @@ export type Database = {
         }
         Returns: string
       }
+      issue_access_token_as_user: {
+        Args: {
+          p_beneficiary_id: string
+          p_corr?: string
+          p_expires_at: string
+          p_scope: Json
+          p_token_hash: string
+          p_user_id: string
+        }
+        Returns: string
+      }
       issue_document_share_token: {
         Args: {
           p_beneficiary_id: string
           p_corr?: string
           p_expires_at: string
           p_token_hash: string
+        }
+        Returns: string
+      }
+      issue_document_share_token_as_user: {
+        Args: {
+          p_beneficiary_id: string
+          p_corr?: string
+          p_expires_at: string
+          p_token_hash: string
+          p_user_id: string
         }
         Returns: string
       }
@@ -2133,6 +2268,16 @@ export type Database = {
         }
         Returns: string
       }
+      resend_access_token_as_user: {
+        Args: {
+          p_corr?: string
+          p_expires_at: string
+          p_token_hash: string
+          p_token_id: string
+          p_user_id: string
+        }
+        Returns: string
+      }
       revoke_access_token: {
         Args: { p_corr?: string; p_token_id: string }
         Returns: undefined
@@ -2162,6 +2307,16 @@ export type Database = {
           p_fields: Json
           p_resource_id: string
           p_resource_type: string
+        }
+        Returns: undefined
+      }
+      set_encrypted_fields_as_user: {
+        Args: {
+          p_corr?: string
+          p_fields: Json
+          p_resource_id: string
+          p_resource_type: string
+          p_user_id: string
         }
         Returns: undefined
       }

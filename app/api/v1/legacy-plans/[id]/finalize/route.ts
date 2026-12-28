@@ -21,6 +21,8 @@ export const POST = withApi<FinalizePlanBody, undefined, IdParams>(
     auth: "user",
     maintenanceGate: "legacy-plan",
     rateLimit: "sensitive",
+    mfaPolicy: "if_enrolled",
+    reverification: "multi_factor",
     schema: { params: planIdParamSchema, body: finalizeSchema },
     auditAction: "plan.finalized",
     auditResourceType: "legacy_plan",

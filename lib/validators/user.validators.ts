@@ -71,6 +71,93 @@ export const notificationPreferencesSchema = z
   })
   .strict();
 
+function isPrivateOrSpecialIpv4(a: number, b: number, c: number): boolean {
+  return (
+    a === 0 ||
+    a === 10 ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    a === 127 ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 0 && (c === 0 || c === 2)) ||
+    (a === 192 && b === 168) ||
+    (a === 198 && (b === 18 || b === 19)) ||
+    (a === 198 && b === 51 && c === 100) ||
+    (a === 203 && b === 0 && c === 113) ||
+    a >= 224
+  );
+}
+
+function parseIpv4(host: string): [number, number, number, number] | null {
+  const match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+  if (!match) return null;
+  const nums = [Number(match[1]), Number(match[2]), Number(match[3]), Number(match[4])];
+  if (nums.some((n) => n < 0 || n > 255)) return null;
+  return nums as [number, number, number, number];
+}
+
+function expandIpv6(raw: string): number[] | null {
+  const addr = raw.split("%")[0]!.toLowerCase();
+  const halves = addr.split("::");
+  if (halves.length > 2) return null;
+
+  const parseSide = (side: string): number[] | null => {
+    if (!side) return [];
+    const tokens = side.split(":");
+    const out: number[] = [];
+    for (let i = 0; i < tokens.length; i++) {
+      const token = tokens[i]!;
+      if (token.includes(".")) {
+        if (i !== tokens.length - 1) return null;
+        const v4 = parseIpv4(token);
+        if (!v4) return null;
+        out.push((v4[0] << 8) | v4[1], (v4[2] << 8) | v4[3]);
+      } else {
+        if (!/^[0-9a-f]{1,4}$/.test(token)) return null;
+        out.push(parseInt(token, 16));
+      }
+    }
+    return out;
+  };
+
+  const left = parseSide(halves[0]!);
+  if (!left) return null;
+  if (halves.length === 1) return left.length === 8 ? left : null;
+  const right = parseSide(halves[1]!);
+  if (!right) return null;
+  const missing = 8 - (left.length + right.length);
+  if (missing < 1) return null;
+  return [...left, ...new Array<number>(missing).fill(0), ...right];
+}
+
+/** Returns true for loopback, private, link-local, multicast, transition, or reserved IPs. */
+export function isPrivateOrSpecialIp(address: string): boolean {
+  const cleaned = address
+    .trim()
+    .replace(/^\[|\]$/g, "")
+    .toLowerCase();
+  const v4 = parseIpv4(cleaned);
+  if (v4) return isPrivateOrSpecialIpv4(v4[0], v4[1], v4[2]);
+  if (cleaned.includes(":")) {
+    const h = expandIpv6(cleaned);
+    if (!h) return true;
+    const allZeroPrefix5 = h[0] === 0 && h[1] === 0 && h[2] === 0 && h[3] === 0 && h[4] === 0;
+    if (allZeroPrefix5 && h[5] === 0) return true; // ::, ::1, deprecated ::/96 IPv4-compatible
+    if (allZeroPrefix5 && h[5] === 0xffff) return true; // ::ffff:0:0/96 IPv4-mapped
+    if (h[0] === 0x0064 && h[1] === 0xff9b && h[2] === 0 && h[3] === 0 && h[4] === 0 && h[5] === 0)
+      return true; // 64:ff9b::/96 NAT64
+    if (h[0] === 0x0064 && h[1] === 0xff9b && h[2] === 1) return true; // 64:ff9b:1::/48 NAT64
+    if (h[0] === 0x0100 && h[1] === 0 && h[2] === 0 && h[3] === 0) return true; // 100::/64 discard
+    if (h[0] === 0x2001 && (h[1] === 0 || h[1] === 0x0db8)) return true; // Teredo & docs
+    if (h[0] === 0x2002) return true; // 6to4
+    if ((h[0]! & 0xfe00) === 0xfc00) return true; // fc00::/7 ULA
+    if ((h[0]! & 0xffc0) === 0xfe80) return true; // fe80::/10 link-local
+    if ((h[0]! & 0xff00) === 0xff00) return true; // ff00::/8 multicast
+    return false;
+  }
+  return true;
+}
+
 /** Validates that a webhook URL targets a public HTTPS host (SSRF defense). */
 export function isSafePublicHttpsUrl(value: string): boolean {
   let parsed: URL;
@@ -82,43 +169,20 @@ export function isSafePublicHttpsUrl(value: string): boolean {
   if (parsed.protocol !== "https:") return false;
   if (parsed.username || parsed.password) return false;
   const rawHost = parsed.hostname.toLowerCase();
-  const host = rawHost.startsWith("[") && rawHost.endsWith("]") ? rawHost.slice(1, -1) : rawHost;
+  const host = (
+    rawHost.startsWith("[") && rawHost.endsWith("]") ? rawHost.slice(1, -1) : rawHost
+  ).replace(/\.$/, "");
   if (
     !host ||
     host === "localhost" ||
     host.endsWith(".localhost") ||
     host.endsWith(".local") ||
-    host.endsWith(".internal") ||
-    host === "::" ||
-    host === "::1"
+    host.endsWith(".internal")
   ) {
     return false;
   }
-  if (
-    host.includes(":") &&
-    (host.startsWith("fe80:") ||
-      host.startsWith("fc") ||
-      host.startsWith("fd") ||
-      host.startsWith("::ffff:"))
-  ) {
-    return false;
-  }
-  const ipv4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
-  if (ipv4) {
-    const a = Number(ipv4[1]);
-    const b = Number(ipv4[2]);
-    if (
-      a === 0 ||
-      a === 10 ||
-      a === 127 ||
-      (a === 100 && b >= 64 && b <= 127) ||
-      (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) ||
-      a >= 224
-    ) {
-      return false;
-    }
+  if (host.includes(":") || parseIpv4(host) !== null) {
+    return !isPrivateOrSpecialIp(host);
   }
   return true;
 }

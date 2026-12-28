@@ -95,6 +95,7 @@ export const notificationDeliverHandler: JobHandler = async (job, db) => {
   }
 
   await dispatchSecondaryReminders({
+    userId: notification.user_id,
     type: notification.type,
     title: notification.title,
     content: notification.content,

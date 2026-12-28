@@ -138,8 +138,13 @@ function summaryToMarkdown(name: string, data: SummaryData): string {
   ].join("\n");
 }
 
+const CSV_FORMULA_START = /^[=+\-@\t\r]/;
+
 function extractionToCsv(data: DocumentExtraction): string {
-  const cell = (value: string) => `"${value.replace(/"/g, '""')}"`;
+  const cell = (value: string) => {
+    const safe = CSV_FORMULA_START.test(value) ? `'${value}` : value;
+    return `"${safe.replace(/"/g, '""')}"`;
+  };
   const rows = [
     ["Category", "Label", "Value", "Source"],
     ...data.fields.map((f) => ["Field", f.label, f.value, f.source]),

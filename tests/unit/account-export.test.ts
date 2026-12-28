@@ -34,7 +34,20 @@ vi.mock("@/lib/auth/require-user", async (importOriginal) => {
   };
 });
 vi.mock("@clerk/nextjs/server", () => ({
-  auth: async () => ({ has: () => session.fresh }),
+  auth: async () => ({
+    has: () => session.fresh,
+    factorVerificationAge: session.fresh ? [0, 0] : [-1, -1],
+  }),
+  clerkClient: async () => ({
+    users: {
+      getUser: async () => ({
+        id: "user_owner",
+        twoFactorEnabled: true,
+        totpEnabled: true,
+        backupCodeEnabled: false,
+      }),
+    },
+  }),
 }));
 vi.mock("@/lib/audit/audit.service", () => ({
   audit: { log: async () => undefined, diff: () => ({}), redact: (value: unknown) => value },

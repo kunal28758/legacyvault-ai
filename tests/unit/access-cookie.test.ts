@@ -62,8 +62,26 @@ describe("access cookie", () => {
     tagBytes[0] ^= 0xff;
     expect(openAccessSession([iv, tagBytes.toString("base64url"), data].join("."))).toBeNull();
     expect(openAccessSession([iv, tag].join("."))).toBeNull();
+    expect(openAccessSession([iv, tag, data, "extra"].join("."))).toBeNull();
+    // Truncated GCM auth tag (must be full 16 bytes).
+    expect(
+      openAccessSession([iv, tagBytes.subarray(0, 4).toString("base64url"), data].join(".")),
+    ).toBeNull();
+    // Wrong IV length (must be 12 bytes).
+    expect(
+      openAccessSession([Buffer.alloc(8, 1).toString("base64url"), tag, data].join(".")),
+    ).toBeNull();
     expect(openAccessSession("not-a-cookie")).toBeNull();
     expect(openAccessSession(undefined)).toBeNull();
+  });
+
+  it("enforces domain separation between beneficiary and advisor cookies", () => {
+    const advisorCookie = sealAccessSession({ tokenId: TOKEN_ID, exp: future() }, "advisor");
+    expect(openAccessSession(advisorCookie, "advisor")?.tokenId).toBe(TOKEN_ID);
+    expect(openAccessSession(advisorCookie, "access")).toBeNull();
+
+    const accessCookie = sealAccessSession({ tokenId: TOKEN_ID, exp: future() }, "access");
+    expect(openAccessSession(accessCookie, "advisor")).toBeNull();
   });
 
   it("refuses a session sealed with a different key", () => {

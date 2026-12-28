@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { buildDmsScheduleIcs, buildIcsCalendar } from "@/lib/client/calendar";
 import { PORTAL_TRANSLATIONS } from "@/lib/client/portal-i18n";
 import {
-  ZK_ENVELOPE_FORMAT,
+  ZK_ENVELOPE_FORMAT_V2,
   decryptZeroKnowledgeEnvelope,
   encryptFileZeroKnowledge,
   isZeroKnowledgeFileName,
@@ -64,12 +64,16 @@ describe("zero-knowledge client encryption", () => {
     expect(looksLikeText(head)).toBe(true);
 
     const parsed = parseZkEnvelope(text);
-    expect(parsed?.format).toBe(ZK_ENVELOPE_FORMAT);
+    expect(parsed?.format).toBe(ZK_ENVELOPE_FORMAT_V2);
     expect(parsed?.originalName).toBe("my-secret.pdf");
 
     const decrypted = await decryptZeroKnowledgeEnvelope(text, "correct-horse-battery");
     expect(decrypted.filename).toBe("my-secret.pdf");
     expect(new Uint8Array(await decrypted.blob.arrayBuffer())).toEqual(payload);
+
+    // Metadata is authenticated via AES-GCM AAD: renaming fails decryption.
+    const tampered = JSON.stringify({ ...parsed, originalName: "evil.exe" });
+    await expect(decryptZeroKnowledgeEnvelope(tampered, "correct-horse-battery")).rejects.toThrow();
 
     await expect(decryptZeroKnowledgeEnvelope(text, "wrong-passphrase")).rejects.toThrow();
   });

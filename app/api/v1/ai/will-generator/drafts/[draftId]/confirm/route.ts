@@ -12,7 +12,8 @@ export const POST = withApi<ConfirmWillDraftBody, undefined, Params>(
   {
     auth: "user",
     rateLimit: "sensitive",
-    reverification: "strict",
+    mfaPolicy: "if_enrolled",
+    reverification: "multi_factor",
     schema: { params: willDraftIdParamSchema, body: confirmWillDraftBodySchema },
     auditAction: "ai_draft.confirmed",
     auditResourceType: "ai_draft",

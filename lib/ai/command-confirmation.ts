@@ -1,9 +1,10 @@
 import "server-only";
 
-import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, hkdfSync, randomUUID, timingSafeEqual } from "node:crypto";
 
 import { ApiError } from "@/lib/api/errors";
 import { getEnvGroup } from "@/lib/config/env";
+import { consumeCopilotConfirmation } from "@/lib/repositories/copilot-replay.repository";
 import { SENSITIVE_COPILOT_KINDS, type CopilotCommandKind } from "@/lib/validators/ai.validators";
 
 export { SENSITIVE_COPILOT_KINDS };
@@ -11,14 +12,25 @@ export { SENSITIVE_COPILOT_KINDS };
 const CONFIRMATION_TTL_MS = 10 * 60 * 1000;
 const CONSUMED_JTIS = new Map<string, number>();
 
+export interface CopilotReplayStore {
+  consume(jti: string, expMs: number): Promise<boolean>;
+}
+
+const postgresReplayStore: CopilotReplayStore = {
+  consume: consumeCopilotConfirmation,
+};
+
+let replayStore: CopilotReplayStore = postgresReplayStore;
+
+/** Test seam; production always uses the atomic PostgreSQL replay store. */
+export function setCopilotReplayStore(next: CopilotReplayStore): void {
+  replayStore = next;
+}
+
 /** Params locked at planning time so tampered payloads cannot be re-submitted. */
-export const PARAM_LOCKED_COPILOT_KINDS: ReadonlySet<CopilotCommandKind> = new Set([
-  "will_action",
-  "dms_control",
-  "dms_check_in",
-  "emergency_decision",
-  "export_account",
-]);
+export const PARAM_LOCKED_COPILOT_KINDS: ReadonlySet<CopilotCommandKind> = new Set(
+  SENSITIVE_COPILOT_KINDS,
+);
 
 interface SealedPayload {
   v: 1;
@@ -31,14 +43,19 @@ interface SealedPayload {
 }
 
 function getSigningSecret(): Buffer {
+  let baseKey: Buffer;
   try {
-    return Buffer.from(getEnvGroup("accessCookie").ACCESS_COOKIE_KEY, "base64");
+    baseKey = Buffer.from(getEnvGroup("accessCookie").ACCESS_COOKIE_KEY, "base64");
   } catch (err) {
     if (process.env.NODE_ENV === "test") {
-      return Buffer.from("legacyvault-test-copilot-confirmation-signing-key");
+      baseKey = Buffer.from("legacyvault-test-copilot-confirmation-signing-key");
+    } else {
+      throw ApiError.internal(err);
     }
-    throw ApiError.internal(err);
   }
+  return Buffer.from(
+    hkdfSync("sha256", baseKey, "legacyvault-copilot-confirmation-v1", "hmac-sha256", 32),
+  );
 }
 
 function stableJson(value: unknown): string {
@@ -99,10 +116,22 @@ export function requiredStepUpForCopilot(
 ): { mfaPolicy?: "required" | "if_enrolled"; reverification?: "strict" | "multi_factor" } {
   if (kind === "dms_control") return { mfaPolicy: "required", reverification: "multi_factor" };
   if (kind === "dms_check_in") return { mfaPolicy: "if_enrolled", reverification: "multi_factor" };
-  if (kind === "export_account" || kind === "emergency_decision")
-    return { reverification: "strict" };
-  if (kind === "will_action" && (params?.action === undefined || params.action === "confirm")) {
-    return { reverification: "strict" };
+  if (
+    kind === "export_account" ||
+    kind === "emergency_decision" ||
+    kind === "advisor_review" ||
+    kind === "share_document" ||
+    kind === "create_emergency_contact"
+  ) {
+    return { mfaPolicy: "if_enrolled", reverification: "multi_factor" };
+  }
+  if (
+    kind === "will_action" &&
+    (params?.action === undefined ||
+      params.action === "confirm" ||
+      params.action === "finalize_plan")
+  ) {
+    return { mfaPolicy: "if_enrolled", reverification: "multi_factor" };
   }
   return {};
 }
@@ -192,6 +221,31 @@ export function verifyAndConsumeCopilotConfirmation(input: {
 
 export function consumeVerifiedCopilotJti(jti: string, exp: number): void {
   if (CONSUMED_JTIS.has(jti)) {
+    throw ApiError.conflict("DUPLICATE", "This command confirmation was already used.");
+  }
+  CONSUMED_JTIS.set(jti, exp);
+}
+
+/**
+ * Atomically records a consumed confirmation `jti` across all serverless
+ * instances using PostgreSQL. Fails closed (`503`) if the store is unavailable.
+ */
+export async function consumeVerifiedCopilotJtiAsync(jti: string, exp: number): Promise<void> {
+  if (CONSUMED_JTIS.has(jti)) {
+    throw ApiError.conflict("DUPLICATE", "This command confirmation was already used.");
+  }
+  let consumed: boolean;
+  try {
+    consumed = await replayStore.consume(jti, exp);
+  } catch (cause) {
+    throw new ApiError(
+      503,
+      "SERVICE_UNAVAILABLE",
+      "Confirmation replay protection is temporarily unavailable.",
+      { cause },
+    );
+  }
+  if (!consumed) {
     throw ApiError.conflict("DUPLICATE", "This command confirmation was already used.");
   }
   CONSUMED_JTIS.set(jti, exp);

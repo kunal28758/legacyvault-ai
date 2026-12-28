@@ -3,13 +3,14 @@ import { z } from "zod";
 
 import {
   assertValidCopilotConfirmation,
-  consumeVerifiedCopilotJti,
+  consumeVerifiedCopilotJtiAsync,
   requiredStepUpForCopilot,
 } from "@/lib/ai/command-confirmation";
 import { ApiError } from "@/lib/api/errors";
 import { withApi } from "@/lib/api/with-api";
 import { audit } from "@/lib/audit/audit.service";
 import { assertEnrolledMfa, evaluateReverification, fetchClerkMfaSnapshot } from "@/lib/auth/mfa";
+import { assertAccountActive } from "@/lib/auth/require-user";
 import { COPILOT_COMMAND_KINDS } from "@/lib/validators/ai.validators";
 
 const confirmBodySchema = z.object({
@@ -35,6 +36,7 @@ export const POST = withApi<Body>(
     auditResourceType: "ai",
   },
   async ({ user, body, correlationId, ip, request }) => {
+    assertAccountActive(user);
     const authObj = await auth();
     const sessionId = authObj.sessionId;
     if (!sessionId) throw ApiError.unauthenticated();
@@ -65,7 +67,7 @@ export const POST = withApi<Body>(
         }
       }
 
-      consumeVerifiedCopilotJti(jti, exp);
+      await consumeVerifiedCopilotJtiAsync(jti, exp);
 
       await audit.log({
         actorId: user.id,

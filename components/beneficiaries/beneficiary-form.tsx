@@ -22,6 +22,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
+import { isReverificationCancelled, useReverifiedAction } from "@/hooks/use-reverified-action";
 import { useCreateBeneficiary, useUpdateBeneficiary } from "@/hooks/use-beneficiaries";
 import { ApiError } from "@/lib/client/api-client";
 import type { Beneficiary } from "@/lib/types/beneficiary";
@@ -61,6 +62,7 @@ function BeneficiaryForm({
 }) {
   const create = useCreateBeneficiary();
   const update = useUpdateBeneficiary();
+  const reverified = useReverifiedAction();
   const [values, setValues] = useState(() =>
     beneficiary
       ? {
@@ -117,7 +119,12 @@ function BeneficiaryForm({
 
     try {
       if (beneficiary) {
-        await update.mutateAsync({ id: beneficiary.id, values: payload });
+        const emailChanged = payload.email.trim().toLowerCase() !== beneficiary.email.toLowerCase();
+        if (emailChanged) {
+          await reverified(() => update.mutateAsync({ id: beneficiary.id, values: payload }));
+        } else {
+          await update.mutateAsync({ id: beneficiary.id, values: payload });
+        }
         toast.success("Beneficiary updated", {
           description: "The change is recorded in your audit log.",
         });
@@ -131,6 +138,7 @@ function BeneficiaryForm({
       }
       onOpenChange(false);
     } catch (error) {
+      if (isReverificationCancelled(error)) return;
       applyServerError(error);
     }
   };

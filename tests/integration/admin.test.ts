@@ -111,7 +111,7 @@ describe.skipIf(!available)("admin — accounts", () => {
       .eq("action", "admin.users_listed")
       .order("created_at", { ascending: false })
       .limit(1);
-    expect(trail?.[0]?.metadata).toMatchObject({ search: "member.admin" });
+    expect(trail?.[0]?.metadata).toMatchObject({ hasSearch: true });
   });
 
   it("shows how much an account holds and never what it holds", async () => {
@@ -121,7 +121,8 @@ describe.skipIf(!available)("admin — accounts", () => {
       p_resource_type: "FINANCIAL_ASSET",
       p_plain: { name: "Very Secret Account Name", category: "BANK_ACCOUNT" } as never,
     });
-    await member.rpc("set_encrypted_fields", {
+    await service.rpc("set_encrypted_fields_as_user", {
+      p_user_id: memberId,
       p_resource_type: "FINANCIAL_ASSET",
       p_resource_id: assetId as string,
       p_fields: { accountNumber: encrypt("9876543210987654") } as never,
@@ -249,7 +250,8 @@ describe.skipIf(!available)("admin — platform views", () => {
       p_resource_type: "FINANCIAL_ASSET",
       p_resource_id: assetId as string,
     });
-    const { data: tokenId } = await member.rpc("issue_access_token", {
+    const { data: tokenId } = await service.rpc("issue_access_token_as_user", {
+      p_user_id: memberId,
       p_beneficiary_id: beneficiary!.id,
       p_scope: {
         documents: [],

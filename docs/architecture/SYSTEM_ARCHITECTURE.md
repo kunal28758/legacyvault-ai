@@ -10,7 +10,7 @@ Context, § Project Structure, § Request pipeline, § Background processing),
 `data-model.md`, `contracts/api-contracts.md`, constitution v2.0.1
 (Principle VIII, Technology Stack).
 
-**Status**: ✅ **Implemented & deployed on `master`** (Next.js 16.5.1 + React 19.2.8, Clerk auth, Supabase migrations `0001`–`0016`, GitHub Actions CI + Vercel). The pre-implementation placeholder note from 2026-09-18 is retained below in historical context.
+**Status**: ✅ **Implemented & deployed on `master`** (Next.js 16.5.1 + React 19.2.8, Clerk auth, Supabase migrations `0001`–`0021`, GitHub Actions CI + Vercel). The pre-implementation placeholder note from 2026-09-18 is retained below in historical context.
 
 ---
 
@@ -90,6 +90,14 @@ HTTP to the app's own handlers).
 - Multi-step, all-or-nothing workflows (plan finalization, assignments, DMS
   and emergency-access transitions, AI draft confirmation, job claiming) are
   PostgreSQL functions invoked with `rpc()` so they run in one transaction.
+- **Security boundary (`0020_security_hardening.sql` + `0021_revoke_direct_authenticated_rpcs.sql`)**: sensitive
+  state-changing RPCs (`dms_*`, `ea_*`, `confirm_ai_draft`,
+  `issue_access_token`, `issue_document_share_token`, `resend_access_token`,
+  `set_encrypted_fields`) are revoked from `authenticated` and invoked solely
+  via `service_role`-only `*_as_user(p_user_id, ...)` wrappers after `withApi()`
+  verifies session, MFA enrollment, step-up reverification, grace-period status,
+  and rate limits. Copilot single-use confirmations are stored atomically in
+  `copilot_consumed_confirmations`.
 
 See [`../database/DATABASE_ARCHITECTURE.md`](../database/DATABASE_ARCHITECTURE.md).
 
@@ -104,7 +112,8 @@ metadata rows (the object stays at its key). No malware scan runs (ADR-017). Dow
 previews use server-minted **signed URLs (15 minutes)** after authorization
 (ADR-005). Files are encrypted at rest by the storage provider (ADR-005 §4);
 in addition, **opt-in client-side zero-knowledge encryption** (PBKDF2-SHA256 +
-AES-256-GCM in Web Crypto, `.zk.txt` UTF-8 JSON envelope, ADR-013) can be
+AES-256-GCM in Web Crypto, `legacyvault-zk-v2` `.zk.txt` UTF-8 JSON envelope
+with AAD-authenticated metadata and `v1` read compatibility, ADR-013) can be
 enabled per document upload in `UploadDialog` so plaintext and passphrase never
 leave the browser (`lib/client/zk-crypto.ts`).
 Browser **Video Legacy capture** (`MediaRecorder` preview/retake/upload in

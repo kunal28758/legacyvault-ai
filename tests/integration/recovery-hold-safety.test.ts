@@ -52,7 +52,8 @@ describe.skipIf(!hasStack)("DMS recovery hold & release safety guards (migration
     });
     if (assetErr) throw assetErr;
 
-    const { data: swId, error: swErr } = await asOwner.rpc("dms_configure", {
+    const { data: swId, error: swErr } = await service.rpc("dms_configure_as_user", {
+      p_user_id: userId,
       p_config: {
         inactivityPeriodDays: 30,
         checkInFrequencyDays: 7,
@@ -188,9 +189,11 @@ describe.skipIf(!hasStack)("DMS recovery hold & release safety guards (migration
     });
     expect(hold3.error?.message).toContain("RECOVERY_HOLD_LIMIT_REACHED");
 
-    // Verified owner recovery clears hold and resets hold count to 0.
+    // Direct authenticated calls must be rejected (migration 0020).
     const asOwner = await createUserScopedClient(clerkId);
-    const recovered = await asOwner.rpc("dms_cancel_escalation", {});
+    expect((await asOwner.rpc("dms_cancel_escalation", {})).error?.code).toBe("42501");
+
+    const recovered = await service.rpc("dms_cancel_escalation_as_user", { p_user_id: userId });
     expect(recovered.error).toBeNull();
 
     const { data: clearedRow } = await service
@@ -298,8 +301,7 @@ describe.skipIf(!hasStack)("DMS recovery hold & release safety guards (migration
     expect(heldAuditCount).toBe(2);
 
     // Clean recovery resets state back to ACTIVE
-    const asOwner = await createUserScopedClient(clerkId);
-    const recovered = await asOwner.rpc("dms_cancel_escalation", {});
+    const recovered = await service.rpc("dms_cancel_escalation_as_user", { p_user_id: userId });
     expect(recovered.error).toBeNull();
   });
 });

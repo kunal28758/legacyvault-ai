@@ -6,6 +6,7 @@ import { ApiError } from "@/lib/api/errors";
 import { audit } from "@/lib/audit/audit.service";
 import type { AppUser } from "@/lib/auth/ensure-app-user";
 import { revokeUserClerkSessions } from "@/lib/auth/mfa";
+import { assertAccountActive, isSuperAdmin } from "@/lib/auth/require-user";
 import { createServiceClient } from "@/lib/db/server";
 import { logger } from "@/lib/observability/logger";
 import * as adminRepository from "@/lib/repositories/admin.repository";
@@ -42,10 +43,10 @@ export async function listUsers(
     page: query.page,
     limit: query.limit,
   });
-  // FR-P011: every admin action is in the trail, reads included — the search
-  // term is recorded, the results are not.
+  // FR-P011: every admin action is in the trail, reads included — avoid
+  // storing raw search terms that may carry user PII (email/name).
   await trail(admin, "admin.users_listed", "users", null, {
-    search: query.q ?? null,
+    hasSearch: Boolean(query.q),
     returned: rows.length,
   });
   return { items: rows, total, page: query.page, limit: query.limit };
@@ -136,12 +137,18 @@ async function trail(
  * write. An admin may not change their own role: losing the last operator to a
  * mis-click, or self-promoting, are both failure modes worth one extra rule.
  */
+function assertActiveSuperAdmin(admin: AppUser): void {
+  if (!isSuperAdmin(admin)) throw ApiError.forbidden();
+  assertAccountActive(admin);
+}
+
 export async function setRole(
   admin: AppUser,
   id: string,
   role: UserRole,
   correlationId: string,
 ): Promise<AdminUserDetail> {
+  assertActiveSuperAdmin(admin);
   if (id === admin.id) {
     throw new ApiError(422, "VALIDATION_ERROR", "You cannot change your own role.");
   }
@@ -150,36 +157,32 @@ export async function setRole(
   const subject = await adminRepository.findUser(db, id);
   if (!subject) throw ApiError.notFound();
 
-  if (subject.role === "SUPER_ADMIN" && role === "USER") {
-    const { count: otherAdmins, error: countError } = await db
-      .from("users")
-      .select("id", { head: true, count: "exact" })
-      .eq("role", "SUPER_ADMIN")
-      .is("deleted_at", null)
-      .neq("id", id);
-    if (countError) throw countError;
-    if ((otherAdmins ?? 0) === 0) {
+  const { error } = await db.rpc("admin_set_user_role", {
+    p_admin_id: admin.id,
+    p_target_id: id,
+    p_role: role,
+    p_corr: correlationId,
+  });
+  if (error) {
+    if (error.code === "LV409" && error.message.includes("LAST_SUPER_ADMIN")) {
       throw new ApiError(
         409,
         "CONFLICT",
         "This is the last Super Admin — promote someone else first.",
       );
     }
+    if (error.code === "LV422" && error.message.includes("USER_NOT_ACTIVE")) {
+      throw new ApiError(
+        409,
+        "CONFLICT",
+        "Cannot change the role of a deleted or pending-deletion account.",
+      );
+    }
+    if (error.code === "LV422" && error.message.includes("SELF_ROLE_CHANGE")) {
+      throw new ApiError(422, "VALIDATION_ERROR", "You cannot change your own role.");
+    }
+    throw error;
   }
-
-  const { error } = await db.from("users").update({ role }).eq("id", id);
-  if (error) throw error;
-
-  await audit.log({
-    actorId: admin.id,
-    actorRole: admin.role,
-    action: "admin.role_changed",
-    resourceType: "users",
-    resourceId: id,
-    outcome: "SUCCESS",
-    metadata: { from: subject.role, to: role },
-    correlationId,
-  });
 
   await notify(
     db,
@@ -198,9 +201,13 @@ export async function unlockUser(
   id: string,
   correlationId: string,
 ): Promise<{ unlocked: true }> {
+  assertActiveSuperAdmin(admin);
   const db = createServiceClient();
   const subject = await adminRepository.findUser(db, id);
   if (!subject) throw ApiError.notFound();
+  if (subject.deletedAt) {
+    throw new ApiError(409, "CONFLICT", "Cannot unlock a deleted account.");
+  }
 
   try {
     const clerk = await clerkClient();
@@ -242,23 +249,51 @@ export async function resetMfa(
   admin: AppUser,
   id: string,
   correlationId: string,
-): Promise<{ reset: true }> {
+): Promise<{
+  reset: true;
+  recoveryHoldUntil: string | null;
+  recoveryHoldStatus: "applied" | "not_needed" | "limit_reached" | "failed";
+}> {
+  assertActiveSuperAdmin(admin);
   const db = createServiceClient();
   const subject = await adminRepository.findUser(db, id);
   if (!subject) throw ApiError.notFound();
+  if (subject.deletedAt) {
+    throw new ApiError(409, "CONFLICT", "Cannot reset MFA on a deleted account.");
+  }
+  if (subject.role === "SUPER_ADMIN") {
+    throw ApiError.forbidden("Resetting a Super Admin account's MFA is not permitted here.");
+  }
+
+  // Fail closed: revoke existing sessions BEFORE stripping MFA so a transient
+  // provider error never leaves an old session alive without factor-2 protection.
+  try {
+    await revokeUserClerkSessions(subject.clerkUserId);
+  } catch (sessionError) {
+    logger.error(
+      { err: sessionError, subjectId: id },
+      "session revocation before MFA reset failed",
+    );
+    await audit.log({
+      actorId: admin.id,
+      actorRole: admin.role,
+      action: "admin.mfa_reset",
+      resourceType: "users",
+      resourceId: id,
+      outcome: "FAILURE",
+      metadata: { reason: "session_revocation_failed" },
+      correlationId,
+    });
+    throw new ApiError(
+      503,
+      "SERVICE_UNAVAILABLE",
+      "Could not revoke active sessions; MFA was not changed.",
+    );
+  }
 
   try {
     const clerk = await clerkClient();
     await clerk.users.disableUserMFA(subject.clerkUserId);
-    // Revoke existing sessions so recovery forces fresh sign-in and MFA re-enrollment.
-    try {
-      await revokeUserClerkSessions(subject.clerkUserId);
-    } catch (sessionError) {
-      logger.warn(
-        { err: sessionError, subjectId: id },
-        "session revocation after MFA reset failed",
-      );
-    }
   } catch (cause) {
     logger.error({ err: cause, subjectId: id }, "admin MFA reset failed");
     await audit.log({
@@ -278,6 +313,7 @@ export async function resetMfa(
   if (error) throw error;
 
   let holdUntil: string | null = null;
+  let recoveryHoldStatus: "applied" | "not_needed" | "limit_reached" | "failed" = "not_needed";
   try {
     const { data, error: holdError } = await db.rpc("dms_apply_recovery_hold", {
       p_user_id: id,
@@ -286,15 +322,26 @@ export async function resetMfa(
       p_corr: correlationId,
     });
     if (holdError) {
-      logger.warn(
-        { err: holdError, subjectId: id },
-        "dms recovery hold not applied after MFA reset",
-      );
+      if (holdError.code === "LV409" && holdError.message.includes("RECOVERY_HOLD_LIMIT_REACHED")) {
+        recoveryHoldStatus = "limit_reached";
+        logger.error(
+          { err: holdError, subjectId: id },
+          "dms recovery hold limit reached during MFA reset",
+        );
+      } else {
+        recoveryHoldStatus = "failed";
+        logger.error(
+          { err: holdError, subjectId: id },
+          "dms recovery hold not applied after MFA reset",
+        );
+      }
     } else if (typeof data === "string") {
       holdUntil = data;
+      recoveryHoldStatus = "applied";
     }
   } catch (holdException) {
-    logger.warn({ err: holdException, subjectId: id }, "dms recovery hold RPC failed");
+    recoveryHoldStatus = "failed";
+    logger.error({ err: holdException, subjectId: id }, "dms recovery hold RPC failed");
   }
 
   await audit.log({
@@ -304,7 +351,10 @@ export async function resetMfa(
     resourceType: "users",
     resourceId: id,
     outcome: "SUCCESS",
-    metadata: holdUntil ? { recoveryHoldUntil: holdUntil } : undefined,
+    metadata: {
+      recoveryHoldStatus,
+      ...(holdUntil ? { recoveryHoldUntil: holdUntil } : {}),
+    },
     correlationId,
   });
 
@@ -315,10 +365,12 @@ export async function resetMfa(
     "Two-factor authentication was reset",
     holdUntil
       ? "An administrator reset two-factor authentication and signed out active sessions on your account. Any active Dead Man's Switch is temporarily held while you re-enroll an authenticator app. If you did not request this, contact support immediately."
-      : "An administrator reset two-factor authentication and signed out active sessions on your LegacyVault account. If you did not ask for this, contact support immediately and set it up again.",
+      : recoveryHoldStatus === "limit_reached" || recoveryHoldStatus === "failed"
+        ? "An administrator reset two-factor authentication and signed out active sessions on your account. An automatic safety hold could not be applied to your Dead Man's Switch — sign in and re-enroll an authenticator app immediately."
+        : "An administrator reset two-factor authentication and signed out active sessions on your LegacyVault account. If you did not ask for this, contact support immediately and set it up again.",
   );
 
-  return { reset: true };
+  return { reset: true, recoveryHoldUntil: holdUntil, recoveryHoldStatus };
 }
 
 /**
@@ -333,11 +385,12 @@ export async function resendAccessToken(
   tokenId: string,
   correlationId: string,
 ): Promise<{ queued: boolean }> {
+  assertActiveSuperAdmin(admin);
   const db = createServiceClient();
   const { data: token, error } = await db
     .from("access_tokens")
     .select(
-      "id, grant_type, beneficiary_id, owner_user_id, dead_man_switch_id, emergency_request_id, revoked_at",
+      "id, grant_type, beneficiary_id, owner_user_id, dead_man_switch_id, emergency_request_id, revoked_at, delivered_at",
     )
     .eq("id", tokenId)
     .maybeSingle();
@@ -349,6 +402,12 @@ export async function resendAccessToken(
       "VALIDATION_ERROR",
       "Direct shares are resent by their owner, not by an operator.",
     );
+  }
+  if (token.revoked_at) {
+    throw new ApiError(409, "CONFLICT", "Revoked access links cannot be resent.");
+  }
+  if (token.delivered_at) {
+    throw new ApiError(409, "CONFLICT", "This access link was already delivered.");
   }
 
   const source =

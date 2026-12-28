@@ -8,6 +8,14 @@ const state = vi.hoisted(() => ({
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
 vi.mock("sonner", () => ({ toast }));
+vi.mock("@/hooks/use-reverified-action", () => ({
+  useReverifiedAction:
+    () =>
+    <T,>(fn: () => Promise<T>) =>
+      fn(),
+  isReverificationCancelled: () => false,
+  useIsReverificationOpen: () => false,
+}));
 vi.mock("@/hooks/use-beneficiaries", () => ({
   useBeneficiaries: () => ({
     data: {

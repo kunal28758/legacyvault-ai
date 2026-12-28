@@ -13,7 +13,9 @@ type DeleteBody = { confirmed: true };
 export const PATCH = withApi<EaContactUpdateBody, undefined, IdParams>(
   {
     auth: "user",
-    rateLimit: "default",
+    rateLimit: "sensitive",
+    mfaPolicy: "if_enrolled",
+    reverification: "multi_factor",
     schema: { params: eaConfigIdParamSchema, body: eaContactUpdateBodySchema },
     auditAction: "ea.contact_updated",
     auditResourceType: "emergency_access_config",
@@ -25,7 +27,9 @@ export const PATCH = withApi<EaContactUpdateBody, undefined, IdParams>(
 export const DELETE = withApi<DeleteBody, undefined, IdParams>(
   {
     auth: "user",
-    rateLimit: "default",
+    rateLimit: "sensitive",
+    mfaPolicy: "if_enrolled",
+    reverification: "multi_factor",
     schema: { params: eaConfigIdParamSchema, body: eaRevokeBodySchema },
     auditAction: "ea.contact_removed",
     auditResourceType: "emergency_access_config",

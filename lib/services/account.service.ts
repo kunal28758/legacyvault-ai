@@ -137,9 +137,11 @@ type TableName = keyof Database["public"]["Tables"];
 // PostgREST returns at most `max_rows` (1,000) rows per request, silently, so
 // every list is read in pages until a short page comes back.
 const PAGE = 1000;
+const MAX_EXPORT_ROWS_PER_TABLE = 10_000;
 
 async function all<T>(
   page: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }>,
+  limit = MAX_EXPORT_ROWS_PER_TABLE,
 ): Promise<T[]> {
   const out: T[] = [];
   for (let from = 0; ; from += PAGE) {
@@ -147,6 +149,13 @@ async function all<T>(
     if (error) throw error;
     const batch = (data ?? []) as T[];
     out.push(...batch);
+    if (out.length > limit) {
+      throw new ApiError(
+        413,
+        "FILE_TOO_LARGE",
+        "This export exceeds the synchronous size limit. Contact support for an archived export.",
+      );
+    }
     if (batch.length < PAGE) return out;
   }
 }
@@ -265,33 +274,43 @@ export async function exportData(
           list.push(...batch.rows);
           if (batch.rows.length === 0 || list.length >= batch.total) break;
         }
-        const [exported, removed] = await Promise.all([
-          Promise.all(
-            list.map(async (asset): Promise<ExportedAsset> => {
-              if (ENCRYPTED_KEYS_BY_KIND[kind].length === 0) return asset;
-              const envelopes = await assetRepository.findEncrypted(db, user.id, kind, asset.id);
-              const revealed: Record<string, string | null> = {};
-              for (const [field, stored] of Object.entries(envelopes ?? {})) {
-                if (!stored) {
-                  revealed[field] = null;
-                  continue;
-                }
-                revealed[field] = decryptStoredEnvelope(stored);
-                decryptedFields += 1;
-              }
-              return { ...asset, ...revealed };
-            }),
-          ),
-          all<{ id: string; name: string; category: string; deleted_at: string }>((from, to) =>
-            db
-              .from(ASSET_TABLES[kind])
-              .select("id, name, category, deleted_at")
-              .eq("user_id", user.id)
-              .not("deleted_at", "is", null)
-              .order("deleted_at")
-              .range(from, to),
-          ),
-        ]);
+        const encryptedMap =
+          ENCRYPTED_KEYS_BY_KIND[kind].length === 0
+            ? new Map<string, Record<string, string | null>>()
+            : await assetRepository.findEncryptedBatch(
+                db,
+                user.id,
+                kind,
+                list.map((asset) => asset.id),
+              );
+        const exported: ExportedAsset[] = list.map((asset): ExportedAsset => {
+          if (ENCRYPTED_KEYS_BY_KIND[kind].length === 0) return asset;
+          const envelopes = encryptedMap.get(asset.id);
+          const revealed: Record<string, string | null> = {};
+          for (const [field, stored] of Object.entries(envelopes ?? {})) {
+            if (!stored) {
+              revealed[field] = null;
+              continue;
+            }
+            revealed[field] = decryptStoredEnvelope(stored);
+            decryptedFields += 1;
+          }
+          return { ...asset, ...revealed };
+        });
+        const removed = await all<{
+          id: string;
+          name: string;
+          category: string;
+          deleted_at: string;
+        }>((from, to) =>
+          db
+            .from(ASSET_TABLES[kind])
+            .select("id, name, category, deleted_at")
+            .eq("user_id", user.id)
+            .not("deleted_at", "is", null)
+            .order("deleted_at")
+            .range(from, to),
+        );
         return { kind, exported, removed };
       }),
     ),
@@ -435,10 +454,14 @@ export async function requestDeletion(
   assertAccountActive(user);
   const db = await createUserClient();
 
-  // 1. Stop the switch, so a grace-period account cannot release anything.
-  const { error: pauseError } = await db.rpc("dms_pause", { p_corr: correlationId });
-  // LV409 simply means it was not running; anything else is a real failure.
-  if (pauseError && pauseError.code !== "LV409" && pauseError.code !== "42501") throw pauseError;
+  // 1. Stop the switch across every pre-RELEASED state (including active
+  //    escalation) so a grace-period account cannot escalate or send notices.
+  const serviceDb = createServiceClient();
+  const { error: pauseError } = await serviceDb.rpc("dms_pause_for_deletion", {
+    p_user_id: user.id,
+    p_corr: correlationId,
+  });
+  if (pauseError) throw pauseError;
 
   // 2. Revoke every live access link, one guarded call each so all are audited.
   const { data: live, error: tokensError } = await db

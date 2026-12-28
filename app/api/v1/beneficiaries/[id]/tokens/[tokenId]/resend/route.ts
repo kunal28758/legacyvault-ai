@@ -19,7 +19,8 @@ export const POST = withApi<ResendTokenBody, undefined, TokenParams>(
   {
     auth: "user",
     rateLimit: "sensitive",
-    reverification: "strict",
+    mfaPolicy: "if_enrolled",
+    reverification: "multi_factor",
     schema: { params: tokenParamSchema, body: resendTokenBodySchema },
     auditAction: "access.token_resent",
     auditResourceType: "access_token",

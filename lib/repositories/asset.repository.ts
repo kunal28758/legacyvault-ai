@@ -283,6 +283,49 @@ export async function findEncrypted(
   return data ? { credentials: data.credentials, recoveryInfo: data.recovery_info } : null;
 }
 
+/**
+ * Batched lookup of encrypted envelopes for account export (avoids unbounded
+ * per-asset N+1 fan-out). Scoped strictly to `userId` and live rows.
+ */
+export async function findEncryptedBatch(
+  db: TypedSupabaseClient,
+  userId: string,
+  kind: AssetKind,
+  ids: readonly string[],
+): Promise<Map<string, Record<string, string | null>>> {
+  const out = new Map<string, Record<string, string | null>>();
+  if (kind === "PHYSICAL_ASSET" || ids.length === 0) return out;
+
+  const CHUNK = 100;
+  for (let i = 0; i < ids.length; i += CHUNK) {
+    const chunk = ids.slice(i, i + CHUNK);
+    if (kind === "FINANCIAL_ASSET") {
+      const { data, error } = await db
+        .from("financial_assets")
+        .select("id, account_number, policy_number")
+        .eq("user_id", userId)
+        .is("deleted_at", null)
+        .in("id", chunk);
+      if (error) throw error;
+      for (const row of data ?? []) {
+        out.set(row.id, { accountNumber: row.account_number, policyNumber: row.policy_number });
+      }
+    } else {
+      const { data, error } = await db
+        .from("digital_assets")
+        .select("id, credentials, recovery_info")
+        .eq("user_id", userId)
+        .is("deleted_at", null)
+        .in("id", chunk);
+      if (error) throw error;
+      for (const row of data ?? []) {
+        out.set(row.id, { credentials: row.credentials, recoveryInfo: row.recovery_info });
+      }
+    }
+  }
+  return out;
+}
+
 /* ── Assignments against a resource ───────────────────────────────────────── */
 
 export interface ResourceAssignmentRow {

@@ -23,6 +23,7 @@ import {
   useResolveAdvisorComment,
   useRevokeAdvisorReview,
 } from "@/hooks/use-advisor";
+import { isReverificationCancelled, useReverifiedAction } from "@/hooks/use-reverified-action";
 import { useNow } from "@/hooks/use-now";
 import { ApiError } from "@/lib/client/api-client";
 import { formatDateTime, formatRelative } from "@/lib/format";
@@ -42,6 +43,7 @@ export function AdvisorReviewPanel({ planId }: AdvisorReviewPanelProps) {
   const createReview = useCreateAdvisorReview();
   const revokeReview = useRevokeAdvisorReview();
   const resolveComment = useResolveAdvisorComment();
+  const reverified = useReverifiedAction();
   const now = useNow();
 
   const [advisorName, setAdvisorName] = useState("");
@@ -53,18 +55,21 @@ export function AdvisorReviewPanel({ planId }: AdvisorReviewPanelProps) {
   async function handleCreate(event: React.FormEvent) {
     event.preventDefault();
     try {
-      const result = await createReview.mutateAsync({
-        advisorName,
-        advisorEmail,
-        advisorRole,
-        legacyPlanId: planId,
-        expiresInDays: Number(expiresInDays) || 14,
-      });
+      const result = await reverified(() =>
+        createReview.mutateAsync({
+          advisorName,
+          advisorEmail,
+          advisorRole,
+          legacyPlanId: planId,
+          expiresInDays: Number(expiresInDays) || 14,
+        }),
+      );
       setLastShareUrl(result.shareUrl);
       setAdvisorName("");
       setAdvisorEmail("");
       toast.success("Read-only advisor review link created");
     } catch (error) {
+      if (isReverificationCancelled(error)) return;
       toast.error(
         error instanceof ApiError ? error.message : "Could not create advisor review link.",
       );

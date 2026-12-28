@@ -38,7 +38,8 @@ export const GET = withApi<undefined, ExportQuery>(
   {
     auth: "user",
     rateLimit: "sensitive",
-    reverification: "strict",
+    mfaPolicy: "if_enrolled",
+    reverification: "multi_factor",
     schema: { query: exportQuerySchema },
   },
   async ({ user, correlationId, query }) => {

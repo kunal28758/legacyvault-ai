@@ -13,6 +13,8 @@ export const POST = withApi<AdminActionBody, undefined, IdParams>(
   {
     auth: "admin",
     rateLimit: "sensitive",
+    mfaPolicy: "required",
+    reverification: "multi_factor",
     schema: { params: adminUserIdParamSchema, body: adminActionBodySchema },
     auditAction: "admin.user_unlocked",
     auditResourceType: "users",

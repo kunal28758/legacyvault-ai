@@ -54,7 +54,30 @@ import {
   type DocumentAskBody,
 } from "@/lib/validators/ai.validators";
 
+import { stripSecretsFromAiText } from "@/lib/ai/command-confirmation";
 import { toAIApiError } from "./errors";
+
+function redactAiStrings<T>(value: T): T {
+  if (typeof value === "string") return stripSecretsFromAiText(value) as T;
+  if (Array.isArray(value)) return value.map((item) => redactAiStrings(item)) as T;
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      out[k] = redactAiStrings(v);
+    }
+    return out as T;
+  }
+  return value;
+}
+
+function safePromptLabel(value: string): string {
+  return value
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/</g, "‹")
+    .replace(/>/g, "›")
+    .trim()
+    .slice(0, 200);
+}
 
 /**
  * Document intelligence (ADR-008 § 5, ADR-016).
@@ -434,12 +457,13 @@ export async function analyzeDocument(
           maxOutputTokens: DOCUMENT_AI_BUDGETS.summary.outputTokens,
           signal,
         });
-        grounding = groundSummary(result.data, corpus);
-        payload = { action: "summary", data: result.data };
+        const cleanSummary = redactAiStrings(result.data);
+        grounding = groundSummary(cleanSummary, corpus);
+        payload = { action: "summary", data: cleanSummary };
         usage = result.usage;
         modelInfo = result;
         promptVersion = PROMPT_VERSIONS.documentSummary;
-        outputSummary = `summary · ${result.data.importantDates.length} dates · ${result.data.importantAmounts.length} amounts · ${grounding.unverified.length} unverified`;
+        outputSummary = `summary · ${cleanSummary.importantDates.length} dates · ${cleanSummary.importantAmounts.length} amounts · ${grounding.unverified.length} unverified`;
         break;
       }
       case "extract": {
@@ -452,12 +476,13 @@ export async function analyzeDocument(
           maxOutputTokens: DOCUMENT_AI_BUDGETS.extract.outputTokens,
           signal,
         });
-        grounding = groundExtraction(result.data, corpus);
-        payload = { action: "extract", data: result.data };
+        const cleanExtract = redactAiStrings(result.data);
+        grounding = groundExtraction(cleanExtract, corpus);
+        payload = { action: "extract", data: cleanExtract };
         usage = result.usage;
         modelInfo = result;
         promptVersion = PROMPT_VERSIONS.documentExtract;
-        outputSummary = `extract · ${result.data.fields.length} fields · ${grounding.unverified.length} unverified`;
+        outputSummary = `extract · ${cleanExtract.fields.length} fields · ${grounding.unverified.length} unverified`;
         break;
       }
       case "ocr": {
@@ -490,13 +515,14 @@ export async function analyzeDocument(
             : DOCUMENT_AI_BUDGETS.explain.outputTokens,
           signal,
         });
-        payload = { action: body.action, data: { text: result.text.trim() } };
+        const cleanText = stripSecretsFromAiText(result.text.trim());
+        payload = { action: body.action, data: { text: cleanText } };
         usage = result.usage;
         modelInfo = result;
         promptVersion = isTranslation
           ? PROMPT_VERSIONS.documentTranslate
           : PROMPT_VERSIONS.documentExplain;
-        outputSummary = `${body.action} · ${result.text.length} chars${result.truncated ? " · truncated" : ""}`;
+        outputSummary = `${body.action} · ${cleanText.length} chars${result.truncated ? " · truncated" : ""}`;
         if (result.truncated) extraction.truncated = true;
       }
     }
@@ -673,7 +699,10 @@ export async function loadAssistantAttachments(
         maxBytes: MAX_AI_INLINE_BYTES,
       });
       parts.push(
-        { kind: "text", text: `Attachment ${number}: “${row.name}” (image, shown below).` },
+        {
+          kind: "text",
+          text: `Attachment ${number}: “${safePromptLabel(row.name)}” (image, shown below).`,
+        },
         { kind: "file", mimeType: row.mime_type, data: bytes, filename: row.name },
       );
       methods.push("image");
@@ -686,7 +715,7 @@ export async function loadAssistantAttachments(
     const units = `${document.info.unitCount} ${document.info.unitCount === 1 ? "section" : "sections"}`;
     parts.push({
       kind: "text",
-      text: `Attachment ${number}: “${document.name}” (${units}${block.truncated ? ", shortened to fit" : ""}).\n${block.block}`,
+      text: `Attachment ${number}: “${safePromptLabel(document.name)}” (${units}${block.truncated ? ", shortened to fit" : ""}).\n${block.block}`,
     });
     methods.push(document.info.method);
   }
@@ -716,7 +745,7 @@ export async function compareDocuments(
       messages: [
         {
           role: "user",
-          content: `Document A: "${a.name}"\n${blockA.block}\n\nDocument B: "${b.name}"\n${blockB.block}\n\n${COMPARE_INSTRUCTIONS}`,
+          content: `Document A: "${safePromptLabel(a.name)}"\n${blockA.block}\n\nDocument B: "${safePromptLabel(b.name)}"\n${blockB.block}\n\n${COMPARE_INSTRUCTIONS}`,
         },
       ],
       schema: documentComparisonSchema,
@@ -724,7 +753,8 @@ export async function compareDocuments(
       maxOutputTokens: DOCUMENT_AI_BUDGETS.compare.outputTokens,
       signal,
     });
-    const grounding = groundComparison(result.data, corpusOf(a.sections), corpusOf(b.sections));
+    const cleanComparison = redactAiStrings(result.data);
+    const grounding = groundComparison(cleanComparison, corpusOf(a.sections), corpusOf(b.sections));
 
     await recordInteraction(user, {
       provider: result.provider,
@@ -751,7 +781,7 @@ export async function compareDocuments(
         { id: a.id, name: a.name },
         { id: b.id, name: b.name },
       ],
-      data: result.data,
+      data: cleanComparison,
       grounding,
       truncated: blockA.truncated || blockB.truncated,
       provider: result.provider,

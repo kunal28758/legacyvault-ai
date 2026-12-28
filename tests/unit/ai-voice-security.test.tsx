@@ -354,6 +354,12 @@ describe("AI Assistant & Voice Security", () => {
   it("blocks IPv6 loopback, RFC1918, CGNAT, and link-local SSRF webhook targets while allowing public HTTPS hosts", () => {
     expect(isSafePublicHttpsUrl("https://[::1]/hook")).toBe(false);
     expect(isSafePublicHttpsUrl("https://[::ffff:127.0.0.1]/hook")).toBe(false);
+    expect(isSafePublicHttpsUrl("https://[::7f00:1]/hook")).toBe(false);
+    expect(isSafePublicHttpsUrl("https://[fe81::1]/hook")).toBe(false);
+    expect(isSafePublicHttpsUrl("https://[64:ff9b::127.0.0.1]/hook")).toBe(false);
+    expect(isSafePublicHttpsUrl("https://[2002:7f00:0001::]/hook")).toBe(false);
+    expect(isSafePublicHttpsUrl("https://192.0.0.1/reserved")).toBe(false);
+    expect(isSafePublicHttpsUrl("https://198.18.0.1/bench")).toBe(false);
     expect(isSafePublicHttpsUrl("https://172.17.0.1/internal")).toBe(false);
     expect(isSafePublicHttpsUrl("https://127.0.0.2/admin")).toBe(false);
     expect(isSafePublicHttpsUrl("https://100.64.0.1/cgnat")).toBe(false);
@@ -361,6 +367,47 @@ describe("AI Assistant & Voice Security", () => {
     expect(isSafePublicHttpsUrl("http://hooks.example.com/insecure")).toBe(false);
     expect(isSafePublicHttpsUrl("https://hooks.example.com/legacyvault")).toBe(true);
     expect(isSafePublicHttpsUrl("https://fdic.gov/webhook")).toBe(true);
+  });
+
+  it("enforces distributed replay rejection and fails closed on replay store outage", async () => {
+    const { consumeVerifiedCopilotJtiAsync, requiredStepUpForCopilot, setCopilotReplayStore } =
+      await import("@/lib/ai/command-confirmation");
+
+    expect(requiredStepUpForCopilot("will_action", { action: "finalize_plan" })).toEqual({
+      mfaPolicy: "if_enrolled",
+      reverification: "multi_factor",
+    });
+    expect(requiredStepUpForCopilot("advisor_review")).toEqual({
+      mfaPolicy: "if_enrolled",
+      reverification: "multi_factor",
+    });
+    expect(requiredStepUpForCopilot("share_document")).toEqual({
+      mfaPolicy: "if_enrolled",
+      reverification: "multi_factor",
+    });
+
+    const seen = new Set<string>();
+    setCopilotReplayStore({
+      async consume(jti) {
+        if (seen.has(jti)) return false;
+        seen.add(jti);
+        return true;
+      },
+    });
+    const jti = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    await consumeVerifiedCopilotJtiAsync(jti, Date.now() + 60_000);
+    await expect(consumeVerifiedCopilotJtiAsync(jti, Date.now() + 60_000)).rejects.toThrow(
+      /already used/i,
+    );
+
+    setCopilotReplayStore({
+      async consume() {
+        throw new Error("db down");
+      },
+    });
+    await expect(
+      consumeVerifiedCopilotJtiAsync("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", Date.now() + 60_000),
+    ).rejects.toThrow(/temporarily unavailable/i);
   });
 
   it("preserves single-use confirmation token when step-up reverification fails/cancels before succeeding", async () => {

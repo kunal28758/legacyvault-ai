@@ -184,7 +184,8 @@ async function documentIds(tokenId: string): Promise<string[]> {
 
 async function shareFollowingLink(beneficiaryId: string, days = 7) {
   const minted = mintAccessToken();
-  const result = await alice.rpc("issue_document_share_token", {
+  const result = await service.rpc("issue_document_share_token_as_user", {
+    p_user_id: aliceId,
     p_beneficiary_id: beneficiaryId,
     p_token_hash: minted.hash,
     p_expires_at: new Date(Date.now() + days * 86_400_000).toISOString(),
@@ -264,7 +265,8 @@ describe.skipIf(!available)("document share links", () => {
     });
 
     const minted = mintAccessToken();
-    const { data: tokenId, error } = await alice.rpc("issue_access_token", {
+    const { data: tokenId, error } = await service.rpc("issue_access_token_as_user", {
+      p_user_id: aliceId,
       p_beneficiary_id: beneficiaryId,
       p_scope: { documents: [will], assets: [], videos: [], planSections: [] } as never,
       p_token_hash: minted.hash,
@@ -307,7 +309,8 @@ describe.skipIf(!available)("document share links", () => {
       p_resource_id: assetId as string,
     });
     const minted = mintAccessToken();
-    const { data: tokenId } = await alice.rpc("issue_access_token", {
+    const { data: tokenId } = await service.rpc("issue_access_token_as_user", {
+      p_user_id: aliceId,
       p_beneficiary_id: beneficiaryId,
       p_scope: {
         documents: [],
@@ -447,7 +450,8 @@ describe.skipIf(!available)("document share links", () => {
     expect((await shareFollowingLink(beneficiaryId, 31)).error?.message).toContain(
       "INVALID_EXPIRY",
     );
-    const badHash = await alice.rpc("issue_document_share_token", {
+    const badHash = await service.rpc("issue_document_share_token_as_user", {
+      p_user_id: aliceId,
       p_beneficiary_id: beneficiaryId,
       p_token_hash: "not-a-hash",
       p_expires_at: new Date(Date.now() + 86_400_000).toISOString(),
@@ -655,18 +659,39 @@ describe.skipIf(!available)("one live share link per beneficiary (0011)", () => 
       "42501",
     );
     const minted = mintAccessToken();
-    const resend = await bob.rpc("resend_access_token", {
+    const resend = await service.rpc("resend_access_token_as_user", {
+      p_user_id: bobId,
       p_token_id: linkId,
       p_token_hash: minted.hash,
       p_expires_at: new Date(Date.now() + 86_400_000).toISOString(),
     });
     expect(resend.error?.code).toBe("42501");
-    const mint = await bob.rpc("issue_document_share_token", {
+    const mint = await service.rpc("issue_document_share_token_as_user", {
+      p_user_id: bobId,
       p_beneficiary_id: beneficiaryId,
       p_token_hash: mintAccessToken().hash,
       p_expires_at: new Date(Date.now() + 86_400_000).toISOString(),
     });
     expect(mint.error?.code).toBe("42501");
+    // Direct authenticated calls are rejected outright (migration 0020).
+    expect(
+      (
+        await bob.rpc("resend_access_token", {
+          p_token_id: linkId,
+          p_token_hash: minted.hash,
+          p_expires_at: new Date(Date.now() + 86_400_000).toISOString(),
+        })
+      ).error?.code,
+    ).toBe("42501");
+    expect(
+      (
+        await bob.rpc("issue_document_share_token", {
+          p_beneficiary_id: beneficiaryId,
+          p_token_hash: mintAccessToken().hash,
+          p_expires_at: new Date(Date.now() + 86_400_000).toISOString(),
+        })
+      ).error?.code,
+    ).toBe("42501");
     // Bob cannot even see that the link exists.
     const { data: seen } = await bob.from("access_tokens").select("id").eq("id", linkId);
     expect(seen).toEqual([]);

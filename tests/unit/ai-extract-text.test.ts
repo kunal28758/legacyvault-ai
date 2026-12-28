@@ -111,6 +111,34 @@ describe("Office Open XML", () => {
     const file = zipSync({ "word/document.xml": huge });
     expect(() => readZipParts(file, () => true)).toThrow(/too large/);
   });
+
+  it("refuses an archive whose header under-reports originalSize (forged-header zip bomb)", () => {
+    const big = new Uint8Array(3 * 1_048_576); // compresses far above 100:1 ratio
+    const file = new Uint8Array(zipSync({ "word/document.xml": big }));
+    // Zero out uncompressed size in local header (offset 22..25) and central directory.
+    file[22] = file[23] = file[24] = file[25] = 0;
+    const eocd = file.length - 22;
+    const cdOffset =
+      file[eocd + 16]! |
+      (file[eocd + 17]! << 8) |
+      (file[eocd + 18]! << 16) |
+      (file[eocd + 19]! << 24);
+    file[cdOffset + 24] = file[cdOffset + 25] = file[cdOffset + 26] = file[cdOffset + 27] = 0;
+    expect(() => readZipParts(file, () => true)).toThrow(/too large/);
+  });
+
+  it("skips out-of-range XLSX column references without expanding memory", async () => {
+    const file = zipSync({
+      "xl/workbook.xml": strToU8(
+        '<workbook><sheets><sheet name="Sheet1" sheetId="1"/></sheets></workbook>',
+      ),
+      "xl/worksheets/sheet1.xml": strToU8(
+        '<worksheet><sheetData><row r="1"><c r="A1"><v>ok</v></c><c r="ZZZZZZZ1"><v>boom</v></c></row></sheetData></worksheet>',
+      ),
+    });
+    const result = await extractDocumentText(file, XLSX);
+    expect(result.sections).toEqual([{ label: "Sheet: Sheet1", text: "ok" }]);
+  });
 });
 
 describe("PDF", () => {

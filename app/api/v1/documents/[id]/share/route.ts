@@ -24,7 +24,9 @@ type IdParams = { id: string };
 export const POST = withApi<DocumentShareBody, undefined, IdParams>(
   {
     auth: "user",
-    rateLimit: "default",
+    rateLimit: "sensitive",
+    mfaPolicy: "if_enrolled",
+    reverification: "multi_factor",
     schema: { params: documentIdParamSchema, body: documentShareBodySchema },
     auditAction: "document.shared",
     auditResourceType: "document",

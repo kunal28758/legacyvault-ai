@@ -2,6 +2,7 @@ import "server-only";
 
 import { ApiError } from "@/lib/api/errors";
 import { createServiceClient } from "@/lib/db/server";
+import { sanitizeFilename } from "@/lib/security/file-validation";
 
 /**
  * Private object storage (ADR-005).
@@ -82,9 +83,10 @@ export async function createSignedDownloadUrl(
   options: { expiresInSeconds?: number; downloadAs?: string } = {},
 ): Promise<{ url: string; expiresAt: string }> {
   const ttl = options.expiresInSeconds ?? DOWNLOAD_URL_TTL_SECONDS;
+  const safeDownloadAs = options.downloadAs ? sanitizeFilename(options.downloadAs) : undefined;
   const { data, error } = await storage()
     .from(bucket)
-    .createSignedUrl(key, ttl, options.downloadAs ? { download: options.downloadAs } : undefined);
+    .createSignedUrl(key, ttl, safeDownloadAs ? { download: safeDownloadAs } : undefined);
   if (error || !data) throw ApiError.internal(error ?? new Error("signed download url failed"));
   return { url: data.signedUrl, expiresAt: new Date(Date.now() + ttl * 1000).toISOString() };
 }

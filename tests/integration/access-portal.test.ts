@@ -100,7 +100,8 @@ async function shareOne(options: { status?: "PENDING" | "ACTIVE" } = {}) {
   });
 
   const minted = mintAccessToken();
-  const { data: tokenId, error } = await alice.rpc("issue_access_token", {
+  const { data: tokenId, error } = await service.rpc("issue_access_token_as_user", {
+    p_user_id: aliceId,
     p_beneficiary_id: beneficiary.id,
     p_scope: {
       documents: [],
@@ -196,7 +197,8 @@ describe.skipIf(!available)("access portal", () => {
     const share = await shareOne();
     // Give the shared asset a secret; it must not appear in any response.
     const { encrypt } = await import("@/lib/security/encryption");
-    const { error: encryptError } = await alice.rpc("set_encrypted_fields", {
+    const { error: encryptError } = await service.rpc("set_encrypted_fields_as_user", {
+      p_user_id: aliceId,
       p_resource_type: "FINANCIAL_ASSET",
       p_resource_id: share.assetId,
       p_fields: { accountNumber: encrypt(SECRET) } as never,

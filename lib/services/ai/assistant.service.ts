@@ -779,6 +779,9 @@ export async function planAssistantCommand(
 
     const sanitized = sanitizeCommandPlan(result.data, body.message);
     sanitized.reply = stripSecretsFromAiText(sanitized.reply);
+    sanitized.actionSummary = stripSecretsFromAiText(sanitized.actionSummary);
+    sanitized.missingFields = sanitized.missingFields.map(stripSecretsFromAiText);
+    sanitized.quickChips = sanitized.quickChips.map(stripSecretsFromAiText);
 
     const { sessionId } = await auth().catch(() => ({ sessionId: null }));
     const sealed =

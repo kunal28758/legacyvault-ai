@@ -7,6 +7,7 @@ import { sendEmergencyCodeEmail, sendEmergencyDesignationEmail } from "@/lib/ema
 import { logger } from "@/lib/observability/logger";
 import * as notificationRepository from "@/lib/repositories/notification.repository";
 import { hashAccessToken, oneTimeCode } from "@/lib/security/access-token";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 
 /**
  * The emergency contact's side of the flow (FR-J002–J004).
@@ -37,7 +38,13 @@ export async function requestAccess(
   configId: string,
   email: string,
   correlationId: string,
+  options?: { defer?: (task: () => Promise<void>) => void },
 ): Promise<EmergencySubmission> {
+  // Per-configId budget prevents IP-rotating attackers from flooding OTP emails
+  // or challenge rows; return identically when throttled to prevent enumeration.
+  const configBudget = await checkRateLimit({ policy: "sensitive", subject: `ea-cfg:${configId}` });
+  if (!configBudget.allowed) return { submitted: true };
+
   const db = createServiceClient();
   const code = oneTimeCode();
 
@@ -49,45 +56,53 @@ export async function requestAccess(
   if (error) throw error;
   if (!requestId) return { submitted: true };
 
-  const { data: config, error: configError } = await db
-    .from("emergency_access_configs")
-    .select("user_id, users!inner(name)")
-    .eq("id", configId)
-    .maybeSingle();
-  if (configError) throw configError;
-  const ownerName =
-    (config?.users as unknown as { name: string } | null)?.name ?? "A LegacyVault user";
+  const deliverOtp = async () => {
+    try {
+      const { data: config, error: configError } = await db
+        .from("emergency_access_configs")
+        .select("user_id, users!inner(name)")
+        .eq("id", configId)
+        .maybeSingle();
+      if (configError) throw configError;
+      const ownerName =
+        (config?.users as unknown as { name: string } | null)?.name ?? "A LegacyVault user";
 
-  try {
-    await sendEmergencyCodeEmail({
-      to: email,
-      ownerName,
-      code,
-      requestId: requestId as string,
-      // One code per request; a retried submission is a new request, not a resend.
-      idempotencyKey: `ea-code:${requestId}`,
-    });
-  } catch (cause) {
-    // The code cannot be recovered, so expire the unusable request, log loudly,
-    // and return the same response shape to preserve anti-enumeration.
-    logger.error({ err: cause, correlationId }, "emergency code email failed");
-    await db.rpc("ea_transition", {
-      p_request_id: requestId as string,
-      p_to: "EXPIRED",
-      p_metadata: { reason: "code_delivery_failed" } as never,
-    });
-    return { submitted: true };
+      await sendEmergencyCodeEmail({
+        to: email,
+        ownerName,
+        code,
+        requestId: requestId as string,
+        // One code per request; a retried submission is a new request, not a resend.
+        idempotencyKey: `ea-code:${requestId}`,
+      });
+
+      await audit.log({
+        actorId: null,
+        action: "ea.code_sent",
+        resourceType: "emergency_access_request",
+        resourceId: requestId as string,
+        outcome: "SUCCESS",
+        metadata: { configId },
+        correlationId,
+      });
+    } catch (cause) {
+      // The code cannot be recovered, so expire the unusable request and log loudly.
+      logger.error({ err: cause, correlationId }, "emergency code email failed");
+      await db.rpc("ea_transition", {
+        p_request_id: requestId as string,
+        p_to: "EXPIRED",
+        p_metadata: { reason: "code_delivery_failed" } as never,
+      });
+    }
+  };
+
+  if (options?.defer) {
+    // Run DB owner lookup + outbound email after response so matching and
+    // non-matching calls share uniform latency (no timing side channel).
+    options.defer(deliverOtp);
+  } else {
+    await deliverOtp();
   }
-
-  await audit.log({
-    actorId: null,
-    action: "ea.code_sent",
-    resourceType: "emergency_access_request",
-    resourceId: requestId as string,
-    outcome: "SUCCESS",
-    metadata: { configId },
-    correlationId,
-  });
   return { submitted: true };
 }
 

@@ -259,6 +259,12 @@ export async function completeUpload(
     if (stat.sizeBytes > maxBytesFor(kind)) {
       return await reject("The uploaded file is larger than the limit for its type.");
     }
+    if (
+      stat.contentType &&
+      stat.contentType.split(";")[0]!.trim().toLowerCase() !== row.declared_mime_type.toLowerCase()
+    ) {
+      return await reject("The uploaded file type does not match what was declared.");
+    }
 
     // The declared type has to match the bytes that arrived — a renamed
     // executable is caught here, not by trusting the browser's Content-Type.

@@ -218,6 +218,8 @@ export function withApi<
       } else if (options.auth === "admin") {
         user = await requireRole(options.roles ?? ["SUPER_ADMIN"]);
       } else if (options.auth === "access-cookie") {
+        // Throttle invalid/forged cookie guesses per IP before decrypting or DB lookup.
+        await enforceRateLimit({ policy: "tokenAccess", subject: ip });
         // No Clerk session exists here; the token row is the authorization.
         grant = await requireAccessGrant();
       }
@@ -246,7 +248,10 @@ export function withApi<
 
       // 5. Rate limit — keyed by user where we have one, else by client IP.
       //    Reads on a `default` route count against the separate `read` budget.
-      if (options.rateLimit) {
+      if (
+        options.rateLimit &&
+        !(options.auth === "access-cookie" && options.rateLimit === "tokenAccess")
+      ) {
         const isRead = request.method === "GET" || request.method === "HEAD";
         await enforceRateLimit({
           policy: options.rateLimit === "default" && isRead ? "read" : options.rateLimit,

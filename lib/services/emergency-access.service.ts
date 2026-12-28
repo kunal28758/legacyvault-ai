@@ -3,7 +3,7 @@ import "server-only";
 import { ApiError } from "@/lib/api/errors";
 import type { AppUser } from "@/lib/auth/ensure-app-user";
 import { assertAccountActive } from "@/lib/auth/require-user";
-import { createUserClient } from "@/lib/db/server";
+import { createServiceClient, createUserClient } from "@/lib/db/server";
 import { logger } from "@/lib/observability/logger";
 import * as emergencyRepository from "@/lib/repositories/emergency-access.repository";
 import { resendDesignation } from "@/lib/services/emergency-public.service";
@@ -36,7 +36,10 @@ export async function configureContact(
   assertAccountActive(user);
   const db = await createUserClient();
 
-  const { data, error } = await db.rpc("ea_configure_contact", {
+  const serviceDb = createServiceClient();
+
+  const { data, error } = await serviceDb.rpc("ea_configure_contact_as_user", {
+    p_user_id: user.id,
     p_beneficiary_id: body.beneficiaryId,
     p_access_scope: body.accessScope as never,
     p_on_timeout: body.onTimeout,
@@ -74,7 +77,9 @@ export async function updateContact(
   const existing = await emergencyRepository.findConfig(db, user.id, configId);
   if (!existing) throw ApiError.notFound();
 
-  const { error } = await db.rpc("ea_update_contact", {
+  const serviceDb = createServiceClient();
+  const { error } = await serviceDb.rpc("ea_update_contact_as_user", {
+    p_user_id: user.id,
     p_config_id: configId,
     p_access_scope: (body.accessScope ?? undefined) as never,
     p_on_timeout: body.onTimeout ?? undefined,
@@ -102,7 +107,9 @@ export async function removeContact(
   const existing = await emergencyRepository.findConfig(db, user.id, configId);
   if (!existing) throw ApiError.notFound();
 
-  const { error } = await db.rpc("ea_remove_contact", {
+  const serviceDb = createServiceClient();
+  const { error } = await serviceDb.rpc("ea_remove_contact_as_user", {
+    p_user_id: user.id,
     p_config_id: configId,
     p_corr: correlationId,
   });
@@ -117,11 +124,12 @@ export async function decideRequest(
   correlationId: string,
 ): Promise<EmergencyAccessOverview> {
   assertAccountActive(user);
-  const db = await createUserClient();
+  const serviceDb = createServiceClient();
 
   // Approving queues the delivery job; the token itself is minted there, never
   // here, so no plaintext link passes through this request.
-  const { error } = await db.rpc("ea_decide_request", {
+  const { error } = await serviceDb.rpc("ea_decide_request_as_user", {
+    p_user_id: user.id,
     p_request_id: requestId,
     p_decision: decision,
     p_corr: correlationId,
@@ -136,9 +144,13 @@ export async function revokeRequest(
   correlationId: string,
 ): Promise<EmergencyAccessOverview> {
   assertAccountActive(user);
-  const db = await createUserClient();
+  const serviceDb = createServiceClient();
 
-  const { error } = await db.rpc("ea_revoke", { p_request_id: requestId, p_corr: correlationId });
+  const { error } = await serviceDb.rpc("ea_revoke_as_user", {
+    p_user_id: user.id,
+    p_request_id: requestId,
+    p_corr: correlationId,
+  });
   if (error) throw error;
   return getOverview(user);
 }

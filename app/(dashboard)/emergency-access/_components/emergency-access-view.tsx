@@ -586,9 +586,10 @@ export function EmergencyAccessView() {
         onConfirm={async () => {
           if (!removeTarget) return;
           try {
-            await removeContactMutation.mutateAsync(removeTarget.id);
+            await reverified(() => removeContactMutation.mutateAsync(removeTarget.id));
             toast.success("Designation removed");
           } catch (error) {
+            if (isReverificationCancelled(error)) return;
             toast.error(
               error instanceof ApiError ? error.message : "Could not remove this designation.",
             );
@@ -611,6 +612,7 @@ function EmergencyContactForm({
   const overview = useEmergencyAccess();
   const configure = useConfigureEmergencyContact();
   const updateContact = useUpdateEmergencyContact();
+  const reverified = useReverifiedAction();
   const saving = configure.isPending || updateContact.isPending;
   const [form, setForm] = useState({
     beneficiaryId: editing?.beneficiaryId ?? "",
@@ -776,15 +778,18 @@ function EmergencyContactForm({
                   accessScope: scope,
                 };
                 if (editing) {
-                  await updateContact.mutateAsync({ id: editing.id, ...payload });
+                  await reverified(() => updateContact.mutateAsync({ id: editing.id, ...payload }));
                 } else {
-                  await configure.mutateAsync({ beneficiaryId: form.beneficiaryId, ...payload });
+                  await reverified(() =>
+                    configure.mutateAsync({ beneficiaryId: form.beneficiaryId, ...payload }),
+                  );
                 }
                 toast.success(
                   editing ? "Emergency contact updated" : "Emergency contact designated",
                 );
                 onClose();
               } catch (error) {
+                if (isReverificationCancelled(error)) return;
                 toast.error(
                   error instanceof ApiError ? error.message : "Could not save this contact.",
                 );

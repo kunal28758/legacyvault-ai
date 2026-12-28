@@ -45,8 +45,10 @@ export function buildIcsCalendar(calendarName: string, events: CalendarEventInpu
     const start = new Date(startMs);
     const end = new Date(startMs + (event.durationMinutes ?? 30) * 60_000);
 
+    const safeUid = event.uid.replace(/[\u0000-\u001f\u007f]/g, "").trim();
+    if (!safeUid) continue;
     lines.push("BEGIN:VEVENT");
-    lines.push(`UID:${event.uid}`);
+    lines.push(`UID:${safeUid}`);
     lines.push(`DTSTAMP:${nowStamp}`);
     lines.push(`DTSTART:${formatUtcStamp(start)}`);
     lines.push(`DTEND:${formatUtcStamp(end)}`);

@@ -15,7 +15,8 @@ export const POST = withApi<undefined, undefined, IdParams>(
   {
     auth: "user",
     rateLimit: "sensitive",
-    reverification: "strict",
+    mfaPolicy: "if_enrolled",
+    reverification: "multi_factor",
     schema: { params: eaRequestIdParamSchema },
     auditAction: "ea.access_resent",
     auditResourceType: "emergency_access_request",

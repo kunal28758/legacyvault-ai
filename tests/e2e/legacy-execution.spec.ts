@@ -648,7 +648,8 @@ test.describe("legacy execution engine", () => {
       p_plain: { name: `E2E Disabled ${unique}`, category: "BANK_ACCOUNT", currency: "INR" },
     });
     if (assetError) throw assetError;
-    const { error: configError } = await asOther.rpc("dms_configure", {
+    const { error: configError } = await service.rpc("dms_configure_as_user", {
+      p_user_id: other.id,
       p_config: { inactivityPeriodDays: 90, checkInFrequencyDays: 30, escalationDelayHours: 24 },
       p_contact_beneficiary_ids: [contact.id],
       p_release_scope: {

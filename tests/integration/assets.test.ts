@@ -173,10 +173,19 @@ describe.skipIf(!available)("assets — update and delete", () => {
     expect(trigger?.action).toBe("financial_assets.row_changed");
   });
 
-  it("replaces an encrypted field only through set_encrypted_fields()", async () => {
+  it("replaces an encrypted field only through set_encrypted_fields_as_user() (direct authenticated call rejected)", async () => {
     const id = await createFinancial(alice, {}, { accountNumber: encrypt("1111") });
 
-    const { error } = await alice.rpc("set_encrypted_fields", {
+    const { error: directErr } = await alice.rpc("set_encrypted_fields", {
+      p_resource_type: "FINANCIAL_ASSET",
+      p_resource_id: id,
+      p_fields: { accountNumber: encrypt("0000") } as never,
+    });
+    expect(directErr?.code).toBe("42501");
+
+    const service = createServiceScopedClient();
+    const { error } = await service.rpc("set_encrypted_fields_as_user", {
+      p_user_id: aliceId,
       p_resource_type: "FINANCIAL_ASSET",
       p_resource_id: id,
       p_fields: { accountNumber: encrypt("2222") } as never,
@@ -188,7 +197,6 @@ describe.skipIf(!available)("assets — update and delete", () => {
     // The untouched field keeps its value.
     expect(envelopes?.policyNumber).toBeNull();
 
-    const service = createServiceScopedClient();
     const { data: rows } = await service
       .from("audit_log")
       .select("action, metadata")
@@ -205,7 +213,9 @@ describe.skipIf(!available)("assets — update and delete", () => {
 
     expect(await assetRepository.findById(alice, aliceId, "FINANCIAL_ASSET", id)).toBeNull();
 
-    const { error: encryptedError } = await alice.rpc("set_encrypted_fields", {
+    const service = createServiceScopedClient();
+    const { error: encryptedError } = await service.rpc("set_encrypted_fields_as_user", {
+      p_user_id: aliceId,
       p_resource_type: "FINANCIAL_ASSET",
       p_resource_id: id,
       p_fields: { accountNumber: encrypt("9999") } as never,

@@ -103,13 +103,16 @@ export function AccessLinksPanel({
   const onIssue = async () => {
     try {
       show(
-        await issue.mutateAsync({
-          beneficiaryId,
-          scope: scopeFrom(selected),
-          ttlDays: days,
-        }),
+        await reverified(() =>
+          issue.mutateAsync({
+            beneficiaryId,
+            scope: scopeFrom(selected),
+            ttlDays: days,
+          }),
+        ),
       );
     } catch (error) {
+      if (isReverificationCancelled(error)) return;
       toast.error(error instanceof ApiError ? error.message : "Could not create that link.");
     }
   };

@@ -34,7 +34,8 @@ export const DELETE = withApi<DeleteAccountBody>(
   {
     auth: "user",
     rateLimit: "sensitive",
-    reverification: "strict",
+    mfaPolicy: "if_enrolled",
+    reverification: "multi_factor",
     schema: { body: deleteAccountSchema },
     auditAction: "user.deletion_requested",
     auditResourceType: "users",

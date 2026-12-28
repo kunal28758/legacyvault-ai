@@ -24,9 +24,12 @@ export const versionedKey = z
   });
 
 /** Plain 32-byte base64 secret (access-cookie encryption key, ADR-014). */
-export const rawKey32 = z.string().refine((value) => decodeKeyBytes(value) === KEY_BYTES, {
-  message: `must be base64 of exactly ${KEY_BYTES} bytes`,
-});
+export const rawKey32 = z
+  .string()
+  .regex(/^[A-Za-z0-9+/=]+$/, "must be strict base64")
+  .refine((value) => decodeKeyBytes(value) === KEY_BYTES, {
+    message: `must be base64 of exactly ${KEY_BYTES} bytes`,
+  });
 
 function decodeKeyBytes(value: string | undefined): number {
   if (!value) return -1;
@@ -299,7 +302,7 @@ export function findSuspiciousPublicVariables(env: EnvSource): string[] {
   return Object.keys(env)
     .filter((name) => name.startsWith("NEXT_PUBLIC_"))
     .filter((name) => !PUBLIC_KEY_ALLOW_LIST.has(name))
-    .filter((name) => /SECRET|PRIVATE|PASSWORD|TOKEN|_KEY$/i.test(name))
+    .filter((name) => /SECRET|PRIVATE|PASSWORD|TOKEN|CREDENTIAL|AUTH|_KEY($|_)/i.test(name))
     .sort();
 }
 
@@ -323,6 +326,16 @@ export function validateServerEnv(env: EnvSource): EnvValidationResult<ServerEnv
 }
 
 export function validatePublicEnv(env: EnvSource): EnvValidationResult<PublicEnv> {
+  const suspicious = findSuspiciousPublicVariables(env);
+  if (suspicious.length > 0) {
+    return {
+      ok: false,
+      issues: suspicious.map((name) => ({
+        path: name,
+        message: "secret-like variable exposed with NEXT_PUBLIC_ prefix (constitution I)",
+      })),
+    };
+  }
   const parsed = publicEnvSchema.safeParse(env);
   if (parsed.success) return { ok: true, value: parsed.data };
   return { ok: false, issues: formatIssues(parsed.error) };

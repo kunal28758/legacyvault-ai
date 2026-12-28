@@ -204,9 +204,12 @@ async function generateStructuredDraft(
     throw toAIApiError(cause);
   }
 
+  const defuseTags = (value: string) => value.replace(/</g, "‹").replace(/>/g, "›");
   const promptParts = [
-    context.summaryText,
-    input.userInput?.trim() ? `\nUser natural-language input:\n${input.userInput.trim()}` : "",
+    `<vault_context>\n${defuseTags(context.summaryText)}\n</vault_context>`,
+    input.userInput?.trim()
+      ? `\n<user_notes>\n${defuseTags(input.userInput.trim())}\n</user_notes>`
+      : "",
     `\nTask:\n${willGeneratorInstructions({
       jurisdiction: input.jurisdiction,
       instructions: input.instructions,
@@ -492,8 +495,14 @@ export async function confirmDraft(
   correlationId: string,
 ): Promise<WillDraftDetail> {
   assertAccountActive(user);
-  const db = await createUserClient();
-  await willDraftRepository.confirmWillDraft(db, draftId, body.versionId, correlationId);
+  const serviceDb = createServiceClient();
+  await willDraftRepository.confirmWillDraft(
+    serviceDb,
+    user.id,
+    draftId,
+    body.versionId,
+    correlationId,
+  );
   return getDraft(user, draftId);
 }
 

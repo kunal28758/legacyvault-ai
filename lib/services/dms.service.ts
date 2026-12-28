@@ -4,7 +4,7 @@ import { ApiError } from "@/lib/api/errors";
 import type { AppUser } from "@/lib/auth/ensure-app-user";
 import { assertEnrolledMfa, fetchClerkMfaSnapshot, type ClerkMfaSnapshot } from "@/lib/auth/mfa";
 import { assertAccountActive } from "@/lib/auth/require-user";
-import { createUserClient } from "@/lib/db/server";
+import { createServiceClient, createUserClient } from "@/lib/db/server";
 import * as dmsRepository from "@/lib/repositories/dms.repository";
 import * as notificationRepository from "@/lib/repositories/notification.repository";
 import type { DeadManSwitch } from "@/lib/types/dms";
@@ -65,11 +65,11 @@ export async function configure(
 ): Promise<DeadManSwitch> {
   assertAccountActive(user);
   await assertEnrolledMfa(user, options?.mfaSnapshot);
-  const db = await createUserClient();
-
-  // dms_configure() re-checks every range, that each contact is an eligible
-  // beneficiary, and that the release scope only names resources the caller owns.
-  const { error } = await db.rpc("dms_configure", {
+  // dms_configure_as_user() is service_role-only (0020): MFA, reverification,
+  // grace-period and rate-limit checks run above before binding user.id.
+  const serviceDb = createServiceClient();
+  const { error } = await serviceDb.rpc("dms_configure_as_user", {
+    p_user_id: user.id,
     p_config: {
       inactivityPeriodDays: body.inactivityPeriodDays,
       checkInFrequencyDays: body.checkInFrequencyDays,
@@ -100,8 +100,11 @@ async function call(
     // Even proof-of-life check-ins fail closed if the identity provider cannot be checked.
     await fetchClerkMfaSnapshot(user);
   }
-  const db = await createUserClient();
-  const { error } = await db.rpc(fn, { p_corr: correlationId });
+  const serviceDb = createServiceClient();
+  const { error } = await serviceDb.rpc(`${fn}_as_user`, {
+    p_user_id: user.id,
+    p_corr: correlationId,
+  });
   if (error) throw error;
   return getSwitch(user);
 }

@@ -29,6 +29,8 @@ export const POST = withApi<IssueTokenBody, undefined, IdParams>(
   {
     auth: "user",
     rateLimit: "sensitive",
+    mfaPolicy: "if_enrolled",
+    reverification: "multi_factor",
     schema: { params: beneficiaryIdParamSchema, body: issueTokenBodySchema },
     auditAction: "access.token_issued",
     auditResourceType: "access_token",

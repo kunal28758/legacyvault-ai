@@ -12,6 +12,7 @@ import {
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
+import { isReverificationCancelled, useReverifiedAction } from "@/hooks/use-reverified-action";
 import { useAssets } from "@/hooks/use-assets";
 import { useBeneficiaries } from "@/hooks/use-beneficiaries";
 import { useDocuments } from "@/hooks/use-documents";
@@ -267,6 +268,7 @@ export function WizardProvider({
 
   const saveStep = useSavePlanStep(plan?.id ?? null);
   const finalizePlan = useFinalizePlan(plan?.id ?? null);
+  const reverified = useReverifiedAction();
   const newDraft = useCreateNewDraft();
   const saveStepAsync = saveStep.mutateAsync;
 
@@ -571,10 +573,12 @@ export function WizardProvider({
           return false;
         }
         try {
-          const result = await finalizePlan.mutateAsync({
-            lockVersion: session.lockVersion,
-            acknowledgeIncomplete,
-          });
+          const result = await reverified(() =>
+            finalizePlan.mutateAsync({
+              lockVersion: session.lockVersion,
+              acknowledgeIncomplete,
+            }),
+          );
           session.setLockVersion(result.plan.lockVersion);
           setPlan(result.plan);
           setStepsData(result.plan.stepsData);
@@ -584,6 +588,7 @@ export function WizardProvider({
           );
           return true;
         } catch (error) {
+          if (isReverificationCancelled(error)) return false;
           toast.error(
             error instanceof ApiError ? error.message : "Could not finalize this plan.",
             error instanceof ApiError && Array.isArray(error.details?.incompleteSections)
@@ -632,6 +637,7 @@ export function WizardProvider({
     router,
     session,
     finalizePlan,
+    reverified,
     newDraft,
     saveStep.isPending,
     snapshotPlanId,

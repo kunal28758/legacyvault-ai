@@ -26,6 +26,14 @@ const state = vi.hoisted(() => ({
   refetch: vi.fn(),
 }));
 
+vi.mock("@/hooks/use-reverified-action", () => ({
+  useReverifiedAction:
+    () =>
+    <T,>(fn: () => Promise<T>) =>
+      fn(),
+  isReverificationCancelled: () => false,
+  useIsReverificationOpen: () => false,
+}));
 vi.mock("@/hooks/use-beneficiaries", () => ({
   useBeneficiaries: () => state.beneficiaries,
 }));

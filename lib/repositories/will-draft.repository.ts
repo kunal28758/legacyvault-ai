@@ -85,12 +85,14 @@ export async function addUserWillVersion(
 }
 
 export async function confirmWillDraft(
-  db: TypedSupabaseClient,
+  serviceDb: TypedSupabaseClient,
+  userId: string,
   draftId: string,
   versionId: string,
   correlationId: string,
 ): Promise<void> {
-  const { error } = await db.rpc("confirm_ai_draft", {
+  const { error } = await serviceDb.rpc("confirm_ai_draft_as_user", {
+    p_user_id: userId,
     p_draft_id: draftId,
     p_version_id: versionId,
     p_corr: correlationId,

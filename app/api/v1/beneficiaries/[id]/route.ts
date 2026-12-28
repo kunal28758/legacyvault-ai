@@ -1,4 +1,8 @@
+import { auth } from "@clerk/nextjs/server";
+
+import { ApiError } from "@/lib/api/errors";
 import { withApi } from "@/lib/api/with-api";
+import { evaluateReverification, fetchClerkMfaSnapshot } from "@/lib/auth/mfa";
 import * as beneficiaryService from "@/lib/services/beneficiary.service";
 import {
   beneficiaryDeleteBodySchema,
@@ -34,8 +38,23 @@ export const PATCH = withApi<BeneficiaryUpdateBody, undefined, IdParams>(
     auditAction: "beneficiary.updated",
     auditResourceType: "beneficiary",
   },
-  async ({ user, params, body, correlationId }) =>
-    beneficiaryService.updateBeneficiary(user, params.id, body, correlationId),
+  async ({ user, params, body, correlationId }) => {
+    if (body.email !== undefined) {
+      const current = await beneficiaryService.getBeneficiary(user, params.id);
+      if (body.email.trim().toLowerCase() !== current.email.toLowerCase()) {
+        const snapshot = await fetchClerkMfaSnapshot(user);
+        const authObj = await auth();
+        const verdict = evaluateReverification(authObj, "multi_factor", {
+          mfaEnrolled: snapshot.enrolled,
+          strictFactor2Required: snapshot.enrolled,
+        });
+        if (!verdict.ok) {
+          throw ApiError.reverificationRequired("multi_factor", { expired: verdict.expired });
+        }
+      }
+    }
+    return beneficiaryService.updateBeneficiary(user, params.id, body, correlationId);
+  },
 );
 
 /**

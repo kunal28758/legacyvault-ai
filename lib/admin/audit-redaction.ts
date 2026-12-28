@@ -65,7 +65,6 @@ const STRUCTURAL_KEYS = new Set([
   "resourceId",
   "notificationId",
   "providerMessageId",
-  "subjectEmail",
   "field",
   "fields",
   "level",
@@ -91,7 +90,15 @@ export function redactAdminMetadata(metadata: unknown): Record<string, unknown> 
       safe[key] = value;
     } else if (Array.isArray(value) && value.every((item) => typeof item === "string")) {
       safe[key] = value;
-    } else if (key === "scopeCounts" && typeof value === "object") {
+    } else if (
+      key === "scopeCounts" &&
+      value !== null &&
+      typeof value === "object" &&
+      !Array.isArray(value) &&
+      Object.values(value as Record<string, unknown>).every(
+        (v) => typeof v === "number" && Number.isFinite(v),
+      )
+    ) {
       safe[key] = value;
     } else {
       dropped += 1;

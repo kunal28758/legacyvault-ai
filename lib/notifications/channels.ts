@@ -1,57 +1,72 @@
 import "server-only";
 
-import { lookup } from "node:dns/promises";
+import { lookup as dnsLookup } from "node:dns";
+import { request as httpsRequest } from "node:https";
 import { isIP } from "node:net";
 
 import { getEnvGroup } from "@/lib/config/env";
 import { logger } from "@/lib/observability/logger";
-import { isSafePublicHttpsUrl } from "@/lib/validators/user.validators";
+import { checkRateLimit } from "@/lib/security/rate-limit";
+import { isPrivateOrSpecialIp, isSafePublicHttpsUrl } from "@/lib/validators/user.validators";
 
-function isPrivateIp(address: string): boolean {
-  const family = isIP(address);
-  if (family === 4) {
-    const parts = address.split(".").map(Number);
-    const a = parts[0] ?? 0;
-    const b = parts[1] ?? 0;
-    return (
-      a === 0 ||
-      a === 10 ||
-      a === 127 ||
-      (a === 100 && b >= 64 && b <= 127) ||
-      (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) ||
-      a >= 224
-    );
+/**
+ * Custom DNS lookup pinned to the validated address at connect time so a
+ * short-TTL DNS record cannot rebind to a private/loopback IP between check
+ * and socket creation (eliminates TOCTOU SSRF).
+ */
+function safePublicLookup(
+  hostname: string,
+  options: { all?: boolean; family?: number },
+  callback: (
+    err: NodeJS.ErrnoException | null,
+    address: string | { address: string; family: number }[],
+    family?: number,
+  ) => void,
+): void {
+  const cleanHost = hostname.replace(/^\[|\]$/g, "");
+  if (isIP(cleanHost)) {
+    const family = isIP(cleanHost);
+    if (isPrivateOrSpecialIp(cleanHost)) {
+      callback(
+        Object.assign(new Error("Webhook host resolves to a restricted address"), {
+          code: "EACCES",
+        }),
+        "",
+      );
+      return;
+    }
+    if (options.all) callback(null, [{ address: cleanHost, family }]);
+    else callback(null, cleanHost, family);
+    return;
   }
-  if (family === 6) {
-    const lower = address.toLowerCase();
-    return (
-      lower === "::" ||
-      lower === "::1" ||
-      lower.startsWith("fe80:") ||
-      lower.startsWith("fc") ||
-      lower.startsWith("fd") ||
-      lower.startsWith("::ffff:")
-    );
-  }
-  return true;
-}
 
-async function resolvesToPublicIp(webhookUrl: string): Promise<boolean> {
-  let host: string;
-  try {
-    host = new URL(webhookUrl).hostname.replace(/^\[|\]$/g, "");
-  } catch {
-    return false;
-  }
-  if (isIP(host)) return !isPrivateIp(host);
-  try {
-    const records = await lookup(host, { all: true });
-    return records.length > 0 && records.every((record) => !isPrivateIp(record.address));
-  } catch {
-    return false;
-  }
+  dnsLookup(cleanHost, { all: true, verbatim: true }, (err, records) => {
+    if (err || !records || records.length === 0) {
+      callback(
+        err ?? Object.assign(new Error("DNS lookup returned no addresses"), { code: "ENOTFOUND" }),
+        "",
+      );
+      return;
+    }
+    if (records.some((record) => isPrivateOrSpecialIp(record.address))) {
+      callback(
+        Object.assign(new Error("Webhook host resolves to a restricted address"), {
+          code: "EACCES",
+        }),
+        "",
+      );
+      return;
+    }
+    if (options.all) {
+      callback(
+        null,
+        records.map((r) => ({ address: r.address, family: r.family })),
+      );
+    } else {
+      const first = records[0]!;
+      callback(null, first.address, first.family);
+    }
+  });
 }
 
 export interface ReminderChannelsConfig {
@@ -92,27 +107,47 @@ export async function sendReminderWebhook(
   payload: { event: string; title: string; message: string; sentAt: string },
 ): Promise<boolean> {
   if (!isSafePublicHttpsUrl(webhookUrl)) return false;
-  if (!(await resolvesToPublicIp(webhookUrl))) return false;
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 5_000);
+  let parsed: URL;
   try {
-    const response = await fetch(webhookUrl, {
-      method: "POST",
-      redirect: "error",
-      headers: {
-        "Content-Type": "application/json",
-        "X-LegacyVault-Event": payload.event,
-      },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    });
-    return response.ok;
-  } catch (err) {
-    logger.warn({ err }, "secondary reminder webhook failed");
+    parsed = new URL(webhookUrl);
+  } catch {
     return false;
-  } finally {
-    clearTimeout(timeout);
   }
+  const body = JSON.stringify(payload);
+  return new Promise<boolean>((resolve) => {
+    const req = httpsRequest(
+      {
+        protocol: "https:",
+        hostname: parsed.hostname.replace(/^\[|\]$/g, ""),
+        port: parsed.port ? Number(parsed.port) : 443,
+        path: `${parsed.pathname}${parsed.search}`,
+        method: "POST",
+        servername: parsed.hostname.replace(/^\[|\]$/g, ""),
+        rejectUnauthorized: true,
+        timeout: 5_000,
+        lookup: safePublicLookup as never,
+        headers: {
+          "Content-Type": "application/json",
+          "Content-Length": String(Buffer.byteLength(body)),
+          "X-LegacyVault-Event": payload.event,
+        },
+      },
+      (res) => {
+        res.resume();
+        const status = res.statusCode ?? 0;
+        resolve(status >= 200 && status < 300);
+      },
+    );
+    req.on("timeout", () => {
+      req.destroy(new Error("webhook request timed out"));
+    });
+    req.on("error", (err) => {
+      logger.warn({ err }, "secondary reminder webhook failed");
+      resolve(false);
+    });
+    req.write(body);
+    req.end();
+  });
 }
 
 export async function sendTwilioMessage(input: {
@@ -170,6 +205,7 @@ export async function sendTwilioMessage(input: {
  * emergency alerts without ever failing the primary email delivery.
  */
 export async function dispatchSecondaryReminders(input: {
+  userId?: string;
   type: string;
   title: string;
   content: string;
@@ -191,13 +227,20 @@ export async function dispatchSecondaryReminders(input: {
     );
   }
 
-  if (channels.phone) {
-    const smsText = `LegacyVault AI: ${input.title} — ${input.content}`.slice(0, 480);
-    if (channels.smsEnabled) {
-      tasks.push(sendTwilioMessage({ to: channels.phone, channel: "sms", body: smsText }));
-    }
-    if (channels.whatsappEnabled) {
-      tasks.push(sendTwilioMessage({ to: channels.phone, channel: "whatsapp", body: smsText }));
+  if (channels.phone && (channels.smsEnabled || channels.whatsappEnabled)) {
+    const budget = input.userId
+      ? await checkRateLimit({ policy: "sensitive", subject: `sms:${input.userId}` })
+      : { allowed: true };
+    if (budget.allowed) {
+      const smsText = `LegacyVault AI: ${input.title} — ${input.content}`.slice(0, 480);
+      if (channels.smsEnabled) {
+        tasks.push(sendTwilioMessage({ to: channels.phone, channel: "sms", body: smsText }));
+      }
+      if (channels.whatsappEnabled) {
+        tasks.push(sendTwilioMessage({ to: channels.phone, channel: "whatsapp", body: smsText }));
+      }
+    } else {
+      logger.warn({ userId: input.userId }, "secondary SMS/WhatsApp reminder rate limited");
     }
   }
 

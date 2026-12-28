@@ -4,7 +4,7 @@ import { ApiError } from "@/lib/api/errors";
 import { audit } from "@/lib/audit/audit.service";
 import type { AppUser } from "@/lib/auth/ensure-app-user";
 import { assertAccountActive } from "@/lib/auth/require-user";
-import { createUserClient } from "@/lib/db/server";
+import { createServiceClient, createUserClient } from "@/lib/db/server";
 import { emailConfigured } from "@/lib/email/client";
 import { sendAccessLinkEmail, sendDocumentSharedNoticeEmail } from "@/lib/email/send";
 import { logger } from "@/lib/observability/logger";
@@ -91,7 +91,9 @@ export async function issueToken(
   const minted = mintAccessToken();
   const expiresAt = expiryFromDays(body.ttlDays);
 
-  const { data, error } = await db.rpc("issue_access_token", {
+  const serviceDb = createServiceClient();
+  const { data, error } = await serviceDb.rpc("issue_access_token_as_user", {
+    p_user_id: user.id,
     p_beneficiary_id: beneficiaryId,
     p_scope: body.scope as never,
     p_token_hash: minted.hash,
@@ -129,9 +131,11 @@ export async function resendToken(
   const minted = mintAccessToken();
   const expiresAt = expiryFromDays(body.ttlDays);
 
-  // resend_access_token() revokes the previous link as RESENT and mints exactly
-  // one replacement, re-applying every issue-time invariant.
-  const { data, error } = await db.rpc("resend_access_token", {
+  // resend_access_token_as_user() revokes the previous link as RESENT and mints
+  // exactly one replacement, re-applying every issue-time invariant.
+  const serviceDb = createServiceClient();
+  const { data, error } = await serviceDb.rpc("resend_access_token_as_user", {
+    p_user_id: user.id,
     p_token_id: tokenId,
     p_token_hash: minted.hash,
     p_expires_at: expiresAt,
@@ -190,7 +194,9 @@ export async function issueDocumentShareLink(
     const minted = mintAccessToken();
     const expiresAt = expiryFromDays(MAX_TOKEN_TTL_DAYS);
 
-    const { data, error } = await db.rpc("issue_document_share_token", {
+    const serviceDb = createServiceClient();
+    const { data, error } = await serviceDb.rpc("issue_document_share_token_as_user", {
+      p_user_id: user.id,
       p_beneficiary_id: beneficiaryId,
       p_token_hash: minted.hash,
       p_expires_at: expiresAt,

@@ -18,7 +18,8 @@ export const POST = withApi<EaDecisionBody, undefined, IdParams>(
   {
     auth: "user",
     rateLimit: "sensitive",
-    reverification: "strict",
+    mfaPolicy: "if_enrolled",
+    reverification: "multi_factor",
     schema: { params: eaRequestIdParamSchema, body: eaDecisionBodySchema },
     auditAction: "ea.request_decided",
     auditResourceType: "emergency_access_request",

@@ -26,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { isReverificationCancelled, useReverifiedAction } from "@/hooks/use-reverified-action";
 import { useBeneficiaries } from "@/hooks/use-beneficiaries";
 import { useDocument, useShareDocument } from "@/hooks/use-documents";
 import { ApiError } from "@/lib/client/api-client";
@@ -67,6 +68,7 @@ function ShareForm({
   const beneficiariesQuery = useBeneficiaries();
   const documentQuery = useDocument(documentId);
   const share = useShareDocument();
+  const reverified = useReverifiedAction();
   const [selected, setSelected] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -83,7 +85,9 @@ function ShareForm({
     }
     setFailure(null);
     try {
-      const result = await share.mutateAsync({ id: documentId, beneficiaryId: selected });
+      const result = await reverified(() =>
+        share.mutateAsync({ id: documentId, beneficiaryId: selected }),
+      );
       toast.success("Document shared", {
         description:
           result.accessLink === "existing"
@@ -96,6 +100,7 @@ function ShareForm({
       });
       onOpenChange(false);
     } catch (caught) {
+      if (isReverificationCancelled(caught)) return;
       setFailure(caught instanceof ApiError ? caught.message : "Could not share this document.");
     }
   };

@@ -67,7 +67,7 @@ async function main(): Promise<void> {
 
   const { data: user, error } = await db
     .from("users")
-    .select("id, role, email")
+    .select("id, role, email, email_verified")
     .eq("email", email)
     .is("deleted_at", null)
     .maybeSingle();
@@ -81,6 +81,14 @@ async function main(): Promise<void> {
     console.error(`✖ No application user exists for ${email}.`);
     console.error(
       "  Sign up through the app first — Clerk owns the credentials, this only sets the role.",
+    );
+    process.exit(1);
+  }
+
+  if (!user.email_verified) {
+    console.error(`✖ Refusing to promote ${email}: email is not verified.`);
+    console.error(
+      "  Verify the email address in Clerk and sign in once before running seed:admin.",
     );
     process.exit(1);
   }

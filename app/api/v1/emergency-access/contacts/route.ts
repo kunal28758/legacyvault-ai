@@ -19,7 +19,9 @@ export const GET = withApi(
 export const POST = withApi<EaContactCreateBody>(
   {
     auth: "user",
-    rateLimit: "default",
+    rateLimit: "sensitive",
+    mfaPolicy: "if_enrolled",
+    reverification: "multi_factor",
     schema: { body: eaContactCreateBodySchema },
     auditAction: "ea.contact_configured",
     auditResourceType: "emergency_access_config",

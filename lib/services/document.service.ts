@@ -5,6 +5,8 @@ import { audit } from "@/lib/audit/audit.service";
 import type { AppUser } from "@/lib/auth/ensure-app-user";
 import { assertAccountActive } from "@/lib/auth/require-user";
 import { createUserClient } from "@/lib/db/server";
+import { sanitizeFilename } from "@/lib/security/file-validation";
+import { extensionOf, ruleForMimeType } from "@/lib/uploads/file-types";
 import { mergeDocumentProfile } from "@/lib/validators/document-profile";
 import type { Json } from "@/lib/types/database";
 import * as documentRepository from "@/lib/repositories/document.repository";
@@ -102,7 +104,22 @@ export async function updateDocument(
   if (!before) throw ApiError.notFound();
 
   const patch: { name?: string; folder_id?: string | null; metadata?: Json } = {};
-  if (body.name !== undefined) patch.name = body.name;
+  if (body.name !== undefined) {
+    const safeName = sanitizeFilename(body.name);
+    if (!safeName || safeName === "file") {
+      throw new ApiError(422, "VALIDATION_ERROR", "Give the document a valid name.");
+    }
+    const newExt = extensionOf(safeName);
+    const rule = ruleForMimeType("DOCUMENT", before.mime_type);
+    if (newExt && rule && !rule.extensions.includes(newExt)) {
+      throw new ApiError(
+        422,
+        "VALIDATION_ERROR",
+        "The file extension must match the document's file type.",
+      );
+    }
+    patch.name = safeName;
+  }
   if (body.folderId !== undefined) {
     if (body.folderId) {
       const folder = await folderRepository.findById(db, user.id, body.folderId);

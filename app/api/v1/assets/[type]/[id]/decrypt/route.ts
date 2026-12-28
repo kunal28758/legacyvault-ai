@@ -17,7 +17,8 @@ type AssetParams = { type: AssetTypeSlug; id: string };
 export const GET = withApi<undefined, undefined, AssetParams>(
   {
     auth: "user",
-    reverification: "strict",
+    mfaPolicy: "if_enrolled",
+    reverification: "multi_factor",
     rateLimit: "sensitive",
     schema: { params: assetIdParamSchema },
     auditAction: "asset.sensitive_revealed",

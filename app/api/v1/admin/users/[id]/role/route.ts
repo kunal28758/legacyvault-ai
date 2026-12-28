@@ -18,7 +18,8 @@ export const PATCH = withApi<AdminRoleBody, undefined, IdParams>(
   {
     auth: "admin",
     rateLimit: "sensitive",
-    reverification: "strict",
+    mfaPolicy: "required",
+    reverification: "multi_factor",
     schema: { params: adminUserIdParamSchema, body: adminRoleBodySchema },
     auditAction: "admin.role_changed",
     auditResourceType: "users",

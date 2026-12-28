@@ -4,7 +4,7 @@ import { ApiError } from "@/lib/api/errors";
 import { audit } from "@/lib/audit/audit.service";
 import type { AppUser } from "@/lib/auth/ensure-app-user";
 import { assertAccountActive } from "@/lib/auth/require-user";
-import { createUserClient } from "@/lib/db/server";
+import { createServiceClient, createUserClient } from "@/lib/db/server";
 import * as assetRepository from "@/lib/repositories/asset.repository";
 import * as beneficiaryRepository from "@/lib/repositories/beneficiary.repository";
 import { decryptStoredEnvelope, encrypt } from "@/lib/security/encryption";
@@ -192,7 +192,9 @@ export async function updateAsset(
   // keep the current value, which is why it can display a blank input).
   const encryptedKeys = Object.keys(encrypted);
   if (encryptedKeys.length > 0) {
-    const { error } = await db.rpc("set_encrypted_fields", {
+    const serviceDb = createServiceClient();
+    const { error } = await serviceDb.rpc("set_encrypted_fields_as_user", {
+      p_user_id: user.id,
       p_resource_type: kind,
       p_resource_id: id,
       p_fields: encrypted as never,

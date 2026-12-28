@@ -17,6 +17,8 @@ export const POST = withApi<CreateAdvisorReviewBody>(
   {
     auth: "user",
     rateLimit: "sensitive",
+    mfaPolicy: "if_enrolled",
+    reverification: "multi_factor",
     schema: { body: createAdvisorReviewBodySchema },
     auditAction: "advisor_review.created",
     auditResourceType: "advisor_review",

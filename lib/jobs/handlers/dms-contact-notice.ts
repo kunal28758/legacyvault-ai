@@ -41,7 +41,11 @@ export const dmsContactNoticeHandler: JobHandler = async (job, db) => {
         .eq("dead_man_switch_id", switchId)
         .eq("beneficiary_id", beneficiaryId)
         .maybeSingle(),
-      db.from("users").select("name").eq("id", dms.user_id).maybeSingle(),
+      db
+        .from("users")
+        .select("name, deleted_at, deletion_requested_at")
+        .eq("id", dms.user_id)
+        .maybeSingle(),
     ]);
   if (contactError) throw contactError;
   if (ownerError) throw ownerError;
@@ -54,6 +58,13 @@ export const dmsContactNoticeHandler: JobHandler = async (job, db) => {
   } | null;
   if (!person || !owner || person.user_id !== dms.user_id) {
     logger.info({ jobId: job.id }, "contact notice skipped: no longer a trusted contact");
+    return;
+  }
+  if (owner.deleted_at || owner.deletion_requested_at) {
+    logger.info(
+      { jobId: job.id },
+      "contact notice skipped: owner account deleted or pending deletion",
+    );
     return;
   }
   if (person.deleted_at || person.status === "INACTIVE") {

@@ -239,7 +239,8 @@ async function configureSwitch(
   assetId: string | null,
   documentIds: string[] = [],
 ): Promise<string> {
-  const { data, error } = await alice.rpc("dms_configure", {
+  const { data, error } = await service.rpc("dms_configure_as_user", {
+    p_user_id: aliceId,
     p_config: {
       inactivityPeriodDays: 30,
       checkInFrequencyDays: 7,
@@ -313,14 +314,16 @@ describe.skipIf(!available)("dead man switch", () => {
       .eq("dead_man_switch_id", switchId);
     expect(contacts?.map((c) => c.beneficiary_id)).toEqual([contact]);
 
-    const { error: noContacts } = await alice.rpc("dms_configure", {
+    const { error: noContacts } = await service.rpc("dms_configure_as_user", {
+      p_user_id: aliceId,
       p_config: { inactivityPeriodDays: 30, checkInFrequencyDays: 7 } as never,
       p_contact_beneficiary_ids: [],
       p_release_scope: scopeOf(savings) as never,
     });
     expect(noContacts?.message).toContain("CONTACTS_REQUIRED");
 
-    const { error: badRange } = await alice.rpc("dms_configure", {
+    const { error: badRange } = await service.rpc("dms_configure_as_user", {
+      p_user_id: aliceId,
       p_config: { inactivityPeriodDays: 3, checkInFrequencyDays: 7 } as never,
       p_contact_beneficiary_ids: [contact],
       p_release_scope: scopeOf(savings) as never,
@@ -341,7 +344,8 @@ describe.skipIf(!available)("dead man switch", () => {
       .select("id")
       .single();
 
-    const { error } = await alice.rpc("dms_configure", {
+    const { error } = await service.rpc("dms_configure_as_user", {
+      p_user_id: aliceId,
       p_config: { inactivityPeriodDays: 30, checkInFrequencyDays: 7 } as never,
       p_contact_beneficiary_ids: [foreign!.id],
       p_release_scope: scopeOf(savings) as never,
@@ -353,7 +357,8 @@ describe.skipIf(!available)("dead man switch", () => {
     const contact = await beneficiary("dms-scope@example.com");
     const bobsAsset = await asset(bob, "Bob's account");
 
-    const { error } = await alice.rpc("dms_configure", {
+    const { error } = await service.rpc("dms_configure_as_user", {
+      p_user_id: aliceId,
       p_config: { inactivityPeriodDays: 30, checkInFrequencyDays: 7 } as never,
       p_contact_beneficiary_ids: [contact],
       p_release_scope: scopeOf(bobsAsset) as never,
@@ -365,8 +370,9 @@ describe.skipIf(!available)("dead man switch", () => {
     const contact = await beneficiary("dms-cycle@example.com");
     const switchId = await configureSwitch([contact], await asset(alice, "Savings"));
 
-    expect((await alice.rpc("dms_check_in", {})).error).toBeNull();
-    expect((await alice.rpc("dms_pause", {})).error).toBeNull();
+    expect((await alice.rpc("dms_pause", {})).error?.code).toBe("42501");
+    expect((await service.rpc("dms_check_in_as_user", { p_user_id: aliceId })).error).toBeNull();
+    expect((await service.rpc("dms_pause_as_user", { p_user_id: aliceId })).error).toBeNull();
 
     const { data: paused } = await alice
       .from("dead_man_switches")
@@ -376,9 +382,11 @@ describe.skipIf(!available)("dead man switch", () => {
     expect(paused?.status).toBe("PAUSED");
 
     // A paused switch has no running deadline, so checking in is not a legal move.
-    expect((await alice.rpc("dms_check_in", {})).error?.code).toBe("LV409");
+    expect((await service.rpc("dms_check_in_as_user", { p_user_id: aliceId })).error?.code).toBe(
+      "LV409",
+    );
 
-    expect((await alice.rpc("dms_resume", {})).error).toBeNull();
+    expect((await service.rpc("dms_resume_as_user", { p_user_id: aliceId })).error).toBeNull();
     const { data: resumed } = await alice
       .from("dead_man_switches")
       .select("status, current_escalation_step")
@@ -449,7 +457,9 @@ describe.skipIf(!available)("dead man switch", () => {
     expect(notifications?.map((n) => n.type)).toContain("dms.released");
 
     // Recovery is possible even after release.
-    expect((await alice.rpc("dms_cancel_escalation", {})).error).toBeNull();
+    expect(
+      (await service.rpc("dms_cancel_escalation_as_user", { p_user_id: aliceId })).error,
+    ).toBeNull();
     const { data: recovered } = await service
       .from("dead_man_switches")
       .select("status, current_escalation_step")
@@ -654,7 +664,8 @@ describe.skipIf(!available)("legacy execution engine", () => {
 
   it("refuses a schedule with no warning window before the grace period", async () => {
     const contact = await beneficiary("exec-window@example.com");
-    const { error } = await alice.rpc("dms_configure", {
+    const { error } = await service.rpc("dms_configure_as_user", {
+      p_user_id: aliceId,
       p_config: { inactivityPeriodDays: 30, checkInFrequencyDays: 30 } as never,
       p_contact_beneficiary_ids: [contact],
       p_release_scope: scopeOf(await asset(alice, "Savings")) as never,
@@ -668,11 +679,15 @@ describe.skipIf(!available)("legacy execution engine", () => {
     const switchId = await configureSwitch([contact], await asset(alice, "Savings"));
     await advance(switchId, "REMINDER_SENT");
 
-    expect((await alice.rpc("dms_pause", {})).error?.code).toBe("LV409");
+    expect((await service.rpc("dms_pause_as_user", { p_user_id: aliceId })).error?.code).toBe(
+      "LV409",
+    );
     expect(await statusOf(switchId)).toBe("REMINDER_SENT");
 
     await advance(switchId, "RELEASED");
-    expect((await alice.rpc("dms_pause", {})).error?.code).toBe("LV409");
+    expect((await service.rpc("dms_pause_as_user", { p_user_id: aliceId })).error?.code).toBe(
+      "LV409",
+    );
     expect(await statusOf(switchId)).toBe("RELEASED");
   });
 
@@ -683,7 +698,7 @@ describe.skipIf(!available)("legacy execution engine", () => {
       const switchId = await configureSwitch([contact], await asset(alice, "Savings"));
       await advance(switchId, stage);
 
-      expect((await alice.rpc("dms_check_in", {})).error).toBeNull();
+      expect((await service.rpc("dms_check_in_as_user", { p_user_id: aliceId })).error).toBeNull();
       expect(await statusOf(switchId)).toBe("ACTIVE");
       const { data: events } = await alice
         .from("dead_man_switch_events")
@@ -703,7 +718,7 @@ describe.skipIf(!available)("legacy execution engine", () => {
       const switchId = await configureSwitch([contact], await asset(alice, "Savings"));
       await advance(switchId, stage);
 
-      expect((await alice.rpc("dms_check_in", {})).error).toBeNull();
+      expect((await service.rpc("dms_check_in_as_user", { p_user_id: aliceId })).error).toBeNull();
       expect(await statusOf(switchId)).toBe("ACTIVE");
 
       const { data: events } = await alice
@@ -733,11 +748,15 @@ describe.skipIf(!available)("legacy execution engine", () => {
     const contact = await beneficiary("exec-recover@example.com");
     const switchId = await configureSwitch([contact], await asset(alice, "Savings"));
     await advance(switchId, "GRACE_PERIOD");
-    expect((await alice.rpc("dms_cancel_escalation", {})).error).toBeNull();
+    expect(
+      (await service.rpc("dms_cancel_escalation_as_user", { p_user_id: aliceId })).error,
+    ).toBeNull();
     expect(await statusOf(switchId)).toBe("ACTIVE");
 
     await advance(switchId, "RELEASED");
-    expect((await alice.rpc("dms_check_in", {})).error?.code).toBe("LV409");
+    expect((await service.rpc("dms_check_in_as_user", { p_user_id: aliceId })).error?.code).toBe(
+      "LV409",
+    );
     expect(await statusOf(switchId)).toBe("RELEASED");
   });
 
@@ -775,7 +794,7 @@ describe.skipIf(!available)("legacy execution engine", () => {
     const contact = await beneficiary("exec-notice-late@example.com");
     const switchId = await configureSwitch([contact], await asset(alice, "Savings"));
     await advance(switchId, "ESCALATING");
-    expect((await alice.rpc("dms_check_in", {})).error).toBeNull();
+    expect((await service.rpc("dms_check_in_as_user", { p_user_id: aliceId })).error).toBeNull();
 
     expect(await runQueued("dms.contact-notice")).toBe(1);
     expect(mail.notices).toHaveLength(0);
@@ -968,7 +987,7 @@ describe.skipIf(!available)("legacy execution engine", () => {
       p_to: "RELEASING",
       p_event_type: "ESCALATION_STEP",
     });
-    expect((await alice.rpc("dms_check_in", {})).error).toBeNull();
+    expect((await service.rpc("dms_check_in_as_user", { p_user_id: aliceId })).error).toBeNull();
 
     const { data: row } = await service
       .from("dead_man_switches")
@@ -1190,7 +1209,9 @@ describe.skipIf(!available)("legacy execution engine", () => {
     await verified(plaintext);
     await portal.requireGrant(tokenId);
 
-    expect((await alice.rpc("dms_cancel_escalation", {})).error).toBeNull();
+    expect(
+      (await service.rpc("dms_cancel_escalation_as_user", { p_user_id: aliceId })).error,
+    ).toBeNull();
     const { data: token } = await service
       .from("access_tokens")
       .select("revoked_reason")
@@ -1213,7 +1234,7 @@ describe.skipIf(!available)("legacy execution engine", () => {
     const { plaintext, tokenId } = await released("exec-disabled@example.com");
     await verified(plaintext);
 
-    expect((await alice.rpc("dms_disable", {})).error).toBeNull();
+    expect((await service.rpc("dms_disable_as_user", { p_user_id: aliceId })).error).toBeNull();
     await expect(portal.requireGrant(tokenId)).rejects.toMatchObject({ status: 401 });
   });
 
@@ -1283,7 +1304,9 @@ describe.skipIf(!available)("legacy execution engine", () => {
     const contact = await beneficiary("exec-leftover@example.com");
     const nextSwitch = await configureSwitch([contact], await asset(alice, "Savings"));
     await advance(nextSwitch, "RELEASED");
-    expect((await alice.rpc("dms_cancel_escalation", {})).error).toBeNull();
+    expect(
+      (await service.rpc("dms_cancel_escalation_as_user", { p_user_id: aliceId })).error,
+    ).toBeNull();
     expect(await runQueued("access.deliver")).toBe(1);
     const { data: none } = await service
       .from("access_tokens")
@@ -1441,7 +1464,8 @@ describe.skipIf(!available)("access links", () => {
 
     const minted = mintAccessToken();
     const expiresAt = new Date(Date.now() + 7 * 24 * 3_600_000).toISOString();
-    const { data: tokenId, error } = await alice.rpc("issue_access_token", {
+    const { data: tokenId, error } = await service.rpc("issue_access_token_as_user", {
+      p_user_id: aliceId,
       p_beneficiary_id: contact,
       p_scope: scopeOf(assetId) as never,
       p_token_hash: minted.hash,
@@ -1462,7 +1486,8 @@ describe.skipIf(!available)("access links", () => {
     const { error: hashDenied } = await alice.from("access_tokens").select("token_hash");
     expect(hashDenied).not.toBeNull();
 
-    const { error: badHash } = await alice.rpc("issue_access_token", {
+    const { error: badHash } = await service.rpc("issue_access_token_as_user", {
+      p_user_id: aliceId,
       p_beneficiary_id: contact,
       p_scope: scopeOf(assetId) as never,
       p_token_hash: "not-a-sha256",
@@ -1475,7 +1500,8 @@ describe.skipIf(!available)("access links", () => {
     const contact = await beneficiary("scope@example.com");
     const unassigned = await asset(alice, "Unassigned");
 
-    const { error: notAssigned } = await alice.rpc("issue_access_token", {
+    const { error: notAssigned } = await service.rpc("issue_access_token_as_user", {
+      p_user_id: aliceId,
       p_beneficiary_id: contact,
       p_scope: scopeOf(unassigned) as never,
       p_token_hash: mintAccessToken().hash,
@@ -1484,7 +1510,8 @@ describe.skipIf(!available)("access links", () => {
     expect(notAssigned?.message).toContain("SCOPE_NOT_ASSIGNED");
 
     const assigned = await assignedAsset(contact, "Assigned");
-    const { error: tooLong } = await alice.rpc("issue_access_token", {
+    const { error: tooLong } = await service.rpc("issue_access_token_as_user", {
+      p_user_id: aliceId,
       p_beneficiary_id: contact,
       p_scope: scopeOf(assigned) as never,
       p_token_hash: mintAccessToken().hash,
@@ -1498,7 +1525,8 @@ describe.skipIf(!available)("access links", () => {
     const assetId = await assignedAsset(contact, "Shared savings");
     const expiresAt = new Date(Date.now() + 86_400_000).toISOString();
 
-    const { data: tokenId } = await alice.rpc("issue_access_token", {
+    const { data: tokenId } = await service.rpc("issue_access_token_as_user", {
+      p_user_id: aliceId,
       p_beneficiary_id: contact,
       p_scope: scopeOf(assetId) as never,
       p_token_hash: mintAccessToken().hash,
@@ -1507,7 +1535,8 @@ describe.skipIf(!available)("access links", () => {
 
     // A resend revokes the old link and mints exactly one replacement.
     const replacement = mintAccessToken();
-    const { data: newId, error: resendError } = await alice.rpc("resend_access_token", {
+    const { data: newId, error: resendError } = await service.rpc("resend_access_token_as_user", {
+      p_user_id: aliceId,
       p_token_id: tokenId as string,
       p_token_hash: replacement.hash,
       p_expires_at: expiresAt,
@@ -1550,7 +1579,8 @@ describe.skipIf(!available)("access links", () => {
     const assetId = await assignedAsset(contact, "Shared savings");
     await alice.rpc("set_beneficiary_status", { p_beneficiary_id: contact, p_status: "INACTIVE" });
 
-    const { error } = await alice.rpc("issue_access_token", {
+    const { error } = await service.rpc("issue_access_token_as_user", {
+      p_user_id: aliceId,
       p_beneficiary_id: contact,
       p_scope: scopeOf(assetId) as never,
       p_token_hash: mintAccessToken().hash,
@@ -1564,7 +1594,8 @@ describe.skipIf(!available)("emergency access", () => {
   async function configure(email: string): Promise<{ configId: string; contact: string }> {
     const contact = await beneficiary(email);
     const assetId = await asset(alice, "Emergency savings");
-    const { data, error } = await alice.rpc("ea_configure_contact", {
+    const { data, error } = await service.rpc("ea_configure_contact_as_user", {
+      p_user_id: aliceId,
       p_beneficiary_id: contact,
       p_access_scope: scopeOf(assetId) as never,
       p_on_timeout: "WAIT",
@@ -1577,7 +1608,8 @@ describe.skipIf(!available)("emergency access", () => {
     const { configId, contact } = await configure("ea@example.com");
     expect(configId).toBeTruthy();
 
-    const { error: duplicate } = await alice.rpc("ea_configure_contact", {
+    const { error: duplicate } = await service.rpc("ea_configure_contact_as_user", {
+      p_user_id: aliceId,
       p_beneficiary_id: contact,
       p_access_scope: scopeOf(await asset(alice, "Another")) as never,
       p_on_timeout: "WAIT",
@@ -1617,7 +1649,8 @@ describe.skipIf(!available)("emergency access", () => {
     expect(requestId).toBeTruthy();
 
     // Deciding before verification is refused.
-    const { error: tooEarly } = await alice.rpc("ea_decide_request", {
+    const { error: tooEarly } = await service.rpc("ea_decide_request_as_user", {
+      p_user_id: aliceId,
       p_request_id: requestId as string,
       p_decision: "APPROVE",
     });
@@ -1639,7 +1672,8 @@ describe.skipIf(!available)("emergency access", () => {
     // Another owner still cannot decide it.
     expect(
       (
-        await bob.rpc("ea_decide_request", {
+        await service.rpc("ea_decide_request_as_user", {
+          p_user_id: bobId,
           p_request_id: requestId as string,
           p_decision: "APPROVE",
         })
@@ -1648,7 +1682,8 @@ describe.skipIf(!available)("emergency access", () => {
 
     expect(
       (
-        await alice.rpc("ea_decide_request", {
+        await service.rpc("ea_decide_request_as_user", {
+          p_user_id: aliceId,
           p_request_id: requestId as string,
           p_decision: "APPROVE",
         })
@@ -1727,7 +1762,8 @@ describe.skipIf(!available)("emergency access", () => {
     /** A verified request under an AUTO_GRANT rule; its owner alert is queued. */
     async function verifiedRequest(email: string): Promise<{ requestId: string; contact: string }> {
       const contact = await beneficiary(email);
-      const { data: configId, error } = await alice.rpc("ea_configure_contact", {
+      const { data: configId, error } = await service.rpc("ea_configure_contact_as_user", {
+        p_user_id: aliceId,
         p_beneficiary_id: contact,
         p_access_scope: scopeOf(await asset(alice, "Emergency savings")) as never,
         p_on_timeout: "AUTO_GRANT",
@@ -1825,8 +1861,13 @@ describe.skipIf(!available)("emergency access", () => {
 
       // The owner can still decide a held request themselves.
       expect(
-        (await alice.rpc("ea_decide_request", { p_request_id: requestId, p_decision: "DENY" }))
-          .error,
+        (
+          await service.rpc("ea_decide_request_as_user", {
+            p_user_id: aliceId,
+            p_request_id: requestId,
+            p_decision: "DENY",
+          })
+        ).error,
       ).toBeNull();
     });
 
@@ -1939,7 +1980,14 @@ describe.skipIf(!available)("emergency access", () => {
         .select("id")
         .eq("beneficiary_id", removed.contact)
         .single();
-      expect((await alice.rpc("ea_remove_contact", { p_config_id: config!.id })).error).toBeNull();
+      expect(
+        (
+          await service.rpc("ea_remove_contact_as_user", {
+            p_user_id: aliceId,
+            p_config_id: config!.id,
+          })
+        ).error,
+      ).toBeNull();
 
       expect((await sweep()).emergencyTimeouts).toBe(0);
       expect(await state(deactivated.requestId)).toMatchObject({

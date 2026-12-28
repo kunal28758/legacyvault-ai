@@ -183,10 +183,13 @@ export async function exchangeAdvisorToken(
   await advisorRepository.touchLastViewed(serviceDb, row.id);
   const secondsLeft = Math.max(1, Math.floor((Date.parse(row.expires_at) - Date.now()) / 1000));
   const maxAge = Math.min(ACCESS_COOKIE_TTL_SECONDS, secondsLeft);
-  const cookieValue = sealAccessSession({
-    tokenId: row.id,
-    exp: Math.floor(Date.now() / 1000) + maxAge,
-  });
+  const cookieValue = sealAccessSession(
+    {
+      tokenId: row.id,
+      exp: Math.floor(Date.now() / 1000) + maxAge,
+    },
+    "advisor",
+  );
 
   await audit.log({
     actorId: row.id,
@@ -202,7 +205,7 @@ export async function exchangeAdvisorToken(
 }
 
 async function requireActiveAdvisorFromCookie(cookieValue: string | undefined) {
-  const session = openAccessSession(cookieValue);
+  const session = openAccessSession(cookieValue, "advisor");
   if (!session) throw refused();
 
   const serviceDb = createServiceClient();

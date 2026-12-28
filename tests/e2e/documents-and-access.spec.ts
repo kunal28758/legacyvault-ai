@@ -2,11 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import {
-  createServiceScopedClient,
-  createUserScopedClient,
-  hasLocalStackConfig,
-} from "../helpers/db";
+import { createServiceScopedClient, hasLocalStackConfig } from "../helpers/db";
 import { loadLocalEnv } from "../helpers/load-env";
 import { captureUrl, linkIn, startMailCapture, type MailCapture } from "./mail-capture";
 import { signInAndSettle } from "./session";
@@ -124,8 +120,8 @@ async function emailedLinkFor(baseURL: string): Promise<string> {
     .single();
 
   const secret = randomBytes(32).toString("base64url");
-  const asOwner = await createUserScopedClient(owner!.clerk_user_id);
-  const { error } = await asOwner.rpc("issue_document_share_token", {
+  const { error } = await service.rpc("issue_document_share_token_as_user", {
+    p_user_id: owner!.id,
     p_beneficiary_id: heir!.id,
     p_token_hash: createHash("sha256").update(secret, "utf8").digest("hex"),
     p_expires_at: new Date(Date.now() + 86_400_000).toISOString(),

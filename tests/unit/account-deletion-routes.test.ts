@@ -222,7 +222,7 @@ describe("DELETE /users/me (scheduled)", () => {
     expect(response.status).toBe(200);
     expect(calls.scheduled).toEqual([OWNER.id]);
     expect(calls.now).toEqual([]);
-    expect(session.asked).toEqual(["strict"]);
+    expect(session.asked).toEqual(["strict_mfa"]);
   });
 
   it("requires a fresh re-verification", async () => {
