@@ -78,7 +78,7 @@ export function useLegacyState(options: { enabled?: boolean } = {}): {
   const bootstrap = useQuery({
     queryKey: queryKeys.legacyState(),
     enabled,
-    staleTime: 30_000,
+    staleTime: 60_000,
     queryFn: async ({ signal }) => {
       const { data } = await apiClient.get<LegacyStateBootstrap>("/legacy-state", { signal });
       queryClient.setQueryData(queryKeys.users.me(), data.profile);
@@ -94,7 +94,7 @@ export function useLegacyState(options: { enabled?: boolean } = {}): {
     },
   });
 
-  const slicesEnabled = enabled && !bootstrap.isPending;
+  const slicesEnabled = enabled && !bootstrap.isPending && !bootstrap.isFetching;
   const profile = useProfile({ enabled: slicesEnabled });
   const plan = useLegacyPlanOverview({ enabled: slicesEnabled });
   const beneficiaries = useBeneficiaries({}, { enabled: slicesEnabled });

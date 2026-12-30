@@ -150,6 +150,7 @@ export function ActionItem({
       {!action.completed && (
         <Link
           href={action.href}
+          prefetch={false}
           className="flex min-h-9 shrink-0 items-center gap-1 self-center rounded-lg px-2.5 text-xs font-semibold text-primary transition-colors outline-none hover:bg-primary/10 focus-visible:ring-3 focus-visible:ring-ring/50"
           aria-label={`${action.cta}: ${action.title}`}
         >

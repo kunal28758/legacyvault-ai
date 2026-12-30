@@ -209,7 +209,7 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
               aria-label="Breadcrumb"
               className="hidden items-center gap-1 text-xs text-muted-foreground md:flex"
             >
-              <Link href="/" className="transition-colors hover:text-foreground">
+              <Link href="/" prefetch={false} className="transition-colors hover:text-foreground">
                 Home
               </Link>
               {crumbs.map((crumb, index) => (
@@ -222,6 +222,7 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
                   ) : (
                     <Link
                       href={crumb.href}
+                      prefetch={false}
                       className="truncate transition-colors hover:text-foreground"
                     >
                       {crumb.label}
@@ -266,7 +267,7 @@ export function AppShell({ user, clerkEnabled, children }: AppShellProps) {
                     className="relative"
                     aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
                     nativeButton={false}
-                    render={<Link href="/notifications" />}
+                    render={<Link href="/notifications" prefetch={false} />}
                   />
                 }
               >
@@ -380,6 +381,7 @@ function SecurityChip({ mfaEnabled }: { mfaEnabled: boolean | undefined }) {
   return (
     <Link
       href={mfaEnabled ? "/security-center" : "/settings?tab=security"}
+      prefetch={false}
       aria-label={
         mfaEnabled
           ? "Security: two-factor authentication is on"
@@ -451,13 +453,13 @@ function AccountMenu({
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem render={<Link href="/settings" />}>
+          <DropdownMenuItem render={<Link href="/settings" prefetch={false} />}>
             <UserRound /> Profile
           </DropdownMenuItem>
-          <DropdownMenuItem render={<Link href="/security-center" />}>
+          <DropdownMenuItem render={<Link href="/security-center" prefetch={false} />}>
             <ShieldCheck /> Security
           </DropdownMenuItem>
-          <DropdownMenuItem render={<Link href="/settings?tab=preferences" />}>
+          <DropdownMenuItem render={<Link href="/settings?tab=preferences" prefetch={false} />}>
             <Settings /> Preferences
           </DropdownMenuItem>
         </DropdownMenuGroup>

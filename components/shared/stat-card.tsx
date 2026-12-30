@@ -88,6 +88,7 @@ export function StatCard({
     return (
       <Link
         href={href}
+        prefetch={false}
         className="block h-full rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <Card className={cardClass}>{body}</Card>

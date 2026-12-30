@@ -34,6 +34,7 @@ const VARIABLES: Record<ClerkThemeMode, NonNullable<Appearance["variables"]>> = 
 
 /** 2026 obsidian-emerald glass appearance for Clerk Sign-In / Sign-Up & Google OAuth card. */
 export function clerkAuthAppearanceFor(mode: ClerkThemeMode): Appearance {
+  const isLight = mode === "light";
   return {
     variables: VARIABLES[mode],
     elements: {
@@ -43,15 +44,20 @@ export function clerkAuthAppearanceFor(mode: ClerkThemeMode): Appearance {
       headerTitle: "text-xl font-semibold tracking-tight",
       headerSubtitle: "text-muted-foreground text-sm",
       formButtonPrimary:
-        "bg-gradient-to-r from-[#0ea5ff] to-[#14d38f] text-[#041614] font-semibold shadow-[0_10px_24px_-10px_rgba(20,211,143,0.55)] transition-[transform,filter,box-shadow] duration-150 hover:brightness-110 hover:-translate-y-[1px] active:scale-[0.98]",
-      socialButtonsBlockButton:
-        "min-h-11 rounded-xl border border-success/30 bg-surface/75 text-foreground shadow-[0_6px_18px_-12px_rgba(20,211,143,0.35)] transition-[transform,background-color,border-color,box-shadow] duration-150 hover:-translate-y-[1px] hover:border-success/55 hover:bg-success/10 active:scale-[0.98]",
-      socialButtonsBlockButtonText: "font-semibold text-foreground",
+        "cursor-pointer bg-gradient-to-r from-[#0ea5ff] to-[#14d38f] text-[#041614] font-semibold shadow-[0_10px_24px_-10px_rgba(20,211,143,0.55)] transition-[transform,filter,box-shadow] duration-150 hover:brightness-110 hover:-translate-y-[1px] active:scale-[0.98]",
+      socialButtonsBlockButton: isLight
+        ? "min-h-11 cursor-pointer rounded-xl border border-slate-300 bg-white text-slate-900 shadow-sm transition-[transform,background-color,border-color,box-shadow] duration-150 hover:-translate-y-[1px] hover:border-emerald-600/50 hover:bg-slate-50 active:scale-[0.98]"
+        : "min-h-11 cursor-pointer rounded-xl border border-emerald-400/35 bg-white/[0.08] text-foreground shadow-[0_6px_18px_-12px_rgba(20,211,143,0.4)] transition-[transform,background-color,border-color,box-shadow] duration-150 hover:-translate-y-[1px] hover:border-emerald-400/65 hover:bg-white/[0.14] active:scale-[0.98]",
+      socialButtonsBlockButtonText: isLight
+        ? "font-semibold text-slate-900"
+        : "font-semibold text-foreground",
       dividerLine: "bg-success/20",
       dividerText: "text-muted-foreground text-xs uppercase tracking-wider",
       formFieldLabel: "text-foreground text-xs font-medium",
       formFieldInput:
         "min-h-10 rounded-xl border-success/25 bg-background/80 text-foreground placeholder:text-muted-foreground focus:border-success focus:ring-2 focus:ring-success/25 transition-[border-color,box-shadow]",
+      footer: "bg-transparent bg-none",
+      footerAction: "bg-transparent border-none",
       footerActionText: "text-muted-foreground",
       footerActionLink: "text-success hover:text-success/80 font-semibold",
     },

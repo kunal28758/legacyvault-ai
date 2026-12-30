@@ -27,10 +27,16 @@ const links = [
   { href: "/#faq", label: "FAQ" },
 ];
 
-function AccountActions({ isSignedIn }: { isSignedIn: boolean }) {
+function AccountActions({
+  isSignedIn,
+  onNavigate,
+}: {
+  isSignedIn: boolean;
+  onNavigate?: () => void;
+}) {
   if (isSignedIn) {
     return (
-      <Link href="/dashboard" className={buttonVariants()}>
+      <Link href="/dashboard" prefetch={false} onClick={onNavigate} className={buttonVariants()}>
         Open dashboard
         <ArrowRight className="size-4" aria-hidden />
       </Link>
@@ -38,10 +44,15 @@ function AccountActions({ isSignedIn }: { isSignedIn: boolean }) {
   }
   return (
     <>
-      <Link href="/sign-in" className={buttonVariants({ variant: "ghost" })}>
+      <Link
+        href="/sign-in"
+        prefetch={false}
+        onClick={onNavigate}
+        className={buttonVariants({ variant: "ghost" })}
+      >
         Sign in
       </Link>
-      <Link href="/sign-up" className={buttonVariants()}>
+      <Link href="/sign-up" prefetch={false} onClick={onNavigate} className={buttonVariants()}>
         Create account
         <ArrowRight className="size-4" aria-hidden />
       </Link>
@@ -65,6 +76,9 @@ export function SiteNavbar({ isSignedIn }: { isSignedIn: boolean }) {
   }, []);
 
   const accountActions = <AccountActions isSignedIn={isSignedIn} />;
+  const mobileAccountActions = (
+    <AccountActions isSignedIn={isSignedIn} onNavigate={() => setOpen(false)} />
+  );
 
   return (
     <header
@@ -124,7 +138,7 @@ export function SiteNavbar({ isSignedIn }: { isSignedIn: boolean }) {
                   ))}
                 </nav>
                 <div className="mt-auto flex flex-col gap-2 border-t border-border pt-4">
-                  {accountActions}
+                  {mobileAccountActions}
                 </div>
               </SheetContent>
             </Sheet>

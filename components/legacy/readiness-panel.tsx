@@ -50,7 +50,11 @@ export function ReadinessPanel({
             Measures preparation inside LegacyVault. It is not a legal assessment.
           </p>
           {nextAction && (
-            <Button size="sm" nativeButton={false} render={<Link href={nextAction.href} />}>
+            <Button
+              size="sm"
+              nativeButton={false}
+              render={<Link href={nextAction.href} prefetch={false} />}
+            >
               <TrendingUp data-icon="inline-start" />
               Improve readiness
             </Button>
@@ -104,6 +108,7 @@ export function ReadinessPanel({
                     {!item.met && (
                       <Link
                         href={item.href}
+                        prefetch={false}
                         className="shrink-0 rounded px-1 font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
                       >
                         Fix<span className="sr-only">: {item.label}</span>
@@ -127,6 +132,7 @@ export function ReadinessPanel({
               <li key={item.id}>
                 <Link
                   href={item.href}
+                  prefetch={false}
                   className="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm outline-none hover:bg-primary/5 focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <span className="min-w-0 flex-1 truncate">{item.label}</span>

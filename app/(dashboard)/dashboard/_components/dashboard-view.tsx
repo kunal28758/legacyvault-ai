@@ -171,9 +171,9 @@ const TONE_TO_STAT_ACCENT: Record<StatusTone, StatAccent> = {
 export function DashboardView({ firstName }: { firstName: string | null }) {
   const now = useNow();
   const profile = useProfile();
-  const dms = useDeadManSwitch();
   const videos = useVideos();
   const { state, isPending, isError, refetch } = useLegacyState();
+  const dms = useDeadManSwitch({ enabled: Boolean(state) });
   const displayFirstName =
     cleanDisplayFirstName(profile.data?.name) ?? cleanDisplayFirstName(firstName);
   const attention = state
@@ -227,11 +227,14 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
         }
         actions={
           <>
-            <Button variant="ai" nativeButton={false} render={<Link href="/ai" />}>
+            <Button variant="ai" nativeButton={false} render={<Link href="/ai" prefetch={false} />}>
               <Sparkles data-icon="inline-start" />
               Ask Copilot
             </Button>
-            <Button nativeButton={false} render={<Link href="/documents?upload=1" />}>
+            <Button
+              nativeButton={false}
+              render={<Link href="/documents?upload=1" prefetch={false} />}
+            >
               <Upload data-icon="inline-start" />
               Upload Document
             </Button>
@@ -338,7 +341,7 @@ export function DashboardView({ firstName }: { firstName: string | null }) {
                 variant="ghost"
                 size="sm"
                 nativeButton={false}
-                render={<Link href="/actions" />}
+                render={<Link href="/actions" prefetch={false} />}
               >
                 View all{state ? ` (${state.open.length})` : ""}
                 <ArrowRight data-icon="inline-end" />
@@ -418,7 +421,7 @@ const CHECK_ICON: Record<SecurityCheck["status"], { icon: LucideIcon; className:
 
 /** Modern weighted Security Health panel built from real account & vault state. */
 function SecurityHealthCard({ state }: { state: LegacyState | null }) {
-  const dms = useDeadManSwitch();
+  const dms = useDeadManSwitch({ enabled: Boolean(state) });
   const profile = useProfile();
   if (!state) {
     return (
@@ -539,6 +542,7 @@ function SecurityHealthCard({ state }: { state: LegacyState | null }) {
                 <li key={check.id}>
                   <Link
                     href={check.href ?? "/security-center"}
+                    prefetch={false}
                     className="group flex min-h-11 items-center gap-2.5 rounded-lg border border-glass-border/80 bg-surface/35 px-3 py-2 text-sm transition-colors outline-none hover:border-primary/35 hover:bg-primary/[0.04] focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-9"
                   >
                     <Icon className={cn("size-4 shrink-0", className)} aria-hidden />
@@ -568,7 +572,7 @@ function SecurityHealthCard({ state }: { state: LegacyState | null }) {
               size="sm"
               className="min-h-10 flex-1 sm:min-h-8"
               nativeButton={false}
-              render={<Link href={topFix.href} />}
+              render={<Link href={topFix.href} prefetch={false} />}
             >
               {topFix.action}
             </Button>
@@ -578,7 +582,7 @@ function SecurityHealthCard({ state }: { state: LegacyState | null }) {
             size="sm"
             className="min-h-10 flex-1 sm:min-h-8"
             nativeButton={false}
-            render={<Link href="/security-center" />}
+            render={<Link href="/security-center" prefetch={false} />}
           >
             Security Centre
             <ArrowRight data-icon="inline-end" />
@@ -650,6 +654,7 @@ function VaultOverviewCard({ state }: { state: LegacyState | null }) {
               <li key={row.label}>
                 <Link
                   href={row.href}
+                  prefetch={false}
                   className="group flex items-center gap-3 rounded-lg py-2.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <span className="icon-tile size-8 text-primary">
@@ -702,6 +707,7 @@ function DeadlinesCard({ state, now }: { state: LegacyState | null; now: number 
                     <li key={action.id}>
                       <Link
                         href={action.href}
+                        prefetch={false}
                         className="flex items-center gap-3 rounded-lg border border-border/70 bg-surface/40 px-3 py-2 text-sm outline-none hover:border-primary/30 focus-visible:ring-3 focus-visible:ring-ring/50"
                       >
                         <span className="min-w-0 flex-1 truncate">{action.title}</span>
@@ -785,7 +791,7 @@ function ExecutionCard({ state, now }: { state: LegacyState | null; now: number 
           variant="ghost"
           size="sm"
           nativeButton={false}
-          render={<Link href="/dead-man-switch" />}
+          render={<Link href="/dead-man-switch" prefetch={false} />}
         >
           {armed ? "Open emergency plan" : "Set up"}
           <ArrowRight data-icon="inline-end" />
@@ -804,7 +810,12 @@ function RecentActivityCard() {
         title="Recent activity"
         description="From your audit trail — action, resource, outcome"
         action={
-          <Button variant="ghost" size="sm" nativeButton={false} render={<Link href="/activity" />}>
+          <Button
+            variant="ghost"
+            size="sm"
+            nativeButton={false}
+            render={<Link href="/activity" prefetch={false} />}
+          >
             Audit Centre
             <ArrowRight data-icon="inline-end" />
           </Button>
@@ -864,7 +875,7 @@ function IntelligenceCard({ state }: { state: LegacyState | null }) {
             variant="ghost"
             size="sm"
             nativeButton={false}
-            render={<Link href="/intelligence" />}
+            render={<Link href="/intelligence" prefetch={false} />}
           >
             Open
           </Button>
@@ -879,6 +890,7 @@ function IntelligenceCard({ state }: { state: LegacyState | null }) {
               <li key={row.label}>
                 <Link
                   href={row.href}
+                  prefetch={false}
                   className="flex h-full flex-col gap-0.5 rounded-lg border border-border px-3 py-2 transition-colors outline-none hover:border-primary/30 hover:bg-primary/[0.04] focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <span
@@ -1001,7 +1013,7 @@ function CopilotCard({ state }: { state: LegacyState | null }) {
             variant="ai"
             size="sm"
             nativeButton={false}
-            render={<Link href="/ai?mode=analyze" />}
+            render={<Link href="/ai?mode=analyze" prefetch={false} />}
           >
             What am I missing?
           </Button>
@@ -1009,7 +1021,7 @@ function CopilotCard({ state }: { state: LegacyState | null }) {
             variant="ghost"
             size="sm"
             nativeButton={false}
-            render={<Link href="/ai?mode=plan" />}
+            render={<Link href="/ai?mode=plan" prefetch={false} />}
           >
             Plan next steps
           </Button>

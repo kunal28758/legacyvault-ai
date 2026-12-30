@@ -289,6 +289,7 @@ function ResultLink({ item, onGo }: { item: Result; onGo: (href: string) => void
   return (
     <Link
       href={item.href}
+      prefetch={false}
       onClick={(event) => {
         event.preventDefault();
         onGo(item.href);

@@ -59,6 +59,7 @@ export function FindingItem({
               <Link
                 key={`${record.kind}:${record.id}`}
                 href={record.href}
+                prefetch={false}
                 className="max-w-full truncate rounded underline decoration-border underline-offset-2 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {record.label}
@@ -94,6 +95,7 @@ export function FindingItem({
       {!dismissed && (
         <Link
           href={finding.destination}
+          prefetch={false}
           className="flex min-h-9 shrink-0 items-center gap-1 self-start rounded-lg px-2.5 text-xs font-semibold text-primary transition-colors outline-none hover:bg-primary/10 focus-visible:ring-3 focus-visible:ring-ring/50"
           aria-label={`${finding.recommendedAction}: ${finding.title}`}
         >
