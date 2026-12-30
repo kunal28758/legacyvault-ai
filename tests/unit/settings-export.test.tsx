@@ -119,16 +119,35 @@ async function openAccountTab() {
 
 describe("settings — export", () => {
   it("downloads the Excel workbook under the server's file name, then says so", async () => {
-    await openAccountTab();
-    // Each button carries its format's description for screen readers.
-    expect(screen.getByRole("button", { name: "Download .xlsx" })).toHaveAccessibleDescription(
-      /One sheet per category/,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Download .xlsx" }));
-    expect(await screen.findByText("Excel workbook downloaded")).toBeInTheDocument();
-    expect(exportUrls).toEqual(["/api/v1/users/me/export?format=xlsx"]);
-    expect(downloads).toEqual(["legacyvault-export-2026-10-16.xlsx"]);
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:export");
+    const scheduled: (() => void)[] = [];
+    const realSetTimeout = window.setTimeout.bind(window);
+    const timeoutSpy = vi.spyOn(window, "setTimeout").mockImplementation(((
+      fn: TimerHandler,
+      delay?: number,
+      ...args: unknown[]
+    ) => {
+      if (delay === 5_000 && typeof fn === "function") {
+        scheduled.push(fn as () => void);
+        return 0 as unknown as ReturnType<typeof setTimeout>;
+      }
+      return realSetTimeout(fn, delay, ...args) as unknown as ReturnType<typeof setTimeout>;
+    }) as unknown as typeof window.setTimeout);
+    try {
+      await openAccountTab();
+      // Each button carries its format's description for screen readers.
+      expect(screen.getByRole("button", { name: "Download .xlsx" })).toHaveAccessibleDescription(
+        /One sheet per category/,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Download .xlsx" }));
+      expect(await screen.findByText("Excel workbook downloaded")).toBeInTheDocument();
+      expect(exportUrls).toEqual(["/api/v1/users/me/export?format=xlsx"]);
+      expect(downloads).toEqual(["legacyvault-export-2026-10-16.xlsx"]);
+      expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+      scheduled.forEach((fn) => fn());
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:export");
+    } finally {
+      timeoutSpy.mockRestore();
+    }
   });
 
   it("asks for the CSV archive and the JSON file by their own formats", async () => {

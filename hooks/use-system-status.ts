@@ -19,10 +19,10 @@ export function useSystemStatus(options: { enabled?: boolean } = {}): UseQueryRe
       const { data } = await apiClient.get<SystemStatus>("/system-status", { signal });
       return data;
     },
-    staleTime: 30_000,
-    refetchInterval: 60_000,
+    staleTime: 60_000,
+    refetchInterval: 120_000,
     refetchIntervalInBackground: false,
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: false,
     retry: 1,
   });
 }

@@ -33,7 +33,7 @@ export function useProfile(options: { enabled?: boolean } = {}): UseQueryResult<
   return useQuery({
     queryKey: queryKeys.users.me(),
     enabled: options.enabled ?? true,
-    refetchOnWindowFocus: true,
+    staleTime: 120_000,
     queryFn: async ({ signal }) => {
       const { data } = await apiClient.get<UserProfile>("/users/me", { signal });
       return data;
@@ -82,7 +82,7 @@ export function useSecurityStatus(enabled = true): UseQueryResult<SecurityStatus
     queryKey: queryKeys.users.securityStatus(),
     enabled,
     retry: false,
-    refetchOnWindowFocus: true,
+    staleTime: 120_000,
     queryFn: async ({ signal }) => {
       const { data } = await apiClient.get<SecurityStatus>("/users/me/security-status", { signal });
       return data;

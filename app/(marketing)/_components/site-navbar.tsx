@@ -94,43 +94,41 @@ export function SiteNavbar({ isSignedIn }: { isSignedIn: boolean }) {
             </Link>
           ))}
         </nav>
-        <div className="hidden items-center gap-2 lg:flex">
-          <SystemStatusIndicator className="mr-1" />
+        <div className="flex items-center gap-1 lg:gap-2">
+          <SystemStatusIndicator compact className="lg:mr-1" />
           <ThemeToggle />
-          {accountActions}
-        </div>
-        <div className="flex items-center gap-1 lg:hidden">
-          <SystemStatusIndicator compact />
-          <ThemeToggle />
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger render={<Button variant="ghost" size="icon" aria-label="Open menu" />}>
-              <Menu />
-            </SheetTrigger>
-            <SheetContent
-              side="right"
-              className="w-[85vw] max-w-xs gap-4 border-sidebar-border p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] glass-strong"
-            >
-              <SheetHeader className="p-0">
-                <SheetTitle>Menu</SheetTitle>
-                <SheetDescription className="sr-only">Site navigation</SheetDescription>
-              </SheetHeader>
-              <nav aria-label="Site" className="flex flex-col gap-1">
-                {links.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setOpen(false)}
-                    className="flex min-h-11 items-center rounded-lg px-3 py-2.5 text-base font-medium hover:bg-muted"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </nav>
-              <div className="mt-auto flex flex-col gap-2 border-t border-border pt-4">
-                {accountActions}
-              </div>
-            </SheetContent>
-          </Sheet>
+          <div className="hidden items-center gap-2 lg:flex">{accountActions}</div>
+          <div className="lg:hidden">
+            <Sheet open={open} onOpenChange={setOpen}>
+              <SheetTrigger render={<Button variant="ghost" size="icon" aria-label="Open menu" />}>
+                <Menu />
+              </SheetTrigger>
+              <SheetContent
+                side="right"
+                className="w-[85vw] max-w-xs gap-4 border-sidebar-border p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] glass-strong"
+              >
+                <SheetHeader className="p-0">
+                  <SheetTitle>Menu</SheetTitle>
+                  <SheetDescription className="sr-only">Site navigation</SheetDescription>
+                </SheetHeader>
+                <nav aria-label="Site" className="flex flex-col gap-1">
+                  {links.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setOpen(false)}
+                      className="flex min-h-11 items-center rounded-lg px-3 py-2.5 text-base font-medium hover:bg-muted"
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </nav>
+                <div className="mt-auto flex flex-col gap-2 border-t border-border pt-4">
+                  {accountActions}
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
         </div>
       </div>
       <div

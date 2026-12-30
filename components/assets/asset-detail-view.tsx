@@ -27,8 +27,14 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { AssignAssetDialog } from "@/components/assets/assign-asset-dialog";
-import { LinkDocumentDialog } from "@/components/assets/link-document-dialog";
+const AssignAssetDialog = dynamic(
+  () => import("@/components/assets/assign-asset-dialog").then((m) => m.AssignAssetDialog),
+  { ssr: false },
+);
+const LinkDocumentDialog = dynamic(
+  () => import("@/components/assets/link-document-dialog").then((m) => m.LinkDocumentDialog),
+  { ssr: false },
+);
 import { AllocationBar } from "@/components/beneficiaries/allocation-bar";
 import { FindingItem } from "@/components/legacy/finding-list";
 import { ActivityFeed } from "@/components/shared/activity-feed";

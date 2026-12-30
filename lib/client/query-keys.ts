@@ -6,6 +6,7 @@
  * invalidates every list and detail beneath it.
  */
 export const queryKeys = {
+  legacyState: () => ["legacy-state"] as const,
   users: {
     me: () => ["users", "me"] as const,
     securityStatus: () => ["users", "security-status"] as const,

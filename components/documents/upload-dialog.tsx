@@ -195,6 +195,7 @@ function UploadForm({
     controllers.current.set(item.id, controller);
     patch(item.id, { stage: "validating", error: null, failedAt: null, progress: 0 });
     const track: { reached: "validate" | "upload" | "check" } = { reached: "validate" };
+    let lastPercent = -1;
     try {
       const fileToUpload =
         kind === "document" && zkEnabled
@@ -219,7 +220,11 @@ function UploadForm({
             patch(item.id, { stage: "saving", uploaded: true, progress: 100 });
           }
         },
-        onProgress: (percent) => patch(item.id, { progress: percent }),
+        onProgress: (percent) => {
+          if (percent === lastPercent) return;
+          lastPercent = percent;
+          patch(item.id, { progress: percent });
+        },
       });
       return settle(item, outcome);
     } catch (error) {
@@ -247,10 +252,19 @@ function UploadForm({
     batchCancelledRef.current = false;
     setRunning(true);
     let stored = 0;
-    for (const item of queue) {
-      if (batchCancelledRef.current) break;
-      if (await processItem(item)) stored += 1;
-    }
+    // Bounded concurrency cuts multi-file wait ~3x while avoiding mobile Safari OOM on ZK.
+    const concurrency = kind === "document" && zkEnabled ? 1 : Math.min(3, queue.length);
+    let cursor = 0;
+    const worker = async () => {
+      while (!batchCancelledRef.current) {
+        const index = cursor;
+        cursor += 1;
+        const item = queue[index];
+        if (!item) return;
+        if (await processItem(item)) stored += 1;
+      }
+    };
+    await Promise.all(Array.from({ length: concurrency }, () => worker()));
     setRunning(false);
     if (stored > 0) {
       toast.success(

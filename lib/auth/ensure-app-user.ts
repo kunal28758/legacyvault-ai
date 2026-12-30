@@ -101,19 +101,25 @@ export function identityFromClerkUser(user: ClerkUser): ClerkIdentity {
  * email, enabled MFA, new display name) converges even if a webhook was missed.
  * `role` is never written here — promotion is an admin-only operation.
  */
-export async function ensureAppUser(identity: ClerkIdentity): Promise<AppUser> {
+export async function ensureAppUser(
+  identity: ClerkIdentity,
+  preloaded?: AppUserRow | null,
+): Promise<AppUser> {
   if (!identity.clerkUserId) throw new Error("ensureAppUser requires a Clerk subject");
   if (!identity.email) throw new Error("ensureAppUser requires an email address");
 
   const db = createServiceClient();
 
-  const { data: existing, error: selectError } = await db
-    .from("users")
-    .select(APP_USER_COLUMNS)
-    .eq("clerk_user_id", identity.clerkUserId)
-    .maybeSingle();
-
-  if (selectError) throw selectError;
+  let existing = preloaded;
+  if (existing === undefined) {
+    const { data, error: selectError } = await db
+      .from("users")
+      .select(APP_USER_COLUMNS)
+      .eq("clerk_user_id", identity.clerkUserId)
+      .maybeSingle();
+    if (selectError) throw selectError;
+    existing = data;
+  }
 
   const mirrored = {
     email: identity.email,
@@ -235,5 +241,5 @@ export async function ensureAppUserFromSession(
   }
 
   if (!user) return existing ? toAppUser(existing) : null;
-  return ensureAppUser(identityFromClerkUser(user));
+  return ensureAppUser(identityFromClerkUser(user), existing);
 }

@@ -49,10 +49,13 @@ import {
 
 export async function getOverview(user: AppUser): Promise<LegacyPlanOverview> {
   const db = await createUserClient();
-  const [plans, versions] = await Promise.all([
-    planRepository.list(db, user.id),
-    planRepository.listVersions(db, user.id),
-  ]);
+  const plans = await planRepository.list(db, user.id);
+  const versions = await planRepository.listVersions(
+    db,
+    user.id,
+    undefined,
+    plans.map((plan) => plan.id),
+  );
   const current = plans.find((plan) => plan.status === "DRAFT") ?? plans[0] ?? null;
   return { current, plans, versions };
 }
@@ -71,7 +74,7 @@ export async function listVersions(
   const db = await createUserClient();
   const plan = await planRepository.findById(db, user.id, planId);
   if (!plan) throw ApiError.notFound();
-  return { items: await planRepository.listVersions(db, user.id, planId) };
+  return { items: await planRepository.listVersions(db, user.id, planId, [plan.id]) };
 }
 
 export async function getVersion(

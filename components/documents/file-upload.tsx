@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import {
   AlertTriangle,
+  Camera,
   CheckCircle2,
   FileUp,
   Loader2,
@@ -94,6 +95,7 @@ export function FileDropZone({
   className,
 }: DropZoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const accepted = serverKind(kind);
 
@@ -180,6 +182,36 @@ export function FileDropZone({
           event.target.value = "";
         }}
       />
+      {kind === "document" && (
+        <>
+          <input
+            ref={cameraRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="sr-only"
+            tabIndex={-1}
+            onChange={(event) => {
+              handleFiles(event.target.files);
+              event.target.value = "";
+            }}
+          />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={disabled}
+            className="relative mt-1 md:hidden"
+            onClick={(event) => {
+              event.stopPropagation();
+              cameraRef.current?.click();
+            }}
+          >
+            <Camera aria-hidden />
+            Take photo
+          </Button>
+        </>
+      )}
     </div>
   );
 }

@@ -124,7 +124,10 @@ export async function updateDocument(
   assertAccountActive(user);
   const db = await createUserClient();
 
-  const before = await documentRepository.findById(db, user.id, id);
+  const [before, folder] = await Promise.all([
+    documentRepository.findById(db, user.id, id),
+    body.folderId ? folderRepository.findById(db, user.id, body.folderId) : Promise.resolve(null),
+  ]);
   if (!before) throw ApiError.notFound();
 
   const patch: { name?: string; folder_id?: string | null; metadata?: Json } = {};
@@ -150,9 +153,8 @@ export async function updateDocument(
     patch.name = safeName;
   }
   if (body.folderId !== undefined) {
-    if (body.folderId) {
-      const folder = await folderRepository.findById(db, user.id, body.folderId);
-      if (!folder) throw ApiError.notFound("That folder does not exist.");
+    if (body.folderId && !folder) {
+      throw ApiError.notFound("That folder does not exist.");
     }
     patch.folder_id = body.folderId;
   }
@@ -161,7 +163,8 @@ export async function updateDocument(
   }
 
   const updated = await documentRepository.updateMetadata(db, user.id, id, patch);
-  await audit.log({
+  // Redundant with documents_audit_class_a trigger; defer response-side correlation row.
+  await audit.logDeferred({
     actorId: user.id,
     actorRole: user.role,
     action: "document.updated",
@@ -300,17 +303,19 @@ export async function shareDocument(
   assertAccountActive(user);
   const db = await createUserClient();
 
-  const document = await documentRepository.findById(db, user.id, id);
+  const [document, beneficiaryRes] = await Promise.all([
+    documentRepository.findById(db, user.id, id),
+    db
+      .from("beneficiaries")
+      .select("id, status")
+      .eq("id", beneficiaryId)
+      .eq("user_id", user.id)
+      .is("deleted_at", null)
+      .maybeSingle(),
+  ]);
   if (!document) throw ApiError.notFound();
-
-  const { data: beneficiary, error: beneficiaryError } = await db
-    .from("beneficiaries")
-    .select("id, status")
-    .eq("id", beneficiaryId)
-    .eq("user_id", user.id)
-    .is("deleted_at", null)
-    .maybeSingle();
-  if (beneficiaryError) throw beneficiaryError;
+  if (beneficiaryRes.error) throw beneficiaryRes.error;
+  const beneficiary = beneficiaryRes.data;
   if (!beneficiary) throw ApiError.notFound();
   if (beneficiary.status === "INACTIVE") {
     throw ApiError.invariant(

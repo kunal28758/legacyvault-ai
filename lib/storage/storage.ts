@@ -135,6 +135,19 @@ export async function readObjectHead(
   key: string,
   byteCount = 4096,
 ): Promise<Uint8Array> {
+  const result = await readObjectHeadWithMeta(bucket, key, byteCount);
+  return result.head;
+}
+
+/**
+ * Reads leading bytes plus authoritative total size and MIME type from the
+ * `206` Range response when available, saving a separate Storage `.list()` scan.
+ */
+export async function readObjectHeadWithMeta(
+  bucket: BucketName,
+  key: string,
+  byteCount = 4096,
+): Promise<{ head: Uint8Array; sizeBytes: number | null; contentType: string | null }> {
   const { url } = await createSignedDownloadUrl(bucket, key, { expiresInSeconds: 60 });
   const response = await fetch(url, {
     headers: { Range: `bytes=0-${byteCount - 1}` },
@@ -145,8 +158,16 @@ export async function readObjectHead(
     throw ApiError.internal(new Error(`object head read failed (${response.status})`));
   }
 
+  const contentRange = response.headers.get("content-range");
+  const rangeMatch = contentRange?.match(/\/(\d+)$/);
+  const sizeBytes = rangeMatch ? Number(rangeMatch[1]) : null;
+  const contentType = response.headers.get("content-type");
   const buffer = new Uint8Array(await response.arrayBuffer());
-  return buffer.slice(0, byteCount);
+  return {
+    head: buffer.slice(0, byteCount),
+    sizeBytes: sizeBytes !== null && Number.isFinite(sizeBytes) ? sizeBytes : null,
+    contentType,
+  };
 }
 
 /**

@@ -259,20 +259,22 @@ async function resourceNames(
 ): Promise<Map<string, string>> {
   const names = new Map<string, string>();
 
-  for (const [type, source] of Object.entries(NAME_SOURCE)) {
-    const ids = rows.filter((row) => row.resource_type === type).map((row) => row.resource_id);
-    if (ids.length === 0) continue;
+  await Promise.all(
+    Object.entries(NAME_SOURCE).map(async ([type, source]) => {
+      const ids = rows.filter((row) => row.resource_type === type).map((row) => row.resource_id);
+      if (ids.length === 0) return;
 
-    const { data, error } = await db
-      .from(source.table)
-      .select(`id, ${source.column}`)
-      .eq("user_id", userId)
-      .in("id", ids);
-    if (error) throw error;
-    for (const row of (data ?? []) as unknown as Record<string, string>[]) {
-      names.set(row.id, row[source.column]);
-    }
-  }
+      const { data, error } = await db
+        .from(source.table)
+        .select(`id, ${source.column}`)
+        .eq("user_id", userId)
+        .in("id", ids);
+      if (error) throw error;
+      for (const row of (data ?? []) as unknown as Record<string, string>[]) {
+        names.set(row.id, row[source.column]);
+      }
+    }),
+  );
   return names;
 }
 

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { auth } from "@clerk/nextjs/server";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
@@ -50,7 +51,7 @@ const NO_PERSIST = { auth: { persistSession: false, autoRefreshToken: false } } 
  * is null and the request arrives as `anon`, which has no grants and no
  * policies anywhere — it can read nothing.
  */
-export async function createUserClient(): Promise<TypedSupabaseClient> {
+const buildUserClient = cache(async (): Promise<TypedSupabaseClient> => {
   const { getToken } = await auth();
   const { NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY } = getPublicEnv();
 
@@ -58,10 +59,20 @@ export async function createUserClient(): Promise<TypedSupabaseClient> {
     ...NO_PERSIST,
     accessToken: async () => (await getToken()) ?? null,
   });
+});
+
+export function createUserClient(): Promise<TypedSupabaseClient> {
+  return buildUserClient();
 }
+
+let cachedService: { key: string; client: TypedSupabaseClient } | null = null;
 
 /** RLS-bypassing client. Read the allow-list in this file's header before using it. */
 export function createServiceClient(): TypedSupabaseClient {
   const { SUPABASE_URL, SUPABASE_SECRET_KEY } = getEnvGroup("database");
-  return createClient<Database>(SUPABASE_URL, SUPABASE_SECRET_KEY, NO_PERSIST);
+  const key = `${SUPABASE_URL}|${SUPABASE_SECRET_KEY}`;
+  if (cachedService?.key === key) return cachedService.client;
+  const client = createClient<Database>(SUPABASE_URL, SUPABASE_SECRET_KEY, NO_PERSIST);
+  cachedService = { key, client };
+  return client;
 }

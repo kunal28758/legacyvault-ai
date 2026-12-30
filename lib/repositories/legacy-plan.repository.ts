@@ -111,26 +111,33 @@ export async function findLatest(
   return plans.find((plan) => plan.status === "DRAFT") ?? plans[0] ?? null;
 }
 
+const VERSION_SUMMARY_COLUMNS =
+  "id, legacy_plan_id, version_number, finalized_at, acknowledged_incomplete, incomplete_sections, created_at";
+
 export async function listVersions(
   db: TypedSupabaseClient,
   userId: string,
   planId?: string,
+  preloadedPlanIds?: readonly string[],
 ): Promise<PlanVersionSummary[]> {
-  // RLS on `legacy_plan_versions` is an EXISTS against the owning plan, so the
-  // plan ids are resolved first and the version query is scoped to them.
-  const plans = await list(db, userId);
-  const ids = planId
-    ? plans.filter((plan) => plan.id === planId).map((p) => p.id)
-    : plans.map((p) => p.id);
-  if (ids.length === 0) return [];
+  // Reuse caller-loaded plan ids when available to avoid querying `legacy_plans` twice.
+  const ids = preloadedPlanIds
+    ? planId
+      ? preloadedPlanIds.filter((id) => id === planId)
+      : [...preloadedPlanIds]
+    : (() => null)();
+  const resolvedIds =
+    ids ??
+    (await list(db, userId)).filter((plan) => !planId || plan.id === planId).map((plan) => plan.id);
+  if (resolvedIds.length === 0) return [];
 
   const { data, error } = await db
     .from("legacy_plan_versions")
-    .select("*")
-    .in("legacy_plan_id", ids)
+    .select(VERSION_SUMMARY_COLUMNS)
+    .in("legacy_plan_id", resolvedIds)
     .order("version_number", { ascending: false });
   if (error) throw error;
-  return (data ?? []).map(toVersionSummary);
+  return (data ?? []).map((row) => toVersionSummary(row as PlanVersionRow));
 }
 
 export async function findVersion(

@@ -175,4 +175,20 @@ export async function recordAudit(entry: AuditEntry): Promise<void> {
   }
 }
 
-export const audit = { log: recordAudit, diff: diffForAudit, redact: redactForAudit };
+import { after } from "next/server";
+
+export async function recordAuditDeferred(entry: AuditEntry): Promise<void> {
+  try {
+    after(() => recordAudit(entry));
+  } catch {
+    // Outside a Next.js request scope (e.g. unit tests/scripts): write inline.
+    await recordAudit(entry);
+  }
+}
+
+export const audit = {
+  log: recordAudit,
+  logDeferred: recordAuditDeferred,
+  diff: diffForAudit,
+  redact: redactForAudit,
+};

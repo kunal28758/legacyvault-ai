@@ -22,9 +22,9 @@ const columns = [
     links: [
       { label: "Sign in", href: "/sign-in" },
       { label: "Create account", href: "/sign-up" },
-      { label: "Dashboard", href: "/dashboard" },
-      { label: "Emergency Packet", href: "/emergency-packet" },
-      { label: "Digital Playbook", href: "/playbook" },
+      { label: "Dashboard", href: "/dashboard", prefetch: false },
+      { label: "Emergency Packet", href: "/emergency-packet", prefetch: false },
+      { label: "Digital Playbook", href: "/playbook", prefetch: false },
     ],
   },
 ];

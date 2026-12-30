@@ -118,16 +118,16 @@
   }
 }
 
-/* Silky 60fps mobile blur. */
+/* Silky 60fps mobile blur (drops expensive saturate() readback). */
 @media (max-width: 767px) {
   .glass,
   .liquid-pill {
-    backdrop-filter: blur(6px) saturate(125%);
-    -webkit-backdrop-filter: blur(6px) saturate(125%);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
   }
   .glass-strong {
-    backdrop-filter: blur(10px) saturate(135%);
-    -webkit-backdrop-filter: blur(10px) saturate(135%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
 }
 

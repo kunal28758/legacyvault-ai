@@ -97,7 +97,7 @@ export function SystemStatusIndicator({
     <Popover>
       <PopoverTrigger
         className={cn(
-          "inline-flex min-h-9 items-center gap-2 rounded-full border border-glass-border bg-background/40 px-3 py-1.5 text-xs font-medium text-foreground/90 backdrop-blur-md transition-colors outline-none hover:bg-background/70 focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8",
+          "inline-flex min-h-9 items-center gap-2 rounded-full border border-glass-border bg-background/55 px-3 py-1.5 text-xs font-medium text-foreground/90 transition-colors outline-none hover:bg-background/80 focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8 [@media(pointer:coarse)]:min-h-11",
           className,
         )}
         aria-label={`${summary.label}. Show system status`}

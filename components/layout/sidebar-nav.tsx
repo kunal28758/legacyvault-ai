@@ -46,6 +46,7 @@ export function SidebarNav({ collapsed = false, onNavigate, badges = {} }: Sideb
               const link = (
                 <Link
                   href={item.href}
+                  prefetch={false}
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                   className={cn(

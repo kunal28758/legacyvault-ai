@@ -1,11 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ChevronDown, Link2, ScanSearch, ShieldCheck, Sparkles } from "lucide-react";
 
-import { LinkDocumentDialog } from "@/components/assets/link-document-dialog";
+const LinkDocumentDialog = dynamic(
+  () => import("@/components/assets/link-document-dialog").then((m) => m.LinkDocumentDialog),
+  { ssr: false },
+);
 import { FindingItem, SystemDetectedBadge } from "@/components/legacy/finding-list";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";

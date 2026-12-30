@@ -29,7 +29,7 @@ export function ThemedSignUp() {
     <SignUp
       appearance={clerkAuthAppearanceFor(mode)}
       signInUrl="/sign-in"
-      forceRedirectUrl="/dashboard"
+      forceRedirectUrl="/onboarding"
     />
   );
 }

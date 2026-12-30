@@ -19,6 +19,7 @@ import {
 import {
   createSignedUploadUrl,
   readObjectHead,
+  readObjectHeadWithMeta,
   removeObject,
   statObject,
   uploadBucketFor,
@@ -248,11 +249,13 @@ export async function completeUpload(
   }
 
   async function runPipeline(): Promise<UploadOutcome> {
-    // Measure size and inspect leading bytes in parallel to save a Storage round-trip.
-    const [stat, head] = await Promise.all([
-      statObject(object.bucket, object.key),
-      readObjectHead(object.bucket, object.key).catch(() => null),
-    ]);
+    // Read leading bytes + Content-Range size in one round-trip; fall back to
+    // Storage `.list()` metadata only if the server omits exact total size.
+    const headMeta = await readObjectHeadWithMeta(object.bucket, object.key).catch(() => null);
+    const stat =
+      headMeta && headMeta.sizeBytes !== null
+        ? { sizeBytes: headMeta.sizeBytes, contentType: headMeta.contentType }
+        : await statObject(object.bucket, object.key);
     if (!stat || stat.sizeBytes <= 0) {
       return await reject("No file was uploaded.");
     }
@@ -268,7 +271,7 @@ export async function completeUpload(
 
     // The declared type has to match the bytes that arrived — a renamed
     // executable is caught here, not by trusting the browser's Content-Type.
-    const checkedHead = head ?? (await readObjectHead(object.bucket, object.key));
+    const checkedHead = headMeta?.head ?? (await readObjectHead(object.bucket, object.key));
     if (!magicBytesMatch(kind, row.declared_mime_type, checkedHead)) {
       return await reject("The file contents do not match the declared file type.");
     }
@@ -315,7 +318,9 @@ export async function completeUpload(
     if (error) throw error;
 
     const resourceId = data as string;
-    await audit.log({
+    // Transactional `upload.promoted` audit already ran inside promote_upload();
+    // defer the secondary correlation row so completion returns immediately.
+    await audit.logDeferred({
       actorId: user.id,
       actorRole: user.role,
       action: kind === "VIDEO" ? "video.uploaded" : "document.uploaded",

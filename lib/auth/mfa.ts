@@ -198,19 +198,24 @@ export async function revokeUserClerkSessions(
       limit,
       offset: page * limit,
     });
-    for (const session of list.data) {
-      if (options.exceptSessionId && session.id === options.exceptSessionId) continue;
-      try {
-        await client.sessions.revokeSession(session.id);
-        revokedCount += 1;
-      } catch (cause) {
-        // Ignore already-ended sessions in concurrent races.
-        if (isClerkAPIResponseError(cause) && (cause.status === 404 || cause.status === 410)) {
-          continue;
+    const targets = list.data.filter(
+      (session) => !options.exceptSessionId || session.id !== options.exceptSessionId,
+    );
+    const results = await Promise.all(
+      targets.map(async (session) => {
+        try {
+          await client.sessions.revokeSession(session.id);
+          return 1;
+        } catch (cause) {
+          // Ignore already-ended sessions in concurrent races.
+          if (isClerkAPIResponseError(cause) && (cause.status === 404 || cause.status === 410)) {
+            return 0;
+          }
+          throw cause;
         }
-        throw cause;
-      }
-    }
+      }),
+    );
+    revokedCount += results.reduce<number>((sum, n) => sum + n, 0);
     if (list.data.length < limit) break;
   }
 

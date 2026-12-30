@@ -53,6 +53,9 @@ export interface DocumentListFilters {
   limit: number;
 }
 
+const DOCUMENT_LIST_COLUMNS =
+  "id, name, mime_type, size_bytes, folder_id, current_version_id, metadata, created_at, updated_at";
+
 export async function list(
   db: TypedSupabaseClient,
   userId: string,
@@ -60,7 +63,7 @@ export async function list(
 ): Promise<{ rows: DocumentRow[]; total: number }> {
   let query = db
     .from("documents")
-    .select("*", { count: "exact" })
+    .select(DOCUMENT_LIST_COLUMNS, { count: "exact" })
     .eq("user_id", userId)
     .is("deleted_at", null);
 
@@ -75,7 +78,7 @@ export async function list(
     .range(from, from + filters.limit - 1);
   if (error) throw error;
 
-  return { rows: data ?? [], total: count ?? 0 };
+  return { rows: (data ?? []) as unknown as DocumentRow[], total: count ?? 0 };
 }
 
 export async function findById(

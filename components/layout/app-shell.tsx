@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
+import { useQueryClient } from "@tanstack/react-query";
 import { UserButton, useClerk } from "@clerk/nextjs";
 import {
   Bell,
@@ -476,10 +477,14 @@ function AccountMenu({
 /** Rendered only when Clerk is configured, so `useClerk` always has its provider. */
 function SignOutItem() {
   const clerk = useClerk();
+  const queryClient = useQueryClient();
   return (
     <DropdownMenuItem
       variant="destructive"
-      onClick={() => void clerk.signOut({ redirectUrl: "/" })}
+      onClick={() => {
+        queryClient.clear();
+        void clerk.signOut({ redirectUrl: "/" });
+      }}
     >
       <LogOut /> Sign out
     </DropdownMenuItem>

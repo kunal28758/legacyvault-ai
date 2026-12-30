@@ -82,9 +82,8 @@ export async function updateProfile(
 
   const updated = await userRepository.updateProfile(db, user.id, patch);
 
-  // The Class A trigger also records this change; the service row carries the
-  // correlation id and the authorization outcome (ADR-004 r4 § 4).
-  await audit.log({
+  // Redundant with the transactional Class A trigger; defer so the response does not wait.
+  await audit.logDeferred({
     actorId: user.id,
     actorRole: user.role,
     action: "user.profile_updated",
@@ -139,7 +138,7 @@ export async function updatePreferences(
   if (Object.keys(patch).length === 0) return getMe(user);
 
   const updated = await userRepository.updateProfile(db, user.id, patch);
-  await audit.log({
+  await audit.logDeferred({
     actorId: user.id,
     actorRole: user.role,
     action: "user.preferences_updated",

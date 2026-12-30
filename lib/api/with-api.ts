@@ -231,7 +231,21 @@ export function withApi<
       // 3. CSRF for ambient-credential modes only.
       if (COOKIE_MODES.has(options.auth)) assertSameOrigin(request);
 
-      // 4. Authoritative MFA enrollment & step-up verification for sensitive operations.
+      // 4. Rate limit — keyed by user where we have one, else by client IP.
+      //    Runs BEFORE live Clerk MFA calls so throttled callers cannot trigger
+      //    Clerk Backend API traffic. Reads on `default` use the `read` budget.
+      if (
+        options.rateLimit &&
+        !(options.auth === "access-cookie" && options.rateLimit === "tokenAccess")
+      ) {
+        const isRead = request.method === "GET" || request.method === "HEAD";
+        await enforceRateLimit({
+          policy: options.rateLimit === "default" && isRead ? "read" : options.rateLimit,
+          subject: user?.id ?? grant?.tokenId ?? ip,
+        });
+      }
+
+      // 5. Authoritative MFA enrollment & step-up verification for sensitive operations.
       if (options.mfaPolicy && user) {
         mfaSnapshot = await fetchClerkMfaSnapshot(user);
         if (options.mfaPolicy === "required") {
@@ -244,19 +258,6 @@ export function withApi<
           mfaSnapshot,
           options.mfaPolicy === "required",
         );
-      }
-
-      // 5. Rate limit — keyed by user where we have one, else by client IP.
-      //    Reads on a `default` route count against the separate `read` budget.
-      if (
-        options.rateLimit &&
-        !(options.auth === "access-cookie" && options.rateLimit === "tokenAccess")
-      ) {
-        const isRead = request.method === "GET" || request.method === "HEAD";
-        await enforceRateLimit({
-          policy: options.rateLimit === "default" && isRead ? "read" : options.rateLimit,
-          subject: user?.id ?? grant?.tokenId ?? ip,
-        });
       }
 
       // 6. Validation.

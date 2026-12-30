@@ -8,5 +8,6 @@ export function downloadFile(blob: Blob, filename: string): void {
   anchor.href = url;
   anchor.download = filename;
   anchor.click();
-  URL.revokeObjectURL(url);
+  // Defer revoke so iOS Safari/WebKit finishes reading the Blob before cleanup.
+  window.setTimeout(() => URL.revokeObjectURL(url), 5_000);
 }

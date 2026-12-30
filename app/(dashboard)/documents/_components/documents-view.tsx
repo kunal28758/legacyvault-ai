@@ -219,8 +219,14 @@ export function DocumentsView() {
   const download = async (id: string) => {
     try {
       const access = await accessDocument(id, "download");
-      // The signed link is opened immediately and never stored.
-      window.open(access.url, "_blank", "noopener,noreferrer");
+      // Programmatic anchor avoids mobile Safari/Chrome popup blockers after `await`.
+      const anchor = document.createElement("a");
+      anchor.href = access.url;
+      anchor.download = access.name;
+      anchor.rel = "noopener noreferrer";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
     } catch (error) {
       toast.error(error instanceof ApiError ? error.message : "Could not open this document.");
     }
@@ -625,6 +631,7 @@ export function DocumentsView() {
               Cancel
             </Button>
             <Button
+              disabled={createFolder.isPending || !folderName.trim()}
               onClick={() => {
                 void (async () => {
                   try {
@@ -640,7 +647,7 @@ export function DocumentsView() {
                 })();
               }}
             >
-              Create folder
+              {createFolder.isPending ? "Creating…" : "Create folder"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -667,6 +674,7 @@ export function DocumentsView() {
               Cancel
             </Button>
             <Button
+              disabled={renameDoc.isPending || !renameValue.trim()}
               onClick={() => {
                 if (!renameTarget) return;
                 void (async () => {
@@ -682,7 +690,7 @@ export function DocumentsView() {
                 })();
               }}
             >
-              Save
+              {renameDoc.isPending ? "Saving…" : "Save"}
             </Button>
           </DialogFooter>
         </DialogContent>

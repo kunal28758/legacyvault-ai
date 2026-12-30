@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { useAssets } from "@/hooks/use-assets";
@@ -10,7 +11,15 @@ import { useDocuments } from "@/hooks/use-documents";
 import { useEmergencyAccess } from "@/hooks/use-emergency-access";
 import { useLegacyPlanOverview } from "@/hooks/use-legacy-plan";
 import { useNow } from "@/hooks/use-now";
-import { useProfile, useUpdatePreferences } from "@/hooks/use-profile";
+import { useProfile, useUpdatePreferences, type UserProfile } from "@/hooks/use-profile";
+import { apiClient } from "@/lib/client/api-client";
+import { queryKeys } from "@/lib/client/query-keys";
+import type { AssetListResult } from "@/lib/types/asset";
+import type { BeneficiaryListResult } from "@/lib/types/beneficiary";
+import type { DeadManSwitch } from "@/lib/types/dms";
+import type { DocumentListResult } from "@/lib/types/document";
+import type { EmergencyAccessOverview } from "@/lib/types/emergency-access";
+import type { LegacyPlanOverview } from "@/lib/types/legacy-plan";
 import { deriveActions, openActions, type LegacyAction } from "@/lib/client/action-centre";
 import {
   analyzeLegacy,
@@ -43,6 +52,18 @@ export interface LegacyState {
  * profile and plan — the inputs every rule depends on — have loaded, so
  * nothing is ever computed from missing data.
  */
+interface LegacyStateBootstrap {
+  profile: UserProfile;
+  planOverview: LegacyPlanOverview;
+  beneficiaries: BeneficiaryListResult;
+  financial: AssetListResult;
+  physical: AssetListResult;
+  digital: AssetListResult;
+  documents: DocumentListResult;
+  dms: DeadManSwitch | null;
+  emergency: EmergencyAccessOverview;
+}
+
 export function useLegacyState(options: { enabled?: boolean } = {}): {
   state: LegacyState | null;
   isPending: boolean;
@@ -50,16 +71,39 @@ export function useLegacyState(options: { enabled?: boolean } = {}): {
   refetch: () => void;
 } {
   const enabled = options.enabled ?? true;
+  const queryClient = useQueryClient();
   const nowBucket = Math.floor(useNow(300_000) / 300_000) * 300_000;
-  const profile = useProfile({ enabled });
-  const plan = useLegacyPlanOverview({ enabled });
-  const beneficiaries = useBeneficiaries({}, { enabled });
-  const financial = useAssets("FINANCIAL_ASSET", {}, { enabled });
-  const physical = useAssets("PHYSICAL_ASSET", {}, { enabled });
-  const digital = useAssets("DIGITAL_ASSET", {}, { enabled });
-  const documents = useDocuments({ limit: 100 }, { enabled });
-  const dms = useDeadManSwitch({ enabled });
-  const emergency = useEmergencyAccess({ enabled });
+
+  // One request seeds all 9 individual caches so mutations still invalidate granularly.
+  const bootstrap = useQuery({
+    queryKey: queryKeys.legacyState(),
+    enabled,
+    staleTime: 30_000,
+    queryFn: async ({ signal }) => {
+      const { data } = await apiClient.get<LegacyStateBootstrap>("/legacy-state", { signal });
+      queryClient.setQueryData(queryKeys.users.me(), data.profile);
+      queryClient.setQueryData(queryKeys.legacyPlan.overview(), data.planOverview);
+      queryClient.setQueryData(queryKeys.beneficiaries.list({}), data.beneficiaries);
+      queryClient.setQueryData(queryKeys.assets.list("FINANCIAL_ASSET", {}), data.financial);
+      queryClient.setQueryData(queryKeys.assets.list("PHYSICAL_ASSET", {}), data.physical);
+      queryClient.setQueryData(queryKeys.assets.list("DIGITAL_ASSET", {}), data.digital);
+      queryClient.setQueryData(queryKeys.documents.list({ limit: 100 }), data.documents);
+      queryClient.setQueryData(queryKeys.deadManSwitch.detail(), data.dms);
+      queryClient.setQueryData(queryKeys.emergencyAccess.contacts(), data.emergency);
+      return true;
+    },
+  });
+
+  const slicesEnabled = enabled && !bootstrap.isPending;
+  const profile = useProfile({ enabled: slicesEnabled });
+  const plan = useLegacyPlanOverview({ enabled: slicesEnabled });
+  const beneficiaries = useBeneficiaries({}, { enabled: slicesEnabled });
+  const financial = useAssets("FINANCIAL_ASSET", {}, { enabled: slicesEnabled });
+  const physical = useAssets("PHYSICAL_ASSET", {}, { enabled: slicesEnabled });
+  const digital = useAssets("DIGITAL_ASSET", {}, { enabled: slicesEnabled });
+  const documents = useDocuments({ limit: 100 }, { enabled: slicesEnabled });
+  const dms = useDeadManSwitch({ enabled: slicesEnabled });
+  const emergency = useEmergencyAccess({ enabled: slicesEnabled });
 
   const queries = [
     profile,
@@ -150,8 +194,8 @@ export function useFindingDismissal() {
       ? [...new Set([...current, findingId])].slice(-200)
       : current.filter((id) => id !== findingId);
     try {
-      // The server replaces the whole preferences object, so keep every other key.
-      await update.mutateAsync({ preferences: { ...preferences, dismissedFindings: next } });
+      // Server shallow-merges keys inside preferences so concurrent updates never clobber.
+      await update.mutateAsync({ preferences: { dismissedFindings: next } });
       toast.success(dismissed ? "Finding dismissed" : "Finding restored");
     } catch {
       toast.error("Could not update this finding. Please try again.");

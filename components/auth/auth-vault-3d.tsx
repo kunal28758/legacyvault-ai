@@ -120,7 +120,7 @@ export function AuthVault3D() {
         <span
           key={label}
           style={{ animationDelay: delay }}
-          className={`absolute ${position} inline-flex animate-subtle-float items-center gap-1 rounded-full border border-glass-border bg-card/85 px-2 py-0.5 text-[10px] font-medium text-foreground shadow-md backdrop-blur-md`}
+          className={`absolute ${position} inline-flex animate-subtle-float items-center gap-1 rounded-full border border-glass-border bg-card/90 px-2 py-0.5 text-[10px] font-medium text-foreground shadow-md`}
         >
           <Icon className="size-3 text-success" aria-hidden />
           {label}

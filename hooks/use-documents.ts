@@ -80,8 +80,9 @@ export function useFolders(): UseQueryResult<{ items: FolderSummary[] }> {
 
 function useInvalidateDocuments() {
   const queryClient = useQueryClient();
-  return () => {
+  return (options?: { docsOnly?: boolean }) => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.documents.all() });
+    if (options?.docsOnly) return;
     // Documents affect plan completeness, DMS release scope, and audit activity.
     void queryClient.invalidateQueries({ queryKey: queryKeys.legacyPlan.all() });
     void queryClient.invalidateQueries({ queryKey: queryKeys.deadManSwitch.all() });
@@ -91,6 +92,7 @@ function useInvalidateDocuments() {
 }
 
 export function useRenameDocument() {
+  const queryClient = useQueryClient();
   const invalidate = useInvalidateDocuments();
   return useMutation({
     mutationFn: async ({
@@ -108,7 +110,42 @@ export function useRenameDocument() {
       });
       return data;
     },
-    onSuccess: invalidate,
+    onMutate: async ({ id, name, folderId }) => {
+      await queryClient.cancelQueries({ queryKey: queryKeys.documents.all() });
+      const previous = queryClient.getQueriesData<DocumentListResult>({
+        queryKey: queryKeys.documents.all(),
+      });
+      queryClient.setQueriesData<DocumentListResult>(
+        { queryKey: queryKeys.documents.all() },
+        (current) => {
+          if (!current || !Array.isArray(current.items)) return current;
+          return {
+            ...current,
+            items: current.items.map((doc) =>
+              doc.id === id
+                ? {
+                    ...doc,
+                    ...(name !== undefined ? { name } : {}),
+                    ...(folderId !== undefined ? { folderId } : {}),
+                  }
+                : doc,
+            ),
+          };
+        },
+      );
+      return { previous };
+    },
+    onError: (_err, _vars, ctx) => {
+      for (const [key, data] of ctx?.previous ?? []) {
+        queryClient.setQueryData(key, data);
+      }
+    },
+    onSuccess: (updated, vars) => {
+      queryClient.setQueryData<DocumentDetail>(queryKeys.documents.detail(updated.id), (prev) =>
+        prev ? { ...prev, ...updated } : prev,
+      );
+      invalidate({ docsOnly: vars.folderId === undefined });
+    },
   });
 }
 
@@ -120,7 +157,7 @@ export function useUpdateDocumentProfile() {
       const { data } = await apiClient.patch<DocumentSummary>(`/documents/${id}`, { profile });
       return data;
     },
-    onSuccess: invalidate,
+    onSuccess: () => invalidate(),
   });
 }
 
@@ -147,9 +184,9 @@ export function useLinkDocument() {
       );
       return data;
     },
-    onSuccess: async () => {
-      await invalidate();
-      await queryClient.invalidateQueries({ queryKey: queryKeys.assets.all() });
+    onSuccess: () => {
+      invalidate();
+      void queryClient.invalidateQueries({ queryKey: queryKeys.assets.all() });
     },
   });
 }
@@ -171,9 +208,9 @@ export function useUnlinkDocument() {
       );
       return data;
     },
-    onSuccess: async () => {
-      await invalidate();
-      await queryClient.invalidateQueries({ queryKey: queryKeys.assets.all() });
+    onSuccess: () => {
+      invalidate();
+      void queryClient.invalidateQueries({ queryKey: queryKeys.assets.all() });
     },
   });
 }
@@ -188,7 +225,11 @@ export function useDeleteDocument() {
       });
       return data;
     },
-    onSuccess: (_data, deletedId) => {
+    onMutate: async (deletedId) => {
+      await queryClient.cancelQueries({ queryKey: queryKeys.documents.all() });
+      const previous = queryClient.getQueriesData<DocumentListResult>({
+        queryKey: queryKeys.documents.all(),
+      });
       queryClient.setQueriesData<DocumentListResult>(
         { queryKey: queryKeys.documents.all() },
         (current) => {
@@ -202,6 +243,14 @@ export function useDeleteDocument() {
           };
         },
       );
+      return { previous };
+    },
+    onError: (_err, _deletedId, ctx) => {
+      for (const [key, data] of ctx?.previous ?? []) {
+        queryClient.setQueryData(key, data);
+      }
+    },
+    onSuccess: (_data, deletedId) => {
       queryClient.removeQueries({ queryKey: queryKeys.documents.detail(deletedId) });
       invalidate();
       void queryClient.invalidateQueries({ queryKey: queryKeys.assets.all() });
@@ -222,9 +271,9 @@ export function useShareDocument() {
       }>(`/documents/${id}/share`, { beneficiaryId, confirmed: true });
       return data;
     },
-    onSuccess: async () => {
-      await invalidate();
-      await queryClient.invalidateQueries({ queryKey: queryKeys.beneficiaries.all() });
+    onSuccess: () => {
+      invalidate();
+      void queryClient.invalidateQueries({ queryKey: queryKeys.beneficiaries.all() });
     },
   });
 }
@@ -239,9 +288,9 @@ export function useUnshareDocument() {
       );
       return data;
     },
-    onSuccess: async () => {
-      await invalidate();
-      await queryClient.invalidateQueries({ queryKey: queryKeys.beneficiaries.all() });
+    onSuccess: () => {
+      invalidate();
+      void queryClient.invalidateQueries({ queryKey: queryKeys.beneficiaries.all() });
     },
   });
 }
@@ -256,7 +305,7 @@ export function useCreateFolder() {
       });
       return data;
     },
-    onSuccess: invalidate,
+    onSuccess: () => invalidate({ docsOnly: true }),
   });
 }
 
@@ -323,13 +372,27 @@ function putToSignedUrl(
   return new Promise<void>((resolve, reject) => {
     if (signal?.aborted) return reject(new UploadCancelledError());
     const request = new XMLHttpRequest();
+    let stallTimer: number | undefined;
+    let timedOut = false;
+    const resetStall = () => {
+      if (stallTimer !== undefined) window.clearTimeout(stallTimer);
+      stallTimer = window.setTimeout(() => {
+        timedOut = true;
+        request.abort();
+      }, 60_000);
+    };
     const onAbort = () => request.abort();
     signal?.addEventListener("abort", onAbort, { once: true });
-    const done = () => signal?.removeEventListener("abort", onAbort);
+    const done = () => {
+      if (stallTimer !== undefined) window.clearTimeout(stallTimer);
+      signal?.removeEventListener("abort", onAbort);
+    };
 
     request.open("PUT", url);
     request.setRequestHeader("content-type", contentType);
+    resetStall();
     request.upload.onprogress = (event) => {
+      resetStall();
       if (event.lengthComputable && onProgress) {
         onProgress(Math.round((event.loaded / event.total) * 100));
       }
@@ -345,7 +408,11 @@ function putToSignedUrl(
     };
     request.onabort = () => {
       done();
-      reject(new UploadCancelledError());
+      reject(
+        timedOut
+          ? new Error("The upload stalled. Check your connection and try again.")
+          : new UploadCancelledError(),
+      );
     };
     request.send(file);
   });
@@ -409,6 +476,7 @@ export async function completeUploadRequest(
   }
 
   const deadline = Date.now() + STATUS_POLL_LIMIT_MS;
+  let pollDelayMs = 500;
   while (outcome.inProgress) {
     if (Date.now() > deadline) {
       return {
@@ -418,7 +486,8 @@ export async function completeUploadRequest(
         rejectionReason: "Saving the file is taking longer than expected. Try again.",
       };
     }
-    await wait(STATUS_POLL_INTERVAL_MS, signal);
+    await wait(pollDelayMs, signal);
+    pollDelayMs = Math.min(STATUS_POLL_INTERVAL_MS, pollDelayMs * 2);
     outcome = await readUploadStatus(uploadId, signal);
   }
   return outcome;
