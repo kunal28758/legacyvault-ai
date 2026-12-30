@@ -95,23 +95,25 @@ export function AuthVault3D() {
           strokeWidth="2"
         />
 
-        {/* Armored shield & emerald verified check */}
-        <g transform="translate(132 131)" className="animate-shield-glow">
-          <path
-            d="M28 4 8 12v14c0 12.5 8.5 23.4 20 27 11.5-3.6 20-14.5 20-27V12L28 4Z"
-            fill="color-mix(in oklch, var(--success) 14%, transparent)"
-            stroke="url(#lv-auth-ring-em)"
-            strokeWidth="2.4"
-            strokeLinejoin="round"
-          />
-          <path
-            d="m19 28 6.5 6.5 13-13.5"
-            fill="none"
-            stroke="var(--success)"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+        {/* Armored shield & emerald verified check — outer <g> keeps position, inner <g> pulses */}
+        <g transform="translate(132 131)">
+          <g className="animate-shield-glow">
+            <path
+              d="M28 4 8 12v14c0 12.5 8.5 23.4 20 27 11.5-3.6 20-14.5 20-27V12L28 4Z"
+              fill="color-mix(in oklch, var(--success) 14%, transparent)"
+              stroke="url(#lv-auth-ring-em)"
+              strokeWidth="2.4"
+              strokeLinejoin="round"
+            />
+            <path
+              d="m19 28 6.5 6.5 13-13.5"
+              fill="none"
+              stroke="var(--success)"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </g>
         </g>
       </svg>
 

@@ -616,6 +616,8 @@
 }
 
 @utility animate-shield-glow {
+  transform-box: fill-box;
+  transform-origin: center;
   filter: drop-shadow(0 0 8px color-mix(in oklch, var(--brand-blue) 42%, transparent));
   animation: lv-shield-glow 4s ease-in-out infinite;
 }

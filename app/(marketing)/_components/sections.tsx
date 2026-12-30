@@ -532,22 +532,24 @@ export function SecurityLayers() {
               stroke="var(--success)"
               strokeWidth="1.5"
             />
-            <g transform="translate(184 184)" className="animate-shield-glow">
-              <path
-                d="M16 3 6 7v7c0 5.5 4.3 10.6 10 12 5.7-1.4 10-6.5 10-12V7l-10-4Z"
-                fill="none"
-                stroke="var(--foreground)"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-              />
-              <path
-                d="m12 16 3 3 5-6"
-                fill="none"
-                stroke="var(--success)"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+            <g transform="translate(184 184)">
+              <g className="animate-shield-glow">
+                <path
+                  d="M16 3 6 7v7c0 5.5 4.3 10.6 10 12 5.7-1.4 10-6.5 10-12V7l-10-4Z"
+                  fill="none"
+                  stroke="var(--foreground)"
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="m12 16 3 3 5-6"
+                  fill="none"
+                  stroke="var(--success)"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </g>
             </g>
           </svg>
         </Reveal>

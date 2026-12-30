@@ -329,6 +329,36 @@
   max-width: 100% !important;
 }
 
+/* Override @clerk/ui default unlayered rules so "Continue with Google" reads
+   clearly as an interactive button and the footer blends with the glass card. */
+.clerk-auth-card .cl-socialButtonsBlockButton {
+  cursor: pointer !important;
+  min-height: 2.75rem !important;
+  border-radius: 0.75rem !important;
+  border: 1px solid color-mix(in oklch, var(--success) 42%, var(--border)) !important;
+  background-color: color-mix(in oklch, var(--foreground) 9%, transparent) !important;
+  box-shadow: 0 6px 18px -12px color-mix(in oklch, var(--success) 45%, transparent) !important;
+  transition:
+    transform 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease !important;
+}
+.clerk-auth-card .cl-socialButtonsBlockButton:hover {
+  border-color: color-mix(in oklch, var(--success) 70%, var(--border)) !important;
+  background-color: color-mix(in oklch, var(--foreground) 14%, transparent) !important;
+  transform: translateY(-1px);
+}
+.clerk-auth-card .cl-socialButtonsBlockButtonText {
+  color: var(--foreground) !important;
+  font-weight: 600 !important;
+}
+.clerk-auth-card .cl-footer,
+.clerk-auth-card .cl-footerAction {
+  background: transparent !important;
+  background-image: none !important;
+  border-color: color-mix(in oklch, var(--border) 60%, transparent) !important;
+}
+
 /* Hide Clerk's "Development mode" badge. It appears only because this deployment
    runs a Clerk *development* instance; it is cosmetic and makes the product look
    unfinished. Keyed on Clerk's stable `data-clerk-dev-mode-notice` attribute
