@@ -213,12 +213,13 @@
 
 @keyframes lv-hero-3d-exit {
   from {
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: perspective(1400px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
     opacity: 1;
   }
   to {
-    transform: translate3d(0, 26px, 0) scale(0.955);
-    opacity: 0.85;
+    transform: perspective(1400px) translate3d(0, 30px, -24px) rotateX(6deg) rotateY(-3deg)
+      scale(0.945);
+    opacity: 0.8;
   }
 }
 
@@ -296,33 +297,33 @@
 @keyframes lv-scroll-scale {
   from {
     opacity: 1;
-    transform: translate3d(0, 28px, 0) scale(0.95);
+    transform: perspective(1150px) translate3d(0, 36px, -22px) rotateX(6deg) scale(0.94);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: perspective(1150px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
   }
 }
 
 @keyframes lv-scroll-left {
   from {
     opacity: 1;
-    transform: translate3d(-30px, 14px, 0) scale(0.975);
+    transform: perspective(1150px) translate3d(-40px, 18px, -20px) rotateY(7.5deg) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: perspective(1150px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
   }
 }
 
 @keyframes lv-scroll-right {
   from {
     opacity: 1;
-    transform: translate3d(30px, 14px, 0) scale(0.975);
+    transform: perspective(1150px) translate3d(40px, 18px, -20px) rotateY(-7.5deg) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: perspective(1150px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
   }
 }
 
@@ -510,14 +511,14 @@
   animation: lv-sweep 1.4s ease-in-out infinite;
 }
 
-/* Subtle compositor-only breathing accent for hero highlights (zero text-mask repaint). */
+/* Smooth flowing gradient drift for hero headline highlights. */
 @keyframes lv-gradient-drift {
   0%,
   100% {
-    opacity: 0.92;
+    background-position: 0% 50%;
   }
   50% {
-    opacity: 1;
+    background-position: 100% 50%;
   }
 }
 
@@ -549,7 +550,8 @@
 }
 
 @utility animate-gradient-drift {
-  animation: lv-gradient-drift 6s ease-in-out infinite;
+  background-size: 200% 200%;
+  animation: lv-gradient-drift 9s ease-in-out infinite;
 }
 
 /* Skeleton shimmer: a soft blue-tinted light passing over the placeholder. */
@@ -654,7 +656,7 @@
   animation: lv-visual-in 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Smooth compositor-only vertical float for the hero vault frame (zero 3D re-rasterization). */
+/* Subtle 3D floating tilt on desktop; calm 2D GPU float on narrow mobile screens. */
 @keyframes lv-subtle-float {
   0%,
   100% {
@@ -665,8 +667,24 @@
   }
 }
 
+@keyframes lv-subtle-float-3d {
+  0%,
+  100% {
+    transform: perspective(1300px) translate3d(0, 0, 0) rotateX(0.8deg) rotateY(-1deg);
+  }
+  50% {
+    transform: perspective(1300px) translate3d(0, -8px, 6px) rotateX(-1deg) rotateY(1.2deg);
+  }
+}
+
 @utility animate-subtle-float {
   animation: lv-subtle-float 7s ease-in-out infinite;
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .animate-subtle-float {
+    animation-name: lv-subtle-float-3d;
+  }
 }
 
 /* Slow concentric ring rotation for the Security Layers vault emblem. */
@@ -691,19 +709,72 @@
   animation: lv-spin-slow 58s linear infinite reverse;
 }
 
-/* Calm compositor opacity pulse along the Document Lifecycle SVG connector (zero dash repaints). */
+/* Marching dashes along the Document Lifecycle SVG connector (Step 01 → Step 05). */
 @keyframes lv-flow-dash {
-  0%,
-  100% {
-    opacity: 0.45;
+  from {
+    stroke-dashoffset: 32;
   }
-  50% {
-    opacity: 0.95;
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
 @utility animate-flow-dash {
-  animation: lv-flow-dash 2.8s ease-in-out infinite;
+  animation: lv-flow-dash 1.8s linear infinite;
+}
+
+/* Pure-GPU glowing traveler moving Step 01 → Step 05 across the connector. */
+@keyframes lv-flow-traveler {
+  0% {
+    transform: translate3d(0%, 0, 0);
+    opacity: 0;
+  }
+  4%,
+  96% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+    opacity: 0;
+  }
+}
+
+@utility animate-flow-traveler {
+  animation: lv-flow-traveler 4.5s linear infinite;
+}
+
+/* Synchronized step ring wave (1 → 2 → 3 → 4 → 5) using compositor transform + opacity only. */
+@keyframes lv-flow-step-ring {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  8% {
+    transform: scale(1.06);
+    opacity: 0.9;
+  }
+  22% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+}
+
+@utility animate-flow-step-ring {
+  animation: lv-flow-step-ring 4.5s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-flow-dash,
+  .animate-flow-traveler,
+  .animate-flow-step-ring,
+  .animate-gradient-drift,
+  .animate-subtle-float {
+    animation: none;
+  }
+  .animate-flow-traveler {
+    opacity: 0;
+  }
 }
 
 /* Calm ring breathe for empty state medallions. */

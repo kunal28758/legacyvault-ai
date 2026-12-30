@@ -679,7 +679,7 @@ export function DocumentFlow() {
           </p>
         </Reveal>
         <div className="relative mt-16">
-          {/* Flowing dashed SVG connector visible where the steps sit on one row. */}
+          {/* Flowing dashed SVG connector + glowing GPU traveler (Step 01 → Step 05). */}
           <svg
             aria-hidden
             viewBox="0 0 1000 4"
@@ -692,12 +692,20 @@ export function DocumentFlow() {
               x2="1000"
               y2="2"
               stroke="var(--brand-blue)"
-              strokeOpacity="0.45"
+              strokeOpacity="0.55"
               strokeWidth="2"
               strokeDasharray="10 6"
               className="animate-flow-dash"
             />
           </svg>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute top-6 right-[10%] left-[10%] hidden h-0 lg:block"
+          >
+            <div className="h-0 w-full animate-flow-traveler">
+              <span className="block size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-cyan shadow-[0_0_12px_3px_color-mix(in_oklch,var(--brand-cyan)_70%,transparent)]" />
+            </div>
+          </div>
           <ol className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
             {flowSteps.map(({ icon: Icon, title, detail }, index) => (
               <li key={title} className="group relative">
@@ -707,7 +715,20 @@ export function DocumentFlow() {
                   className="flex flex-col items-center gap-4 text-center"
                 >
                   <span className="relative z-10 icon-tile size-12 rounded-full text-primary shadow-glass transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105">
-                    <Icon className="size-5" aria-hidden />
+                    <span
+                      aria-hidden
+                      style={{ animationDelay: `${index * 1.125}s` }}
+                      className={cn(
+                        "pointer-events-none absolute inset-0 animate-flow-step-ring rounded-full border-2",
+                        index === flowSteps.length - 1
+                          ? "border-success/80 shadow-[0_0_18px_-2px_var(--success)]"
+                          : "border-brand-cyan/75 shadow-[0_0_16px_-2px_var(--brand-cyan)]",
+                      )}
+                    />
+                    <Icon
+                      className={cn("size-5", index === flowSteps.length - 1 && "text-success")}
+                      aria-hidden
+                    />
                   </span>
                   <div>
                     <p className="font-mono text-[11px] font-medium tracking-wider text-muted-foreground/80 tabular-nums">
