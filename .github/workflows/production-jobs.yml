@@ -32,7 +32,7 @@ jobs:
         if: github.event_name == 'schedule' && github.event.schedule == '*/30 * * * *'
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
-          BASE_URL: https://legacyvault-ai-uh7s.vercel.app
+          BASE_URL: https://legacyvaultai.vercel.app
         run: |
           set -eu
           code=$(curl --silent --show-error --max-time 30 \
@@ -48,7 +48,7 @@ jobs:
         if: github.event_name == 'schedule' && github.event.schedule == '17 3 * * *'
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
-          BASE_URL: https://legacyvault-ai-uh7s.vercel.app
+          BASE_URL: https://legacyvaultai.vercel.app
         run: |
           set -eu
           code=$(curl --silent --show-error --max-time 30 \
@@ -63,7 +63,7 @@ jobs:
       - name: Process queued jobs
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
-          BASE_URL: https://legacyvault-ai-uh7s.vercel.app
+          BASE_URL: https://legacyvaultai.vercel.app
         run: |
           set -eu
           code=$(curl --silent --show-error --max-time 120 \
@@ -83,7 +83,7 @@ jobs:
         # personal data), so it is safe to print in the log.
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
-          BASE_URL: https://legacyvault-ai-uh7s.vercel.app
+          BASE_URL: https://legacyvaultai.vercel.app
         run: |
           set -eu
           code=$(curl --silent --show-error --max-time 30 \

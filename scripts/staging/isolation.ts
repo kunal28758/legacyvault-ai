@@ -8,7 +8,7 @@
 export const PRODUCTION = {
   supabaseRef: "zlgmthrdoxyfkldeaxyl",
   clerkFrontendApi: "needed-turkey-5633.clerk.accounts.dev",
-  appHosts: ["legacyvault-ai-uh7s.vercel.app"],
+  appHosts: ["legacyvaultai.vercel.app", "legacyvault-ai-uh7s.vercel.app"],
 };
 
 export interface IsolationReport {
