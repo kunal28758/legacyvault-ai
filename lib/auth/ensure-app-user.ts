@@ -135,7 +135,8 @@ export async function ensureAppUser(identity: ClerkIdentity): Promise<AppUser> {
         .from("users")
         .update({ clerk_synced_at: mirrored.clerk_synced_at })
         .eq("id", existing.id);
-      if (touchError) logger.warn({ err: touchError, userId: existing.id }, "clerk_synced_at update skipped");
+      if (touchError)
+        logger.warn({ err: touchError, userId: existing.id }, "clerk_synced_at update skipped");
       return toAppUser(existing);
     }
 

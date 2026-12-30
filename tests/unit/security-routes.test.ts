@@ -1,10 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-  sealCopilotConfirmation,
-  setCopilotReplayStore,
-} from "@/lib/ai/command-confirmation";
+import { sealCopilotConfirmation, setCopilotReplayStore } from "@/lib/ai/command-confirmation";
 import { ApiError } from "@/lib/api/errors";
 import type { AppUser } from "@/lib/auth/ensure-app-user";
 import { findEncryptedBatch } from "@/lib/repositories/asset.repository";

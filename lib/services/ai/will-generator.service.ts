@@ -310,7 +310,8 @@ export async function listDrafts(user: AppUser): Promise<{ items: WillDraftSumma
       confirmedAt: row.confirmed_at,
       createdAt: row.created_at,
       updatedAt: row.updated_at,
-      title: (row.current_version_id && titleByVersionId.get(row.current_version_id)) || "AI Will Draft",
+      title:
+        (row.current_version_id && titleByVersionId.get(row.current_version_id)) || "AI Will Draft",
       versionCount: versionCounts.get(row.id) ?? 0,
     })),
   };
