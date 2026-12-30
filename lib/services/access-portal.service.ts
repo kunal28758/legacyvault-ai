@@ -4,6 +4,7 @@ import { ApiError } from "@/lib/api/errors";
 import { audit } from "@/lib/audit/audit.service";
 import { createServiceClient, type TypedSupabaseClient } from "@/lib/db/server";
 import { sendReleaseCodeEmail } from "@/lib/email/send";
+import { asScope } from "@/lib/repositories/dms.repository";
 import { logger } from "@/lib/observability/logger";
 import { hashAccessToken, oneTimeCode } from "@/lib/security/access-token";
 import { checkRateLimit } from "@/lib/security/rate-limit";
@@ -81,21 +82,6 @@ interface TokenRow {
   verified_at: string | null;
 }
 
-function asScope(value: unknown): AccessScope {
-  const scope =
-    value && typeof value === "object" && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
-      : {};
-  return {
-    documents: Array.isArray(scope.documents) ? (scope.documents as string[]) : [],
-    assets: Array.isArray(scope.assets) ? (scope.assets as AccessScope["assets"]) : [],
-    videos: Array.isArray(scope.videos) ? (scope.videos as string[]) : [],
-    planSections: Array.isArray(scope.planSections)
-      ? (scope.planSections as AccessScope["planSections"])
-      : [],
-  };
-}
-
 /** The one error this surface returns for every failed authorization. */
 function refused(): ApiError {
   return new ApiError(401, "UNAUTHENTICATED", "This link is no longer valid.");
@@ -155,7 +141,11 @@ async function loadGrant(
       .select("id, name, email, status, deleted_at, user_id")
       .eq("id", token.beneficiary_id)
       .maybeSingle(),
-    db.from("users").select("id, name, deleted_at").eq("id", token.owner_user_id).maybeSingle(),
+    db
+      .from("users")
+      .select("id, name, deleted_at, deletion_requested_at")
+      .eq("id", token.owner_user_id)
+      .maybeSingle(),
     grantStands(db, token),
   ]);
   const { data: beneficiary, error: beneficiaryError } = beneficiaryResult;
@@ -170,7 +160,7 @@ async function loadGrant(
   }
   const { data: owner, error: ownerError } = ownerResult;
   if (ownerError) throw ownerError;
-  if (!owner || owner.deleted_at) throw refused();
+  if (!owner || owner.deleted_at || owner.deletion_requested_at) throw refused();
   if (!stands) throw refused();
 
   const scope = asScope(token.scope);

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { sanitizeSearch } from "@/lib/repositories/search";
 import type { TypedSupabaseClient } from "@/lib/db/server";
 import type { Beneficiary, BeneficiaryAssignment } from "@/lib/types/beneficiary";
 import type { Database } from "@/lib/types/database";
@@ -35,20 +36,6 @@ export function toBeneficiary(row: BeneficiaryRow): Beneficiary {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
-}
-
-/**
- * Search runs in SQL so pagination stays correct, which puts the term inside a
- * PostgREST `or=` expression. Everything that carries meaning in that grammar —
- * commas, parentheses, backslashes and the wildcards — is stripped rather than
- * escaped. RLS and the explicit `user_id` predicate are ANDed with it either
- * way, so the worst a crafted term could reach is the caller’s own rows.
- */
-function sanitizeSearch(term: string): string {
-  return term
-    .replace(/[^\p{L}\p{N}\s.@_-]/gu, " ")
-    .trim()
-    .slice(0, 60);
 }
 
 export interface ListFilters {

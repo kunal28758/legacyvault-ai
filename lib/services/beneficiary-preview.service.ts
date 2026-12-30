@@ -8,7 +8,6 @@ import * as dmsRepository from "@/lib/repositories/dms.repository";
 import * as planRepository from "@/lib/repositories/legacy-plan.repository";
 import type { BeneficiaryPreview, BeneficiaryPreviewMode } from "@/lib/types/beneficiary";
 import type { AccessScope } from "@/lib/types/dms";
-import type { PlanSectionKey } from "@/lib/types/legacy-plan";
 
 const EMPTY_SCOPE: AccessScope = {
   documents: [],
@@ -17,18 +16,7 @@ const EMPTY_SCOPE: AccessScope = {
   planSections: [],
 };
 
-function parseScope(value: unknown): AccessScope {
-  const scope =
-    value && typeof value === "object" && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
-      : {};
-  return {
-    documents: Array.isArray(scope.documents) ? (scope.documents as string[]) : [],
-    assets: Array.isArray(scope.assets) ? (scope.assets as AccessScope["assets"]) : [],
-    videos: Array.isArray(scope.videos) ? (scope.videos as string[]) : [],
-    planSections: Array.isArray(scope.planSections) ? (scope.planSections as PlanSectionKey[]) : [],
-  };
-}
+const parseScope = dmsRepository.asScope;
 
 const VIDEO_CONDITION_FOR_MODE: Record<BeneficiaryPreviewMode, string[]> = {
   DIRECT_SHARE: ["IMMEDIATE"],

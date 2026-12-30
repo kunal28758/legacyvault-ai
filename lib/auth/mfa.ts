@@ -78,11 +78,18 @@ export async function fetchClerkMfaSnapshot(
   if (snapshot.enrolled !== user.mfaEnabled) {
     try {
       const db = createServiceClient();
-      await db.from("users").update({ mfa_enabled: snapshot.enrolled }).eq("id", user.id);
-      logger.info(
-        { userId: user.id, mfaEnabled: snapshot.enrolled },
-        "converged stale mfa_enabled mirror from Clerk",
-      );
+      const { error: syncError } = await db
+        .from("users")
+        .update({ mfa_enabled: snapshot.enrolled })
+        .eq("id", user.id);
+      if (syncError) {
+        logger.warn({ userId: user.id, err: syncError }, "failed to sync mfa_enabled mirror");
+      } else {
+        logger.info(
+          { userId: user.id, mfaEnabled: snapshot.enrolled },
+          "converged stale mfa_enabled mirror from Clerk",
+        );
+      }
     } catch (syncError) {
       // Never downgrade the live authorization check or leak sync errors.
       logger.warn({ userId: user.id, err: syncError }, "failed to sync mfa_enabled mirror");

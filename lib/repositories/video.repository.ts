@@ -1,5 +1,6 @@
 import "server-only";
 
+import { sanitizeSearch } from "@/lib/repositories/search";
 import type { TypedSupabaseClient } from "@/lib/db/server";
 import type { VideoAssignment, VideoMessage } from "@/lib/types/video";
 import type { Database } from "@/lib/types/database";
@@ -25,13 +26,6 @@ export function toVideo(row: VideoRow, assignments: VideoAssignment[]): VideoMes
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
-}
-
-function sanitizeSearch(term: string): string {
-  return term
-    .replace(/[^\p{L}\p{N}\s.@_-]/gu, " ")
-    .trim()
-    .slice(0, 60);
 }
 
 export async function list(

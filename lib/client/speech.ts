@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
+import { redactSecrets } from "@/lib/client/redact-secrets";
+
 export type VoiceLang = "en-IN" | "hi-IN";
 export type VoiceRate = 0.9 | 1 | 1.2;
 export type VoiceStyle = "cute" | "warm" | "natural" | "calm";
@@ -205,14 +207,7 @@ export function useSpeechSynthesisSupported(): boolean {
 
 /** Redacts secrets/OTPs/tokens before passing AI text to speech synthesis. */
 export function sanitizeTextForSpeech(input: string): string {
-  return input
-    .replace(/otpauth:\/\/[^\s)"']+/gi, "redacted authenticator link")
-    .replace(/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "redacted token")
-    .replace(/\b(?:sk_live|sk_test|pk_live|pk_test|whsec|re)_[A-Za-z0-9_-]{8,}\b/g, "redacted key")
-    .replace(
-      /\b((?:otp|one[- ]time code|verification code|backup code|recovery code|totp secret)\b[\s:=]*(?:is\b[\s:=]*)?)[A-Za-z0-9-]{4,32}\b/gi,
-      "$1redacted",
-    );
+  return redactSecrets(input, "speech");
 }
 
 /** Safely extracts a clean spoken first name from an account display name (never an email). */
@@ -282,8 +277,14 @@ export function splitIntoSpeechChunks(text: string, maxLen = 180): string[] {
       if (trimmed.length <= maxLen) {
         current = trimmed;
       } else {
-        chunks.push(trimmed.slice(0, maxLen));
-        current = trimmed.slice(maxLen).trim();
+        let rest = trimmed;
+        while (rest.length > maxLen) {
+          const cut = rest.lastIndexOf(" ", maxLen);
+          const at = cut > maxLen / 2 ? cut : maxLen;
+          chunks.push(rest.slice(0, at).trim());
+          rest = rest.slice(at).trim();
+        }
+        current = rest;
       }
     }
   }

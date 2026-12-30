@@ -5,9 +5,11 @@ import { CopilotActionCard } from "@/components/ai/copilot-action-card";
 import { AIChat } from "@/components/ai/ai-chat";
 import { Providers } from "@/components/providers";
 import {
+  assertValidCopilotConfirmation,
+  consumeVerifiedCopilotJtiAsync,
   sealCopilotConfirmation,
+  setCopilotReplayStore,
   stripSecretsFromAiText,
-  verifyAndConsumeCopilotConfirmation,
 } from "@/lib/ai/command-confirmation";
 import { ApiError } from "@/lib/api/errors";
 import { ndjsonStreamResponse } from "@/lib/api/ndjson-stream";
@@ -69,7 +71,7 @@ describe("AI Assistant & Voice Security", () => {
     });
   });
 
-  it("binds Copilot confirmations to user, session, kind, parameters, expiry, and single-use consumption", () => {
+  it("binds Copilot confirmations to user, session, kind, parameters, expiry, and single-use consumption", async () => {
     const now = 1_700_000_000_000;
     const { token } = sealCopilotConfirmation({
       userId: "user_1",
@@ -81,7 +83,7 @@ describe("AI Assistant & Voice Security", () => {
 
     // Wrong user rejected
     expect(() =>
-      verifyAndConsumeCopilotConfirmation({
+      assertValidCopilotConfirmation({
         token,
         userId: "user_2",
         sessionId: "sess_1",
@@ -93,7 +95,7 @@ describe("AI Assistant & Voice Security", () => {
 
     // Wrong session rejected
     expect(() =>
-      verifyAndConsumeCopilotConfirmation({
+      assertValidCopilotConfirmation({
         token,
         userId: "user_1",
         sessionId: "sess_other",
@@ -105,7 +107,7 @@ describe("AI Assistant & Voice Security", () => {
 
     // Modified parameters rejected
     expect(() =>
-      verifyAndConsumeCopilotConfirmation({
+      assertValidCopilotConfirmation({
         token,
         userId: "user_1",
         sessionId: "sess_1",
@@ -117,7 +119,7 @@ describe("AI Assistant & Voice Security", () => {
 
     // Expired rejected
     expect(() =>
-      verifyAndConsumeCopilotConfirmation({
+      assertValidCopilotConfirmation({
         token,
         userId: "user_1",
         sessionId: "sess_1",
@@ -128,7 +130,15 @@ describe("AI Assistant & Voice Security", () => {
     ).toThrow(ApiError);
 
     // Valid single-use verification passes once, then replay is rejected
-    const first = verifyAndConsumeCopilotConfirmation({
+    const seen = new Set<string>();
+    setCopilotReplayStore({
+      async consume(jti) {
+        if (seen.has(jti)) return false;
+        seen.add(jti);
+        return true;
+      },
+    });
+    const first = assertValidCopilotConfirmation({
       token,
       userId: "user_1",
       sessionId: "sess_1",
@@ -137,17 +147,11 @@ describe("AI Assistant & Voice Security", () => {
       nowMs: now + 1000,
     });
     expect(first.jti).toBeTruthy();
+    await consumeVerifiedCopilotJtiAsync(first.jti, first.exp);
 
-    expect(() =>
-      verifyAndConsumeCopilotConfirmation({
-        token,
-        userId: "user_1",
-        sessionId: "sess_1",
-        kind: "dms_control",
-        params: { action: "cancel_escalation" },
-        nowMs: now + 2000,
-      }),
-    ).toThrow(/already used/i);
+    await expect(consumeVerifiedCopilotJtiAsync(first.jti, first.exp)).rejects.toThrow(
+      /already used/i,
+    );
   });
 
   it("blocks hands-free spoken 'yes' confirmation on sensitive DMS control commands while allowing voice cancel", async () => {
@@ -411,8 +415,15 @@ describe("AI Assistant & Voice Security", () => {
   });
 
   it("preserves single-use confirmation token when step-up reverification fails/cancels before succeeding", async () => {
-    const { assertValidCopilotConfirmation, consumeVerifiedCopilotJti, requiredStepUpForCopilot } =
-      await import("@/lib/ai/command-confirmation");
+    const { requiredStepUpForCopilot } = await import("@/lib/ai/command-confirmation");
+    const seen = new Set<string>();
+    setCopilotReplayStore({
+      async consume(jti) {
+        if (seen.has(jti)) return false;
+        seen.add(jti);
+        return true;
+      },
+    });
 
     const now = 1_700_000_000_000;
     const { token } = sealCopilotConfirmation({
@@ -447,7 +458,7 @@ describe("AI Assistant & Voice Security", () => {
       nowMs: now + 2000,
     });
     expect(retried.jti).toBe(validated.jti);
-    consumeVerifiedCopilotJti(retried.jti, retried.exp);
+    await consumeVerifiedCopilotJtiAsync(retried.jti, retried.exp);
 
     // Subsequent replay after consumption fails cleanly:
     expect(() =>

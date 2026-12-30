@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { TypedSupabaseClient } from "@/lib/db/server";
-import type { AccessScope } from "@/lib/types/dms";
+import { asScope } from "@/lib/repositories/dms.repository";
 import type { AccessTokenSummary } from "@/lib/types/access";
 
 /**
@@ -13,21 +13,6 @@ import type { AccessTokenSummary } from "@/lib/types/access";
  */
 const TOKEN_COLUMNS =
   "id, beneficiary_id, grant_type, scope, expires_at, revoked_at, revoked_reason, delivered_at, used_at, last_used_at, created_at, verified_at";
-
-function asScope(value: unknown): AccessScope {
-  const scope =
-    value && typeof value === "object" && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
-      : {};
-  return {
-    documents: Array.isArray(scope.documents) ? (scope.documents as string[]) : [],
-    assets: Array.isArray(scope.assets) ? (scope.assets as AccessScope["assets"]) : [],
-    videos: Array.isArray(scope.videos) ? (scope.videos as string[]) : [],
-    planSections: Array.isArray(scope.planSections)
-      ? (scope.planSections as AccessScope["planSections"])
-      : [],
-  };
-}
 
 interface TokenRow {
   id: string;

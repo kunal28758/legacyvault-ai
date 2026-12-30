@@ -72,20 +72,6 @@ export async function listInteractions(
   return data ?? [];
 }
 
-export async function countInteractionsSince(
-  db: TypedSupabaseClient,
-  userId: string,
-  since: string,
-): Promise<number> {
-  const { count, error } = await db
-    .from("ai_interactions")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", userId)
-    .gte("created_at", since);
-  if (error) throw error;
-  return count ?? 0;
-}
-
 /** The document's analysis draft, read through RLS as the owner. */
 export async function findAnalysisDraftId(
   db: TypedSupabaseClient,

@@ -219,26 +219,50 @@ export function createOpenAIProvider(apiKey: string, model: string): AIProvider 
       async function* deltas(): AsyncGenerator<string> {
         let usage: AIUsage = { inputTokens: null, outputTokens: null };
         let truncated = false;
+        let finished = false;
+        let sent = false;
         try {
           for await (const event of events) {
             if (event.type === "response.output_text.delta") {
+              sent = true;
               yield event.delta;
             } else if (event.type === "response.completed") {
+              finished = true;
               usage = usageOf(event.response.usage);
             } else if (event.type === "response.incomplete") {
+              finished = true;
               usage = usageOf(event.response.usage);
               truncated = event.response.incomplete_details?.reason === "max_output_tokens";
             } else if (event.type === "response.failed" || event.type === "error") {
               throw new AIProviderError(
-                "UNAVAILABLE",
+                sent ? "INTERRUPTED" : "UNAVAILABLE",
                 "openai",
                 "The AI provider failed mid-answer.",
               );
             }
           }
+          if (!finished) {
+            throw new AIProviderError(
+              sent ? "INTERRUPTED" : "UNAVAILABLE",
+              "openai",
+              "The AI provider ended the stream before finishing.",
+            );
+          }
           settle({ usage, truncated });
         } catch (cause) {
-          const error = mapError(cause);
+          const mapped = mapError(cause);
+          const error =
+            sent && mapped.kind !== "CANCELLED" && mapped.kind !== "REFUSED"
+              ? new AIProviderError(
+                  "INTERRUPTED",
+                  "openai",
+                  "The AI provider stopped partway through the answer.",
+                  {
+                    cause,
+                    upstream: mapped.upstream ?? { status: null, reason: "STREAM_INTERRUPTED" },
+                  },
+                )
+              : mapped;
           fail(error);
           throw error;
         }

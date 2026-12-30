@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 /**
- * Tokyo → Mumbai migration REHEARSAL (see ./README.md for order and prerequisites).
+ * [HISTORICAL] Tokyo → Mumbai migration REHEARSAL (completed for migrations 0009–0011).
+ * Do not run against the current schema (0024) without updating `--until` and the
+ * delta allow-list (and removing the retired `quarantine` bucket reference).
+ * See ./README.md for original order and prerequisites.
  *
  * Safety model, enforced in code, not by convention:
  *  • Tokyo (the source) is only ever READ. No command here writes to it, and

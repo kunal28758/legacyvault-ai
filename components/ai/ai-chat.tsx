@@ -191,6 +191,7 @@ export function AIChat({
   const draftRef = useRef(draft);
   const messagesRef = useRef(messages);
   const scrollRaf = useRef<number | null>(null);
+  const autoSendTimer = useRef<number | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const files = useChatAttachments(MAX_CHAT_ATTACHMENTS);
@@ -301,7 +302,16 @@ export function AIChat({
     };
   }, [messages, reduced, streaming]);
 
-  useEffect(() => () => controller.current?.abort(), []);
+  useEffect(
+    () => () => {
+      controller.current?.abort();
+      if (autoSendTimer.current !== null) {
+        window.clearTimeout(autoSendTimer.current);
+        autoSendTimer.current = null;
+      }
+    },
+    [],
+  );
 
   const patch = (id: string, next: Partial<ChatMessage>) =>
     setMessages((current) => current.map((m) => (m.id === id ? { ...m, ...next } : m)));
@@ -841,7 +851,9 @@ export function AIChat({
             }}
             onRecordingEnd={(hadSpeech) => {
               if (!autoSendVoice || !hadSpeech) return;
-              window.setTimeout(() => {
+              if (autoSendTimer.current !== null) window.clearTimeout(autoSendTimer.current);
+              autoSendTimer.current = window.setTimeout(() => {
+                autoSendTimer.current = null;
                 const spokenDraft = draftRef.current.trim();
                 if (!spokenDraft || sending.current) return;
                 const pending = pendingCardRef.current;

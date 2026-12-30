@@ -226,12 +226,13 @@ async function loadDocument(
   user: AppUser,
   documentId: string,
   signal?: AbortSignal,
+  options?: { bypassCache?: boolean },
 ): Promise<LoadedDocument> {
   const db = await createUserClient();
   const row = await findOwnedDocument(db, user, documentId);
 
   const key = `${user.id}:${row.id}:${row.current_version_id ?? row.storage_key}`;
-  const cached = cacheGet(key);
+  const cached = options?.bypassCache ? null : cacheGet(key);
   if (cached) return cached;
 
   const bytes = await readObject(row.storage_bucket as BucketName, row.storage_key, {
@@ -412,7 +413,9 @@ export async function analyzeDocument(
   }
 
   try {
-    const document = await loadDocument(user, documentId, signal);
+    const document = await loadDocument(user, documentId, signal, {
+      bypassCache: body.regenerate && body.action === "ocr",
+    });
     const budget =
       body.action === "summary" || body.action === "extract"
         ? DOCUMENT_AI_BUDGETS[body.action]
@@ -434,7 +437,6 @@ export async function analyzeDocument(
     );
 
     const corpus = corpusOf(document.sections);
-    const provider = getAIProvider();
     const messages = (instructions: string): AIMessage[] => [
       { role: "user", content: `${block}\n\n${instructions}` },
     ];
@@ -448,6 +450,7 @@ export async function analyzeDocument(
 
     switch (body.action) {
       case "summary": {
+        const provider = getAIProvider();
         const result = await provider.generateStructured({
           system: DOCUMENT_SYSTEM,
           containsDocuments: true,
@@ -467,6 +470,7 @@ export async function analyzeDocument(
         break;
       }
       case "extract": {
+        const provider = getAIProvider();
         const result = await provider.generateStructured({
           system: DOCUMENT_SYSTEM,
           containsDocuments: true,
@@ -495,12 +499,16 @@ export async function analyzeDocument(
           },
         };
         usage = { inputTokens: null, outputTokens: null };
-        modelInfo = { provider: provider.name, model: provider.model };
+        modelInfo = {
+          provider: getAIConfiguration().primary ?? "openai",
+          model: "local-extract",
+        };
         promptVersion = PROMPT_VERSIONS.documentOcr;
         outputSummary = `text · ${document.info.method}`;
         break;
       }
       default: {
+        const provider = getAIProvider();
         const isTranslation = body.action === "translate";
         const result = await provider.generateText({
           system: DOCUMENT_SYSTEM,

@@ -83,7 +83,3 @@ export function toAIApiError(error: unknown): ApiError {
       );
   }
 }
-
-/** Shown with every AI answer (FR-L007, FR-R009). */
-export const AI_DISCLAIMER =
-  "AI-generated guidance, not legal or financial advice. Check important details against the original and consult a qualified professional before acting.";

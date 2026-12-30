@@ -307,16 +307,31 @@ export async function exportLegacyPlanPdf(
     : null;
   if (versionId && !version) throw ApiError.notFound();
 
-  const [beneficiariesRes, financial, physical, digital, docsRes] = await Promise.all([
-    beneficiaryRepository.list(db, user.id, { page: 1, limit: 200 }),
-    assetRepository.list(db, user.id, "FINANCIAL_ASSET", { page: 1, limit: 200 }),
-    assetRepository.list(db, user.id, "PHYSICAL_ASSET", { page: 1, limit: 200 }),
-    assetRepository.list(db, user.id, "DIGITAL_ASSET", { page: 1, limit: 200 }),
-    documentRepository.list(db, user.id, { page: 1, limit: 200 }),
-  ]);
-
   const snapshot = version ? asObj(version.snapshotData) : null;
   const stepsData = snapshot ? asObj(snapshot.stepsData) : asObj(plan.stepsData);
+
+  const hasSnapshotLists =
+    snapshot !== null &&
+    (Array.isArray(snapshot.financialAssets) ||
+      Array.isArray(snapshot.physicalAssets) ||
+      Array.isArray(snapshot.digitalAssets) ||
+      Array.isArray(snapshot.documentAttachments));
+
+  const [beneficiariesRes, financial, physical, digital, docsRes] = hasSnapshotLists
+    ? [
+        { rows: [], total: 0 },
+        { rows: [], total: 0 },
+        { rows: [], total: 0 },
+        { rows: [], total: 0 },
+        { rows: [], total: 0 },
+      ]
+    : await Promise.all([
+        beneficiaryRepository.list(db, user.id, { page: 1, limit: 200 }),
+        assetRepository.list(db, user.id, "FINANCIAL_ASSET", { page: 1, limit: 200 }),
+        assetRepository.list(db, user.id, "PHYSICAL_ASSET", { page: 1, limit: 200 }),
+        assetRepository.list(db, user.id, "DIGITAL_ASSET", { page: 1, limit: 200 }),
+        documentRepository.list(db, user.id, { page: 1, limit: 200 }),
+      ]);
 
   const personal = asObj(stepsData["personal-details"]);
   const family = asObj(stepsData["family-information"]);
@@ -358,27 +373,86 @@ export async function exportLegacyPlanPdf(
         .join("; ")
     : "";
 
+  const snapshotAssets: { label: string; value: string }[] = hasSnapshotLists
+    ? [
+        ...(Array.isArray(snapshot?.financialAssets)
+          ? (snapshot.financialAssets as Record<string, unknown>[]).map((a) => ({
+              label: "FINANCIAL",
+              value: `${asStr(a.name, "Unnamed")} (${asStr(a.category, "OTHER")}${a.estimatedValue != null ? ` · ${asStr(a.currency, "")} ${String(a.estimatedValue)}` : ""})`,
+            }))
+          : []),
+        ...(Array.isArray(snapshot?.physicalAssets)
+          ? (snapshot.physicalAssets as Record<string, unknown>[]).map((a) => ({
+              label: "PHYSICAL",
+              value: `${asStr(a.name, "Unnamed")} (${asStr(a.category, "OTHER")}${a.estimatedValue != null ? ` · ${asStr(a.currency, "")} ${String(a.estimatedValue)}` : ""})`,
+            }))
+          : []),
+        ...(Array.isArray(snapshot?.digitalAssets)
+          ? (snapshot.digitalAssets as Record<string, unknown>[]).map((a) => ({
+              label: "DIGITAL",
+              value: `${asStr(a.name, "Unnamed")} (${asStr(a.category, "OTHER")}${a.estimatedValue != null ? ` · ${asStr(a.currency, "")} ${String(a.estimatedValue)}` : ""})`,
+            }))
+          : []),
+      ]
+    : [];
   const allAssets = [...financial.rows, ...physical.rows, ...digital.rows];
-  const assetEntries =
-    allAssets.length > 0
-      ? allAssets.map((a) => ({
-          label: a.kind.replace("_ASSET", ""),
-          value: `${a.name} (${a.category}${a.estimatedValue != null ? ` · ${a.currency ?? ""} ${a.estimatedValue}` : ""})`,
-        }))
+  const liveAssetTotal = financial.total + physical.total + digital.total;
+  const assetEntries = hasSnapshotLists
+    ? snapshotAssets.length > 0
+      ? snapshotAssets
+      : [{ label: "Assets", value: "No vault assets recorded." }]
+    : allAssets.length > 0
+      ? [
+          ...allAssets.map((a) => ({
+            label: a.kind.replace("_ASSET", ""),
+            value: `${a.name} (${a.category}${a.estimatedValue != null ? ` · ${a.currency ?? ""} ${a.estimatedValue}` : ""})`,
+          })),
+          ...(liveAssetTotal > allAssets.length
+            ? [
+                {
+                  label: "Note",
+                  value: `Showing first ${allAssets.length} of ${liveAssetTotal} assets.`,
+                },
+              ]
+            : []),
+        ]
       : [{ label: "Assets", value: "No vault assets recorded." }];
 
   const selectedDocIds = Array.isArray(docStep.documentIds)
     ? (docStep.documentIds as string[])
     : [];
-  const docEntries =
-    selectedDocIds.length > 0
-      ? selectedDocIds.map((id, idx) => {
-          const doc = docById.get(id);
-          return {
-            label: `Attachment ${idx + 1}`,
-            value: doc ? `${doc.name} (${doc.mime_type})` : `Document ${id}`,
-          };
-        })
+  const snapshotDocs =
+    hasSnapshotLists && Array.isArray(snapshot?.documentAttachments)
+      ? (snapshot.documentAttachments as Record<string, unknown>[])
+      : null;
+  const uniqueSnapshotDocs = snapshotDocs
+    ? [...new Map(snapshotDocs.map((d) => [String(d.documentId ?? d.name), d])).values()]
+    : null;
+  const docEntries = uniqueSnapshotDocs
+    ? uniqueSnapshotDocs.length > 0
+      ? uniqueSnapshotDocs.map((doc, idx) => ({
+          label: `Attachment ${idx + 1}`,
+          value: `${asStr(doc.name, "Document")} (${asStr(doc.mimeType, "application/octet-stream")})`,
+        }))
+      : [{ label: "Attachments", value: "No supporting vault documents attached." }]
+    : selectedDocIds.length > 0
+      ? [
+          ...selectedDocIds.map((id, idx) => {
+            const doc = docById.get(id);
+            return {
+              label: `Attachment ${idx + 1}`,
+              value: doc ? `${doc.name} (${doc.mime_type})` : `Document ${id}`,
+            };
+          }),
+          ...(docsRes.total > docsRes.rows.length
+            ? [
+                {
+                  label: "Note",
+                  value: `Loaded first ${docsRes.rows.length} of ${docsRes.total} vault documents for name lookup.`,
+                },
+              ]
+            : []),
+        ]
       : [{ label: "Attachments", value: "No supporting vault documents attached." }];
 
   const versionNumber = version?.versionNumber ?? plan.version;

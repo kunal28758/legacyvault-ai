@@ -3,6 +3,7 @@ import "server-only";
 import type { TypedSupabaseClient } from "@/lib/db/server";
 import type { Asset, AssetKind } from "@/lib/types/asset";
 import type { Database } from "@/lib/types/database";
+import { sanitizeSearch } from "@/lib/repositories/search";
 import { readAssetProfile } from "@/lib/validators/asset-profile";
 
 /**
@@ -89,14 +90,6 @@ export function toAsset(kind: AssetKind, row: AssetRow): Asset {
     hasCredentials: Boolean(digital.credentials),
     hasRecoveryInfo: Boolean(digital.recovery_info),
   };
-}
-
-/** See the note in `beneficiary.repository.ts`: PostgREST grammar is stripped, not escaped. */
-function sanitizeSearch(term: string): string {
-  return term
-    .replace(/[^\p{L}\p{N}\s.@_-]/gu, " ")
-    .trim()
-    .slice(0, 60);
 }
 
 export interface AssetListFilters {

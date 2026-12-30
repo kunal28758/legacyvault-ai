@@ -260,29 +260,6 @@ export function useCreateFolder() {
   });
 }
 
-export function useDeleteFolder() {
-  const invalidate = useInvalidateDocuments();
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (id: string) => {
-      const { data } = await apiClient.delete<{ id: string }>(`/documents/folders/${id}`, {
-        confirmed: true,
-      });
-      return data;
-    },
-    onSuccess: (_data, deletedId) => {
-      queryClient.setQueryData<{ items: FolderSummary[] }>(
-        queryKeys.documents.folders(),
-        (current) =>
-          current
-            ? { ...current, items: current.items.filter((folder) => folder.id !== deletedId) }
-            : current,
-      );
-      invalidate();
-    },
-  });
-}
-
 /**
  * Fetches a signed link and hands it straight to the caller.
  *

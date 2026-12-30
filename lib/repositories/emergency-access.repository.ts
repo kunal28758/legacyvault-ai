@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { TypedSupabaseClient } from "@/lib/db/server";
-import type { AccessScope } from "@/lib/types/dms";
+import { asScope } from "@/lib/repositories/dms.repository";
 import type { EmergencyContact, EmergencyRequest } from "@/lib/types/emergency-access";
 import type { Database } from "@/lib/types/database";
 
@@ -16,21 +16,6 @@ import type { Database } from "@/lib/types/database";
  * accident.
  */
 export type EaConfigRow = Database["public"]["Tables"]["emergency_access_configs"]["Row"];
-
-function asScope(value: unknown): AccessScope {
-  const scope =
-    value && typeof value === "object" && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
-      : {};
-  return {
-    documents: Array.isArray(scope.documents) ? (scope.documents as string[]) : [],
-    assets: Array.isArray(scope.assets) ? (scope.assets as AccessScope["assets"]) : [],
-    videos: Array.isArray(scope.videos) ? (scope.videos as string[]) : [],
-    planSections: Array.isArray(scope.planSections)
-      ? (scope.planSections as AccessScope["planSections"])
-      : [],
-  };
-}
 
 export async function listContacts(
   db: TypedSupabaseClient,
@@ -137,20 +122,23 @@ export async function listExpirable(
   }[]
 > {
   const cutoff = now.toISOString();
-  const { data, error } = await serviceDb
-    .from("emergency_access_requests")
-    .select("id, config_id, status, request_expires_at, expires_at")
-    .in("status", ["PENDING", "VERIFYING", "VERIFIED", "APPROVED", "AUTO_GRANTED", "ACTIVE"])
-    .or(`request_expires_at.lte.${cutoff},expires_at.lte.${cutoff}`)
-    .limit(200);
-  if (error) throw error;
-
-  return (data ?? []).filter((row) => {
-    const requestExpired = new Date(row.request_expires_at).getTime() <= now.getTime();
-    const accessExpired = row.expires_at
-      ? new Date(row.expires_at).getTime() <= now.getTime()
-      : false;
-    const undecided = ["PENDING", "VERIFYING", "VERIFIED"].includes(row.status);
-    return undecided ? requestExpired : accessExpired;
-  });
+  const [undecidedRes, grantedRes] = await Promise.all([
+    serviceDb
+      .from("emergency_access_requests")
+      .select("id, config_id, status, request_expires_at, expires_at")
+      .in("status", ["PENDING", "VERIFYING", "VERIFIED"])
+      .lte("request_expires_at", cutoff)
+      .order("request_expires_at", { ascending: true })
+      .limit(200),
+    serviceDb
+      .from("emergency_access_requests")
+      .select("id, config_id, status, request_expires_at, expires_at")
+      .in("status", ["APPROVED", "AUTO_GRANTED", "ACTIVE"])
+      .lte("expires_at", cutoff)
+      .order("expires_at", { ascending: true })
+      .limit(200),
+  ]);
+  if (undecidedRes.error) throw undecidedRes.error;
+  if (grantedRes.error) throw grantedRes.error;
+  return [...(undecidedRes.data ?? []), ...(grantedRes.data ?? [])];
 }

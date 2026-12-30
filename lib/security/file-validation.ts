@@ -4,6 +4,7 @@ import {
   extensionOf,
   maxBytesFor,
   ruleForMimeType,
+  sanitizeFilename,
   type UploadKind,
 } from "@/lib/uploads/file-types";
 
@@ -26,26 +27,9 @@ export {
   extensionOf,
   maxBytesFor,
   rulesFor,
+  sanitizeFilename,
   type UploadKind,
 } from "@/lib/uploads/file-types";
-
-/**
- * Strips a user-supplied filename down to something safe to store and display.
- *
- * Path separators, traversal segments and control characters are removed. The
- * result is never used as an object key — keys are generated — but it is shown
- * back to the user and sent in a `Content-Disposition`, so it still has to be
- * inert.
- */
-export function sanitizeFilename(input: string): string {
-  const base = input.split(/[\\/]/).pop() ?? "";
-  const cleaned = base
-    .replace(/[\u0000-\u001f\u007f]/g, "")
-    .replace(/[<>:"|?*]/g, "")
-    .replace(/^\.+/, "")
-    .trim();
-  return cleaned.slice(0, 200) || "file";
-}
 
 export interface DeclaredFile {
   name: string;

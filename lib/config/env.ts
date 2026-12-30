@@ -78,27 +78,6 @@ export function resetEnvGroupCache(): void {
   groupCache.clear();
 }
 
-/** Ergonomic accessor: `serverEnv.CRON_SECRET` validates lazily on first use. */
-export const serverEnv: ServerEnv = new Proxy({} as ServerEnv, {
-  get(_target, property) {
-    return getServerEnv()[property as keyof ServerEnv];
-  },
-  has(_target, property) {
-    return property in getServerEnv();
-  },
-  ownKeys() {
-    return Reflect.ownKeys(getServerEnv());
-  },
-  getOwnPropertyDescriptor(_target, property) {
-    return Object.getOwnPropertyDescriptor(getServerEnv(), property);
-  },
-});
-
-/** For tests only: forget the cached value so a new `process.env` is re-validated. */
-export function resetServerEnvCache(): void {
-  cached = undefined;
-}
-
 /**
  * Runtime cutover switch. An invalid value blocks mutations rather than
  * silently disabling the safety control; an absent value keeps normal operation.

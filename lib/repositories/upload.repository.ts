@@ -65,19 +65,6 @@ export async function findById(
   return data;
 }
 
-export async function setStatus(
-  serviceDb: TypedSupabaseClient,
-  id: string,
-  status: UploadStatus,
-  rejectionReason?: string | null,
-): Promise<void> {
-  const { error } = await serviceDb
-    .from("upload_sessions")
-    .update({ status, rejection_reason: rejectionReason ?? null })
-    .eq("id", id);
-  if (error) throw error;
-}
-
 /**
  * Compare-and-set on the status machine.
  *

@@ -113,12 +113,18 @@ export function VoiceInputButton({
 
   useEffect(() => {
     return () => {
+      const recognition = recognitionRef.current;
+      recognitionRef.current = null;
+      if (!recognition) return;
+      // Detach handlers before stopping so unmounting mid-dictation never fires auto-send.
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.onend = null;
       try {
-        recognitionRef.current?.stop();
+        recognition.stop();
       } catch {
         // Ignore cleanup errors on already-stopped recognizers.
       }
-      recognitionRef.current = null;
     };
   }, []);
 

@@ -356,6 +356,7 @@ export function CopilotActionCard({
   const [eaRequestOptions, setEaRequestOptions] = useState<EmergencyRequest[]>([]);
   const [videoOptions, setVideoOptions] = useState<VideoMessage[]>([]);
   const [loadingContext, setLoadingContext] = useState(needsContext);
+  const [confirmationSpent, setConfirmationSpent] = useState(false);
 
   // Assignment state
   const [selectedAssetKey, setSelectedAssetKey] = useState("");
@@ -610,9 +611,16 @@ export function CopilotActionCard({
   };
 
   const runAction = async (fallbackMsg: string, work: () => Promise<void>) => {
+    if (confirmationSpent) {
+      setErrorMsg(
+        "This confirmation was already used. Ask the copilot to prepare this action again.",
+      );
+      return;
+    }
     setErrorMsg(null);
     setMfaSetupRequired(false);
     setExecuting(true);
+    let consumedThisAttempt = false;
     try {
       await reverified(async () => {
         if (plan.confirmationToken && SENSITIVE_COPILOT_KINDS.has(plan.kind)) {
@@ -621,6 +629,8 @@ export function CopilotActionCard({
             kind: plan.kind,
             params: currentConfirmParams(),
           });
+          consumedThisAttempt = true;
+          setConfirmationSpent(true);
         }
         await work();
       });
@@ -632,7 +642,10 @@ export function CopilotActionCard({
       if (error instanceof ApiError && error.isMfaSetupRequired) {
         setMfaSetupRequired(true);
       }
-      const message = error instanceof ApiError ? error.message : fallbackMsg;
+      const rawMessage = error instanceof ApiError ? error.message : fallbackMsg;
+      const message = consumedThisAttempt
+        ? `${rawMessage} Ask the copilot to prepare this action again to retry.`
+        : rawMessage;
       setErrorMsg(message);
       toast.error(message);
     } finally {
@@ -844,6 +857,13 @@ export function CopilotActionCard({
       );
       const existingPrefs = profile.preferences ?? {};
       const existingEvents = readLifeEvents(existingPrefs);
+      if (existingEvents.length >= 50) {
+        throw new ApiError(422, {
+          code: "VALIDATION_ERROR",
+          message:
+            "You can keep up to 50 life events. Remove an older one on the Life Events page first.",
+        });
+      }
       const newEvent: StoredLifeEvent = {
         id: `evt-${crypto.randomUUID().slice(0, 12)}`,
         type: lifeEventType,
@@ -852,7 +872,7 @@ export function CopilotActionCard({
         done: [],
       };
       await apiClient.patch("/users/me/preferences", {
-        preferences: { ...existingPrefs, lifeEvents: [newEvent, ...existingEvents].slice(0, 50) },
+        preferences: { lifeEvents: [newEvent, ...existingEvents] },
       });
       const label = LIFE_EVENT_CATALOGUE[lifeEventType].label;
       setReceipt({ kind: "record_life_event", label });

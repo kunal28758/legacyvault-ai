@@ -177,16 +177,19 @@ export async function issueDocumentShareLink(
   user: AppUser,
   beneficiaryId: string,
   correlationId: string,
+  options?: { skipRateLimit?: boolean },
 ): Promise<{ emailSent: boolean; link: ShareLinkOutcome }> {
   let emailSent = false;
   let link: ShareLinkOutcome = "none";
   try {
     // No mail, no link: a secret nobody receives is not worth minting.
     if (!emailConfigured()) return { emailSent, link };
-    const budget = await checkRateLimit({ policy: "sensitive", subject: user.id });
-    if (!budget.allowed) {
-      logger.warn({ beneficiaryId, correlationId }, "document share link not sent: rate limited");
-      return { emailSent, link };
+    if (!options?.skipRateLimit) {
+      const budget = await checkRateLimit({ policy: "sensitive", subject: user.id });
+      if (!budget.allowed) {
+        logger.warn({ beneficiaryId, correlationId }, "document share link not sent: rate limited");
+        return { emailSent, link };
+      }
     }
 
     const db = await createUserClient();

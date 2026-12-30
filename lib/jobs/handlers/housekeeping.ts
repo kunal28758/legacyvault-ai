@@ -3,6 +3,7 @@ import "server-only";
 import type { TypedSupabaseClient } from "@/lib/db/server";
 import type { JobHandler } from "@/lib/jobs/types";
 import { logger } from "@/lib/observability/logger";
+import * as emergencyRepository from "@/lib/repositories/emergency-access.repository";
 import { enqueue } from "@/lib/repositories/job.repository";
 import * as notificationRepository from "@/lib/repositories/notification.repository";
 import type { UploadStatus } from "@/lib/repositories/upload.repository";
@@ -79,6 +80,9 @@ async function applyEmergencyTimeoutRules(db: TypedSupabaseClient, now: Date): P
     )
     .eq("status", "VERIFIED")
     .is("decided_at", null)
+    .neq("emergency_access_configs.on_timeout", "WAIT")
+    .not("emergency_access_configs.timeout_hours", "is", null)
+    .order("updated_at", { ascending: true })
     .limit(200);
   if (error) throw error;
 
@@ -155,19 +159,9 @@ async function keepTryingToAlert(
 
 /** Requests whose window has passed, and grants whose access duration is spent. */
 async function expireEmergencyRequests(db: TypedSupabaseClient, now: Date): Promise<number> {
-  const { data, error } = await db
-    .from("emergency_access_requests")
-    .select("id, status, request_expires_at, expires_at")
-    .in("status", ["PENDING", "VERIFYING", "VERIFIED", "ACTIVE"])
-    .limit(200);
-  if (error) throw error;
-
+  const expirable = await emergencyRepository.listExpirable(db, now);
   let applied = 0;
-  for (const row of data ?? []) {
-    const undecided = row.status !== "ACTIVE";
-    const deadline = undecided ? row.request_expires_at : row.expires_at;
-    if (!deadline || Date.parse(deadline) > now.getTime()) continue;
-
+  for (const row of expirable) {
     const { error: transitionError } = await db.rpc("ea_transition", {
       p_request_id: row.id,
       p_to: "EXPIRED",
@@ -298,38 +292,47 @@ async function applyDeletionGrace(db: TypedSupabaseClient, now: Date): Promise<n
  * are not touched here.
  */
 async function requeueStalledPurges(db: TypedSupabaseClient, now: Date): Promise<number> {
-  const { data: dead, error } = await db
-    .from("jobs")
-    .select("payload")
-    .eq("type", "user.hard-delete")
-    .eq("status", "DEAD")
-    .limit(200);
-  if (error) throw error;
-
   const payloads = new Map<string, Record<string, unknown>>();
-  for (const job of dead ?? []) {
-    const payload = job.payload as Record<string, unknown> | null;
-    if (typeof payload?.userId === "string") payloads.set(payload.userId, payload);
+  const PAGE = 200;
+  for (let from = 0; from < 2_000; from += PAGE) {
+    const { data: dead, error } = await db
+      .from("jobs")
+      .select("payload")
+      .eq("type", "user.hard-delete")
+      .eq("status", "DEAD")
+      .order("finished_at", { ascending: false })
+      .range(from, from + PAGE - 1);
+    if (error) throw error;
+    for (const job of dead ?? []) {
+      const payload = job.payload as Record<string, unknown> | null;
+      if (typeof payload?.userId === "string" && !payloads.has(payload.userId)) {
+        payloads.set(payload.userId, payload);
+      }
+    }
+    if ((dead ?? []).length < PAGE) break;
   }
   if (payloads.size === 0) return 0;
 
-  const { data: pending, error: pendingError } = await db
-    .from("users")
-    .select("id")
-    .in("id", [...payloads.keys()].slice(0, 100))
-    .not("deleted_at", "is", null);
-  if (pendingError) throw pendingError;
-
+  const userIds = [...payloads.keys()];
   const day = now.toISOString().slice(0, 10);
   let queued = 0;
-  for (const { id } of pending ?? []) {
-    const jobId = await enqueue(
-      db,
-      "user.hard-delete",
-      payloads.get(id) ?? {},
-      `user.hard-delete:${id}:retry:${day}`,
-    );
-    if (jobId) queued += 1;
+  for (let i = 0; i < userIds.length; i += 100) {
+    const { data: pending, error: pendingError } = await db
+      .from("users")
+      .select("id")
+      .in("id", userIds.slice(i, i + 100))
+      .not("deleted_at", "is", null);
+    if (pendingError) throw pendingError;
+
+    for (const { id } of pending ?? []) {
+      const jobId = await enqueue(
+        db,
+        "user.hard-delete",
+        payloads.get(id) ?? {},
+        `user.hard-delete:${id}:retry:${day}`,
+      );
+      if (jobId) queued += 1;
+    }
   }
   if (queued > 0) logger.warn({ queued }, "stalled account purges requeued");
   return queued;

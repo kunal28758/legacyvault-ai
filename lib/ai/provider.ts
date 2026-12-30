@@ -22,15 +22,6 @@ import type { z } from "zod";
 export type AIProviderName =
   "openai" | "gemini" | "openrouter" | "groq" | "cerebras" | "huggingface";
 
-export const AI_PROVIDER_NAMES: readonly AIProviderName[] = [
-  "gemini",
-  "openai",
-  "openrouter",
-  "groq",
-  "cerebras",
-  "huggingface",
-];
-
 /**
  * What a configured model can actually be sent, as verified against the
  * vendor's documentation. The factory consults it before every attempt, so a

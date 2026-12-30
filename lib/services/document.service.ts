@@ -6,14 +6,14 @@ import type { AppUser } from "@/lib/auth/ensure-app-user";
 import { assertAccountActive } from "@/lib/auth/require-user";
 import { createUserClient } from "@/lib/db/server";
 import { sanitizeFilename } from "@/lib/security/file-validation";
-import { extensionOf, ruleForMimeType } from "@/lib/uploads/file-types";
+import { allowedExtensions, extensionOf, ruleForMimeType } from "@/lib/uploads/file-types";
 import { mergeDocumentProfile } from "@/lib/validators/document-profile";
 import type { Json } from "@/lib/types/database";
 import * as documentRepository from "@/lib/repositories/document.repository";
 import * as folderRepository from "@/lib/repositories/folder.repository";
 import * as accessService from "@/lib/services/access.service";
 import type { ShareLinkOutcome } from "@/lib/services/access.service";
-import { BUCKETS, createSignedDownloadUrl, type BucketName } from "@/lib/storage/storage";
+import { createSignedDownloadUrl, type BucketName } from "@/lib/storage/storage";
 import type {
   DocumentDetail,
   DocumentListResult,
@@ -91,6 +91,30 @@ export async function getDocument(user: AppUser, id: string): Promise<DocumentDe
   };
 }
 
+const DANGEROUS_EXTENSIONS = new Set([
+  ".exe",
+  ".msi",
+  ".bat",
+  ".cmd",
+  ".ps1",
+  ".sh",
+  ".html",
+  ".htm",
+  ".svg",
+  ".js",
+  ".mjs",
+  ".cjs",
+  ".jar",
+  ".scr",
+  ".vbs",
+  ".com",
+  ".dll",
+  ".apk",
+  ".dmg",
+  ".pkg",
+  ".app",
+]);
+
 export async function updateDocument(
   user: AppUser,
   id: string,
@@ -105,13 +129,18 @@ export async function updateDocument(
 
   const patch: { name?: string; folder_id?: string | null; metadata?: Json } = {};
   if (body.name !== undefined) {
-    const safeName = sanitizeFilename(body.name);
-    if (!safeName || safeName === "file") {
+    const safeName = sanitizeFilename(body.name, "");
+    if (!safeName) {
       throw new ApiError(422, "VALIDATION_ERROR", "Give the document a valid name.");
     }
     const newExt = extensionOf(safeName);
     const rule = ruleForMimeType("DOCUMENT", before.mime_type);
-    if (newExt && rule && !rule.extensions.includes(newExt)) {
+    const knownMismatch =
+      Boolean(newExt) &&
+      Boolean(rule) &&
+      !rule!.extensions.includes(newExt) &&
+      (allowedExtensions("DOCUMENT").includes(newExt) || DANGEROUS_EXTENSIONS.has(newExt));
+    if (knownMismatch) {
       throw new ApiError(
         422,
         "VALIDATION_ERROR",
@@ -302,10 +331,12 @@ export async function shareDocument(
   // The share is recorded; the beneficiary's link (or, when they already hold
   // one, a link-free notice) is emailed after it, and its failure never undoes
   // the share.
+  // The route already charged the caller's `sensitive` budget for this share.
   const { emailSent, link } = await accessService.issueDocumentShareLink(
     user,
     beneficiaryId,
     correlationId,
+    { skipRateLimit: true },
   );
   return {
     shares: await listShares(db, user.id, id),
@@ -368,6 +399,3 @@ async function listShares(
     createdAt: row.created_at,
   }));
 }
-
-/** Bucket a document lives in — used by the object-removal job. */
-export const DOCUMENT_BUCKET: BucketName = BUCKETS.documents;

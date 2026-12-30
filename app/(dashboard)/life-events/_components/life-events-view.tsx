@@ -85,9 +85,7 @@ export function LifeEventsView() {
   const events = readLifeEvents(profile.data?.preferences);
   const save = async (next: StoredLifeEvent[], message: string) => {
     try {
-      await update.mutateAsync({
-        preferences: { ...(profile.data?.preferences ?? {}), lifeEvents: next },
-      });
+      await update.mutateAsync({ preferences: { lifeEvents: next } });
       toast.success(message);
     } catch (error) {
       toast.error(error instanceof ApiError ? error.message : "Could not save your life events.");
@@ -97,6 +95,10 @@ export function LifeEventsView() {
 
   const record = async () => {
     if (!adding) return;
+    if (events.length >= 50) {
+      toast.error("You can keep up to 50 life events. Remove an older one first.");
+      return;
+    }
     const event: StoredLifeEvent = {
       id: `evt-${crypto.randomUUID().slice(0, 12)}`,
       type: adding,

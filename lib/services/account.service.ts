@@ -452,7 +452,6 @@ export async function requestDeletion(
   correlationId: string,
 ): Promise<DeletionState> {
   assertAccountActive(user);
-  const db = await createUserClient();
 
   // 1. Stop the switch across every pre-RELEASED state (including active
   //    escalation) so a grace-period account cannot escalate or send notices.
@@ -463,27 +462,27 @@ export async function requestDeletion(
   });
   if (pauseError) throw pauseError;
 
-  // 2. Revoke every live access link, one guarded call each so all are audited.
-  const { data: live, error: tokensError } = await db
-    .from("access_tokens")
-    .select("id")
-    .eq("owner_user_id", user.id)
-    .is("revoked_at", null);
-  if (tokensError) throw tokensError;
-  for (const token of live ?? []) {
-    const { error } = await db.rpc("revoke_access_token", {
-      p_token_id: token.id,
-      p_corr: correlationId,
-    });
-    if (error) throw error;
-  }
-
-  // 3. Mark the account. The column is Class C — the browser cannot write it.
-  //    A concurrent duplicate loses the compare-and-set and keeps the first date.
+  // 2. Mark the account FIRST (Class C CAS) so concurrent token/review mints
+  //    fail assertAccountActive() and portals reject the account immediately.
   const requestedAt = new Date().toISOString();
-  if (!(await userRepository.setDeletionRequested(createServiceClient(), user.id, requestedAt))) {
+  if (!(await userRepository.setDeletionRequested(serviceDb, user.id, requestedAt))) {
     throw ApiError.conflict("CONFLICT", "This account is already scheduled for deletion.");
   }
+
+  // 3. Revoke every live access link and advisor review in SQL (no 1,000-row cap).
+  const { count: accessTokensRevoked, error: revokeTokensError } = await serviceDb
+    .from("access_tokens")
+    .update({ revoked_at: requestedAt, revoked_reason: "OWNER" }, { count: "exact" })
+    .eq("owner_user_id", user.id)
+    .is("revoked_at", null);
+  if (revokeTokensError) throw revokeTokensError;
+
+  const { count: advisorReviewsRevoked, error: revokeReviewsError } = await serviceDb
+    .from("advisor_reviews")
+    .update({ revoked_at: requestedAt }, { count: "exact" })
+    .eq("user_id", user.id)
+    .is("revoked_at", null);
+  if (revokeReviewsError) throw revokeReviewsError;
 
   await audit.log({
     actorId: user.id,
@@ -494,7 +493,8 @@ export async function requestDeletion(
     outcome: "SUCCESS",
     metadata: {
       gracePeriodDays: ACCOUNT_DELETION_GRACE_DAYS,
-      accessTokensRevoked: (live ?? []).length,
+      accessTokensRevoked: accessTokensRevoked ?? 0,
+      advisorReviewsRevoked: advisorReviewsRevoked ?? 0,
     },
     correlationId,
   });

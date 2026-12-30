@@ -172,13 +172,13 @@ export async function exchangeAdvisorToken(
     await advisorRepository.findReviewByHash(serviceDb, hashAccessToken(tokenPlaintext)),
   );
 
-  // Check owner is still active.
+  // Check owner is still active and not in deletion grace period.
   const { data: owner } = await serviceDb
     .from("users")
-    .select("deleted_at")
+    .select("deleted_at, deletion_requested_at")
     .eq("id", row.user_id)
     .maybeSingle();
-  if (!owner || owner.deleted_at) throw refused();
+  if (!owner || owner.deleted_at || owner.deletion_requested_at) throw refused();
 
   await advisorRepository.touchLastViewed(serviceDb, row.id);
   const secondsLeft = Math.max(1, Math.floor((Date.parse(row.expires_at) - Date.now()) / 1000));
@@ -214,10 +214,10 @@ async function requireActiveAdvisorFromCookie(cookieValue: string | undefined) {
   );
   const { data: owner } = await serviceDb
     .from("users")
-    .select("name, email, deleted_at")
+    .select("name, email, deleted_at, deletion_requested_at")
     .eq("id", row.user_id)
     .maybeSingle();
-  if (!owner || owner.deleted_at) throw refused();
+  if (!owner || owner.deleted_at || owner.deletion_requested_at) throw refused();
 
   const ownerName = owner.name?.trim() || owner.email;
   return { serviceDb, review: row, ownerName };

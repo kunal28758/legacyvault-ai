@@ -32,12 +32,13 @@ export type AppUserRow = Pick<
   | "role"
   | "onboarding_completed_at"
   | "deletion_requested_at"
+  | "clerk_synced_at"
   | "updated_at"
   | "deleted_at"
 >;
 
 const APP_USER_COLUMNS =
-  "id, clerk_user_id, email, email_verified, name, mfa_enabled, role, onboarding_completed_at, deletion_requested_at, updated_at, deleted_at";
+  "id, clerk_user_id, email, email_verified, name, mfa_enabled, role, onboarding_completed_at, deletion_requested_at, clerk_synced_at, updated_at, deleted_at";
 
 export interface AppUser {
   id: string;
@@ -119,6 +120,7 @@ export async function ensureAppUser(identity: ClerkIdentity): Promise<AppUser> {
     email_verified: identity.emailVerified,
     name: identity.name,
     mfa_enabled: identity.mfaEnabled,
+    clerk_synced_at: new Date().toISOString(),
   };
 
   if (existing) {
@@ -128,7 +130,14 @@ export async function ensureAppUser(identity: ClerkIdentity): Promise<AppUser> {
       existing.name === mirrored.name &&
       existing.mfa_enabled === mirrored.mfa_enabled;
 
-    if (unchanged) return toAppUser(existing);
+    if (unchanged && existing.clerk_synced_at) {
+      const { error: touchError } = await db
+        .from("users")
+        .update({ clerk_synced_at: mirrored.clerk_synced_at })
+        .eq("id", existing.id);
+      if (touchError) logger.warn({ err: touchError, userId: existing.id }, "clerk_synced_at update skipped");
+      return toAppUser(existing);
+    }
 
     const { data: updated, error: updateError } = await db
       .from("users")
@@ -207,7 +216,7 @@ export async function ensureAppUserFromSession(
   if (
     !options.force &&
     existing &&
-    Date.now() - Date.parse(existing.updated_at) < MIRROR_MAX_AGE_MS
+    Date.now() - Date.parse(existing.clerk_synced_at ?? existing.updated_at) < MIRROR_MAX_AGE_MS
   ) {
     return toAppUser(existing);
   }

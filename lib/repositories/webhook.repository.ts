@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { TypedSupabaseClient } from "@/lib/db/server";
+import { logger } from "@/lib/observability/logger";
 import type { Database } from "@/lib/types/database";
 
 type WebhookProvider = Database["public"]["Enums"]["webhook_provider"];
@@ -30,11 +31,17 @@ export async function processWebhookOnce<T>(
   try {
     return { duplicate: false, result: await handle() };
   } catch (cause) {
-    await db
+    const { error: rollbackError } = await db
       .from("processed_webhook_events")
       .delete()
       .eq("provider", event.provider)
       .eq("event_id", event.id);
+    if (rollbackError) {
+      logger.error(
+        { err: rollbackError, provider: event.provider, eventId: event.id },
+        "failed to roll back webhook deduplication row; retry may be skipped",
+      );
+    }
     throw cause;
   }
 }

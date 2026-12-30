@@ -128,7 +128,8 @@ export async function countsFor(
     .from("access_tokens")
     .select("id", { head: true, count: "exact" })
     .eq("owner_user_id", userId)
-    .is("revoked_at", null);
+    .is("revoked_at", null)
+    .gt("expires_at", new Date().toISOString());
   if (error) throw error;
 
   return {

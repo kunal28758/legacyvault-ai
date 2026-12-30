@@ -175,9 +175,20 @@ describe.skipIf(!available)("legacy plan — draft lifecycle", () => {
 });
 
 describe.skipIf(!available)("legacy plan — finalization", () => {
-  it("refuses to finalize without personal details", async () => {
+  it("blocks direct authenticated RPC calls to finalize_legacy_plan", async () => {
     const planId = await createDraft(alice);
     const { error } = await alice.rpc("finalize_legacy_plan", {
+      p_plan_id: planId,
+      p_expected_lock_version: 0,
+      p_acknowledge_incomplete: true,
+    });
+    expect(error?.code).toBe("42501");
+  });
+
+  it("refuses to finalize without personal details", async () => {
+    const planId = await createDraft(alice);
+    const { error } = await createServiceScopedClient().rpc("finalize_legacy_plan_as_user", {
+      p_user_id: aliceId,
       p_plan_id: planId,
       p_expected_lock_version: 0,
       p_acknowledge_incomplete: true,
@@ -195,7 +206,8 @@ describe.skipIf(!available)("legacy plan — finalization", () => {
       p_expected_lock_version: 0,
     });
 
-    const { error } = await alice.rpc("finalize_legacy_plan", {
+    const { error } = await createServiceScopedClient().rpc("finalize_legacy_plan_as_user", {
+      p_user_id: aliceId,
       p_plan_id: planId,
       p_expected_lock_version: 1,
       p_acknowledge_incomplete: false,
@@ -231,7 +243,9 @@ describe.skipIf(!available)("legacy plan — finalization", () => {
       p_expected_lock_version: 1,
     });
 
-    const { data: versionId, error } = await alice.rpc("finalize_legacy_plan", {
+    const service = createServiceScopedClient();
+    const { data: versionId, error } = await service.rpc("finalize_legacy_plan_as_user", {
+      p_user_id: aliceId,
       p_plan_id: planId,
       p_expected_lock_version: 2,
       p_acknowledge_incomplete: true,
@@ -250,7 +264,6 @@ describe.skipIf(!available)("legacy plan — finalization", () => {
     // Resolved by value: the beneficiary is copied into the snapshot.
     expect(JSON.stringify(version?.snapshotData)).toContain("Rohan Mehta");
 
-    const service = createServiceScopedClient();
     const { data: rows } = await service
       .from("audit_log")
       .select("action, correlation_id")
@@ -260,6 +273,7 @@ describe.skipIf(!available)("legacy plan — finalization", () => {
   });
 
   it("makes a finalized plan immutable in the database, not just in the UI", async () => {
+    const service = createServiceScopedClient();
     const planId = await createDraft(alice);
     await alice.rpc("save_plan_step", {
       p_plan_id: planId,
@@ -267,13 +281,15 @@ describe.skipIf(!available)("legacy plan — finalization", () => {
       p_data: COMPLETE_PERSONAL,
       p_expected_lock_version: 0,
     });
-    await alice.rpc("finalize_legacy_plan", {
+    await service.rpc("finalize_legacy_plan_as_user", {
+      p_user_id: aliceId,
       p_plan_id: planId,
       p_expected_lock_version: 1,
       p_acknowledge_incomplete: true,
     });
 
-    const { error: repeatedFinalizeError } = await alice.rpc("finalize_legacy_plan", {
+    const { error: repeatedFinalizeError } = await service.rpc("finalize_legacy_plan_as_user", {
+      p_user_id: aliceId,
       p_plan_id: planId,
       p_expected_lock_version: 2,
       p_acknowledge_incomplete: true,
@@ -304,6 +320,7 @@ describe.skipIf(!available)("legacy plan — finalization", () => {
   });
 
   it("preserves historical snapshots across later versions", async () => {
+    const service = createServiceScopedClient();
     const firstPlanId = await createDraft(alice);
     await alice.rpc("save_plan_step", {
       p_plan_id: firstPlanId,
@@ -311,9 +328,10 @@ describe.skipIf(!available)("legacy plan — finalization", () => {
       p_data: COMPLETE_PERSONAL,
       p_expected_lock_version: 0,
     });
-    const { data: firstVersionId, error: firstFinalizeError } = await alice.rpc(
-      "finalize_legacy_plan",
+    const { data: firstVersionId, error: firstFinalizeError } = await service.rpc(
+      "finalize_legacy_plan_as_user",
       {
+        p_user_id: aliceId,
         p_plan_id: firstPlanId,
         p_expected_lock_version: 1,
         p_acknowledge_incomplete: true,
@@ -343,9 +361,10 @@ describe.skipIf(!available)("legacy plan — finalization", () => {
       p_data: { instructions: "Synthetic second version", isComplete: true },
       p_expected_lock_version: 0,
     });
-    const { data: secondVersionId, error: secondFinalizeError } = await alice.rpc(
-      "finalize_legacy_plan",
+    const { data: secondVersionId, error: secondFinalizeError } = await service.rpc(
+      "finalize_legacy_plan_as_user",
       {
+        p_user_id: aliceId,
         p_plan_id: secondPlanId,
         p_expected_lock_version: 1,
         p_acknowledge_incomplete: true,
@@ -366,6 +385,7 @@ describe.skipIf(!available)("legacy plan — finalization", () => {
   });
 
   it("blocks cross-owner snapshot reads and finalization attempts", async () => {
+    const service = createServiceScopedClient();
     const bobPlanId = await createDraft(bob);
     await bob.rpc("save_plan_step", {
       p_plan_id: bobPlanId,
@@ -373,11 +393,15 @@ describe.skipIf(!available)("legacy plan — finalization", () => {
       p_data: COMPLETE_PERSONAL,
       p_expected_lock_version: 0,
     });
-    const { data: bobVersionId, error: bobFinalizeError } = await bob.rpc("finalize_legacy_plan", {
-      p_plan_id: bobPlanId,
-      p_expected_lock_version: 1,
-      p_acknowledge_incomplete: true,
-    });
+    const { data: bobVersionId, error: bobFinalizeError } = await service.rpc(
+      "finalize_legacy_plan_as_user",
+      {
+        p_user_id: bobId,
+        p_plan_id: bobPlanId,
+        p_expected_lock_version: 1,
+        p_acknowledge_incomplete: true,
+      },
+    );
     expect(bobFinalizeError).toBeNull();
 
     expect(await planRepository.listVersions(alice, aliceId, bobPlanId)).toHaveLength(0);
@@ -385,7 +409,8 @@ describe.skipIf(!available)("legacy plan — finalization", () => {
       await planRepository.findVersion(alice, aliceId, bobPlanId, bobVersionId as string),
     ).toBeNull();
 
-    const { error: finalizeError } = await alice.rpc("finalize_legacy_plan", {
+    const { error: finalizeError } = await service.rpc("finalize_legacy_plan_as_user", {
+      p_user_id: aliceId,
       p_plan_id: bobPlanId,
       p_expected_lock_version: 2,
       p_acknowledge_incomplete: true,
@@ -394,6 +419,7 @@ describe.skipIf(!available)("legacy plan — finalization", () => {
   });
 
   it("opens the next draft only from a finalized plan", async () => {
+    const service = createServiceScopedClient();
     const draftId = await createDraft(alice);
 
     const { error: tooEarly } = await alice.rpc("create_plan_draft", {
@@ -408,7 +434,8 @@ describe.skipIf(!available)("legacy plan — finalization", () => {
       p_data: COMPLETE_PERSONAL,
       p_expected_lock_version: 0,
     });
-    await alice.rpc("finalize_legacy_plan", {
+    await service.rpc("finalize_legacy_plan_as_user", {
+      p_user_id: aliceId,
       p_plan_id: draftId,
       p_expected_lock_version: 1,
       p_acknowledge_incomplete: true,

@@ -310,7 +310,11 @@ export async function resetMfa(
   }
 
   const { error } = await db.from("users").update({ mfa_enabled: false }).eq("id", id);
-  if (error) throw error;
+  // Clerk MFA is already disabled: log mirror failure and continue so the
+  // recovery hold, audit log, and user warning email still execute.
+  if (error) {
+    logger.error({ err: error, subjectId: id }, "failed to clear mfa_enabled mirror after reset");
+  }
 
   let holdUntil: string | null = null;
   let recoveryHoldStatus: "applied" | "not_needed" | "limit_reached" | "failed" = "not_needed";

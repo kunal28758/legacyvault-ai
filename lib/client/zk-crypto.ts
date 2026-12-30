@@ -1,3 +1,5 @@
+import { sanitizeFilename } from "@/lib/uploads/file-types";
+
 /**
  * Client-side Zero-Knowledge file encryption (ADR-013, AES-256-GCM + PBKDF2-SHA256).
  *
@@ -27,16 +29,6 @@ export interface ZkFileEnvelope {
 const PBKDF2_ITERATIONS = 310_000;
 const MIN_PBKDF2_ITERATIONS = 100_000;
 const MAX_PBKDF2_ITERATIONS = 2_000_000;
-
-function sanitizeDownloadName(input: string): string {
-  const base = input.split(/[\\/]/).pop() ?? "";
-  const cleaned = base
-    .replace(/[\u0000-\u001f\u007f]/g, "")
-    .replace(/[<>:"|?*]/g, "")
-    .replace(/^\.+/, "")
-    .trim();
-  return cleaned.slice(0, 200) || "decrypted-file";
-}
 
 function buildZkAad(meta: {
   format: string;
@@ -120,7 +112,7 @@ export async function encryptFileZeroKnowledge(file: File, passphrase: string): 
 
   const salt = globalThis.crypto.getRandomValues(new Uint8Array(16));
   const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
-  const originalName = sanitizeDownloadName(file.name);
+  const originalName = sanitizeFilename(file.name, "decrypted-file");
   const originalMimeType = file.type || "application/octet-stream";
   const key = await deriveKey(passphrase, salt, PBKDF2_ITERATIONS, ["encrypt"]);
   const plaintext = new Uint8Array(await file.arrayBuffer());
@@ -191,9 +183,16 @@ export async function decryptZeroKnowledgeEnvelope(
   if (!envelope) {
     throw new Error("This file is not a valid LegacyVault zero-knowledge envelope.");
   }
-  const salt = base64ToBytes(envelope.salt);
-  const iv = base64ToBytes(envelope.iv);
-  const ciphertext = base64ToBytes(envelope.ciphertext);
+  let salt: Uint8Array;
+  let iv: Uint8Array;
+  let ciphertext: Uint8Array;
+  try {
+    salt = base64ToBytes(envelope.salt);
+    iv = base64ToBytes(envelope.iv);
+    ciphertext = base64ToBytes(envelope.ciphertext);
+  } catch {
+    throw new Error("This file is not a valid LegacyVault zero-knowledge envelope.");
+  }
   if (salt.length !== 16 || iv.length !== 12) {
     throw new Error("This file is not a valid LegacyVault zero-knowledge envelope.");
   }
@@ -222,7 +221,7 @@ export async function decryptZeroKnowledgeEnvelope(
       blob: new Blob([decrypted], {
         type: envelope.originalMimeType || "application/octet-stream",
       }),
-      filename: sanitizeDownloadName(envelope.originalName),
+      filename: sanitizeFilename(envelope.originalName, "decrypted-file"),
     };
   } catch {
     throw new Error("Incorrect passphrase or corrupted encrypted file.");

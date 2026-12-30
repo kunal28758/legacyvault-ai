@@ -62,13 +62,13 @@ export async function runDueJobs(runnerId: string, limit = 10): Promise<JobRunSu
     const handler = HANDLERS[job.type];
     if (!handler) {
       summary.skipped += 1;
-      await jobRepository.markFailed(db, job, `no handler for job type ${job.type}`);
+      await jobRepository.markFailed(db, job, `no handler for job type ${job.type}`, runnerId);
       continue;
     }
 
     try {
       await handler(job, db);
-      await jobRepository.markSucceeded(db, job.id);
+      await jobRepository.markSucceeded(db, job.id, runnerId);
       summary.succeeded += 1;
       logger.info({ ...fields, durationMs: Date.now() - started }, "job succeeded");
     } catch (cause) {
@@ -83,7 +83,7 @@ export async function runDueJobs(runnerId: string, limit = 10): Promise<JobRunSu
         },
         "job failed",
       );
-      await jobRepository.markFailed(db, job, message);
+      await jobRepository.markFailed(db, job, message, runnerId);
     }
   }
 

@@ -60,18 +60,6 @@ export async function createUserClient(): Promise<TypedSupabaseClient> {
   });
 }
 
-/**
- * Same RLS-enforcing client, but for a token that the caller already holds
- * (job handlers acting for a user, tests minting Clerk-shaped claims).
- */
-export function createUserClientWithToken(accessToken: string): TypedSupabaseClient {
-  const { NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY } = getPublicEnv();
-  return createClient<Database>(NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
-    ...NO_PERSIST,
-    accessToken: async () => accessToken,
-  });
-}
-
 /** RLS-bypassing client. Read the allow-list in this file's header before using it. */
 export function createServiceClient(): TypedSupabaseClient {
   const { SUPABASE_URL, SUPABASE_SECRET_KEY } = getEnvGroup("database");

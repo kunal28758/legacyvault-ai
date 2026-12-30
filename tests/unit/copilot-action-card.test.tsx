@@ -216,7 +216,8 @@ describe("CopilotActionCard", () => {
       }
       if (url.includes("/users/me/preferences")) {
         const body = JSON.parse(String(init?.body)) as { preferences: Record<string, unknown> };
-        expect(body.preferences.compactSidebar).toBe(true);
+        // Only the changed key is sent; the server shallow-merges into existing preferences.
+        expect(body.preferences).not.toHaveProperty("compactSidebar");
         expect(Array.isArray(body.preferences.lifeEvents)).toBe(true);
         return jsonResponse({});
       }

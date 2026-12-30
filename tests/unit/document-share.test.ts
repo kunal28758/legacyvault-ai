@@ -99,7 +99,12 @@ describe("shareDocument", () => {
       p_resource_id: DOCUMENT_ID,
       p_corr: "corr",
     });
-    expect(accessService.issueDocumentShareLink).toHaveBeenCalledWith(user, BENEFICIARY_ID, "corr");
+    expect(accessService.issueDocumentShareLink).toHaveBeenCalledWith(
+      user,
+      BENEFICIARY_ID,
+      "corr",
+      { skipRateLimit: true },
+    );
     expect(result).toEqual({
       shares: [
         {

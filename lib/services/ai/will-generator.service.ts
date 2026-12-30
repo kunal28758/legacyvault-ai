@@ -274,24 +274,46 @@ async function buildDetail(
 export async function listDrafts(user: AppUser): Promise<{ items: WillDraftSummary[] }> {
   const db = await createUserClient();
   const rows = await willDraftRepository.listWillDrafts(db, user.id);
-  const items = await Promise.all(
-    rows.map(async (row) => {
-      const detail = await buildDetail(db, row);
-      return {
-        id: detail.id,
-        legacyPlanId: detail.legacyPlanId,
-        status: detail.status,
-        currentVersionId: detail.currentVersionId,
-        confirmedVersionId: detail.confirmedVersionId,
-        confirmedAt: detail.confirmedAt,
-        createdAt: detail.createdAt,
-        updatedAt: detail.updatedAt,
-        title: detail.title,
-        versionCount: detail.versionCount,
-      };
-    }),
-  );
-  return { items };
+  if (rows.length === 0) return { items: [] };
+
+  const draftIds = rows.map((row) => row.id);
+  const currentVersionIds = rows
+    .map((row) => row.current_version_id)
+    .filter((id): id is string => Boolean(id));
+
+  const [currentRes, countsRes] = await Promise.all([
+    currentVersionIds.length > 0
+      ? db.from("ai_draft_versions").select("*").in("id", currentVersionIds)
+      : Promise.resolve({ data: [] as aiRepository.DraftVersionRow[], error: null }),
+    db.from("ai_draft_versions").select("draft_id").in("draft_id", draftIds),
+  ]);
+  if (currentRes.error) throw currentRes.error;
+  if (countsRes.error) throw countsRes.error;
+
+  const titleByVersionId = new Map<string, string>();
+  for (const versionRow of (currentRes.data ?? []) as aiRepository.DraftVersionRow[]) {
+    const view = toVersionView(versionRow);
+    if (view) titleByVersionId.set(versionRow.id, view.content.title);
+  }
+  const versionCounts = new Map<string, number>();
+  for (const item of countsRes.data ?? []) {
+    versionCounts.set(item.draft_id, (versionCounts.get(item.draft_id) ?? 0) + 1);
+  }
+
+  return {
+    items: rows.map((row) => ({
+      id: row.id,
+      legacyPlanId: row.legacy_plan_id,
+      status: row.status,
+      currentVersionId: row.current_version_id,
+      confirmedVersionId: row.confirmed_version_id,
+      confirmedAt: row.confirmed_at,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+      title: (row.current_version_id && titleByVersionId.get(row.current_version_id)) || "AI Will Draft",
+      versionCount: versionCounts.get(row.id) ?? 0,
+    })),
+  };
 }
 
 export async function getDraft(user: AppUser, draftId: string): Promise<WillDraftDetail> {

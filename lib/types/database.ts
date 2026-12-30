@@ -1650,6 +1650,7 @@ export type Database = {
           created_at: string
           date_of_birth: string | null
           deleted_at: string | null
+          clerk_synced_at: string | null
           deletion_requested_at: string | null
           email: string
           email_verified: boolean
@@ -1674,6 +1675,7 @@ export type Database = {
           created_at?: string
           date_of_birth?: string | null
           deleted_at?: string | null
+          clerk_synced_at?: string | null
           deletion_requested_at?: string | null
           email: string
           email_verified?: boolean
@@ -1698,6 +1700,7 @@ export type Database = {
           created_at?: string
           date_of_birth?: string | null
           deleted_at?: string | null
+          clerk_synced_at?: string | null
           deletion_requested_at?: string | null
           email?: string
           email_verified?: boolean
@@ -2084,6 +2087,16 @@ export type Database = {
           p_corr?: string
           p_expected_lock_version: number
           p_plan_id: string
+        }
+        Returns: string
+      }
+      finalize_legacy_plan_as_user: {
+        Args: {
+          p_acknowledge_incomplete?: boolean
+          p_corr?: string
+          p_expected_lock_version: number
+          p_plan_id: string
+          p_user_id: string
         }
         Returns: string
       }

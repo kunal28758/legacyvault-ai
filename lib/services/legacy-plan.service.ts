@@ -3,7 +3,7 @@ import "server-only";
 import { ApiError } from "@/lib/api/errors";
 import type { AppUser } from "@/lib/auth/ensure-app-user";
 import { assertAccountActive } from "@/lib/auth/require-user";
-import { createUserClient, type TypedSupabaseClient } from "@/lib/db/server";
+import { createServiceClient, createUserClient, type TypedSupabaseClient } from "@/lib/db/server";
 import { computeCompleteness, type CompletenessContext } from "@/lib/legacy-plan/completeness";
 import * as assetRepository from "@/lib/repositories/asset.repository";
 import * as planRepository from "@/lib/repositories/legacy-plan.repository";
@@ -237,7 +237,8 @@ export async function finalizePlan(
   // whatever the browser last sent.
   const lockVersion = await refreshCompletionStatus(db, user, plan, correlationId);
 
-  const { data, error } = await db.rpc("finalize_legacy_plan", {
+  const { data, error } = await createServiceClient().rpc("finalize_legacy_plan_as_user", {
+    p_user_id: user.id,
     p_plan_id: planId,
     p_expected_lock_version: lockVersion,
     p_acknowledge_incomplete: body.acknowledgeIncomplete ?? false,

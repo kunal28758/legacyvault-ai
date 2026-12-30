@@ -28,18 +28,3 @@ function getSnapshot(): boolean {
 export function useReducedMotion(): boolean {
   return useSyncExternalStore(subscribe, getSnapshot, () => false);
 }
-
-/** Motion variants that collapse to opacity-only when motion is reduced. */
-export function fadeUp(reduced: boolean, distance = 12) {
-  return {
-    hidden: { opacity: 0, y: reduced ? 0 : distance },
-    visible: { opacity: 1, y: 0 },
-  };
-}
-
-export const staggerContainer = (stagger = 0.06, delay = 0) => ({
-  hidden: {},
-  visible: { transition: { staggerChildren: stagger, delayChildren: delay } },
-});
-
-export const easeOut = [0.22, 1, 0.36, 1] as const;

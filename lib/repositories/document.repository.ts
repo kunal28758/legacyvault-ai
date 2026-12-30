@@ -1,5 +1,6 @@
 import "server-only";
 
+import { sanitizeSearch } from "@/lib/repositories/search";
 import type { TypedSupabaseClient } from "@/lib/db/server";
 import type {
   DocumentAttachmentSummary,
@@ -43,13 +44,6 @@ export function toDocumentSummary(
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
-}
-
-function sanitizeSearch(term: string): string {
-  return term
-    .replace(/[^\p{L}\p{N}\s.@_-]/gu, " ")
-    .trim()
-    .slice(0, 60);
 }
 
 export interface DocumentListFilters {
@@ -244,40 +238,4 @@ export async function listAttachments(
     resourceId: row.resource_id,
     createdAt: row.created_at,
   }));
-}
-
-/** Documents attached to one resource — used by the plan and asset detail views. */
-export async function listAttachedDocumentIds(
-  db: TypedSupabaseClient,
-  userId: string,
-  resourceType: string,
-  resourceId: string,
-): Promise<string[]> {
-  const { data, error } = await db
-    .from("document_attachments")
-    .select("document_id")
-    .eq("user_id", userId)
-    .eq("resource_type", resourceType as never)
-    .eq("resource_id", resourceId);
-  if (error) throw error;
-  return (data ?? []).map((row) => row.document_id);
-}
-
-export async function findAttachmentByResource(
-  db: TypedSupabaseClient,
-  userId: string,
-  documentId: string,
-  resourceType: string,
-  resourceId: string,
-): Promise<{ id: string } | null> {
-  const { data, error } = await db
-    .from("document_attachments")
-    .select("id")
-    .eq("user_id", userId)
-    .eq("document_id", documentId)
-    .eq("resource_type", resourceType as never)
-    .eq("resource_id", resourceId)
-    .maybeSingle();
-  if (error) throw error;
-  return data;
 }

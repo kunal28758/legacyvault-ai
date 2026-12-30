@@ -101,6 +101,12 @@ export async function updateProfile(
   return updated;
 }
 
+function asPlainObject(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
 export async function updatePreferences(
   user: AppUser,
   input: PreferencesInput,
@@ -109,10 +115,26 @@ export async function updatePreferences(
   assertAccountActive(user);
   const db = await createUserClient();
   const patch: userRepository.ProfilePatch = {};
-  if (input.preferences) patch.preferences = input.preferences as never;
-  if (input.notificationPreferences)
-    patch.notification_preferences = input.notificationPreferences as never;
-  if (input.securityPreferences) patch.security_preferences = input.securityPreferences as never;
+  if (input.preferences || input.notificationPreferences || input.securityPreferences) {
+    const current = await userRepository.findById(db, user.id);
+    if (!current) throw ApiError.notFound();
+    // Shallow-merge keys so concurrent updates (e.g. life events vs reminder settings) do not wipe each other.
+    if (input.preferences) {
+      patch.preferences = { ...asPlainObject(current.preferences), ...input.preferences } as never;
+    }
+    if (input.notificationPreferences) {
+      patch.notification_preferences = {
+        ...asPlainObject(current.notificationPreferences),
+        ...input.notificationPreferences,
+      } as never;
+    }
+    if (input.securityPreferences) {
+      patch.security_preferences = {
+        ...asPlainObject(current.securityPreferences),
+        ...input.securityPreferences,
+      } as never;
+    }
+  }
 
   if (Object.keys(patch).length === 0) return getMe(user);
 

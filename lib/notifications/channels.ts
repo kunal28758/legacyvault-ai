@@ -113,16 +113,18 @@ export async function sendReminderWebhook(
   } catch {
     return false;
   }
+  const host = parsed.hostname.replace(/^\[|\]$/g, "");
   const body = JSON.stringify(payload);
   return new Promise<boolean>((resolve) => {
     const req = httpsRequest(
       {
         protocol: "https:",
-        hostname: parsed.hostname.replace(/^\[|\]$/g, ""),
+        hostname: host,
         port: parsed.port ? Number(parsed.port) : 443,
         path: `${parsed.pathname}${parsed.search}`,
         method: "POST",
-        servername: parsed.hostname.replace(/^\[|\]$/g, ""),
+        // TLS forbids setting ServerName to an IP literal (throws ERR_INVALID_ARG_VALUE).
+        ...(isIP(host) ? {} : { servername: host }),
         rejectUnauthorized: true,
         timeout: 5_000,
         lookup: safePublicLookup as never,

@@ -147,6 +147,17 @@ export function extensionOf(filename: string): string {
   return dot === -1 ? "" : filename.slice(dot).toLowerCase();
 }
 
+/** Strips path separators, traversal prefixes and control characters from user filenames. */
+export function sanitizeFilename(input: string, fallback = "file"): string {
+  const base = input.split(/[\\/]/).pop() ?? "";
+  const cleaned = base
+    .replace(/[\u0000-\u001f\u007f]/g, "")
+    .replace(/[<>:"|?*]/g, "")
+    .replace(/^\.+/, "")
+    .trim();
+  return cleaned.slice(0, 200) || fallback;
+}
+
 export function ruleForMimeType(kind: UploadKind, mimeType: string): TypeRule | undefined {
   return rulesFor(kind).find((rule) => rule.mimeTypes.includes(mimeType));
 }

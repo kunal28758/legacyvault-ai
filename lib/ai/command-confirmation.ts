@@ -3,6 +3,7 @@ import "server-only";
 import { createHash, createHmac, hkdfSync, randomUUID, timingSafeEqual } from "node:crypto";
 
 import { ApiError } from "@/lib/api/errors";
+import { redactSecrets } from "@/lib/client/redact-secrets";
 import { getEnvGroup } from "@/lib/config/env";
 import { consumeCopilotConfirmation } from "@/lib/repositories/copilot-replay.repository";
 import { SENSITIVE_COPILOT_KINDS, type CopilotCommandKind } from "@/lib/validators/ai.validators";
@@ -28,7 +29,7 @@ export function setCopilotReplayStore(next: CopilotReplayStore): void {
 }
 
 /** Params locked at planning time so tampered payloads cannot be re-submitted. */
-export const PARAM_LOCKED_COPILOT_KINDS: ReadonlySet<CopilotCommandKind> = new Set(
+const PARAM_LOCKED_COPILOT_KINDS: ReadonlySet<CopilotCommandKind> = new Set(
   SENSITIVE_COPILOT_KINDS,
 );
 
@@ -202,35 +203,12 @@ export function assertValidCopilotConfirmation(input: {
 }
 
 /**
- * Verifies a sealed confirmation envelope and consumes its single-use jti.
- * Rejects tampered, expired, cross-user/cross-session, parameter-modified,
- * or replayed tokens.
- */
-export function verifyAndConsumeCopilotConfirmation(input: {
-  token: string;
-  userId: string;
-  sessionId: string;
-  kind: CopilotCommandKind;
-  params?: Record<string, unknown>;
-  nowMs?: number;
-}): { jti: string } {
-  const { jti, exp } = assertValidCopilotConfirmation(input);
-  CONSUMED_JTIS.set(jti, exp);
-  return { jti };
-}
-
-export function consumeVerifiedCopilotJti(jti: string, exp: number): void {
-  if (CONSUMED_JTIS.has(jti)) {
-    throw ApiError.conflict("DUPLICATE", "This command confirmation was already used.");
-  }
-  CONSUMED_JTIS.set(jti, exp);
-}
-
-/**
  * Atomically records a consumed confirmation `jti` across all serverless
  * instances using PostgreSQL. Fails closed (`503`) if the store is unavailable.
  */
 export async function consumeVerifiedCopilotJtiAsync(jti: string, exp: number): Promise<void> {
+  const now = Date.now();
+  pruneConsumed(now);
   if (CONSUMED_JTIS.has(jti)) {
     throw ApiError.conflict("DUPLICATE", "This command confirmation was already used.");
   }
@@ -253,15 +231,5 @@ export async function consumeVerifiedCopilotJtiAsync(jti: string, exp: number): 
 
 /** Ensures sensitive credential/secret material never surfaces in AI text output. */
 export function stripSecretsFromAiText(text: string): string {
-  return text
-    .replace(/otpauth:\/\/[^\s)"']+/gi, "[redacted-authenticator-uri]")
-    .replace(/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[redacted-token]")
-    .replace(
-      /\b(?:sk_live|sk_test|pk_live|pk_test|whsec|re)_[A-Za-z0-9_-]{8,}\b/g,
-      "[redacted-key]",
-    )
-    .replace(
-      /\b((?:otp|one[- ]time code|verification code|backup code|recovery code|totp secret)\b[\s:=]*(?:is\b[\s:=]*)?)[A-Za-z0-9-]{4,32}\b/gi,
-      "$1[redacted]",
-    );
+  return redactSecrets(text, "brackets");
 }

@@ -59,7 +59,11 @@ export function sourceExists(source: string, corpus: DocumentCorpus): boolean {
     .filter(Boolean);
   if (cited.length === 0) return false;
   return cited.every(
-    (label) => corpus.labels.has(label) || [...corpus.labels].some((l) => label.startsWith(l)),
+    (label) =>
+      corpus.labels.has(label) ||
+      [...corpus.labels].some(
+        (l) => label.startsWith(l) && /^[^\p{L}\p{N}]/u.test(label.slice(l.length)),
+      ),
   );
 }
 

@@ -68,6 +68,23 @@ const OPTIONAL_LOCALLY: {
     configured: (values) => Boolean(values.BREVO_API_KEY && values.BREVO_EMAIL_FROM),
   },
   {
+    group: "sms",
+    feature: "Twilio SMS / WhatsApp reminders",
+    without: "secondary phone reminders are disabled; email reminders still work",
+    configured: (values) =>
+      Boolean(
+        values.TWILIO_ACCOUNT_SID &&
+        values.TWILIO_AUTH_TOKEN &&
+        (values.TWILIO_FROM_NUMBER || values.TWILIO_WHATSAPP_FROM),
+      ),
+  },
+  {
+    group: "maintenance",
+    feature: "Legacy Plan maintenance gate",
+    without: "defaults to disabled (normal operation)",
+    configured: (values) => values.LEGACY_PLAN_MAINTENANCE_MODE === "enabled",
+  },
+  {
     group: "emailWebhook",
     feature: "the email delivery webhook",
     without: "sent mail stays SENT; bounces and deliveries are not recorded",

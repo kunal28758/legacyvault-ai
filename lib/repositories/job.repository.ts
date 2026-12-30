@@ -25,11 +25,17 @@ export async function claim(
   return (data ?? []) as JobRow[];
 }
 
-export async function markSucceeded(serviceDb: TypedSupabaseClient, id: string): Promise<void> {
-  const { error } = await serviceDb
+export async function markSucceeded(
+  serviceDb: TypedSupabaseClient,
+  id: string,
+  runnerId?: string,
+): Promise<void> {
+  let query = serviceDb
     .from("jobs")
     .update({ status: "SUCCEEDED", finished_at: new Date().toISOString(), last_error: null })
     .eq("id", id);
+  if (runnerId) query = query.eq("status", "RUNNING").eq("locked_by", runnerId);
+  const { error } = await query;
   if (error) throw error;
 }
 
@@ -91,11 +97,12 @@ export async function markFailed(
   serviceDb: TypedSupabaseClient,
   job: JobRow,
   message: string,
+  runnerId?: string,
 ): Promise<void> {
   const exhausted = job.attempts >= job.max_attempts;
   const backoffMinutes = Math.min(60, 2 ** Math.max(0, job.attempts - 1));
 
-  const { error } = await serviceDb
+  let query = serviceDb
     .from("jobs")
     .update({
       status: exhausted ? "DEAD" : "QUEUED",
@@ -107,6 +114,8 @@ export async function markFailed(
       finished_at: exhausted ? new Date().toISOString() : null,
     })
     .eq("id", job.id);
+  if (runnerId) query = query.eq("status", "RUNNING").eq("locked_by", runnerId);
+  const { error } = await query;
   if (error) throw error;
 }
 

@@ -350,4 +350,116 @@ describe.skipIf(!available)("migration 0020 security hardening", () => {
     expect(second.error).toBeNull();
     expect(second.data).toBeNull();
   });
+
+  it("redacts advisor_reviews secrets in audit_log and blocks revoked direct RPCs (0020/0021/0023)", async () => {
+    const asUser = await createUserScopedClient(USER_CLERK);
+    const { data: reviewRows } = await service
+      .from("advisor_reviews")
+      .select("id")
+      .eq("user_id", userId)
+      .limit(1);
+    expect(reviewRows?.length).toBeGreaterThan(0);
+
+    const { data: auditRows } = await service
+      .from("audit_log")
+      .select("metadata")
+      .eq("resource_id", reviewRows![0].id)
+      .limit(5);
+    const serialized = JSON.stringify(auditRows ?? []);
+    expect(serialized).not.toContain("c".repeat(64));
+    expect(serialized).not.toContain("counsel@example.com");
+
+    const revokedCalls = [
+      asUser.rpc("dms_configure", {
+        p_config: {},
+        p_contact_beneficiary_ids: [],
+        p_release_scope: {},
+      }),
+      asUser.rpc("dms_pause", {}),
+      asUser.rpc("dms_resume", {}),
+      asUser.rpc("dms_disable", {}),
+      asUser.rpc("dms_check_in", {}),
+      asUser.rpc("dms_cancel_escalation", {}),
+      asUser.rpc("ea_configure_contact", {
+        p_beneficiary_id: userId,
+        p_access_scope: {},
+        p_on_timeout: "WAIT",
+      }),
+      asUser.rpc("ea_update_contact", { p_config_id: userId }),
+      asUser.rpc("ea_remove_contact", { p_config_id: userId }),
+      asUser.rpc("ea_decide_request", { p_request_id: userId, p_decision: "DENY" }),
+      asUser.rpc("ea_revoke", { p_request_id: userId }),
+      asUser.rpc("confirm_ai_draft", { p_draft_id: userId, p_version_id: userId }),
+      asUser.rpc("issue_access_token", {
+        p_beneficiary_id: userId,
+        p_scope: {},
+        p_token_hash: "0".repeat(64),
+        p_expires_at: new Date(Date.now() + 86_400_000).toISOString(),
+      }),
+      asUser.rpc("issue_document_share_token", {
+        p_beneficiary_id: userId,
+        p_token_hash: "0".repeat(64),
+        p_expires_at: new Date(Date.now() + 86_400_000).toISOString(),
+      }),
+      asUser.rpc("resend_access_token", {
+        p_token_id: userId,
+        p_token_hash: "0".repeat(64),
+        p_expires_at: new Date(Date.now() + 86_400_000).toISOString(),
+      }),
+      asUser.rpc("set_encrypted_fields", {
+        p_resource_type: "FINANCIAL_ASSET",
+        p_resource_id: userId,
+        p_fields: {},
+      }),
+      asUser.rpc("finalize_legacy_plan", {
+        p_plan_id: userPlanId,
+        p_expected_lock_version: 0,
+        p_acknowledge_incomplete: true,
+      }),
+    ];
+    for (const call of await Promise.all(revokedCalls)) {
+      expect(call.error?.code).toBe("42501");
+    }
+  });
+
+  it("pauses RELEASING switch on deletion and revokes live DMS_RELEASE tokens", async () => {
+    const { data: ben } = await service
+      .from("beneficiaries")
+      .select("id")
+      .eq("user_id", userId)
+      .limit(1)
+      .single();
+    await service.from("dead_man_switches").update({ status: "RELEASING" }).eq("id", switchId);
+    const { data: token, error: tokErr } = await service
+      .from("access_tokens")
+      .insert({
+        owner_user_id: userId,
+        beneficiary_id: ben!.id,
+        grant_type: "DMS_RELEASE",
+        dead_man_switch_id: switchId,
+        scope: { documents: [], assets: [], videos: [], planSections: [] },
+        token_hash: `d${RUN}`.padEnd(64, "0"),
+        expires_at: new Date(Date.now() + 86_400_000).toISOString(),
+      })
+      .select("id")
+      .single();
+    expect(tokErr).toBeNull();
+
+    const paused = await service.rpc("dms_pause_for_deletion", { p_user_id: userId });
+    expect(paused.error).toBeNull();
+
+    const { data: sw } = await service
+      .from("dead_man_switches")
+      .select("status")
+      .eq("id", switchId)
+      .single();
+    expect(sw?.status).toBe("PAUSED");
+
+    const { data: tokAfter } = await service
+      .from("access_tokens")
+      .select("revoked_at")
+      .eq("id", token!.id)
+      .single();
+    expect(tokAfter?.revoked_at).not.toBeNull();
+  });
 });
