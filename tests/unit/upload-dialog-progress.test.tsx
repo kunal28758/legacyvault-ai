@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { UploadOutcome } from "@/lib/types/document";
 
@@ -67,9 +67,28 @@ function startUpload() {
   fireEvent.click(screen.getByRole("button", { name: "Upload" }));
 }
 
+const originalMatchMedia = window.matchMedia;
+
+function mockMobileViewport(matches: boolean) {
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches: query === "(max-width: 767px)" ? matches : false,
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }));
+}
+
 beforeEach(() => {
   run.request = null;
   toast.success.mockReset();
+});
+
+afterEach(() => {
+  window.matchMedia = originalMatchMedia;
 });
 
 describe("UploadDialog progress, as the owner sees it", () => {
@@ -174,5 +193,22 @@ describe("UploadDialog progress, as the owner sees it", () => {
     expect(run.request!.signal?.aborted).toBe(true);
     expect(screen.getByRole("status")).toHaveTextContent("Cancelled");
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+  });
+
+  it("renders a single file input on desktop and mounts the camera picker on mobile viewports", () => {
+    mockMobileViewport(false);
+    const desktop = render(<UploadDialog kind="document" open onOpenChange={vi.fn()} />);
+    expect(document.querySelectorAll('input[type="file"]')).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Take photo" })).not.toBeInTheDocument();
+    desktop.unmount();
+
+    mockMobileViewport(true);
+    render(<UploadDialog kind="document" open onOpenChange={vi.fn()} />);
+    const inputs = document.querySelectorAll<HTMLInputElement>('input[type="file"]');
+    expect(inputs).toHaveLength(2);
+    expect(inputs[1]).toHaveAttribute("capture", "environment");
+    const cameraClick = vi.spyOn(inputs[1], "click");
+    fireEvent.click(screen.getByRole("button", { name: "Take photo" }));
+    expect(cameraClick).toHaveBeenCalledTimes(1);
   });
 });

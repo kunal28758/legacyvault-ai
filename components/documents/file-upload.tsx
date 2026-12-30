@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import {
   AlertTriangle,
   Camera,
@@ -86,6 +86,24 @@ interface DropZoneProps {
   className?: string;
 }
 
+const MOBILE_VIEWPORT_QUERY = "(max-width: 767px)";
+
+function subscribeMobileViewport(onChange: () => void): () => void {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return () => {};
+  }
+  const mql = window.matchMedia(MOBILE_VIEWPORT_QUERY);
+  mql.addEventListener("change", onChange);
+  return () => mql.removeEventListener("change", onChange);
+}
+
+function getMobileViewport(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false;
+  }
+  return window.matchMedia(MOBILE_VIEWPORT_QUERY).matches;
+}
+
 /** Drag-and-drop zone with a keyboard-reachable file picker. */
 export function FileDropZone({
   kind,
@@ -97,6 +115,7 @@ export function FileDropZone({
   const inputRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+  const isMobile = useSyncExternalStore(subscribeMobileViewport, getMobileViewport, () => false);
   const accepted = serverKind(kind);
 
   const handleFiles = useCallback(
@@ -182,7 +201,7 @@ export function FileDropZone({
           event.target.value = "";
         }}
       />
-      {kind === "document" && (
+      {kind === "document" && isMobile && (
         <>
           <input
             ref={cameraRef}
@@ -201,7 +220,7 @@ export function FileDropZone({
             variant="outline"
             size="sm"
             disabled={disabled}
-            className="relative mt-1 md:hidden"
+            className="relative mt-1"
             onClick={(event) => {
               event.stopPropagation();
               cameraRef.current?.click();
